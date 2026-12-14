@@ -72,6 +72,130 @@ export const knowledgeGraphs = {
       concept('argumentation', 'Argumentation et expression nuancée', 'advanced', ['verb-systems', 'reading'])
     ]
   }
+  ,espagnol: {
+    subjectId: 'espagnol',
+    concepts: [
+      concept('spanish-sounds', 'Sons et prononciation espagnols', 'foundation'),
+      concept('spanish-vocabulary', 'Vocabulaire de base', 'foundation'),
+      concept('gender-number', 'Genre, nombre et déterminants', 'beginner', ['spanish-vocabulary']),
+      concept('present-tense', 'Présent et verbes fréquents', 'beginner', ['gender-number']),
+      concept('past-tenses', 'Passés et récit', 'intermediate', ['present-tense']),
+      concept('subjunctive', 'Subjonctif et nuances', 'advanced', ['past-tenses']),
+      concept('oral-expression', 'Interaction et expression orale', 'intermediate', ['spanish-sounds', 'present-tense'])
+    ]
+  },
+  civics: {
+    subjectId: 'civics',
+    concepts: [
+      concept('citizenship', 'Citoyenneté et droits fondamentaux', 'foundation'),
+      concept('institutions', 'Institutions et séparation des pouvoirs', 'beginner', ['citizenship']),
+      concept('law', 'Règle de droit et hiérarchie des normes', 'intermediate', ['institutions']),
+      concept('democracy', 'Démocratie et représentation', 'intermediate', ['institutions']),
+      concept('public-policy', 'Politiques publiques et intérêt général', 'advanced', ['law', 'democracy']),
+      concept('deliberation', 'Débat, argumentation et délibération', 'advanced', ['citizenship', 'democracy'])
+    ]
+  },
+  economie: {
+    subjectId: 'economie',
+    concepts: [
+      concept('scarcity', 'Rareté, besoins et choix', 'foundation'),
+      concept('supply-demand', 'Offre, demande et prix', 'beginner', ['scarcity']),
+      concept('incentives', 'Incitations et coûts d’opportunité', 'intermediate', ['scarcity']),
+      concept('firms-markets', 'Entreprises et structures de marché', 'intermediate', ['supply-demand']),
+      concept('macroeconomics', 'Production, croissance et inflation', 'advanced', ['supply-demand']),
+      concept('game-theory', 'Stratégie et théorie des jeux', 'advanced', ['incentives', 'firms-markets']),
+      concept('causal-analysis', 'Données et raisonnement causal', 'research', ['macroeconomics'])
+    ]
+  },
+  geopoliticsIR: {
+    subjectId: 'geopolitics-ir',
+    concepts: [
+      concept('geographic-foundations', 'Territoires, ressources et échelles', 'foundation'),
+      concept('actors', 'États et acteurs non étatiques', 'beginner', ['geographic-foundations']),
+      concept('power', 'Puissance et influence', 'intermediate', ['actors']),
+      concept('conflict-cooperation', 'Conflits, alliances et coopération', 'intermediate', ['power']),
+      concept('international-law', 'Droit et institutions internationales', 'advanced', ['actors']),
+      concept('strategic-analysis', 'Scénarios et analyse stratégique', 'research', ['conflict-cooperation', 'international-law'])
+    ]
+  },
+  hgAnglais: {
+    subjectId: 'hg-anglais',
+    concepts: [
+      concept('hg-en-vocabulary', 'Geography and history vocabulary', 'foundation'),
+      concept('maps-en', 'Maps, scale and spatial description', 'beginner', ['hg-en-vocabulary']),
+      concept('historical-sources-en', 'Historical sources and context', 'beginner', ['hg-en-vocabulary']),
+      concept('geographical-processes-en', 'Territories and spatial dynamics', 'intermediate', ['maps-en']),
+      concept('historical-causality-en', 'Historical causality and change', 'intermediate', ['historical-sources-en']),
+      concept('hg-argument-en', 'Evidence-based academic argument', 'advanced', ['geographical-processes-en', 'historical-causality-en'])
+    ]
+  },
+  mathsAnglais: {
+    subjectId: 'maths-anglais',
+    concepts: [
+      concept('math-en-language', 'Mathematical language in English', 'foundation'),
+      concept('math-en-numbers', 'Numbers, fractions and ratios', 'foundation', ['math-en-language']),
+      concept('math-en-algebra', 'Algebraic expressions and equations', 'beginner', ['math-en-numbers']),
+      concept('math-en-functions', 'Functions, graphs and modeling', 'intermediate', ['math-en-algebra']),
+      concept('math-en-proof', 'Proof and mathematical argument', 'advanced', ['math-en-functions'])
+    ]
+  },
+  artsPlastiques: {
+    subjectId: 'arts-plastiques',
+    concepts: [
+      concept('visual-observation', 'Observation et langage visuel', 'foundation'),
+      concept('elements-design', 'Ligne, forme, couleur et composition', 'beginner', ['visual-observation']),
+      concept('materials-techniques', 'Matières, outils et techniques', 'beginner', ['visual-observation']),
+      concept('visual-experiment', 'Expérimentation et intention artistique', 'intermediate', ['elements-design', 'materials-techniques']),
+      concept('art-history', 'Contextes et références artistiques', 'advanced', ['visual-observation']),
+      concept('critical-review', 'Analyse critique et démarche de création', 'advanced', ['visual-experiment', 'art-history'])
+    ]
+  },
+  musique: {
+    subjectId: 'musique',
+    concepts: [
+      concept('active-listening', 'Écoute active et paramètres du son', 'foundation'),
+      concept('rhythm', 'Pulsation, rythme et mesure', 'beginner', ['active-listening']),
+      concept('pitch', 'Hauteur, intervalles et gammes', 'beginner', ['active-listening']),
+      concept('harmony', 'Accords et harmonie', 'intermediate', ['pitch']),
+      concept('notation', 'Notation et lecture musicale', 'intermediate', ['rhythm', 'pitch']),
+      concept('composition', 'Composition et arrangement', 'advanced', ['harmony', 'notation']),
+      concept('improvisation', 'Improvisation et interprétation', 'advanced', ['harmony', 'rhythm'])
+    ]
+  },
+  svt: {
+    subjectId: 'svt',
+    concepts: [
+      concept('scientific-method', 'Démarche scientifique et preuve', 'foundation'),
+      concept('cell-biology', 'Cellules et organisation du vivant', 'beginner', ['scientific-method']),
+      concept('genetics', 'Hérédité et information génétique', 'intermediate', ['cell-biology']),
+      concept('ecosystems', 'Écosystèmes et interactions', 'beginner', ['scientific-method']),
+      concept('human-physiology', 'Fonctions et régulations du corps', 'intermediate', ['cell-biology']),
+      concept('earth-systems', 'Système Terre et dynamique géologique', 'intermediate', ['scientific-method']),
+      concept('experimental-biology', 'Expériences, données et interprétation', 'advanced', ['genetics', 'ecosystems', 'human-physiology'])
+    ]
+  },
+  technologie: {
+    subjectId: 'technologie',
+    concepts: [
+      concept('design-problem', 'Besoin, usage et cahier des charges', 'foundation'),
+      concept('systems', 'Systèmes techniques et fonctions', 'beginner', ['design-problem']),
+      concept('materials', 'Matériaux et contraintes', 'beginner', ['design-problem']),
+      concept('prototyping', 'Prototypage et conception', 'intermediate', ['systems', 'materials']),
+      concept('control', 'Commande, capteurs et automatisation', 'advanced', ['systems']),
+      concept('verification', 'Tests, fiabilité et amélioration', 'advanced', ['prototyping', 'control'])
+    ]
+  },
+  voltaire: {
+    subjectId: 'voltaire',
+    concepts: [
+      concept('french-orthography', 'Orthographe lexicale et grammaticale', 'foundation'),
+      concept('grammar', 'Classes grammaticales et fonctions', 'beginner', ['french-orthography']),
+      concept('conjugation', 'Conjugaison et valeurs des temps', 'beginner', ['grammar']),
+      concept('syntax', 'Syntaxe et construction de la phrase', 'intermediate', ['grammar', 'conjugation']),
+      concept('semantics', 'Lexique, sens et nuances', 'intermediate', ['french-orthography']),
+      concept('writing', 'Rédaction, argumentation et révision', 'advanced', ['syntax', 'semantics'])
+    ]
+  }
 };
 
 export const getKnowledgeGraph = (subjectId) => Object.values(knowledgeGraphs).find((graph) => graph.subjectId === subjectId) ?? null;
