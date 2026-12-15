@@ -61,7 +61,11 @@ export function buildAssessmentPaper({
   const selected = questionBank.filter((question) =>
     question && subjects.has(question.subjectId) && concepts.has(question.conceptId)
   );
-  if (selected.length === 0) return { status: 'insufficient_question_coverage', missingConceptIds: [...concepts] };
+  const coveredConcepts = new Set(selected.map((question) => question.conceptId));
+  const missingConceptIds = [...concepts].filter((conceptId) => !coveredConcepts.has(conceptId));
+  if (selected.length === 0 || missingConceptIds.length > 0) {
+    return { status: 'insufficient_question_coverage', missingConceptIds };
+  }
 
   const errors = [];
   const ids = new Set();
