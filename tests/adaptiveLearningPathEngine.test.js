@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { buildAdaptiveLearningPath } from '../src/engines/adaptiveLearningPathEngine.js';
 
 const graph = { nodes: [
-  { id: 'math/foundations', type: 'concept', prerequisiteIds: [] },
-  { id: 'math/vectors', type: 'concept', prerequisiteIds: ['math/foundations'] },
-  { id: 'physics/kinematics', type: 'concept', prerequisiteIds: ['math/vectors'] },
-  { id: 'biology/cells', type: 'concept', prerequisiteIds: [] }
+  { id: 'math/foundations', type: 'concept', title: 'Math foundations', evidenceStatus: 'lesson_authored', prerequisiteIds: [] },
+  { id: 'math/vectors', type: 'concept', title: 'Vectors', evidenceStatus: 'lesson_authored', prerequisiteIds: ['math/foundations'] },
+  { id: 'physics/kinematics', type: 'concept', title: 'Kinematics', evidenceStatus: 'lesson_authored', prerequisiteIds: ['math/vectors'] },
+  { id: 'biology/cells', type: 'concept', title: 'Cells', evidenceStatus: 'lesson_authored', prerequisiteIds: [] }
 ] };
 const units = graph.nodes.map((node) => ({
   id: node.id + '-unit', conceptId: node.id,
