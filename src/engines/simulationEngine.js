@@ -50,7 +50,6 @@ function validateScenario(scenario) {
       if (!variableIds.has(requirement.variableId) || !Number.isFinite(requirement.value) ||
           !['gte', 'lte', 'gt', 'lt', 'eq'].includes(requirement.operator)) errors.push(`invalid_requirement:${action.id}`);
     }
-    if (action.rationaleRequired === true && action.rationaleRequired !== true) errors.push(`invalid_rationale_policy:${action.id}`);
   }
   for (const constraint of scenario.constraints ?? []) {
     if (!variableIds.has(constraint.variableId) || !Number.isFinite(constraint.value) ||
@@ -158,13 +157,13 @@ export function applySimulationDecision({
   const triggeredEvents = [];
   const triggeredIds = new Set(session.triggeredEventIds);
   for (const event of session.scenario.events ?? []) {
-    if (triggeredIds.has(event.id) || (event.once === true && triggeredIds.has(event.id)) ||
+    if ((event.once !== false && triggeredIds.has(event.id)) ||
         (event.trigger.type === 'turn_at_least' && nextTurn < event.trigger.value)) continue;
     for (const [variableId, delta] of Object.entries(event.effects ?? {})) {
       const variable = variablesById.get(variableId);
       nextState[variableId] = Math.max(variable.min, Math.min(variable.max, nextState[variableId] + delta));
     }
-    triggeredIds.add(event.id);
+    if (event.once !== false) triggeredIds.add(event.id);
     triggeredEvents.push(event.id);
   }
 
