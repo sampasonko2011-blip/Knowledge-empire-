@@ -33,6 +33,7 @@ test('creates lessons with normalized empty optional collections', () => {
 
 test('lesson progress requires understanding checks, not just opening a lesson', () => {
   assert.deepEqual(getLessonProgress({ checks: [{ correct: true }, { correct: false }] }), {
+    status: 'evidence_recorded',
     completed: false, correct: 1, total: 2, accuracy: 0.5
   });
   assert.equal(getLessonProgress({ checks: [] }).completed, false);
