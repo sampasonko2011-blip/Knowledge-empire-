@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  humanKnowledgeDomains,
+  getHumanKnowledgeDomain,
+  validateHumanKnowledgeTaxonomy
+} from '../src/data/humanKnowledgeTaxonomy.js';
+
+test('human knowledge map covers broad disciplines and remains structurally valid', () => {
+  const result = validateHumanKnowledgeTaxonomy(humanKnowledgeDomains);
+  assert.deepEqual(result.errors, []);
+  assert.ok(humanKnowledgeDomains.length >= 18);
+  for (const domain of humanKnowledgeDomains) {
+    assert.ok(domain.id);
+    assert.ok(domain.name);
+    assert.ok(domain.fields.length > 0);
+    assert.ok(domain.sectors.length > 0);
+  }
+});
+
+test('medicine and veterinary pathways include their major foundational and specialist fields', () => {
+  const medicine = getHumanKnowledgeDomain('medicine-health');
+  const veterinary = getHumanKnowledgeDomain('veterinary-one-health');
+  for (const field of ['anatomy','physiology','pathology','pharmacology','diagnostics','first-aid','public-health','epidemiology','nutrition','rehabilitation','sports-medicine','neuroscience','medical-ethics']) {
+    assert.ok(medicine.fields.some((item) => item.id === field), `missing medicine field: ${field}`);
+  }
+  for (const field of ['comparative-anatomy','animal-physiology','veterinary-medicine','zoonoses','animal-health','animal-behavior','animal-nutrition','veterinary-public-health','one-health']) {
+    assert.ok(veterinary.fields.some((item) => item.id === field), `missing veterinary field: ${field}`);
+  }
+});
+
+test('taxonomy exposes prerequisite-aware pathways without claiming professional qualification', () => {
+  const medicine = getHumanKnowledgeDomain('medicine-health');
+  assert.ok(medicine.pathway.length >= 5);
+  assert.ok(medicine.pathway.every((step) => Array.isArray(step.prerequisites)));
+  assert.equal(medicine.qualification, 'educational_pathway_only');
+  const invalid = validateHumanKnowledgeTaxonomy([
+    { ...medicine, fields: [...medicine.fields, medicine.fields[0]] }
+  ]);
+  assert.ok(invalid.errors.length > 0);
+});
