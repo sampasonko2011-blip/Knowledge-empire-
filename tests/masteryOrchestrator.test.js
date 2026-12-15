@@ -16,7 +16,7 @@ test('concept mastery requires exam, applied challenge and delayed retention evi
     conceptId: 'fractions',
     conceptExam: { completed: true, score: 0.9, independent: true },
     appliedChallenge: { completed: true, score: 0.85, independent: true },
-    delayedRetention: { completed: true, score: 0.8, daysAfterLearning: 7 }
+    delayedRetention: { completed: true, score: 0.8, independent: true, daysAfterLearning: 7 }
   });
   assert.equal(result.status, 'mastered');
   assert.equal(result.mastered, true);
