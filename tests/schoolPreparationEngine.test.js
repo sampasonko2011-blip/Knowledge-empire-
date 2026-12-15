@@ -80,3 +80,26 @@ test('does not schedule concepts whose prerequisites are absent from the selecte
   const result = buildSchoolPreparationPlan({ planningDays: 1, subjects: ['broken'], graphs: invalidGraphs });
   assert.equal(result.status, 'invalid_curriculum');
 });
+
+test('spreads concept learning across the selected preparation days', () => {
+  const result = buildSchoolPreparationPlan({
+    planningDays: 5,
+    subjects: ['mathematiques'],
+    graphs
+  });
+  const activeLearningDays = result.plan.days.filter((day) =>
+    day.activities.some((activity) => activity.type === 'learn_or_repair' || activity.type === 'learn_or_retrieve')
+  );
+  assert.ok(activeLearningDays.length >= 3);
+});
+
+test('rejects requested concept identifiers that are absent from selected subject graphs', () => {
+  const result = buildSchoolPreparationPlan({
+    planningDays: 2,
+    subjects: ['mathematiques'],
+    graphs,
+    conceptIds: ['concept-that-does-not-exist']
+  });
+  assert.equal(result.status, 'invalid_config');
+  assert.ok(result.errors.includes('unknown_concept:concept-that-does-not-exist'));
+});
