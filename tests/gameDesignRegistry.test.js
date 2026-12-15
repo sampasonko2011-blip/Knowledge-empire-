@@ -48,3 +48,13 @@ test('registry rejects missing academies, duplicate mechanics and generic placeh
   }));
   assert.ok(validateGameDesignRegistry(broken, academies).errors.length > 0);
 });
+
+test('academy experience view model joins academy, simulation and games', async () => {
+  const { getAcademyExperience } = await import('../src/engines/gameDesignRegistry.js');
+  const academy = academies[0];
+  const experience = getAcademyExperience(academy.id);
+  assert.equal(experience.academy.id, academy.id);
+  assert.equal(experience.games.length, 3);
+  assert.ok(experience.simulation.mission);
+  assert.equal(getAcademyExperience('unknown-academy'), null);
+});
