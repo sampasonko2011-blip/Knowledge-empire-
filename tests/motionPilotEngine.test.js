@@ -54,3 +54,18 @@ test('does not claim mastery from one motion prediction', () => {
   });
   assert.equal(result.mastery, 'not_assessed');
 });
+
+test('returns a precise motion state at an arbitrary time for synchronized playback', async () => {
+  const { getMotionStateAtTime } = await import('../src/engines/motionPilotEngine.js');
+  const state = getMotionStateAtTime({ ...initial, samples: 4 }, 1.5);
+  assert.equal(state.status, 'success');
+  assert.equal(state.state.time, 1.5);
+  assert.deepEqual(state.state.position, { x: 8.25, y: 6.75 });
+  assert.deepEqual(state.state.velocity, { x: 7, y: 3 });
+});
+
+test('rejects playback times outside the model duration', async () => {
+  const { getMotionStateAtTime } = await import('../src/engines/motionPilotEngine.js');
+  assert.equal(getMotionStateAtTime(initial, -0.1).status, 'invalid_time');
+  assert.equal(getMotionStateAtTime(initial, 3.1).status, 'invalid_time');
+});
