@@ -60,6 +60,31 @@ test('accepts a measured cognitive priority of zero as valid neutral evidence', 
   assert.equal(result.path[0].priorityReasons.includes('cognitive_bottleneck:quantitative_reasoning'), false);
 });
 
+test('does not require lessons for concepts already proven mastered', () => {
+  const allEvidence = Object.fromEntries(graph.nodes.map((node) => [node.id, {
+    mastered: true, independent: true, delayedRetention: true, score: 0.95
+  }]));
+  const result = buildAdaptiveLearningPath({
+    graph, learningUnits: [], masteryEvidence: allEvidence, goals: ['physics/kinematics']
+  });
+  assert.equal(result.status, 'already_mastered');
+  assert.deepEqual(result.path, []);
+  assert.deepEqual(result.completedGoals, ['physics/kinematics']);
+});
+
+test('distinguishes prerequisites proven mastered from prerequisites only scheduled earlier', () => {
+  const result = buildAdaptiveLearningPath({
+    graph, learningUnits: units, masteryEvidence: evidence,
+    goals: ['physics/kinematics']
+  });
+  assert.deepEqual(result.path[0].prerequisiteStates, [
+    { conceptId: 'math/foundations', state: 'mastered_by_evidence' }
+  ]);
+  assert.deepEqual(result.path[1].prerequisiteStates, [
+    { conceptId: 'math/vectors', state: 'scheduled_earlier' }
+  ]);
+});
+
 test('returns an empty, explicit result when the goal is already mastered', () => {
   const allEvidence = Object.fromEntries(graph.nodes.map((node) => [node.id, {
     mastered: true, independent: true, delayedRetention: true, score: 0.95
