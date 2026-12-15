@@ -1,18 +1,23 @@
 import { getPrerequisiteGaps, validateKnowledgeGraph } from './knowledgeGraph.js';
 
 const ERROR_PRIORITY = Object.freeze([
-  'knowledge', 'comprehension', 'method', 'logic',
+  'perception', 'memory', 'interpretation', 'logic', 'calculation',
+  'decision', 'uncertainty', 'knowledge', 'comprehension', 'method',
   'application', 'transfer', 'execution'
 ]);
 
 export function diagnoseLearningGaps(errorHistory = []) {
   if (!Array.isArray(errorHistory) || errorHistory.length === 0) {
-    return { status: 'insufficient_evidence', observationCount: 0, priorities: [] };
+    return { status: 'insufficient_evidence', observationCount: 0, ignoredObservationCount: 0, priorities: [] };
   }
 
   const counts = new Map();
+  let ignoredObservationCount = 0;
   for (const observation of errorHistory) {
-    if (!observation || !ERROR_PRIORITY.includes(observation.type)) continue;
+    if (!observation || !ERROR_PRIORITY.includes(observation.type)) {
+      ignoredObservationCount += 1;
+      continue;
+    }
     counts.set(observation.type, (counts.get(observation.type) ?? 0) + 1);
   }
 
@@ -20,7 +25,12 @@ export function diagnoseLearningGaps(errorHistory = []) {
     .map(([type, count]) => ({ type, count }))
     .sort((a, b) => b.count - a.count || ERROR_PRIORITY.indexOf(a.type) - ERROR_PRIORITY.indexOf(b.type));
 
-  return { status: 'diagnosis_available', observationCount: errorHistory.length, priorities };
+  return {
+    status: priorities.length > 0 ? 'diagnosis_available' : 'insufficient_evidence',
+    observationCount: priorities.reduce((total, item) => total + item.count, 0),
+    ignoredObservationCount,
+    priorities
+  };
 }
 
 export function buildAdaptivePlan({
