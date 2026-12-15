@@ -2,57 +2,65 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildAssessmentConfig,
-  getAssessmentFormat,
-  validateDifficulty
+  getAssessmentFormat
 } from '../src/engines/examFormatEngine.js';
 
-test('difficulty is an explicit five-level scale from 1 to 5', () => {
-  assert.equal(validateDifficulty(1).valid, true);
-  assert.equal(validateDifficulty(5).valid, true);
-  assert.equal(validateDifficulty(0).valid, false);
-  assert.equal(validateDifficulty(6).valid, false);
-  assert.equal(validateDifficulty(2.5).valid, false);
+test('school preparation uses one to five days, independently of difficulty', () => {
+  for (const planningDays of [1, 2, 3, 4, 5]) {
+    const result = buildAssessmentConfig({
+      mode: 'school',
+      planningDays,
+      subjects: ['mathematiques', 'physique-chimie'],
+      conceptIds: ['fractions', 'proportionality']
+    });
+    assert.equal(result.status, 'ready');
+    assert.equal(result.config.planningDays, planningDays);
+    assert.equal(result.config.difficultyPolicy, 'adaptive');
+    assert.equal('difficulty' in result.config, false);
+  }
 });
 
-test('school mode supports a one-to-five-day multi-subject plan', () => {
-  const result = buildAssessmentConfig({
-    mode: 'school',
-    difficulty: 3,
-    planningDays: 5,
-    subjects: ['mathematiques', 'physique-chimie'],
-    conceptIds: ['fractions', 'proportionality']
-  });
-  assert.equal(result.status, 'ready');
-  assert.equal(result.config.mode, 'school');
-  assert.equal(result.config.planningDays, 5);
-  assert.deepEqual(result.config.subjects, ['mathematiques', 'physique-chimie']);
+test('school preparation rejects durations outside one to five days', () => {
+  for (const planningDays of [0, 6, 10]) {
+    const result = buildAssessmentConfig({
+      mode: 'school',
+      planningDays,
+      subjects: ['mathematiques']
+    });
+    assert.equal(result.status, 'invalid_config');
+    assert.ok(result.errors.includes('planning_days_out_of_range'));
+  }
 });
 
-test('school mode rejects planning outside the one-to-five-day range', () => {
-  const result = buildAssessmentConfig({ mode: 'school', difficulty: 2, planningDays: 6 });
+test('school preparation requires at least one subject', () => {
+  const result = buildAssessmentConfig({ mode: 'school', planningDays: 2, subjects: [] });
   assert.equal(result.status, 'invalid_config');
-  assert.ok(result.errors.includes('planning_days_out_of_range'));
+  assert.ok(result.errors.includes('school_mode_requires_subjects'));
 });
 
-test('challenge mode supports ten to ninety minutes and keeps its difficulty', () => {
+test('challenge mode has its own duration and adaptive difficulty policy', () => {
   const result = buildAssessmentConfig({
     mode: 'challenge',
-    difficulty: 5,
     durationMinutes: 45,
     subjects: ['informatique']
   });
   assert.equal(result.status, 'ready');
   assert.equal(result.config.durationMinutes, 45);
-  assert.equal(result.config.difficulty, 5);
+  assert.equal(result.config.difficultyPolicy, 'adaptive');
+  assert.equal('planningDays' in result.config, false);
 });
 
 test('challenge mode rejects durations outside ten to ninety minutes', () => {
-  const result = buildAssessmentConfig({ mode: 'challenge', difficulty: 3, durationMinutes: 5 });
+  const result = buildAssessmentConfig({
+    mode: 'challenge',
+    durationMinutes: 5,
+    subjects: ['informatique']
+  });
   assert.equal(result.status, 'invalid_config');
   assert.ok(result.errors.includes('challenge_duration_out_of_range'));
 });
 
-test('the four notion practice formats remain distinct and return their learning purpose', () => {
+test('the four practice formats remain distinct and return their learning purpose', () => {
   assert.equal(getAssessmentFormat('flash_recall').purpose, 'active_recall');
   assert.equal(getAssessmentFormat('link_master').purpose, 'connection_and_transfer');
   assert.equal(getAssessmentFormat('explain_it').purpose, 'explanation_and_teaching');
@@ -60,6 +68,6 @@ test('the four notion practice formats remain distinct and return their learning
 });
 
 test('unknown modes and formats are never silently converted to another assessment', () => {
-  assert.equal(buildAssessmentConfig({ mode: 'unknown', difficulty: 2 }).status, 'invalid_config');
+  assert.equal(buildAssessmentConfig({ mode: 'unknown' }).status, 'invalid_config');
   assert.equal(getAssessmentFormat('guess').status, 'unknown_format');
 });
