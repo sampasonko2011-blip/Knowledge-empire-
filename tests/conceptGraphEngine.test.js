@@ -14,6 +14,8 @@ const sample = {
     { id: 'math/algebra', type: 'field', title: 'Algebra', parentId: 'math' },
     { id: 'math/algebra/variables', type: 'concept', title: 'Variables', parentId: 'math/algebra', prerequisiteIds: [], evidenceStatus: 'curated' },
     { id: 'math/algebra/equations', type: 'concept', title: 'Linear equations', parentId: 'math/algebra', prerequisiteIds: ['math/algebra/variables'], evidenceStatus: 'curated' },
+    { id: 'physics', type: 'domain', title: 'Physics' },
+    { id: 'physics/kinematics', type: 'field', title: 'Kinematics', parentId: 'physics' },
     { id: 'physics/kinematics/speed', type: 'concept', title: 'Speed', parentId: 'physics/kinematics', prerequisiteIds: ['math/algebra/variables'], evidenceStatus: 'curated' }
   ]
 };
