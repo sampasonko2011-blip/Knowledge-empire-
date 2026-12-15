@@ -49,6 +49,17 @@ test('rejects invalid cognitive metrics and malformed evidence instead of treati
   assert.ok(result.errors.includes('invalid_cognitive_priority:quantitative_reasoning'));
 });
 
+test('accepts a measured cognitive priority of zero as valid neutral evidence', () => {
+  const result = buildAdaptiveLearningPath({
+    graph, learningUnits: units, masteryEvidence: evidence,
+    cognitiveProfile: { bottlenecks: [{ skill: 'quantitative_reasoning', priority: 0 }] },
+    goals: ['physics/kinematics']
+  });
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.path.map((item) => item.conceptId), ['math/vectors', 'physics/kinematics']);
+  assert.equal(result.path[0].priorityReasons.includes('cognitive_bottleneck:quantitative_reasoning'), false);
+});
+
 test('returns an empty, explicit result when the goal is already mastered', () => {
   const allEvidence = Object.fromEntries(graph.nodes.map((node) => [node.id, {
     mastered: true, independent: true, delayedRetention: true, score: 0.95
