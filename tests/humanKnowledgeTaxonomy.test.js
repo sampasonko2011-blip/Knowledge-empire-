@@ -39,3 +39,28 @@ test('taxonomy exposes prerequisite-aware pathways without claiming professional
   ]);
   assert.ok(invalid.errors.length > 0);
 });
+
+test('taxonomy rejects pathway steps that reference missing prerequisites', () => {
+  const medicine = getHumanKnowledgeDomain('medicine-health');
+  const broken = {
+    ...medicine,
+    pathway: medicine.pathway.map((item, index) => index === 1
+      ? { ...item, prerequisites: ['missing-step'] }
+      : item)
+  };
+  const result = validateHumanKnowledgeTaxonomy([broken]);
+  assert.ok(result.errors.some((error) => error.includes('missing_pathway_prerequisite')));
+});
+
+test('taxonomy rejects cyclic pathway dependencies', () => {
+  const medicine = getHumanKnowledgeDomain('medicine-health');
+  const broken = {
+    ...medicine,
+    pathway: [
+      { id: 'a', title: 'A', prerequisites: ['b'] },
+      { id: 'b', title: 'B', prerequisites: ['a'] }
+    ]
+  };
+  const result = validateHumanKnowledgeTaxonomy([broken]);
+  assert.ok(result.errors.some((error) => error.includes('pathway_cycle')));
+});
