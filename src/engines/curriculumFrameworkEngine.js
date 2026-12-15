@@ -33,24 +33,45 @@ const FRAMEWORKS = {
       { id: 'BFEM', name: 'Brevet de fin d’études moyennes', afterLevelId: '3E', status: 'structure_reference' },
       { id: 'BACCALAUREAT', name: 'Baccalauréat', afterLevelId: 'TERMINALE', status: 'structure_reference' }
     ],
+    alternativePathways: [
+      { id: 'daara-moderne', name: 'Daara moderne', status: 'structure_catalog_pending' },
+      { id: 'adult-basic-education', name: 'Éducation de base des jeunes et des adultes', status: 'structure_catalog_pending' },
+      { id: 'technical-vocational', name: 'Enseignement technique et formation professionnelle', status: 'structure_catalog_pending' },
+      { id: 'higher-education', name: 'Enseignement supérieur', status: 'structure_catalog_pending' }
+    ],
     sources: [
       {
         publisher: 'Ministère de l’Éducation nationale du Sénégal',
-        title: 'Portail institutionnel du ministère',
-        url: 'https://www.education.sn/',
-        scope: 'Institutional publisher and education-system reference',
-        verificationStatus: 'official_portal_reference'
+        title: 'Programme officiel de l’enseignement élémentaire',
+        url: 'https://www.education.sn/pages/elementaire',
+        scope: 'Six elementary years, three two-year stages, CFEE milestone',
+        verificationStatus: 'official_page_reviewed'
       },
       {
         publisher: 'Ministère de l’Éducation nationale du Sénégal',
-        title: 'Direction de la Planification et de la Réforme de l’Éducation',
-        url: 'https://www.education.sn/',
-        scope: 'Curriculum and education-sector institutional reference',
-        verificationStatus: 'official_portal_reference'
+        title: 'Programme moyen',
+        url: 'https://www.education.sn/pages/moyen',
+        scope: 'Middle and secondary general pathway, under DEMSG',
+        verificationStatus: 'official_page_reviewed'
+      },
+      {
+        publisher: 'Ministère de l’Éducation nationale du Sénégal',
+        title: 'Système éducatif',
+        url: 'https://www.education.sn/system-educatifs',
+        scope: 'Preschool, elementary, middle-secondary and Daara-modern pathway navigation',
+        verificationStatus: 'official_page_reviewed'
+      },
+      {
+        publisher: 'Ministère de l’Éducation nationale du Sénégal',
+        title: 'SENORIENTATION - Cycle fondamental',
+        url: 'https://orientation.education.sn/rubrique/8',
+        scope: 'Preschool, elementary and middle-cycle overview',
+        verificationStatus: 'official_orientation_portal_reviewed'
       }
     ],
     coverage: {
       structure: 'verified',
+      alternativePathways: 'catalog_pending',
       subjectSyllabi: 'not_yet_imported',
       examSpecifications: 'not_yet_imported',
       teacherResources: 'not_yet_imported'
@@ -83,7 +104,10 @@ export function getCurriculumImportStatus(countryCode) {
   return {
     countryCode: framework.countryCode,
     ...coverage,
-    complete: Object.values(coverage).every((status) => status === 'verified')
+    complete: Object.values(coverage).every((status) => status === 'verified'),
+    verifiedLevelCount: framework.levels.filter((level) => level.syllabusStatus === 'verified').length,
+    totalLevelCount: framework.levels.length,
+    alternativePathways: clone(framework.alternativePathways ?? [])
   };
 }
 
