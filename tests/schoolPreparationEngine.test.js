@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildSchoolPreparationPlan } from '../src/engines/schoolPreparationEngine.js';
+
+const graphs = [
+  {
+    subjectId: 'mathematiques',
+    concepts: [
+      { id: 'numbers', title: 'Nombres', prerequisites: [] },
+      { id: 'fractions', title: 'Fractions', prerequisites: ['numbers'] },
+      { id: 'equations', title: 'Équations', prerequisites: ['fractions'] }
+    ]
+  },
+  {
+    subjectId: 'physique-chimie',
+    concepts: [
+      { id: 'measurement', title: 'Mesures', prerequisites: [] },
+      { id: 'motion', title: 'Mouvement', prerequisites: ['measurement'] }
+    ]
+  }
+];
+
+test('creates a five-day plan with diagnosis, daily work and a final assessment', () => {
+  const result = buildSchoolPreparationPlan({
+    planningDays: 5,
+    subjects: ['mathematiques', 'physique-chimie'],
+    graphs,
+    now: '2026-12-15T10:00:00.000Z'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.plan.days.length, 5);
+  assert.equal(result.plan.diagnostic.type, 'baseline_diagnostic');
+  assert.equal(result.plan.finalAssessment.type, 'integrated_school_assessment');
+  assert.ok(result.plan.days.every((day) => Array.isArray(day.activities)));
+});
+
+test('keeps preparation duration separate from adaptive difficulty', () => {
+  const result = buildSchoolPreparationPlan({ planningDays: 2, subjects: ['mathematiques'], graphs });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.plan.planningDays, 2);
+  assert.equal(result.plan.difficultyPolicy, 'adaptive');
+  assert.equal('difficulty' in result.plan, false);
+});
+
+test('allocates prerequisite concepts before dependent concepts', () => {
+  const result = buildSchoolPreparationPlan({
+    planningDays: 2,
+    subjects: ['mathematiques'],
+    graphs,
+    priorityGaps: [{ conceptId: 'equations', subjectId: 'mathematiques', severity: 3 }]
+  });
+  const scheduled = result.plan.days.flatMap((day) => day.activities)
+    .filter((activity) => activity.type === 'learn_or_repair')
+    .map((activity) => activity.conceptId);
+  assert.ok(scheduled.indexOf('numbers') < scheduled.indexOf('fractions'));
+  assert.ok(scheduled.indexOf('fractions') < scheduled.indexOf('equations'));
+});
+
+test('uses observed diagnostic gaps to prioritize repair without fabricating learner results', () => {
+  const result = buildSchoolPreparationPlan({
+    planningDays: 3,
+    subjects: ['mathematiques', 'physique-chimie'],
+    graphs,
+    priorityGaps: [{ conceptId: 'motion', subjectId: 'physique-chimie', severity: 2 }]
+  });
+  assert.equal(result.plan.adaptation.status, 'evidence_based');
+  assert.ok(result.plan.adaptation.priorityConceptIds.includes('motion'));
+  assert.equal(result.plan.diagnostic.resultsStatus, 'not_yet_assessed');
+});
+
+test('rejects invalid duration, missing subjects, unknown subjects and invalid dates', () => {
+  assert.equal(buildSchoolPreparationPlan({ planningDays: 0, subjects: ['mathematiques'], graphs }).status, 'invalid_config');
+  assert.equal(buildSchoolPreparationPlan({ planningDays: 2, subjects: [], graphs }).status, 'invalid_config');
+  assert.equal(buildSchoolPreparationPlan({ planningDays: 2, subjects: ['unknown'], graphs }).status, 'invalid_config');
+  assert.equal(buildSchoolPreparationPlan({ planningDays: 2, subjects: ['mathematiques'], graphs, now: 'bad-date' }).status, 'invalid_config');
+});
+
+test('does not schedule concepts whose prerequisites are absent from the selected graph', () => {
+  const invalidGraphs = [{ subjectId: 'broken', concepts: [{ id: 'x', title: 'X', prerequisites: ['missing'] }] }];
+  const result = buildSchoolPreparationPlan({ planningDays: 1, subjects: ['broken'], graphs: invalidGraphs });
+  assert.equal(result.status, 'invalid_curriculum');
+});
