@@ -1,7 +1,7 @@
 import { getPrerequisiteGaps, validateKnowledgeGraph } from './knowledgeGraph.js';
 
 const ERROR_PRIORITY = Object.freeze([
-  'perception', 'memory', 'interpretation', 'logic', 'calculation',
+  'memory', 'perception', 'interpretation', 'logic', 'calculation',
   'decision', 'uncertainty', 'knowledge', 'comprehension', 'method',
   'application', 'transfer', 'execution'
 ]);
