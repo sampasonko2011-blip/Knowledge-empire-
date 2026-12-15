@@ -98,7 +98,7 @@ test('automatically grades objective answers and returns an explained score out 
   });
   assert.equal(result.status, 'graded');
   assert.equal(result.scoreOutOf20, 20);
-  assert.equal(result.maxScore, 20);
+  assert.equal(result.maxScore, 12); // Raw points possible in this objective-only paper.
   assert.equal(result.pendingManualReview, 0);
   assert.equal(result.items.length, 3);
   assert.ok(result.items.every((item) => typeof item.explanation === 'string'));
