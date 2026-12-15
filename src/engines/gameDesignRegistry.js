@@ -173,6 +173,18 @@ export function getAcademyGameDesign(academyId) {
   return academyGameDesigns.find((entry) => entry.academyId === academyId) ?? null;
 }
 
+export function getAcademyExperience(academyId, academyList = academies) {
+  const academy = academyList.find((entry) => entry.id === academyId) ?? null;
+  if (!academy) return null;
+  const design = getAcademyGameDesign(academyId);
+  if (!design) return null;
+  return {
+    academy,
+    simulation: design.simulation,
+    games: design.games
+  };
+}
+
 export function validateGameDesignRegistry(registry = academyGameDesigns, academyList = academies) {
   const errors = [];
   if (!Array.isArray(registry)) return { errors: ['registry_must_be_array'] };
