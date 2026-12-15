@@ -310,6 +310,39 @@ export function validateHumanKnowledgeTaxonomy(domains = humanKnowledgeDomains) 
       }
       if (itemStep?.id) stepIds.add(itemStep.id);
     }
+
+    const pathwayById = new Map((item.pathway ?? [])
+      .filter((entry) => typeof entry?.id === 'string' && entry.id)
+      .map((entry) => [entry.id, entry]));
+    for (const itemStep of item.pathway ?? []) {
+      for (const prerequisiteId of itemStep?.prerequisites ?? []) {
+        if (!pathwayById.has(prerequisiteId)) {
+          errors.push(`missing_pathway_prerequisite:${item.id}:${itemStep.id}:${prerequisiteId}`);
+        }
+      }
+    }
+
+    const visitingPathway = new Set();
+    const visitedPathway = new Set();
+    function visitPathway(stepId) {
+      if (visitingPathway.has(stepId)) return true;
+      if (visitedPathway.has(stepId)) return false;
+      visitingPathway.add(stepId);
+      const currentStep = pathwayById.get(stepId);
+      for (const prerequisiteId of currentStep?.prerequisites ?? []) {
+        if (pathwayById.has(prerequisiteId) && visitPathway(prerequisiteId)) return true;
+      }
+      visitingPathway.delete(stepId);
+      visitedPathway.add(stepId);
+      return false;
+    }
+    for (const stepId of pathwayById.keys()) {
+      if (visitPathway(stepId)) {
+        errors.push(`pathway_cycle:${item.id}:${stepId}`);
+        break;
+      }
+    }
+
     if (item.qualification !== 'educational_pathway_only') errors.push(`qualification_boundary_missing:${item.id}`);
   }
   return { errors };
