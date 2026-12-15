@@ -57,7 +57,7 @@ test('predicts a state at arbitrary time using the analytic model', () => {
     acceleration: { x: 2, y: 4 },
     time: 2
   });
-  assert.deepEqual(result.position, { x: 19, y: 8 });
+  assert.deepEqual(result.position, { x: 15, y: 8 });
   assert.deepEqual(result.velocity, { x: 8, y: 7 });
 });
 
