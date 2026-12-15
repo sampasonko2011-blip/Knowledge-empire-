@@ -102,3 +102,16 @@ export function evaluateMotionPrediction({
     mastery: 'not_assessed'
   };
 }
+
+export function getMotionStateAtTime(input, time) {
+  const errors = validateSimulationInput(input);
+  if (errors.length) return { status: 'invalid_input', errors };
+  if (!Number.isFinite(time) || time < 0 || time > input.duration) {
+    return { status: 'invalid_time', errors: ['time_must_be_within_simulation_duration'] };
+  }
+  const state = stateAt(input, time);
+  if (!finiteState(state)) {
+    return { status: 'invalid_input', errors: ['non_finite_simulation_result'] };
+  }
+  return { status: 'success', state };
+}
