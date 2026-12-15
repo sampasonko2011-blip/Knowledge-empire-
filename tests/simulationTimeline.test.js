@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createSimulationTimeline,
+  playSimulationTimeline,
+  advanceSimulationTimeline,
+  pauseSimulationTimeline,
+  seekSimulationTimeline,
+  resetSimulationTimeline,
+  setSimulationPlaybackRate
+} from '../src/engines/simulationTimeline.js';
+
+test('creates a paused timeline at the requested initial time', () => {
+  const timeline = createSimulationTimeline({ duration: 12, initialTime: 3 });
+  assert.equal(timeline.status, 'paused');
+  assert.equal(timeline.time, 3);
+  assert.equal(timeline.duration, 12);
+});
+
+test('rejects invalid duration and initial time', () => {
+  assert.equal(createSimulationTimeline({ duration: 0 }).status, 'invalid_timeline');
+  assert.equal(createSimulationTimeline({ duration: 5, initialTime: 6 }).status, 'invalid_timeline');
+});
+
+test('advances from elapsed timestamps rather than assuming a fixed frame rate', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 1375 }).timeline;
+  assert.equal(timeline.time, 0.375);
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 2000 }).timeline;
+  assert.equal(timeline.time, 1);
+});
+
+test('pauses at the timestamp supplied and does not advance while paused', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 500 }).timeline;
+  timeline = pauseSimulationTimeline({ timeline, timestamp: 1500 }).timeline;
+  assert.equal(timeline.status, 'paused');
+  assert.equal(timeline.time, 1);
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 2500 }).timeline;
+  assert.equal(timeline.time, 1);
+});
+
+test('clamps at duration and marks the timeline completed', () => {
+  let timeline = createSimulationTimeline({ duration: 2 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 0 }).timeline;
+  const result = advanceSimulationTimeline({ timeline, timestamp: 2500 });
+  assert.equal(result.timeline.time, 2);
+  assert.equal(result.timeline.status, 'completed');
+});
+
+test('seeks to a bounded time and preserves active playback when appropriate', () => {
+  let timeline = createSimulationTimeline({ duration: 8 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 100 }).timeline;
+  timeline = seekSimulationTimeline({ timeline, time: 5, timestamp: 900 }).timeline;
+  assert.equal(timeline.time, 5);
+  assert.equal(timeline.status, 'playing');
+  assert.equal(timeline.lastTimestamp, 900);
+  assert.equal(seekSimulationTimeline({ timeline, time: 9, timestamp: 900 }).status, 'invalid_time');
+});
+
+test('reset returns to the beginning and pauses playback', () => {
+  let timeline = createSimulationTimeline({ duration: 8 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 100 }).timeline;
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 1100 }).timeline;
+  timeline = resetSimulationTimeline({ timeline });
+  assert.equal(timeline.time, 0);
+  assert.equal(timeline.status, 'paused');
+  assert.equal(timeline.lastTimestamp, null);
+});
+
+test('playback rate scales elapsed simulation time and is validated', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = setSimulationPlaybackRate({ timeline, playbackRate: 2 }).timeline;
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 1500 }).timeline;
+  assert.equal(timeline.time, 1);
+  assert.equal(setSimulationPlaybackRate({ timeline, playbackRate: 0 }).status, 'invalid_playback_rate');
+});
+
+test('rejects non-monotonic timestamps without corrupting timeline state', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  const result = advanceSimulationTimeline({ timeline, timestamp: 900 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline.time, 0);
+  assert.equal(result.timeline.lastTimestamp, 1000);
+});
