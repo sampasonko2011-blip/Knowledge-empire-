@@ -46,6 +46,12 @@ export function buildSchoolPreparationPlan({
   if (errors.length) return { status: 'invalid_config', errors };
 
   const selectedGraphs = uniqueSubjects.map((id) => graphBySubject.get(id));
+  const knownConceptIds = new Set(selectedGraphs.flatMap((graph) => graph.concepts.map((concept) => concept.id)));
+  for (const conceptId of (Array.isArray(conceptIds) ? conceptIds : [])) {
+    if (!knownConceptIds.has(conceptId)) errors.push(`unknown_concept:${conceptId}`);
+  }
+  if (errors.length) return { status: 'invalid_config', errors };
+
   const graphErrors = selectedGraphs.flatMap((graph) => {
     const validation = validateKnowledgeGraph(graph);
     return validation.valid ? [] : validation.errors.map((error) => ({ subjectId: graph.subjectId, ...error }));
@@ -73,6 +79,7 @@ export function buildSchoolPreparationPlan({
   });
 
   const scheduledConceptIds = [];
+  const learningSequence = [];
   for (const graph of selectedGraphs) {
     const graphConceptIds = requestedConcepts.length
       ? requestedConcepts.filter((id) => graph.concepts.some((concept) => concept.id === id))
@@ -84,23 +91,42 @@ export function buildSchoolPreparationPlan({
     const ordered = orderConcepts(graph, [...expandedIds], mastered);
     const subjectGaps = gaps.filter((gap) => gap.subjectId === graph.subjectId);
     const priorityIds = new Set(subjectGaps.map((gap) => gap.conceptId));
-    const priorityOrdered = ordered.filter((concept) => priorityIds.has(concept.id));
-    const remaining = ordered.filter((concept) => !priorityIds.has(concept.id));
-    // Preserve prerequisite order while ensuring a priority target is never moved ahead of its dependencies.
-    const sequence = [...priorityOrdered, ...remaining].sort((a, b) => ordered.indexOf(a) - ordered.indexOf(b));
-    for (const concept of sequence) {
-      const index = scheduledConceptIds.length;
-      const dayIndex = Math.min(planningDays - 1, Math.floor(index * planningDays / Math.max(1, sequence.length + remaining.length * (selectedGraphs.length - 1))));
-      days[dayIndex].activities.push({
-        type: priorityIds.has(concept.id) ? 'learn_or_repair' : 'learn_or_retrieve',
+    for (const concept of ordered) {
+      learningSequence.push({
         subjectId: graph.subjectId,
-        conceptId: concept.id,
-        title: concept.title,
-        difficultyPolicy: 'adaptive',
-        prerequisiteIds: concept.prerequisites ?? [],
-        proofRequired: ['concept_exam', 'applied_challenge', 'delayed_retention']
+        concept,
+        priority: priorityIds.has(concept.id)
       });
-      scheduledConceptIds.push(concept.id);
+    }
+  }
+
+  for (let index = 0; index < learningSequence.length; index++) {
+    const item = learningSequence[index];
+    const dayIndex = Math.min(planningDays - 1, Math.floor(index * planningDays / Math.max(1, learningSequence.length)));
+    days[dayIndex].activities.push({
+      type: item.priority ? 'learn_or_repair' : 'learn_or_retrieve',
+      subjectId: item.subjectId,
+      conceptId: item.concept.id,
+      title: item.concept.title,
+      difficultyPolicy: 'adaptive',
+      prerequisiteIds: item.concept.prerequisites ?? [],
+      proofRequired: ['concept_exam', 'applied_challenge', 'delayed_retention']
+    });
+    scheduledConceptIds.push(item.concept.id);
+  }
+
+  // Every preparation day has useful practice, even when the curriculum has fewer new concepts than days.
+  for (let index = 0; index < days.length; index++) {
+    const conceptsAvailable = scheduledConceptIds.slice(0, Math.max(1, Math.ceil((index + 1) * scheduledConceptIds.length / planningDays)));
+    if (conceptsAvailable.length > 0 && !days[index].activities.some((activity) =>
+      activity.type === 'learn_or_repair' || activity.type === 'learn_or_retrieve'
+    )) {
+      days[index].activities.push({
+        type: 'retrieval_and_practice',
+        conceptIds: conceptsAvailable,
+        difficultyPolicy: 'adaptive',
+        purpose: 'consolidate_and_retrieve'
+      });
     }
   }
 
