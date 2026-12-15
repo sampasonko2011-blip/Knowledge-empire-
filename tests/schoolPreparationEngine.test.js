@@ -6,16 +6,16 @@ const graphs = [
   {
     subjectId: 'mathematiques',
     concepts: [
-      { id: 'numbers', title: 'Nombres', prerequisites: [] },
-      { id: 'fractions', title: 'Fractions', prerequisites: ['numbers'] },
-      { id: 'equations', title: 'Équations', prerequisites: ['fractions'] }
+      { id: 'numbers', title: 'Nombres', level: 'foundation', prerequisites: [] },
+      { id: 'fractions', title: 'Fractions', level: 'beginner', prerequisites: ['numbers'] },
+      { id: 'equations', title: 'Équations', level: 'intermediate', prerequisites: ['fractions'] }
     ]
   },
   {
     subjectId: 'physique-chimie',
     concepts: [
-      { id: 'measurement', title: 'Mesures', prerequisites: [] },
-      { id: 'motion', title: 'Mouvement', prerequisites: ['measurement'] }
+      { id: 'measurement', title: 'Mesures', level: 'foundation', prerequisites: [] },
+      { id: 'motion', title: 'Mouvement', level: 'beginner', prerequisites: ['measurement'] }
     ]
   }
 ];
