@@ -24,6 +24,30 @@ test('diagnosis counts recurring error categories without treating missing data 
   assert.equal(result.observationCount, 3);
 });
 
+test('diagnosis recognizes memory, perception, interpretation, calculation, decision and uncertainty errors', () => {
+  const result = diagnoseLearningGaps([
+    { conceptId: 'fractions', type: 'memory' },
+    { conceptId: 'fractions', type: 'perception' },
+    { conceptId: 'fractions', type: 'interpretation' },
+    { conceptId: 'fractions', type: 'calculation' },
+    { conceptId: 'fractions', type: 'decision' },
+    { conceptId: 'fractions', type: 'uncertainty' },
+    { conceptId: 'fractions', type: 'unclassified' }
+  ]);
+  assert.deepEqual(result.priorities.map((item) => item.type), [
+    'memory', 'perception', 'interpretation', 'calculation', 'decision', 'uncertainty'
+  ]);
+  assert.equal(result.observationCount, 6);
+  assert.equal(result.ignoredObservationCount, 1);
+});
+
+test('diagnosis reports insufficient evidence when every observation is unclassified', () => {
+  const result = diagnoseLearningGaps([{ type: 'unknown' }, null]);
+  assert.equal(result.status, 'insufficient_evidence');
+  assert.equal(result.observationCount, 0);
+  assert.equal(result.ignoredObservationCount, 2);
+});
+
 test('empty history is reported as insufficient evidence, not as no weaknesses', () => {
   const result = diagnoseLearningGaps([]);
   assert.equal(result.status, 'insufficient_evidence');
