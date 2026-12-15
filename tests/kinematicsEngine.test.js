@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   simulateKinematics,
   predictKinematicsState,
-  compareKinematicsPrediction
+  compareKinematicsPrediction,
+  solveKinematicsForInitialVelocity,
+  solveKinematicsForAcceleration
 } from '../src/engines/kinematicsEngine.js';
 
 test('computes one-dimensional constant-acceleration motion and sampled trajectory', () => {
@@ -91,4 +93,38 @@ test('limits trajectory sampling to avoid unbounded memory use', () => {
   });
   assert.equal(result.status, 'invalid_input');
   assert.ok(result.errors.includes('too_many_samples'));
+});
+
+test('solves the required initial velocity to reach a target position at a chosen time', () => {
+  const result = solveKinematicsForInitialVelocity({
+    initialPosition: { x: 0, y: 0 },
+    targetPosition: { x: 20, y: 10 },
+    acceleration: { x: 0, y: -10 },
+    time: 2
+  });
+  assert.equal(result.status, 'solved');
+  assert.deepEqual(result.solution.initialVelocity, { x: 10, y: 15 });
+  assert.deepEqual(result.solution.verification.position, { x: 20, y: 10 });
+});
+
+test('solves constant acceleration from initial state and a target observation', () => {
+  const result = solveKinematicsForAcceleration({
+    initialPosition: { x: 0, y: 0 },
+    initialVelocity: { x: 2, y: 3 },
+    targetPosition: { x: 10, y: 10 },
+    time: 2
+  });
+  assert.equal(result.status, 'solved');
+  assert.deepEqual(result.solution.acceleration, { x: 3, y: 2 });
+});
+
+test('rejects inverse problems with zero time or non-finite observations', () => {
+  assert.equal(solveKinematicsForInitialVelocity({
+    initialPosition: { x: 0, y: 0 }, targetPosition: { x: 1, y: 1 },
+    acceleration: { x: 0, y: 0 }, time: 0
+  }).status, 'invalid_input');
+  assert.equal(solveKinematicsForAcceleration({
+    initialPosition: { x: 0, y: 0 }, initialVelocity: { x: 1, y: 1 },
+    targetPosition: { x: Infinity, y: 1 }, time: 2
+  }).status, 'invalid_input');
 });
