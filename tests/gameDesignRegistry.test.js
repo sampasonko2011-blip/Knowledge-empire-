@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { academies } from '../src/data/academies.js';
+import {
+  academyGameDesigns,
+  getAcademyGameDesign,
+  validateGameDesignRegistry
+} from '../src/engines/gameDesignRegistry.js';
+
+test('every school academy has one domain-specific simulation blueprint', () => {
+  assert.equal(academyGameDesigns.length, academies.length);
+  for (const academy of academies) {
+    const design = getAcademyGameDesign(academy.id);
+    assert.ok(design, `missing design for ${academy.id}`);
+    assert.equal(design.academyId, academy.id);
+    assert.ok(design.simulation.environment.length > 0);
+    assert.ok(design.simulation.mission.length > 0);
+    assert.ok(design.simulation.observationMechanic.length > 0);
+    assert.ok(design.simulation.solutionEvidence.length > 0);
+  }
+});
+
+test('each academy has exactly three distinct mini-games with real mechanics', () => {
+  for (const academy of academies) {
+    const design = getAcademyGameDesign(academy.id);
+    assert.equal(design.games.length, 3, academy.id);
+    assert.equal(new Set(design.games.map((game) => game.id)).size, 3);
+    assert.equal(new Set(design.games.map((game) => game.coreSkill)).size, 3);
+    assert.equal(new Set(design.games.map((game) => game.mechanic)).size, 3);
+    for (const game of design.games) {
+      assert.ok(game.title);
+      assert.ok(game.mechanic.length >= 35);
+      assert.ok(game.winCondition.length >= 15);
+      assert.ok(game.feedback.length >= 15);
+      assert.ok(game.progression.length >= 15);
+    }
+  }
+});
+
+test('registry rejects missing academies, duplicate mechanics and generic placeholder games', () => {
+  const result = validateGameDesignRegistry(academyGameDesigns, academies);
+  assert.deepEqual(result.errors, []);
+  const broken = academyGameDesigns.map((entry) => ({
+    ...entry,
+    games: entry.academyId === academies[0].id
+      ? [entry.games[0], entry.games[0], entry.games[2]]
+      : entry.games
+  }));
+  assert.ok(validateGameDesignRegistry(broken, academies).errors.length > 0);
+});
