@@ -3,6 +3,7 @@ import { BookOpen, BrainCircuit, FlaskConical, Gamepad2, GraduationCap, Search, 
 import { academies } from './data/academies.js';
 import { getAcademyExperience } from './engines/gameDesignRegistry.js';
 import { simulateMotion, evaluateMotionPrediction, getMotionStateAtTime } from './engines/motionPilotEngine.js';
+import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -36,6 +37,12 @@ export default function App() {
     ? evaluateMotionPrediction({ predictedPosition: { x: Number(prediction.x), y: Number(prediction.y) }, actualPosition: motionResult.final.position, tolerance: 1 })
     : null;
   const trajectoryPoints = motionResult.status === 'success' ? motionResult.trajectory : [];
+  const graphSeries = motionResult.status === 'success' ? [
+    { title: 'Position · x(t) / y(t)', first: motionResult.graphs.position.map(p => ({ time: p.time, value: p.x })), second: motionResult.graphs.position.map(p => ({ time: p.time, value: p.y })), firstLabel: 'x (m)', secondLabel: 'y (m)' },
+    { title: 'Vitesse · vx(t) / vy(t)', first: motionResult.graphs.velocity.map(p => ({ time: p.time, value: p.x })), second: motionResult.graphs.velocity.map(p => ({ time: p.time, value: p.y })), firstLabel: 'vx (m/s)', secondLabel: 'vy (m/s)' }
+  ] : [];
+  const graphCursorX = 12 + (motionPlayTime / motion.duration) * 296;
+
   const motionCurrent = motionResult.status === 'success'
     ? getMotionStateAtTime({ position: { x: 0, y: 0 }, velocity: { x: motion.vx, y: motion.vy }, acceleration: { x: motion.ax, y: motion.ay }, duration: motion.duration, samples: motion.samples }, motionPlayTime)
     : null;
@@ -96,6 +103,22 @@ export default function App() {
 }
               <text x="280" y="94" className="motion-axis-label">x</text><text x="157" y="12" className="motion-axis-label">y</text>
             </svg>
+            <div className="motion-graphs">
+              {graphSeries.map((graph) => {
+                const first = buildGraphPolyline(graph.first, { width: 320, height: 112, padding: 12 });
+                const second = buildGraphPolyline(graph.second, { width: 320, height: 112, padding: 12 });
+                return <article className="motion-graph" key={graph.title}>
+                  <div className="motion-graph-heading"><h4>{graph.title}</h4><span><i className="graph-key graph-key-a"/> {graph.firstLabel} <i className="graph-key graph-key-b"/> {graph.secondLabel}</span></div>
+                  <svg viewBox="0 0 320 112" role="img" aria-label={graph.title + ' en fonction du temps'}>
+                    <line x1="12" y1="56" x2="308" y2="56" className="motion-graph-zero"/>
+                    <polyline points={first.map(p => p.x + ',' + p.y).join(' ')} className="motion-graph-line-a"/>
+                    <polyline points={second.map(p => p.x + ',' + p.y).join(' ')} className="motion-graph-line-b"/>
+                    <line x1={graphCursorX} y1="8" x2={graphCursorX} y2="104" className="motion-graph-cursor"/>
+                  </svg>
+                  <div className="motion-graph-time"><span>0 s</span><b>{motionPlayTime.toFixed(2)} s</b><span>{motion.duration.toFixed(2)} s</span></div>
+                </article>;
+              })}
+            </div>
             <div className="motion-readouts">{motionResult.status==='success'&&<><div><span>Position finale</span><b>({motionResult.final.position.x.toFixed(2)}, {motionResult.final.position.y.toFixed(2)}) m</b></div><div><span>Vitesse finale</span><b>({motionResult.final.velocity.x.toFixed(2)}, {motionResult.final.velocity.y.toFixed(2)}) m/s</b></div></>}</div>
             <div className="motion-playback"><div><span>Temps simulé</span><b>{motionPlayTime.toFixed(2)} / {motion.duration.toFixed(2)} s</b></div><input aria-label="Position temporelle de la simulation" type="range" min="0" max={motion.duration} step="0.01" value={motionPlayTime} onChange={e=>{setMotionIsPlaying(false);setMotionPlayTime(Number(e.target.value));}}/><div className="motion-playback-actions"><button onClick={()=>{setMotionPlayTime(0);setMotionIsPlaying(false);}}>Retour au début</button><button className="motion-run" onClick={()=>{if(motionPlayTime>=motion.duration)setMotionPlayTime(0);setMotionIsPlaying(v=>!v);}}>{motionIsPlaying?'Pause':'Lecture'}</button></div></div>
             <div className="motion-prediction"><h3>1 · Ta prédiction</h3><p>Où sera l’objet à la fin de la simulation ?</p><div className="prediction-inputs"><label>X final (m)<input type="number" value={prediction.x} onChange={e=>{setPrediction(p=>({...p,x:e.target.value}));setMotionResultVisible(false);}} /></label><label>Y final (m)<input type="number" value={prediction.y} onChange={e=>{setPrediction(p=>({...p,y:e.target.value}));setMotionResultVisible(false);}} /></label></div><button className="motion-run" disabled={prediction.x.trim()===''||prediction.y.trim()===''||!Number.isFinite(Number(prediction.x))||!Number.isFinite(Number(prediction.y))} onClick={()=>setMotionResultVisible(true)}>2 · Lancer et comparer</button>
