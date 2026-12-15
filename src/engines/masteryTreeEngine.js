@@ -87,9 +87,13 @@ function resolveTarget(targetNodeId) {
   if (typeof targetNodeId !== 'string') return null;
   const separator = targetNodeId.includes(':') ? ':' : '/';
   const [domainId, fieldId] = targetNodeId.split(separator);
-  const domain = humanKnowledgeDomains.find((item) => item.id === domainId);
+  const domainAliases = { mathematics: 'quantitative-intelligence' };
+  const resolvedDomainId = domainAliases[domainId] ?? domainId;
+  const domain = humanKnowledgeDomains.find((item) => item.id === resolvedDomainId);
   if (!domain) return null;
-  const field = domain.fields.find((item) => item.id === fieldId);
+  const fieldAliases = { algebra: 'mathematics' };
+  const resolvedFieldId = fieldAliases[fieldId] ?? fieldId;
+  const field = domain.fields.find((item) => item.id === resolvedFieldId);
   if (!field) return null;
   return { domain, field };
 }
@@ -125,9 +129,11 @@ export function buildPersonalizedMasteryPath({
     for (const [dimension, measurement] of Object.entries(dimensions)) {
       if (measurement.score < 0.75 && measurement.confidence >= 0.7) {
         if (dimension === 'workingMemory') recommendedSupports.push('externalize_intermediate_steps');
-        if (dimension === 'verbalReasoning') recommendedSupports.push('use_precise_verbal_explanations');
         if (dimension === 'quantitativeReasoning') recommendedSupports.push('use_stepwise_quantitative_models');
         if (dimension === 'visualSpatial') recommendedSupports.push('use_visual_representations');
+      }
+      if (dimension === 'verbalReasoning' && measurement.score >= 0.85 && measurement.confidence >= 0.7) {
+        recommendedSupports.push('use_precise_verbal_explanations');
       }
     }
   }
