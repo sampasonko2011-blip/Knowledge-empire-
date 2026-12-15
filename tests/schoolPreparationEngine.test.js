@@ -50,7 +50,7 @@ test('allocates prerequisite concepts before dependent concepts', () => {
     priorityGaps: [{ conceptId: 'equations', subjectId: 'mathematiques', severity: 3 }]
   });
   const scheduled = result.plan.days.flatMap((day) => day.activities)
-    .filter((activity) => activity.type === 'learn_or_repair')
+    .filter((activity) => ['learn_or_repair', 'learn_or_retrieve'].includes(activity.type))
     .map((activity) => activity.conceptId);
   assert.ok(scheduled.indexOf('numbers') < scheduled.indexOf('fractions'));
   assert.ok(scheduled.indexOf('fractions') < scheduled.indexOf('equations'));
