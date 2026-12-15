@@ -29,11 +29,6 @@ const FORMATS = Object.freeze({
   }
 });
 
-export function validateDifficulty(value) {
-  const valid = Number.isInteger(value) && value >= 1 && value <= 5;
-  return { valid, value: valid ? value : null, error: valid ? null : 'difficulty_must_be_integer_1_to_5' };
-}
-
 export function getAssessmentFormat(formatId) {
   const format = FORMATS[formatId];
   return format ? { status: 'available', ...format } : { status: 'unknown_format', formatId };
@@ -41,9 +36,8 @@ export function getAssessmentFormat(formatId) {
 
 export function buildAssessmentConfig(input = {}) {
   const errors = [];
-  const { mode, difficulty } = input;
+  const { mode } = input;
   if (!['school', 'challenge'].includes(mode)) errors.push('unknown_assessment_mode');
-  if (!validateDifficulty(difficulty).valid) errors.push('invalid_difficulty');
 
   const subjects = Array.isArray(input.subjects)
     ? [...new Set(input.subjects.filter((item) => typeof item === 'string' && item.trim()))]
@@ -72,14 +66,13 @@ export function buildAssessmentConfig(input = {}) {
     status: 'ready',
     config: {
       mode,
-      difficulty,
       subjects,
       conceptIds,
+      difficultyPolicy: 'adaptive',
       ...(mode === 'school' ? { planningDays: input.planningDays } : { durationMinutes: input.durationMinutes }),
       scoring: {
         rawScoreScale: '0_to_20',
-        difficultyScale: '1_to_5',
-        keepDifficultySeparateFromGrade: true
+        difficultyIsIndependent: true
       },
       formats: Object.keys(FORMATS)
     }
