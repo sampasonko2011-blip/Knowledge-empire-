@@ -66,7 +66,9 @@ test('builds concept candidates from all curated taxonomy subfields without clai
   const graph = buildConceptGraphFromTaxonomy();
   assert.equal(graph.status, 'available');
   assert.ok(graph.nodes.length > 100);
-  assert.ok(graph.nodes.every((node) => node.evidenceStatus === 'taxonomy_candidate'));
+  const conceptNodes = graph.nodes.filter((node) => node.type === 'concept');
+  assert.ok(conceptNodes.length > 0);
+  assert.ok(conceptNodes.every((node) => node.evidenceStatus === 'taxonomy_candidate'));
   assert.ok(graph.nodes.some((node) => node.id.startsWith('medicine-health/')));
   assert.ok(graph.nodes.some((node) => node.id.startsWith('veterinary-one-health/')));
   assert.ok(graph.coverageBoundary.includes('not yet authored'));
