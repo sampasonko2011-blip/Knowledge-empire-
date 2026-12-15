@@ -59,3 +59,27 @@ test('finds the learning unit by concept without returning mutable catalog state
   assert.equal(units[0].learningObjectives.length, 1);
   assert.equal(getConceptLearningUnitForConcept(units, 'missing'), null);
 });
+
+test('rejects structurally invalid knowledge graphs before validating catalog units', () => {
+  const invalidGraph = {
+    nodes: [
+      { id: 'math/vectors', type: 'concept', prerequisiteIds: ['physics/velocity'] },
+      { id: 'physics/velocity', type: 'concept', prerequisiteIds: ['math/vectors'] }
+    ]
+  };
+  const result = validateConceptLearningCatalog([], invalidGraph);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('invalid_concept_graph:prerequisite_cycle'));
+});
+
+test('rejects duplicate graph concept identifiers instead of silently overwriting them', () => {
+  const duplicateGraph = {
+    nodes: [
+      { id: 'math/vectors', type: 'concept', prerequisiteIds: [] },
+      { id: 'math/vectors', type: 'concept', prerequisiteIds: [] }
+    ]
+  };
+  const result = validateConceptLearningCatalog([], duplicateGraph);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('invalid_concept_graph:duplicate_id:math/vectors'));
+});
