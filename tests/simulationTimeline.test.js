@@ -63,10 +63,11 @@ test('reset returns to the beginning and pauses playback', () => {
   let timeline = createSimulationTimeline({ duration: 8 });
   timeline = playSimulationTimeline({ timeline, timestamp: 100 }).timeline;
   timeline = advanceSimulationTimeline({ timeline, timestamp: 1100 }).timeline;
-  timeline = resetSimulationTimeline({ timeline });
-  assert.equal(timeline.time, 0);
-  assert.equal(timeline.status, 'paused');
-  assert.equal(timeline.lastTimestamp, null);
+  const reset = resetSimulationTimeline({ timeline });
+  assert.equal(reset.status, 'paused');
+  assert.equal(reset.timeline.time, 0);
+  assert.equal(reset.timeline.status, 'paused');
+  assert.equal(reset.timeline.lastTimestamp, null);
 });
 
 test('playback rate scales elapsed simulation time and is validated', () => {
