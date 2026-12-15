@@ -97,3 +97,47 @@ export function compareKinematicsPrediction({ predicted, observed, tolerance = 0
     withinTolerance
   };
 }
+
+export function solveKinematicsForInitialVelocity({
+  initialPosition,
+  targetPosition,
+  acceleration,
+  time
+} = {}) {
+  if (!validVector(initialPosition) || !validVector(targetPosition) ||
+      !validVector(acceleration) || !Number.isFinite(time) || time <= 0) {
+    return { status: 'invalid_input', errors: ['finite_vectors_and_positive_time_required'] };
+  }
+  const initialVelocity = {
+    x: (targetPosition.x - initialPosition.x - 0.5 * acceleration.x * time * time) / time,
+    y: (targetPosition.y - initialPosition.y - 0.5 * acceleration.y * time * time) / time
+  };
+  const verification = stateAt({ initialPosition, initialVelocity, acceleration }, time);
+  return {
+    status: 'solved',
+    method: 'rearranged_constant_acceleration_equation',
+    solution: { initialVelocity, verification }
+  };
+}
+
+export function solveKinematicsForAcceleration({
+  initialPosition,
+  initialVelocity,
+  targetPosition,
+  time
+} = {}) {
+  if (!validVector(initialPosition) || !validVector(initialVelocity) ||
+      !validVector(targetPosition) || !Number.isFinite(time) || time <= 0) {
+    return { status: 'invalid_input', errors: ['finite_vectors_and_positive_time_required'] };
+  }
+  const acceleration = {
+    x: 2 * (targetPosition.x - initialPosition.x - initialVelocity.x * time) / (time * time),
+    y: 2 * (targetPosition.y - initialPosition.y - initialVelocity.y * time) / (time * time)
+  };
+  const verification = stateAt({ initialPosition, initialVelocity, acceleration }, time);
+  return {
+    status: 'solved',
+    method: 'rearranged_constant_acceleration_equation',
+    solution: { acceleration, verification }
+  };
+}
