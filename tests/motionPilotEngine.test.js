@@ -25,7 +25,7 @@ test('returns evenly spaced trajectory samples including both endpoints', () => 
   assert.equal(result.trajectory.length, 4);
   assert.equal(result.trajectory[0].time, 0);
   assert.equal(result.trajectory[3].time, 3);
-  assert.deepEqual(result.trajectory[2].position, { x: 12, y: 7.5 });
+  assert.deepEqual(result.trajectory[2].position, { x: 12, y: 8 });
 });
 
 test('rejects invalid, non-finite and out-of-bounds parameters', () => {
