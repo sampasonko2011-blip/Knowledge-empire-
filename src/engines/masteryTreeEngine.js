@@ -60,9 +60,7 @@ export function buildUniversalMasteryTree() {
         prerequisites: [...step.prerequisites]
       })),
       qualificationBoundary: PROFESSIONAL_DOMAINS.has(domain.id)
-        ? 'education_is_not_professional_licensure' : 'educational_pathway_only',
-      formalQualificationRequirement: PROFESSIONAL_DOMAINS.has(domain.id)
-        ? 'formal_accredited_training_and_licensure_required' : null
+        ? 'formal_accredited_training_and_licensure_required' : 'educational_pathway_only'
     })),
     academyLinks: [
       { academyId: 'anglais-a', domainIds: ['language-communication'] },
