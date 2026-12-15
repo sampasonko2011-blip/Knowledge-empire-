@@ -144,3 +144,28 @@ test('does not allow decisions after completion or beyond the turn limit', () =>
   const result = applySimulationDecision({ session: completed, actionId: 'inspect', rationale: 'Too late', evidence: ['inspection_data'], confidence: 0.5 });
   assert.equal(result.status, 'session_closed');
 });
+
+test('recurring scenario events fire on every eligible turn when once is false', () => {
+  const recurring = {
+    ...scenario,
+    turnLimit: 3,
+    events: [{ id: 'daily-demand', label: 'Demande quotidienne', trigger: { type: 'turn_at_least', value: 1 }, effects: { reservoir: -5 }, once: false }]
+  };
+  let session = createSimulationSession({ scenario: recurring }).session;
+  session = applySimulationDecision({ session, actionId: 'inspect', rationale: 'Observe first', evidence: ['inspection_data'], confidence: 0.7 }).session;
+  assert.equal(session.state.reservoir, 75);
+  session = applySimulationDecision({ session, actionId: 'inspect', rationale: 'Observe again', evidence: ['inspection_data'], confidence: 0.7 }).session;
+  assert.equal(session.state.reservoir, 70);
+  assert.equal(session.history[1].events[0], 'daily-demand');
+});
+
+test('debrief retains the difference between stated confidence and objective outcome', () => {
+  let session = createSimulationSession({ scenario }).session;
+  session = applySimulationDecision({
+    session, actionId: 'inspect', rationale: 'High confidence from initial evidence',
+    evidence: ['inspection_data'], confidence: 0.95
+  }).session;
+  const result = completeSimulation({ session });
+  assert.equal(result.report.decisions[0].confidence, 0.95);
+  assert.ok(result.report.debrief.reflectionPrompts.some((prompt) => prompt.toLowerCase().includes('confidence')));
+});
