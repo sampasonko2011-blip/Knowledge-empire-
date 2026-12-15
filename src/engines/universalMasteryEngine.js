@@ -47,7 +47,7 @@ function buildTree() {
         nodes.push({ id: sid, type: 'subfield', domainId: domain.id, title: sub, parentId: fid, childIds: [], qualificationBoundary: root.qualificationBoundary });
       }
     }
-    for (const step of domain.pathway) nodes.push({ id: domain.id + '/pathway/' + step.id, type: 'mastery-step', domainId: domain.id, title: step.title, prerequisites: [...step.prerequisites], parentId: domain.id });
+    for (const step of domain.pathway) nodes.push({ id: domain.id + '/pathway/' + step.id, type: 'mastery-step', domainId: domain.id, title: step.title, prerequisites: [...step.prerequisites], parentId: domain.id, qualificationBoundary: root.qualificationBoundary });
   }
   return {
     status: 'available', version: 'universal-mastery-tree-v1', scope: 'expanding-curated-knowledge-map',
