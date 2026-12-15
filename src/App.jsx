@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BookOpen, BrainCircuit, FlaskConical, Gamepad2, GraduationCap, Search, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { academies } from './data/academies.js';
 import { getAcademyExperience } from './engines/gameDesignRegistry.js';
+import { simulateMotion, evaluateMotionPrediction } from './engines/motionPilotEngine.js';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -25,6 +26,16 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('all');
   const [activeAcademyId, setActiveAcademyId] = useState(null);
+  const [motion, setMotion] = useState({ vx: 4, vy: 6, ax: 2, ay: -2, duration: 3, samples: 61 });
+  const [prediction, setPrediction] = useState({ x: '21', y: '9' });
+  const [motionResultVisible, setMotionResultVisible] = useState(false);
+  const motionResult = simulateMotion({ position: { x: 0, y: 0 }, velocity: { x: motion.vx, y: motion.vy }, acceleration: { x: motion.ax, y: motion.ay }, duration: motion.duration, samples: motion.samples });
+  const motionEvaluation = motionResult.status === 'success' && motionResultVisible
+    ? evaluateMotionPrediction({ predictedPosition: { x: Number(prediction.x), y: Number(prediction.y) }, actualPosition: motionResult.final.position, tolerance: 1 })
+    : null;
+  const trajectoryPoints = motionResult.status === 'success' ? motionResult.trajectory : [];
+  const maxAbs = Math.max(10, ...trajectoryPoints.flatMap(p => [Math.abs(p.position.x), Math.abs(p.position.y)]));
+  const plotPoint = p => ({ x: 24 + ((p.position.x + maxAbs) / (2 * maxAbs)) * 252, y: 176 - ((p.position.y + maxAbs) / (2 * maxAbs)) * 152 });
   const visible = useMemo(() => academies.filter((a) =>
     (selected === 'all' || a.family === selected) &&
     (a.name + ' ' + a.description).toLowerCase().includes(query.toLowerCase())
@@ -44,6 +55,36 @@ export default function App() {
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
       {visible.length===0&&<p className="empty">Aucune académie ne correspond à cette recherche.</p>}
+      {activeAcademyId === 'physique-chimie' && <section className="motion-pilot" aria-labelledby="motion-pilot-title">
+        <div className="motion-heading"><div><div className="eyebrow">INTERACTIVE PHYSICS LAB · V1</div><h2 id="motion-pilot-title">Motion Pilot</h2><p>Prédire, simuler, mesurer et expliquer un mouvement 2D à accélération constante.</p></div><span className="motion-model-tag">MODÈLE CINÉMATIQUE</span></div>
+        <div className="motion-layout">
+          <div className="motion-controls">
+            <h3>Conditions initiales</h3>
+            {[
+              ['vx','Vitesse initiale X','m/s',-10,10,0.5],
+              ['vy','Vitesse initiale Y','m/s',-10,10,0.5],
+              ['ax','Accélération X','m/s²',-5,5,0.5],
+              ['ay','Accélération Y','m/s²',-5,5,0.5],
+              ['duration','Durée','s',0.5,10,0.5]
+            ].map(([key,label,unit,min,max,step])=><label className="motion-slider" key={key}><span>{label}<b>{motion[key]} {unit}</b></span><input type="range" min={min} max={max} step={step} value={motion[key]} onChange={e=>{setMotion(m=>({...m,[key]:Number(e.target.value)}));setMotionResultVisible(false);}} /></label>)}
+            <button className="motion-reset" onClick={()=>{setMotion({vx:4,vy:6,ax:2,ay:-2,duration:3,samples:61});setPrediction({x:'21',y:'9'});setMotionResultVisible(false);}}>Réinitialiser le modèle</button>
+          </div>
+          <div className="motion-visual">
+            <div className="motion-visual-head"><h3>Trajectoire simulée</h3><span>Position (m)</span></div>
+            <svg className="motion-svg" viewBox="0 0 300 200" role="img" aria-label="Trajectoire calculée du mouvement en deux dimensions">
+              <line x1="24" y1="100" x2="276" y2="100" className="motion-axis"/><line x1="150" y1="12" x2="150" y2="188" className="motion-axis"/>
+              <polyline points={trajectoryPoints.map(p=>{const q=plotPoint(p);return q.x+','+q.y;}).join(' ')} className="motion-path"/>
+              {motionResult.status==='success'&&<circle cx={plotPoint(motionResult.final).x} cy={plotPoint(motionResult.final).y} r="5" className="motion-endpoint"/>}
+              <text x="280" y="94" className="motion-axis-label">x</text><text x="157" y="12" className="motion-axis-label">y</text>
+            </svg>
+            <div className="motion-readouts">{motionResult.status==='success'&&<><div><span>Position finale</span><b>({motionResult.final.position.x.toFixed(2)}, {motionResult.final.position.y.toFixed(2)}) m</b></div><div><span>Vitesse finale</span><b>({motionResult.final.velocity.x.toFixed(2)}, {motionResult.final.velocity.y.toFixed(2)}) m/s</b></div></>}</div>
+            <div className="motion-prediction"><h3>1 · Ta prédiction</h3><p>Où sera l’objet à la fin de la simulation ?</p><div className="prediction-inputs"><label>X final (m)<input type="number" value={prediction.x} onChange={e=>{setPrediction(p=>({...p,x:e.target.value}));setMotionResultVisible(false);}} /></label><label>Y final (m)<input type="number" value={prediction.y} onChange={e=>{setPrediction(p=>({...p,y:e.target.value}));setMotionResultVisible(false);}} /></label></div><button className="motion-run" disabled={prediction.x.trim()===''||prediction.y.trim()===''||!Number.isFinite(Number(prediction.x))||!Number.isFinite(Number(prediction.y))} onClick={()=>setMotionResultVisible(true)}>2 · Lancer et comparer</button>
+              {motionEvaluation&&<div className="motion-feedback" aria-live="polite"><b>{motionEvaluation.withinTolerance?'Prédiction dans la tolérance':'Écart à analyser'}</b><span>Erreur : {motionEvaluation.errorDistance.toFixed(3)} m · Tolérance : 1 m</span><small>Cette comparaison évalue une prédiction, pas une maîtrise durable.</small></div>}
+            </div>
+          </div>
+        </div>
+        <p className="motion-assumption">Hypothèse scientifique : accélération constante, mouvement de translation en 2D. La résistance de l’air, la rotation et les collisions ne sont pas modélisées dans cette version.</p>
+      </section>}
       {activeExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
