@@ -117,7 +117,12 @@ export function generateSimulationMission({
     return { status: 'invalid_request', errors: ['academy_concept_and_supported_mission_type_required'] };
   }
   const model = findModel(academyId, conceptId);
-  if (!model) return { status: 'model_unavailable' };
+  if (!model) {
+    const academyHasModels = DOMAIN_MODELS.some((item) => item.academyId === academyId);
+    return academyHasModels
+      ? { status: 'invalid_request', errors: ['concept_not_supported_by_registered_domain_model'] }
+      : { status: 'model_unavailable' };
+  }
   const mastered = new Set(Array.isArray(learnerProfile?.masteredPrerequisites)
     ? learnerProfile.masteredPrerequisites : []);
   const missingPrerequisites = model.requiredPrerequisites.filter((item) => !mastered.has(item));
