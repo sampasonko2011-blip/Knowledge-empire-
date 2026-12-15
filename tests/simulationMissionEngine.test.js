@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  generateSimulationMission,
+  getAvailableSimulationModels,
+  validateSimulationMission
+} from '../src/engines/simulationMissionEngine.js';
+
+const base = {
+  academyId: 'physique-chimie',
+  conceptId: 'constant-acceleration',
+  missionType: 'guided_exploration',
+  learnerProfile: { masteredPrerequisites: ['vectors', 'speed'], hintLevel: 0 }
+};
+
+test('generates guided, application and transfer missions from one validated physics model', () => {
+  for (const missionType of ['guided_exploration', 'application', 'transfer']) {
+    const result = generateSimulationMission({ ...base, missionType });
+    assert.equal(result.status, 'generated');
+    assert.equal(result.mission.missionType, missionType);
+    assert.equal(result.mission.domainModelId, 'kinematics-constant-acceleration-2d');
+    assert.deepEqual(validateSimulationMission(result.mission).errors, []);
+    assert.ok(result.mission.interactiveModel.parameters.length >= 4);
+    assert.ok(result.mission.evaluation.criteria.length >= 3);
+  }
+});
+
+test('simulation mission is deterministic for identical inputs', () => {
+  const first = generateSimulationMission(base);
+  const second = generateSimulationMission(base);
+  assert.deepEqual(first, second);
+});
+
+test('rejects unsupported domains rather than fabricating a scientific model', () => {
+  const result = generateSimulationMission({
+    academyId: 'svt',
+    conceptId: 'ecosystem-dynamics',
+    missionType: 'application'
+  });
+  assert.equal(result.status, 'model_unavailable');
+  assert.equal(result.mission, undefined);
+});
+
+test('rejects unknown concepts, invalid mission types and missing prerequisites', () => {
+  assert.equal(generateSimulationMission({ ...base, conceptId: 'invented-concept' }).status, 'invalid_request');
+  assert.equal(generateSimulationMission({ ...base, missionType: 'exam' }).status, 'invalid_request');
+  const blocked = generateSimulationMission({
+    ...base,
+    learnerProfile: { masteredPrerequisites: [], hintLevel: 0 }
+  });
+  assert.equal(blocked.status, 'prerequisites_missing');
+  assert.ok(blocked.missingPrerequisites.includes('vectors'));
+});
+
+test('validates mission metadata, model bounds and evaluation criteria', () => {
+  const result = generateSimulationMission(base);
+  const invalid = {
+    ...result.mission,
+    interactiveModel: {
+      ...result.mission.interactiveModel,
+      parameters: [{ id: 'gravity', initial: 9.81, min: 10, max: 0, unit: 'm/s²' }]
+    }
+  };
+  assert.ok(validateSimulationMission(invalid).errors.length > 0);
+});
+
+test('available models disclose their assumptions and bounded parameters', () => {
+  const models = getAvailableSimulationModels();
+  assert.ok(models.some((model) => model.id === 'kinematics-constant-acceleration-2d'));
+  const model = models.find((item) => item.id === 'kinematics-constant-acceleration-2d');
+  assert.ok(model.assumptions.length >= 2);
+  assert.ok(model.parameters.every((parameter) => Number.isFinite(parameter.min) && Number.isFinite(parameter.max)));
+});
