@@ -49,6 +49,30 @@ export function validateConceptLearningCatalog(units = [], graph = {}) {
   const errors = [];
   if (!Array.isArray(units)) return { valid: false, errors: ['units_must_be_array'] };
   const graphNodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const graphIds = new Set();
+  const graphErrors = [];
+  for (const node of graphNodes) {
+    if (!node || typeof node.id !== 'string' || !node.id) graphErrors.push('missing_id');
+    else if (graphIds.has(node.id)) graphErrors.push('duplicate_id:' + node.id);
+    else graphIds.add(node.id);
+    if (node?.type === 'concept' && !Array.isArray(node.prerequisiteIds)) graphErrors.push('prerequisites_must_be_array:' + node.id);
+  }
+  const graphById = new Map(graphNodes.filter((node) => node?.id).map((node) => [node.id, node]));
+  const visiting = new Set();
+  const visited = new Set();
+  function visitGraphNode(id) {
+    if (visiting.has(id)) { graphErrors.push('prerequisite_cycle'); return; }
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const prerequisiteId of graphById.get(id)?.prerequisiteIds ?? []) {
+      if (!graphById.has(prerequisiteId)) graphErrors.push('missing_prerequisite:' + id + ':' + prerequisiteId);
+      else visitGraphNode(prerequisiteId);
+    }
+    visiting.delete(id);
+    visited.add(id);
+  }
+  for (const node of graphNodes) if (node?.id) visitGraphNode(node.id);
+  for (const error of [...new Set(graphErrors)]) errors.push('invalid_concept_graph:' + error);
   const concepts = new Map(graphNodes.filter((node) => node?.type === 'concept').map((node) => [node.id, node]));
   const unitIds = new Set();
   const conceptUnits = new Map();
