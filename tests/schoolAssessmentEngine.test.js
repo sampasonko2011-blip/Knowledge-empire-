@@ -142,3 +142,37 @@ test('missing responses are recorded as unanswered rather than silently omitted'
   assert.equal(result.scoreOutOf20, 0);
   assert.equal(result.items[0].gradingStatus, 'unanswered');
 });
+
+test('requires question coverage for every requested concept, not just one matching concept', () => {
+  const result = buildAssessmentPaper({
+    subjectIds: ['mathematiques'],
+    conceptIds: ['fractions', 'equations'],
+    questionBank: bank.filter((question) => question.conceptId === 'fractions')
+  });
+  assert.equal(result.status, 'insufficient_question_coverage');
+  assert.deepEqual(result.missingConceptIds, ['equations']);
+});
+
+test('normalizes a valid paper with a non-twenty raw total to a score out of twenty', () => {
+  const question = { ...bank[0], points: 5 };
+  const paper = buildAssessmentPaper({
+    subjectIds: ['mathematiques'],
+    conceptIds: ['fractions'],
+    questionBank: [question]
+  }).paper;
+  const result = gradeAssessment({ paper, responses: { 'q-fraction-mcq': 'b' } });
+  assert.equal(result.status, 'graded');
+  assert.equal(result.scoreOutOf20, 20);
+  assert.equal(result.earnedPoints, 5);
+  assert.equal(result.maxScore, 5);
+});
+
+test('rejects duplicate question identifiers within a selected paper', () => {
+  const result = buildAssessmentPaper({
+    subjectIds: ['mathematiques'],
+    conceptIds: ['fractions'],
+    questionBank: [bank[0], { ...bank[0], prompt: 'Duplicate' }]
+  });
+  assert.equal(result.status, 'invalid_question_bank');
+  assert.ok(result.errors.some((error) => error.errors.includes('duplicate_question_id')));
+});
