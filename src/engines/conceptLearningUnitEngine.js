@@ -44,3 +44,40 @@ export function getConceptLearningUnitCoverage(units = []) {
   }
   return { total: ids.size, authored, taxonomyCandidates, validated, coverage: ids.size === 0 ? 0 : authored / ids.size };
 }
+
+export function validateConceptLearningCatalog(units = [], graph = {}) {
+  const errors = [];
+  if (!Array.isArray(units)) return { valid: false, errors: ['units_must_be_array'] };
+  const graphNodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const concepts = new Map(graphNodes.filter((node) => node?.type === 'concept').map((node) => [node.id, node]));
+  const unitIds = new Set();
+  const conceptUnits = new Map();
+
+  for (const unit of units) {
+    const result = validateConceptLearningUnit(unit);
+    for (const error of result.errors) errors.push((unit?.id || 'unknown') + ':' + error);
+    if (unitIds.has(unit?.id)) errors.push('duplicate_unit_id:' + unit.id);
+    if (unit?.id) unitIds.add(unit.id);
+    if (!concepts.has(unit?.conceptId)) errors.push('unknown_concept:' + unit?.conceptId);
+    if (conceptUnits.has(unit?.conceptId)) errors.push('duplicate_concept_unit:' + unit?.conceptId);
+    else if (unit?.conceptId) conceptUnits.set(unit.conceptId, unit);
+  }
+
+  for (const [conceptId, unit] of conceptUnits) {
+    const graphPrerequisites = concepts.get(conceptId)?.prerequisiteIds ?? [];
+    const unitPrerequisites = unit.prerequisiteConceptIds ?? [];
+    const expected = [...graphPrerequisites].sort();
+    const actual = [...unitPrerequisites].sort();
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) errors.push('prerequisite_mismatch:' + conceptId);
+    for (const prerequisiteId of graphPrerequisites) {
+      if (!conceptUnits.has(prerequisiteId)) errors.push('missing_prerequisite_unit:' + conceptId + ':' + prerequisiteId);
+    }
+  }
+  return { valid: errors.length === 0, errors: [...new Set(errors)] };
+}
+
+export function getConceptLearningUnitForConcept(units = [], conceptId) {
+  if (!Array.isArray(units) || typeof conceptId !== 'string') return null;
+  const unit = units.find((candidate) => candidate?.conceptId === conceptId);
+  return unit ? structuredClone(unit) : null;
+}
