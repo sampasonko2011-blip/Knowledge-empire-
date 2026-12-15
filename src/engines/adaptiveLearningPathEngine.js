@@ -27,7 +27,7 @@ export function buildAdaptiveLearningPath({
 
   const bottlenecks = Array.isArray(cognitiveProfile?.bottlenecks) ? cognitiveProfile.bottlenecks : [];
   for (const item of bottlenecks) {
-    if (!item || typeof item.skill !== 'string' || !item.skill || !normalizePriority(item.priority)) {
+    if (!item || typeof item.skill !== 'string' || !item.skill || !(Number.isFinite(item.priority) && item.priority >= 0 && item.priority <= 1)) {
       errors.push('invalid_cognitive_priority:' + (item?.skill ?? 'unknown'));
     }
   }
@@ -45,22 +45,25 @@ export function buildAdaptiveLearningPath({
 
   const required = new Set();
   for (const goal of goals) for (const id of getConceptPrerequisiteChain(graph, goal)) required.add(id);
+  const evidenceMastered = new Set();
+  for (const id of required) if (hasMasteryEvidence(masteryEvidence[id])) evidenceMastered.add(id);
+
   const blockers = [];
   for (const id of required) {
-    if (!unitByConcept.has(id)) blockers.push({ code: 'missing_learning_unit', conceptId: id });
+    if (!evidenceMastered.has(id) && !unitByConcept.has(id)) blockers.push({ code: 'missing_learning_unit', conceptId: id });
   }
   if (blockers.length) return { status: 'blocked', path: [], blockers, reason: 'Required concepts cannot be scheduled without authored learning units.' };
 
-  const mastered = new Set();
-  for (const id of required) if (hasMasteryEvidence(masteryEvidence[id])) mastered.add(id);
-
-  const pending = new Set([...required].filter((id) => !mastered.has(id)));
+  const scheduled = new Set();
+  const pending = new Set([...required].filter((id) => !evidenceMastered.has(id)));
   const path = [];
   const cognitivePriority = new Map(bottlenecks.map((item) => [item.skill, item.priority]));
 
   while (pending.size && path.length < maxItems) {
     const ready = [...pending].filter((id) =>
-      (nodeById.get(id).prerequisiteIds ?? []).every((prerequisiteId) => mastered.has(prerequisiteId))
+      (nodeById.get(id).prerequisiteIds ?? []).every((prerequisiteId) =>
+        evidenceMastered.has(prerequisiteId) || scheduled.has(prerequisiteId)
+      )
     );
     if (!ready.length) {
       blockers.push({ code: 'unresolved_prerequisite_chain', concepts: [...pending] });
@@ -84,14 +87,19 @@ export function buildAdaptiveLearningPath({
       if (item.matched) reasons.push('cognitive_bottleneck:' + item.matched.skill);
       if ((nodeById.get(item.id).prerequisiteIds ?? []).length) reasons.push('prerequisites_satisfied');
       if (!reasons.length) reasons.push('foundational_or_goal_relevance');
+      const prerequisiteStates = (nodeById.get(item.id).prerequisiteIds ?? []).map((conceptId) => ({
+        conceptId,
+        state: evidenceMastered.has(conceptId) ? 'mastered_by_evidence' : 'scheduled_earlier'
+      }));
       path.push({
         conceptId: item.id,
         learningUnitId: item.unit.id,
         estimatedMinutes: Number.isFinite(item.unit.estimatedMinutes) && item.unit.estimatedMinutes > 0 ? item.unit.estimatedMinutes : null,
-        priorityReasons: reasons
+        priorityReasons: reasons,
+        prerequisiteStates
       });
       pending.delete(item.id);
-      mastered.add(item.id);
+      scheduled.add(item.id);
     }
   }
 
