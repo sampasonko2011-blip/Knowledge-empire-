@@ -91,7 +91,7 @@ export default function App() {
             <svg className="motion-svg" viewBox="0 0 300 200" role="img" aria-label="Trajectoire calculée du mouvement en deux dimensions">
               <line x1="24" y1="100" x2="276" y2="100" className="motion-axis"/><line x1="150" y1="12" x2="150" y2="188" className="motion-axis"/>
               <polyline points={trajectoryPoints.map(p=>{const q=plotPoint(p);return q.x+','+q.y;}).join(' ')} className="motion-path"/>
-              {motionResult.status==='success'&&<circle cx={plotPoint(motionResult.final).x} cy={plotPoint(motionResult.final).y} r="5" className="motion-endpoint"/>
+              {motionResult.status==='success'&&<circle cx={plotPoint(motionResult.final).x} cy={plotPoint(motionResult.final).y} r="5" className="motion-endpoint"/>}
               {motionCurrent?.status==='success'&&<><line x1={plotPoint(motionCurrent.state).x} y1={plotPoint(motionCurrent.state).y} x2={plotPoint(motionCurrent.state).x+motionCurrent.state.velocity.x*2} y2={plotPoint(motionCurrent.state).y-motionCurrent.state.velocity.y*2} className="motion-velocity-vector"/><circle cx={plotPoint(motionCurrent.state).x} cy={plotPoint(motionCurrent.state).y} r="5" className="motion-playhead"/></>}
 }
               <text x="280" y="94" className="motion-axis-label">x</text><text x="157" y="12" className="motion-axis-label">y</text>
