@@ -338,6 +338,9 @@ export function validateHumanKnowledgeTaxonomy(domains = humanKnowledgeDomains) 
           errors.push(`invalid_subfield:${item.id}:${entry?.id}:${subfieldIndex}`);
           continue;
         }
+        if (subfield.id !== createStableSubfieldId(entry.id, subfield.name)) {
+          errors.push(`non_canonical_subfield_id:${item.id}:${entry.id}:${subfield.id}`);
+        }
         if (stableSubfieldIds.has(subfield.id)) {
           errors.push(`duplicate_subfield_id:${subfield.id}`);
         }
