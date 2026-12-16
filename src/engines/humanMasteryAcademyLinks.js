@@ -9,17 +9,17 @@ const academyDomainFields = {
     'research-scientific-method': ['research-design', 'measurement']
   },
   civics: {
-    'law-governance': ['legal-foundations', 'public-law', 'international-law', 'legal-method'],
+    'law-governance': ['legal-foundations', 'civil-law', 'public-law', 'criminal-law', 'international-law', 'legal-method'],
     'history-politics-civilization': ['political-science', 'civilization-studies'],
     'ethics-philosophy': ['ethics', 'political-philosophy', 'logic'],
-    'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership'],
-    'psychology-human-behavior': ['social-psychology', 'behavioral-science', 'communication', 'research-methods']
+    'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership', 'crisis-management', 'organizational-psychology'],
+    'psychology-human-behavior': ['cognitive-psychology', 'developmental-psychology', 'social-psychology', 'behavioral-science', 'communication', 'research-methods']
   },
   economie: {
     'finance-economics': ['personal-finance', 'accounting', 'economics', 'markets', 'risk-finance'],
     'quantitative-intelligence': ['statistics', 'probability', 'operations-research'],
-    'business-entrepreneurship': ['strategy', 'innovation', 'entrepreneurship'],
-    'administration-operations': ['operations', 'project-management']
+    'business-entrepreneurship': ['strategy', 'innovation', 'entrepreneurship', 'marketing', 'sales'],
+    'administration-operations': ['operations', 'project-management', 'administration', 'governance']
   },
   espagnol: {
     'language-communication': ['linguistics', 'language-acquisition', 'writing-rhetoric', 'public-speaking', 'translation'],
@@ -74,13 +74,13 @@ const academyDomainFields = {
   },
   svt: {
     'natural-sciences': ['biology', 'earth-science', 'environment'],
-    'veterinary-one-health': ['animal-health', 'animal-behavior', 'one-health', 'zoonoses'],
-    'medicine-health': ['anatomy', 'physiology', 'public-health', 'epidemiology'],
-    'agriculture-food-systems': ['agronomy', 'agroecology', 'food-science'],
+    'veterinary-one-health': ['comparative-anatomy', 'animal-physiology', 'veterinary-medicine', 'animal-health', 'animal-behavior', 'animal-nutrition', 'veterinary-public-health', 'one-health', 'zoonoses'],
+    'medicine-health': ['anatomy', 'physiology', 'pathology', 'pharmacology', 'diagnostics', 'first-aid', 'public-health', 'epidemiology', 'nutrition', 'rehabilitation', 'sports-medicine', 'neuroscience', 'medical-ethics'],
+    'agriculture-food-systems': ['agronomy', 'agroecology', 'food-science', 'forestry', 'fisheries'],
     'research-scientific-method': ['research-design', 'measurement', 'analysis']
   },
   technologie: {
-    'engineering-technology': ['mechanical-engineering', 'electrical-engineering', 'civil-engineering', 'systems-engineering'],
+    'engineering-technology': ['mechanical-engineering', 'electrical-engineering', 'civil-engineering', 'biomedical-engineering', 'systems-engineering'],
     'computing-ai-cybersecurity': ['programming', 'systems', 'human-computer'],
     'administration-operations': ['project-management', 'operations', 'logistics'],
     'business-entrepreneurship': ['innovation'],
@@ -89,7 +89,7 @@ const academyDomainFields = {
   voltaire: {
     'language-communication': ['linguistics', 'writing-rhetoric', 'public-speaking', 'translation'],
     'media-information': ['journalism', 'information-literacy'],
-    'ethics-philosophy': ['logic', 'epistemology', 'ethics']
+    'ethics-philosophy': ['logic', 'epistemology', 'ethics', 'philosophy-history']
   }
 };
 
