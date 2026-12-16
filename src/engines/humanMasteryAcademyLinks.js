@@ -135,7 +135,15 @@ export function validateHumanMasteryAcademyLinks({
   const linkedDomains = new Set();
   let fieldLinkCount = 0;
 
-  for (const link of links) {
+  for (const [index, link] of links.entries()) {
+    if (!link || typeof link !== 'object' || Array.isArray(link)) {
+      errors.push(`invalid_link_entry:${index}`);
+      continue;
+    }
+    if (!Array.isArray(link.fieldIds)) {
+      errors.push(`field_ids_must_be_array:${index}`);
+      continue;
+    }
     const key = `${link.academyId}::${link.domainId}`;
     if (seen.has(key)) errors.push(`duplicate_academy_domain_link:${key}`);
     seen.add(key);
