@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { academies } from '../src/data/academies.js';
+import { humanKnowledgeDomains } from '../src/data/humanKnowledgeTaxonomy.js';
+import { planIntegratedIntelligenceRoutes } from '../src/engines/integratedIntelligenceEngine.js';
+
+test('routes a cross-domain problem to every relevant academy without merging pathways', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['quantitative-intelligence', 'finance-economics']
+  });
+  assert.equal(result.status, 'routed');
+  const ids = result.routes.map((route) => route.academyId);
+  for (const id of ['mathematiques', 'maths-anglais', 'economie']) {
+    assert.ok(ids.includes(id), `expected route to ${id}`);
+  }
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(result.routes.every((route) => route.domainIds.length > 0 && route.fieldIds.length > 0));
+});
+
+test('supports targeted field routing and does not select unrelated academies', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['natural-sciences'],
+    requiredFields: ['biology']
+  });
+  assert.equal(result.status, 'routed');
+  assert.ok(result.routes.some((route) => route.academyId === 'svt'));
+  assert.ok(result.routes.some((route) => route.academyId === 'physique-chimie') === false);
+  assert.ok(result.routes.every((route) => route.fieldIds.includes('biology')));
+});
+
+test('rejects unknown domains and fields instead of silently inventing routes', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['imaginary-domain'],
+    requiredFields: ['imaginary-field']
+  });
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.includes('unknown_domain:imaginary-domain'));
+  assert.ok(result.errors.includes('unknown_field:imaginary-field'));
+  assert.deepEqual(result.routes, []);
+});
+
+test('validates routing against all 16 academy identities and the canonical Human Mastery taxonomy', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: humanKnowledgeDomains.map((domain) => domain.id)
+  });
+  assert.equal(result.status, 'routed');
+  assert.equal(result.coverage.availableAcademies, 16);
+  assert.equal(result.coverage.routedAcademies, academies.length);
+  assert.equal(result.coverage.canonicalDomains, humanKnowledgeDomains.length);
+  assert.ok(result.routes.some((route) => route.academyId === 'voltaire'));
+  assert.ok(result.routes.some((route) => route.academyId === 'arts-plastiques'));
+});
