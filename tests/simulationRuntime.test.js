@@ -71,3 +71,17 @@ test('rejects malformed model definitions before evaluating parameter bounds', (
   assert.equal(result.status, 'invalid_mission');
   assert.ok(result.errors.includes('invalid_parameter_bounds:gravity'));
 });
+
+test('rejects a valid physics model attached to the wrong academy or concept', () => {
+  const wrongAcademy = runKinematicsMission({
+    mission: { ...mission, academyId: 'svt' }
+  });
+  const wrongConcept = runKinematicsMission({
+    mission: { ...mission, conceptId: 'photosynthesis' }
+  });
+
+  assert.equal(wrongAcademy.status, 'invalid_mission');
+  assert.ok(wrongAcademy.errors.includes('domain_model_academy_mismatch'));
+  assert.equal(wrongConcept.status, 'invalid_mission');
+  assert.ok(wrongConcept.errors.includes('domain_model_concept_mismatch'));
+});
