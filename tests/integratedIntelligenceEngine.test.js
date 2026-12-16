@@ -478,3 +478,84 @@ test('distinguishes distinct academy contributions from shared field expertise',
     { academyId: 'academy-application', fieldRefs: [{ domainId: 'domain-combined', fieldId: 'field-application' }] }
   ]);
 });
+
+
+test('keeps academy field expertise tied to the exact domain-field link', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredFieldRefs: [
+      { domainId: 'domain-a', fieldId: 'field-alpha' },
+      { domainId: 'domain-a', fieldId: 'field-beta' },
+      { domainId: 'domain-b', fieldId: 'field-alpha' },
+      { domainId: 'domain-b', fieldId: 'field-beta' }
+    ],
+    academyList: [{ id: 'academy-one' }, { id: 'academy-two' }],
+    domains: [
+      {
+        id: 'domain-a',
+        name: 'Domain A',
+        fields: [
+          { id: 'field-alpha', name: 'Alpha A', subfields: [] },
+          { id: 'field-beta', name: 'Beta A', subfields: [] }
+        ],
+        sectors: ['Education'],
+        pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+        qualification: 'educational_pathway_only'
+      },
+      {
+        id: 'domain-b',
+        name: 'Domain B',
+        fields: [
+          { id: 'field-alpha', name: 'Alpha B', subfields: [] },
+          { id: 'field-beta', name: 'Beta B', subfields: [] }
+        ],
+        sectors: ['Education'],
+        pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+        qualification: 'educational_pathway_only'
+      }
+    ],
+    academyDomainLinks: [
+      { academyId: 'academy-one', domainId: 'domain-a', fieldIds: ['field-alpha'] },
+      { academyId: 'academy-one', domainId: 'domain-b', fieldIds: ['field-beta'] },
+      { academyId: 'academy-two', domainId: 'domain-a', fieldIds: ['field-beta'] },
+      { academyId: 'academy-two', domainId: 'domain-b', fieldIds: ['field-alpha'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.coordination.academyExpertise, [
+    {
+      academyId: 'academy-one',
+      domainIds: ['domain-a', 'domain-b'],
+      fieldRefs: [
+        { domainId: 'domain-a', fieldId: 'field-alpha' },
+        { domainId: 'domain-b', fieldId: 'field-beta' }
+      ]
+    },
+    {
+      academyId: 'academy-two',
+      domainIds: ['domain-a', 'domain-b'],
+      fieldRefs: [
+        { domainId: 'domain-a', fieldId: 'field-beta' },
+        { domainId: 'domain-b', fieldId: 'field-alpha' }
+      ]
+    }
+  ]);
+  assert.deepEqual(result.coordination.sharedFieldRefs, []);
+  assert.deepEqual(result.coordination.distinctFieldContributions, [
+    {
+      academyId: 'academy-one',
+      fieldRefs: [
+        { domainId: 'domain-a', fieldId: 'field-alpha' },
+        { domainId: 'domain-b', fieldId: 'field-beta' }
+      ]
+    },
+    {
+      academyId: 'academy-two',
+      fieldRefs: [
+        { domainId: 'domain-a', fieldId: 'field-beta' },
+        { domainId: 'domain-b', fieldId: 'field-alpha' }
+      ]
+    }
+  ]);
+});
