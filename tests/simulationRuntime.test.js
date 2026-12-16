@@ -85,3 +85,31 @@ test('rejects a valid physics model attached to the wrong academy or concept', (
   assert.equal(wrongConcept.status, 'invalid_mission');
   assert.ok(wrongConcept.errors.includes('domain_model_concept_mismatch'));
 });
+
+test('rejects altered initial values or labels in registered model parameters', () => {
+  const alteredInitial = {
+    ...mission,
+    interactiveModel: {
+      ...mission.interactiveModel,
+      parameters: mission.interactiveModel.parameters.map((parameter) =>
+        parameter.id === 'gravity' ? { ...parameter, initial: 9.75 } : parameter
+      )
+    }
+  };
+  const alteredLabel = {
+    ...mission,
+    interactiveModel: {
+      ...mission.interactiveModel,
+      parameters: mission.interactiveModel.parameters.map((parameter) =>
+        parameter.id === 'gravity' ? { ...parameter, label: 'Arbitrary force' } : parameter
+      )
+    }
+  };
+
+  const initialResult = runKinematicsMission({ mission: alteredInitial });
+  const labelResult = runKinematicsMission({ mission: alteredLabel });
+  assert.equal(initialResult.status, 'invalid_mission');
+  assert.ok(initialResult.errors.includes('model_parameter_contract_mismatch:gravity'));
+  assert.equal(labelResult.status, 'invalid_mission');
+  assert.ok(labelResult.errors.includes('model_parameter_contract_mismatch:gravity'));
+});
