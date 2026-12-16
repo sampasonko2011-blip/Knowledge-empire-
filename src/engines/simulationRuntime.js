@@ -2,6 +2,7 @@ import {
   simulateKinematics,
   compareKinematicsPrediction
 } from './kinematicsEngine.js';
+import { validateSimulationMission } from './simulationMissionEngine.js';
 
 const MODEL_ID = 'kinematics-constant-acceleration-2d';
 
@@ -10,8 +11,7 @@ function validateMission(mission) {
       mission.interactiveModel?.type !== 'kinematics_2d_constant_acceleration') {
     return ['unrecognized_or_mismatched_domain_model'];
   }
-  if (!Array.isArray(mission.interactiveModel.parameters)) return ['mission_parameters_required'];
-  return [];
+  return validateSimulationMission(mission).errors;
 }
 
 export function runKinematicsMission({
