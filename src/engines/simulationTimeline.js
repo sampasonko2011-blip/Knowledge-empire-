@@ -30,7 +30,10 @@ export function createSimulationTimeline(input = {}) {
 }
 
 export function playSimulationTimeline({ timeline, timestamp } = {}) {
-  if (!timeline || !['paused', 'completed'].includes(timeline.status)) {
+  if (!timeline || !['paused', 'completed'].includes(timeline.status) ||
+      !isFiniteNumber(timeline.time) || !isFiniteNumber(timeline.duration) ||
+      timeline.duration <= 0 || timeline.time < 0 || timeline.time > timeline.duration ||
+      !isFiniteNumber(timeline.playbackRate) || timeline.playbackRate <= 0 || timeline.playbackRate > 16) {
     return invalid('invalid_timeline_state', timeline);
   }
   if (!isFiniteNumber(timestamp) || timestamp < 0) {
