@@ -8,7 +8,11 @@ function invalid(status, timeline, extra = {}) {
   return { status, timeline, ...extra };
 }
 
-export function createSimulationTimeline({ duration, initialTime = 0, playbackRate = 1 } = {}) {
+export function createSimulationTimeline(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { status: 'invalid_timeline', errors: ['timeline_input_must_be_object'] };
+  }
+  const { duration, initialTime = 0, playbackRate = 1 } = input;
   if (!isFiniteNumber(duration) || duration <= 0 || duration > MAX_DURATION ||
       !isFiniteNumber(initialTime) || initialTime < 0 || initialTime > duration) {
     return { status: 'invalid_timeline', errors: ['duration_or_initial_time_out_of_range'] };
