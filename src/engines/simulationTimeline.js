@@ -71,6 +71,7 @@ export function pauseSimulationTimeline({ timeline, timestamp } = {}) {
   if (!timeline || timeline.status !== 'playing') return invalid('timeline_not_playing', timeline);
   const advanced = advanceSimulationTimeline({ timeline, timestamp });
   if (!['playing', 'completed'].includes(advanced.status)) return advanced;
+  if (advanced.status === 'completed') return advanced;
   return {
     status: 'paused',
     timeline: {
