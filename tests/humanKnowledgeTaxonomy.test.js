@@ -132,3 +132,9 @@ test('subfield ids remain deterministic for repeated taxonomy reads', () => {
   );
   assert.deepEqual(readIds(), readIds());
 });
+
+
+test('stable subfield ids normalize accented names into readable ASCII slugs', async () => {
+  const { createStableSubfieldId } = await import('../src/data/humanKnowledgeTaxonomy.js');
+  assert.equal(createStableSubfieldId('language', 'Éducation et société'), 'language-education-et-societe');
+});
