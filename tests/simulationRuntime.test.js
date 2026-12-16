@@ -113,3 +113,13 @@ test('rejects altered initial values or labels in registered model parameters', 
   assert.equal(labelResult.status, 'invalid_mission');
   assert.ok(labelResult.errors.includes('model_parameter_contract_mismatch:gravity'));
 });
+
+test('rejects altered scientific assumptions for a registered domain model', () => {
+  const alteredAssumptions = {
+    ...mission,
+    assumptions: [...mission.assumptions, 'Air resistance is fully modeled.']
+  };
+  const result = runKinematicsMission({ mission: alteredAssumptions });
+  assert.equal(result.status, 'invalid_mission');
+  assert.ok(result.errors.includes('model_assumptions_contract_mismatch'));
+});
