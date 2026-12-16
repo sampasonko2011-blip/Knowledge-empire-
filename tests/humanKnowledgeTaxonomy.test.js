@@ -109,3 +109,26 @@ test('taxonomy rejects stable subfield objects without non-empty ids or names', 
   const result = validateHumanKnowledgeTaxonomy([invalid]);
   assert.ok(result.errors.some((error) => error.includes('invalid_subfield')));
 });
+
+
+test('canonical taxonomy assigns stable ids to every subfield', () => {
+  const ids = [];
+  for (const domain of humanKnowledgeDomains) {
+    for (const entry of domain.fields) {
+      for (const subfield of entry.subfields) {
+        assert.equal(typeof subfield, 'object', `subfield must be an object: ${domain.id}:${entry.id}`);
+        assert.match(subfield.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+        assert.ok(subfield.name.trim());
+        ids.push(subfield.id);
+      }
+    }
+  }
+  assert.equal(new Set(ids).size, ids.length, 'subfield ids must be globally unique');
+});
+
+test('subfield ids remain deterministic for repeated taxonomy reads', () => {
+  const readIds = () => humanKnowledgeDomains.flatMap((domain) =>
+    domain.fields.flatMap((entry) => entry.subfields.map((subfield) => subfield.id))
+  );
+  assert.deepEqual(readIds(), readIds());
+});
