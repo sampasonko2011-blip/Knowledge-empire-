@@ -209,3 +209,17 @@ test('pausing exactly at the duration preserves the completed state', () => {
   assert.equal(result.timeline.time, 2);
   assert.equal(result.timeline.lastTimestamp, null);
 });
+
+test('rejects playing a paused timeline with an invalid stored time without mutation', () => {
+  const timeline = {
+    status: 'paused',
+    time: Number.NaN,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: null
+  };
+  const result = playSimulationTimeline({ timeline, timestamp: 2000 });
+  assert.equal(result.status, 'invalid_timeline_state');
+  assert.equal(result.timeline, timeline);
+  assert.equal(Number.isNaN(timeline.time), true);
+});
