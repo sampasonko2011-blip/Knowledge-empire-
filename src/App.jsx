@@ -151,7 +151,6 @@ export default function App() {
               <polyline points={trajectoryPoints.map(p=>{const q=plotPoint(p);return q.x+','+q.y;}).join(' ')} className="motion-path"/>
               {motionResult.status==='success'&&<circle cx={plotPoint(motionResult.final).x} cy={plotPoint(motionResult.final).y} r="5" className="motion-endpoint"/>}
               {motionCurrent?.status==='success'&&<><line x1={plotPoint(motionCurrent.state).x} y1={plotPoint(motionCurrent.state).y} x2={plotPoint(motionCurrent.state).x+motionCurrent.state.velocity.x*2} y2={plotPoint(motionCurrent.state).y-motionCurrent.state.velocity.y*2} className="motion-velocity-vector"/><circle cx={plotPoint(motionCurrent.state).x} cy={plotPoint(motionCurrent.state).y} r="5" className="motion-playhead"/></>}
-}
               <text x="280" y="94" className="motion-axis-label">x</text><text x="157" y="12" className="motion-axis-label">y</text>
             </svg>
             <div className="motion-graphs">
