@@ -14,7 +14,8 @@ export function planIntegratedIntelligenceRoutes({
   requiredDomains = [],
   requiredFields = [],
   academyList = academies,
-  domains = humanKnowledgeDomains
+  domains = humanKnowledgeDomains,
+  academyDomainLinks
 } = {}) {
   const errors = [];
   if (!Array.isArray(requiredDomains) || !Array.isArray(requiredFields)) {
@@ -49,9 +50,13 @@ export function planIntegratedIntelligenceRoutes({
     errors.push('identifiers_must_be_non_empty_strings');
   }
 
+  const effectiveLinks = academyDomainLinks ?? (Array.isArray(academyList)
+    ? academyList.flatMap((academy) => getHumanMasteryLinksForAcademy(academy?.id))
+    : []);
   const linkValidation = validateHumanMasteryAcademyLinks({
     academies: academyList,
-    domains
+    domains,
+    links: effectiveLinks
   });
   if (linkValidation.errors.length > 0) {
     errors.push(...linkValidation.errors.map((error) => `invalid_academy_domain_mapping:${error}`));
@@ -76,7 +81,7 @@ export function planIntegratedIntelligenceRoutes({
 
   for (const academy of academyList) {
     if (!academy?.id) continue;
-    const matchingLinks = getHumanMasteryLinksForAcademy(academy.id).filter((link) =>
+    const matchingLinks = getHumanMasteryLinksForAcademy(academy.id, effectiveLinks).filter((link) =>
       requestedDomainSet.has(link.domainId) &&
       (requestedFieldSet.size === 0 || link.fieldIds.some((id) => requestedFieldSet.has(id)))
     );
