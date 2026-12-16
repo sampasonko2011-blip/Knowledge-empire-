@@ -71,3 +71,21 @@ test('available models disclose their assumptions and bounded parameters', () =>
   assert.ok(model.assumptions.length >= 2);
   assert.ok(model.parameters.every((parameter) => Number.isFinite(parameter.min) && Number.isFinite(parameter.max)));
 });
+
+test('accepts registered scientific assumptions independent of presentation order', () => {
+  const generated = generateSimulationMission(base);
+  const reordered = {
+    ...generated.mission,
+    assumptions: [...generated.mission.assumptions].reverse()
+  };
+  assert.deepEqual(validateSimulationMission(reordered).errors, []);
+});
+
+test('rejects duplicated assumptions even when every registered assumption is present', () => {
+  const generated = generateSimulationMission(base);
+  const duplicated = {
+    ...generated.mission,
+    assumptions: [...generated.mission.assumptions, generated.mission.assumptions[0]]
+  };
+  assert.ok(validateSimulationMission(duplicated).errors.includes('model_assumptions_contract_mismatch'));
+});
