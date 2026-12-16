@@ -266,12 +266,49 @@ export function planIntegratedIntelligenceRoutes({
     unroutedSubfieldIds.length > 0
   );
 
+  const academyExpertise = routes.map((route) => ({
+    academyId: route.academyId,
+    domainIds: route.domainIds,
+    fieldRefs: requestedLegacyFieldRefs.concat(normalizedFieldRefs)
+      .filter((ref, index, all) =>
+        all.findIndex((item) =>
+          item.domainId === ref.domainId && item.fieldId === ref.fieldId
+        ) === index
+      )
+      .filter((ref) => route.domainIds.includes(ref.domainId) &&
+        route.fieldIds.includes(ref.fieldId))
+  }));
+  const sharedFieldRefs = [];
+  for (const ref of requestedLegacyFieldRefs.concat(normalizedFieldRefs)) {
+    if (sharedFieldRefs.some((item) =>
+      item.domainId === ref.domainId && item.fieldId === ref.fieldId
+    )) continue;
+    const academyIds = academyExpertise
+      .filter((expertise) => expertise.fieldRefs.some((item) =>
+        item.domainId === ref.domainId && item.fieldId === ref.fieldId
+      ))
+      .map((expertise) => expertise.academyId);
+    if (academyIds.length > 1) {
+      sharedFieldRefs.push({ ...ref, academyIds });
+    }
+  }
+
   return {
     status: routes.length === 0
       ? 'no_matching_routes'
       : hasPartialCoverage ? 'partially_routed' : 'routed',
     errors: [],
     routes,
+    coordination: {
+      academyExpertise,
+      sharedFieldRefs,
+      uncoveredFieldRefs: unroutedFieldRefs.concat(unroutedLegacyFieldRefs)
+        .filter((ref, index, all) =>
+          all.findIndex((item) =>
+            item.domainId === ref.domainId && item.fieldId === ref.fieldId
+          ) === index
+        )
+    },
     coverage: {
       availableAcademies: academyList.length,
       routedAcademies: routes.length,
