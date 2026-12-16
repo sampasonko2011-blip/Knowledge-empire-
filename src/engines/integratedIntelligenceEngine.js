@@ -183,6 +183,7 @@ export function planIntegratedIntelligenceRoutes({
   ));
   const requestedSubfieldSet = new Set(normalizedSubfields);
   const routes = [];
+  const academyExpertise = [];
   const routedFieldRefKeys = new Set();
 
   for (const academy of academyList) {
@@ -225,11 +226,28 @@ export function planIntegratedIntelligenceRoutes({
       )).filter((id) => requestedSubfieldSet.size === 0 || requestedSubfieldSet.has(id))
     ));
 
+    const routedDomainIdsForAcademy = uniqueStrings(matchingLinks.map((link) => link.domainId));
+    const routedFieldRefsForAcademy = matchingLinks.flatMap((link) =>
+      link.matchingFields.map((field) => ({
+        domainId: link.domainId,
+        fieldId: field.id
+      }))
+    ).filter((ref, index, all) =>
+      all.findIndex((item) =>
+        item.domainId === ref.domainId && item.fieldId === ref.fieldId
+      ) === index
+    );
+
     routes.push({
       academyId: academy.id,
-      domainIds: uniqueStrings(matchingLinks.map((link) => link.domainId)),
+      domainIds: routedDomainIdsForAcademy,
       fieldIds: routedFieldIds,
       subfieldIds: routedSubfieldIds
+    });
+    academyExpertise.push({
+      academyId: academy.id,
+      domainIds: routedDomainIdsForAcademy,
+      fieldRefs: routedFieldRefsForAcademy
     });
   }
 
@@ -266,18 +284,6 @@ export function planIntegratedIntelligenceRoutes({
     unroutedSubfieldIds.length > 0
   );
 
-  const academyExpertise = routes.map((route) => ({
-    academyId: route.academyId,
-    domainIds: route.domainIds,
-    fieldRefs: requestedLegacyFieldRefs.concat(normalizedFieldRefs)
-      .filter((ref, index, all) =>
-        all.findIndex((item) =>
-          item.domainId === ref.domainId && item.fieldId === ref.fieldId
-        ) === index
-      )
-      .filter((ref) => route.domainIds.includes(ref.domainId) &&
-        route.fieldIds.includes(ref.fieldId))
-  }));
   const sharedFieldRefs = [];
   for (const ref of requestedLegacyFieldRefs.concat(normalizedFieldRefs)) {
     if (sharedFieldRefs.some((item) =>
