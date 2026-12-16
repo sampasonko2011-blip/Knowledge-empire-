@@ -89,7 +89,7 @@ export function seekSimulationTimeline({ timeline, time, timestamp } = {}) {
   if (!isFiniteNumber(time) || time < 0 || time > timeline.duration) {
     return invalid('invalid_time', timeline);
   }
-  if (timeline.status === 'playing' && (!isFiniteNumber(timestamp) || timestamp < 0 || timestamp < timeline.lastTimestamp)) {
+  if (timeline.status === 'playing' && (!isFiniteNumber(timeline.lastTimestamp) || !isFiniteNumber(timestamp) || timestamp < 0 || timestamp < timeline.lastTimestamp)) {
     return invalid('invalid_timestamp', timeline);
   }
   const status = timeline.status === 'completed' ? 'paused' : timeline.status;
