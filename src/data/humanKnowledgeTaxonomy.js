@@ -6,7 +6,7 @@ export const createStableSubfieldId = (fieldId, name) => {
     throw new TypeError('subfield_name_must_be_non_empty');
   }
   const normalizedName = name.normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
   const readableSlug = normalizedName
     .replace(/[^a-z0-9]+/g, '-')
