@@ -77,6 +77,7 @@ const invalidResult = (errors, academyList, domains) => ({
 export function planIntegratedIntelligenceRoutes({
   requiredDomains = [],
   requiredFields = [],
+  requiredFieldRefs = [],
   requiredSubfields = [],
   academyList = academies,
   domains = humanKnowledgeDomains,
@@ -90,9 +91,9 @@ export function planIntegratedIntelligenceRoutes({
   }
 
   if (!Array.isArray(requiredDomains) || !Array.isArray(requiredFields) ||
-      !Array.isArray(requiredSubfields)) {
+      !Array.isArray(requiredFieldRefs) || !Array.isArray(requiredSubfields)) {
     return invalidResult(
-      ['required_domains_fields_and_subfields_must_be_arrays'],
+      ['required_domains_fields_field_refs_and_subfields_must_be_arrays'],
       academyList,
       domains
     );
@@ -105,6 +106,26 @@ export function planIntegratedIntelligenceRoutes({
 
   const normalizedDomains = uniqueStrings(requiredDomains.filter(isNonEmptyString));
   const normalizedFields = uniqueStrings(requiredFields.filter(isNonEmptyString));
+  const normalizedFieldRefs = [];
+  for (const [index, ref] of requiredFieldRefs.entries()) {
+    if (!ref || typeof ref !== 'object' || Array.isArray(ref) ||
+        !isNonEmptyString(ref.domainId) || !isNonEmptyString(ref.fieldId)) {
+      errors.push(`invalid_field_ref:${index}`);
+      continue;
+    }
+    const domain = domains.find((item) => item.id === ref.domainId);
+    if (!domain) {
+      errors.push(`unknown_field_ref_domain:${ref.domainId}`);
+      continue;
+    }
+    if (!domain.fields.some((field) => field.id === ref.fieldId)) {
+      errors.push(`unknown_field_ref:${ref.domainId}:${ref.fieldId}`);
+      continue;
+    }
+    if (!normalizedFieldRefs.some((item) =>
+      item.domainId === ref.domainId && item.fieldId === ref.fieldId
+    )) normalizedFieldRefs.push({ domainId: ref.domainId, fieldId: ref.fieldId });
+  }
   const normalizedSubfields = uniqueStrings(requiredSubfields.filter(isNonEmptyString));
   const domainIds = new Set(domains.map((domain) => domain.id));
   const fieldIds = new Set(domains.flatMap((domain) => domain.fields.map((field) => field.id)));
@@ -151,6 +172,9 @@ export function planIntegratedIntelligenceRoutes({
 
   const requestedDomainSet = new Set(normalizedDomains);
   const requestedFieldSet = new Set(normalizedFields);
+  const requestedFieldRefSet = new Set(normalizedFieldRefs.map((ref) =>
+    `${ref.domainId}::${ref.fieldId}`
+  ));
   const requestedSubfieldSet = new Set(normalizedSubfields);
   const routes = [];
 
@@ -162,6 +186,8 @@ export function planIntegratedIntelligenceRoutes({
         const matchingFields = domain.fields.filter((field) => {
           if (!link.fieldIds.includes(field.id)) return false;
           if (requestedFieldSet.size > 0 && !requestedFieldSet.has(field.id)) return false;
+          if (requestedFieldRefSet.size > 0 &&
+              !requestedFieldRefSet.has(`${link.domainId}::${field.id}`)) return false;
           if (requestedSubfieldSet.size > 0) {
             const fieldSubfieldIds = (field.subfields ?? []).map((subfield) =>
               typeof subfield === 'string' ? subfield : subfield.id
@@ -195,6 +221,21 @@ export function planIntegratedIntelligenceRoutes({
 
   const routedDomainIds = uniqueStrings(routes.flatMap((route) => route.domainIds));
   const routedFieldIds = uniqueStrings(routes.flatMap((route) => route.fieldIds));
+  const routedFieldRefs = uniqueStrings(routes.flatMap((route) =>
+    route.domainIds.flatMap((domainId) => route.fieldIds.map((fieldId) =>
+      `${domainId}::${fieldId}`
+    ))
+  )).map((key) => {
+    const [domainId, fieldId] = key.split('::');
+    return { domainId, fieldId };
+  }).filter((ref) => normalizedFieldRefs.some((item) =>
+    item.domainId === ref.domainId && item.fieldId === ref.fieldId
+  ));
+  const unroutedFieldRefs = normalizedFieldRefs.filter((ref) =>
+    !routedFieldRefs.some((item) =>
+      item.domainId === ref.domainId && item.fieldId === ref.fieldId
+    )
+  );
   const routedSubfieldIds = uniqueStrings(routes.flatMap((route) => route.subfieldIds));
   const unroutedDomainIds = normalizedDomains.filter((id) => !routedDomainIds.includes(id));
   const unroutedFieldIds = normalizedFields.filter((id) => !routedFieldIds.includes(id));
@@ -202,6 +243,7 @@ export function planIntegratedIntelligenceRoutes({
   const hasPartialCoverage = routes.length > 0 && (
     unroutedDomainIds.length > 0 ||
     unroutedFieldIds.length > 0 ||
+    unroutedFieldRefs.length > 0 ||
     unroutedSubfieldIds.length > 0
   );
 
@@ -221,6 +263,9 @@ export function planIntegratedIntelligenceRoutes({
       requestedFieldIds: normalizedFields,
       routedFieldIds,
       unroutedFieldIds,
+      requestedFieldRefs: normalizedFieldRefs,
+      routedFieldRefs,
+      unroutedFieldRefs,
       requestedSubfieldIds: normalizedSubfields,
       routedSubfieldIds,
       unroutedSubfieldIds
