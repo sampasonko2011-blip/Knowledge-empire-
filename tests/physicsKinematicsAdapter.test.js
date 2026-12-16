@@ -49,5 +49,5 @@ test('adapter rejects a mission from another academy or model', () => {
   const adapter = createPhysicsKinematicsAdapter();
   const generated = generateSimulationMission(missionInput);
   const mismatched = { ...generated.mission, academyId: 'svt' };
-  assert.ok(adapter.validateMission(mismatched).length > 0);
+  assert.ok(adapter.validateMission(mismatched).errors.length > 0);
 });
