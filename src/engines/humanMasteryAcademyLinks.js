@@ -104,27 +104,29 @@ const immutableLinks = Object.freeze(links.map((link) => Object.freeze({
   fieldIds: Object.freeze([...link.fieldIds])
 })));
 
-export function getHumanMasteryLinksForAcademy(academyId) {
-  if (typeof academyId !== 'string') return [];
-  return immutableLinks
+export function getHumanMasteryLinksForAcademy(academyId, links = immutableLinks) {
+  if (typeof academyId !== 'string' || !Array.isArray(links)) return [];
+  return links
     .filter((link) => link.academyId === academyId)
     .map((link) => ({ ...link, fieldIds: [...link.fieldIds] }));
 }
 
-export function getAcademyLinksForHumanMasteryDomain(domainId) {
-  if (typeof domainId !== 'string') return [];
-  return immutableLinks
+export function getAcademyLinksForHumanMasteryDomain(domainId, links = immutableLinks) {
+  if (typeof domainId !== 'string' || !Array.isArray(links)) return [];
+  return links
     .filter((link) => link.domainId === domainId)
     .map((link) => ({ ...link, fieldIds: [...link.fieldIds] }));
 }
 
 export function validateHumanMasteryAcademyLinks({
   academies: academyList,
-  domains
+  domains,
+  links = immutableLinks
 } = {}) {
   const errors = [];
   if (!Array.isArray(academyList)) return { errors: ['academies_must_be_array'] };
   if (!Array.isArray(domains)) return { errors: ['domains_must_be_array'] };
+  if (!Array.isArray(links)) return { errors: ['links_must_be_array'] };
 
   const academyIds = new Set(academyList.map((academy) => academy?.id).filter(Boolean));
   const domainById = new Map(domains.map((domain) => [domain?.id, domain]));
@@ -133,7 +135,7 @@ export function validateHumanMasteryAcademyLinks({
   const linkedDomains = new Set();
   let fieldLinkCount = 0;
 
-  for (const link of immutableLinks) {
+  for (const link of links) {
     const key = `${link.academyId}::${link.domainId}`;
     if (seen.has(key)) errors.push(`duplicate_academy_domain_link:${key}`);
     seen.add(key);
