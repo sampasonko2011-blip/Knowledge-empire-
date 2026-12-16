@@ -292,6 +292,16 @@ export function planIntegratedIntelligenceRoutes({
       sharedFieldRefs.push({ ...ref, academyIds });
     }
   }
+  const distinctFieldContributions = academyExpertise
+    .map((expertise) => ({
+      academyId: expertise.academyId,
+      fieldRefs: expertise.fieldRefs.filter((ref) =>
+        !sharedFieldRefs.some((shared) =>
+          shared.domainId === ref.domainId && shared.fieldId === ref.fieldId
+        )
+      )
+    }))
+    .filter((expertise) => expertise.fieldRefs.length > 0);
 
   return {
     status: routes.length === 0
@@ -302,6 +312,7 @@ export function planIntegratedIntelligenceRoutes({
     coordination: {
       academyExpertise,
       sharedFieldRefs,
+      distinctFieldContributions,
       uncoveredFieldRefs: unroutedFieldRefs.concat(unroutedLegacyFieldRefs)
         .filter((ref, index, all) =>
           all.findIndex((item) =>
