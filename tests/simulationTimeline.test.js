@@ -138,6 +138,33 @@ test('rejects seeking while playing without a finite timestamp anchor', () => {
   assert.equal(result.timeline, timeline);
 });
 
+test('rejects playback-rate changes without a finite timestamp anchor while playing', () => {
+  const timeline = {
+    status: 'playing',
+    time: 1,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: null
+  };
+  const result = setSimulationPlaybackRate({ timeline, playbackRate: 2, timestamp: 2000 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline, timeline);
+});
+
+test('rejects invalid operations without mutating the original timeline', () => {
+  const timeline = {
+    status: 'playing',
+    time: 1,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: 1000
+  };
+  const snapshot = structuredClone(timeline);
+  const result = advanceSimulationTimeline({ timeline, timestamp: 900 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.deepEqual(timeline, snapshot);
+});
+
 test('pausing exactly at the duration preserves the completed state', () => {
   let timeline = createSimulationTimeline({ duration: 2 });
   timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
