@@ -24,6 +24,15 @@ export function planAcademyExecutionOrder({ routePlan, dependencies = [] } = {})
   if (routePlan.status !== 'routed' && routePlan.status !== 'partially_routed') {
     return invalidResult([`invalid_route_plan:${String(routePlan.status ?? 'missing_status')}`]);
   }
+  if (routePlan.status === 'no_matching_routes' && routePlan.routes.length === 0) {
+    return {
+      status: 'no_work',
+      errors: [],
+      waves: [],
+      orderedAcademyIds: [],
+      coverage: { routedAcademies: 0, scheduledAcademies: 0 }
+    };
+  }
   if (!Array.isArray(dependencies)) {
     return invalidResult(['dependencies_must_be_array']);
   }
