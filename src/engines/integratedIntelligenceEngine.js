@@ -193,14 +193,37 @@ export function planIntegratedIntelligenceRoutes({
     });
   }
 
+  const routedDomainIds = uniqueStrings(routes.flatMap((route) => route.domainIds));
+  const routedFieldIds = uniqueStrings(routes.flatMap((route) => route.fieldIds));
+  const routedSubfieldIds = uniqueStrings(routes.flatMap((route) => route.subfieldIds));
+  const unroutedDomainIds = normalizedDomains.filter((id) => !routedDomainIds.includes(id));
+  const unroutedFieldIds = normalizedFields.filter((id) => !routedFieldIds.includes(id));
+  const unroutedSubfieldIds = normalizedSubfields.filter((id) => !routedSubfieldIds.includes(id));
+  const hasPartialCoverage = routes.length > 0 && (
+    unroutedDomainIds.length > 0 ||
+    unroutedFieldIds.length > 0 ||
+    unroutedSubfieldIds.length > 0
+  );
+
   return {
-    status: routes.length > 0 ? 'routed' : 'no_matching_routes',
+    status: routes.length === 0
+      ? 'no_matching_routes'
+      : hasPartialCoverage ? 'partially_routed' : 'routed',
     errors: [],
     routes,
     coverage: {
       availableAcademies: academyList.length,
       routedAcademies: routes.length,
-      canonicalDomains: domains.length
+      canonicalDomains: domains.length,
+      requestedDomainIds: normalizedDomains,
+      routedDomainIds,
+      unroutedDomainIds,
+      requestedFieldIds: normalizedFields,
+      routedFieldIds,
+      unroutedFieldIds,
+      requestedSubfieldIds: normalizedSubfields,
+      routedSubfieldIds,
+      unroutedSubfieldIds
     }
   };
 }
