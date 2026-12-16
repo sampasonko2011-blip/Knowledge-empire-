@@ -12,7 +12,7 @@ const academyDomainFields = {
     'law-governance': ['legal-foundations', 'public-law', 'international-law', 'legal-method'],
     'history-politics-civilization': ['political-science', 'civilization-studies'],
     'ethics-philosophy': ['ethics', 'political-philosophy', 'logic'],
-    'leadership-team-intelligence': ['teamwork', 'conflict', 'governance']
+    'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership']
   },
   economie: {
     'finance-economics': ['personal-finance', 'accounting', 'economics', 'markets', 'risk-finance'],
@@ -45,7 +45,7 @@ const academyDomainFields = {
     'computing-ai-cybersecurity': ['programming', 'algorithms', 'data', 'ai-ml', 'systems', 'cybersecurity', 'human-computer'],
     'quantitative-intelligence': ['mathematics', 'statistics', 'probability'],
     'engineering-technology': ['systems-engineering'],
-    'research-scientific-method': ['research-design', 'measurement', 'reproducibility']
+    'research-scientific-method': ['research-design', 'measurement', 'research-ethics']
   },
   mathematiques: {
     'quantitative-intelligence': ['mathematics', 'statistics', 'probability', 'operations-research'],
@@ -82,7 +82,7 @@ const academyDomainFields = {
     'engineering-technology': ['mechanical-engineering', 'electrical-engineering', 'civil-engineering', 'systems-engineering'],
     'computing-ai-cybersecurity': ['programming', 'systems', 'human-computer'],
     'administration-operations': ['project-management', 'operations', 'logistics'],
-    'business-entrepreneurship': ['innovation', 'prototyping']
+    'business-entrepreneurship': ['innovation']
   },
   voltaire: {
     'language-communication': ['linguistics', 'writing-rhetoric', 'public-speaking', 'translation'],
