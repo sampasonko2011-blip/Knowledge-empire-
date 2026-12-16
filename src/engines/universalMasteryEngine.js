@@ -1,4 +1,4 @@
-import { humanKnowledgeDomains, validateHumanKnowledgeTaxonomy } from '../data/humanKnowledgeTaxonomy.js';
+import { humanKnowledgeDomains, validateHumanKnowledgeTaxonomy, createStableSubfieldId } from '../data/humanKnowledgeTaxonomy.js';
 import { academies } from '../data/academies.js';
 
 export const UNIVERSAL_PROGRESSION_LADDER = Object.freeze([
