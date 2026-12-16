@@ -40,11 +40,14 @@ function buildTree() {
       root.childIds.push(fid); nodes.push(fn);
       const used = new Set();
       for (const sub of field.subfields) {
-        const slug = String(sub).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        let sid = fid + '/' + slug, n = 2;
-        while (used.has(sid)) sid = fid + '/' + slug + '-' + n++;
+        const subfieldName = typeof sub === 'string' ? sub : sub.name;
+        const stableSubfieldId = typeof sub === 'string'
+          ? createStableSubfieldId(field.id, sub)
+          : sub.id;
+        let sid = fid + '/' + stableSubfieldId, n = 2;
+        while (used.has(sid)) sid = fid + '/' + stableSubfieldId + '-' + n++;
         used.add(sid); fn.childIds.push(sid);
-        nodes.push({ id: sid, type: 'subfield', domainId: domain.id, title: sub, parentId: fid, childIds: [], qualificationBoundary: root.qualificationBoundary });
+        nodes.push({ id: sid, type: 'subfield', domainId: domain.id, title: subfieldName, parentId: fid, childIds: [], qualificationBoundary: root.qualificationBoundary });
       }
     }
     for (const step of domain.pathway) nodes.push({ id: domain.id + '/pathway/' + step.id, type: 'mastery-step', domainId: domain.id, title: step.title, prerequisites: [...step.prerequisites], parentId: domain.id, qualificationBoundary: root.qualificationBoundary });
