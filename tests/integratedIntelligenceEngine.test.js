@@ -50,3 +50,34 @@ test('validates routing against all 16 academy identities and the canonical Huma
   assert.ok(result.routes.some((route) => route.academyId === 'voltaire'));
   assert.ok(result.routes.some((route) => route.academyId === 'arts-plastiques'));
 });
+
+
+test('uses injected academy-domain links instead of the global registry', () => {
+  const customAcademies = [{ id: 'custom-academy' }];
+  const customDomains = [{
+    id: 'custom-domain',
+    name: 'Custom domain',
+    fields: [{ id: 'custom-field', name: 'Custom field', subfields: ['Custom subfield'] }],
+    sectors: ['Education'],
+    pathway: [{ id: 'custom-step', title: 'Foundations', prerequisites: [] }],
+    qualification: 'educational_pathway_only'
+  }];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    requiredFields: ['custom-field'],
+    academyList: customAcademies,
+    domains: customDomains,
+    academyDomainLinks: [{
+      academyId: 'custom-academy',
+      domainId: 'custom-domain',
+      fieldIds: ['custom-field']
+    }]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.routes, [{
+    academyId: 'custom-academy',
+    domainIds: ['custom-domain'],
+    fieldIds: ['custom-field']
+  }]);
+});
