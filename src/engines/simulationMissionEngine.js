@@ -93,6 +93,7 @@ export function validateSimulationMission(mission) {
   if (!mission.interactiveModel || !Array.isArray(mission.interactiveModel.parameters) ||
       mission.interactiveModel.parameters.length < 2) errors.push('interactive_parameters_required');
   const registeredModel = DOMAIN_MODELS.find((model) => model.id === mission.domainModelId);
+  if (!registeredModel) errors.push('unregistered_domain_model');
   if (registeredModel) {
     if (mission.academyId !== registeredModel.academyId) errors.push('domain_model_academy_mismatch');
     if (!registeredModel.concepts.includes(mission.conceptId)) errors.push('domain_model_concept_mismatch');
