@@ -14,11 +14,14 @@ function validateMission(mission) {
   return validateSimulationMission(mission).errors;
 }
 
-export function runKinematicsMission({
-  mission,
-  parameterOverrides = {},
-  prediction
-} = {}) {
+export function runKinematicsMission(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { status: 'invalid_request', errors: ['simulation_input_must_be_object'] };
+  }
+  const { mission, parameterOverrides = {}, prediction } = input;
+  if (!parameterOverrides || typeof parameterOverrides !== 'object' || Array.isArray(parameterOverrides)) {
+    return { status: 'invalid_parameters', errors: ['parameter_overrides_must_be_object'] };
+  }
   const missionErrors = validateMission(mission);
   if (missionErrors.length) return { status: 'invalid_mission', errors: missionErrors };
 
