@@ -369,7 +369,8 @@ test('marks legacy field selection as partially routed when a duplicate field ID
     requiredFields: ['shared-field'],
     academyList, domains,
     academyDomainLinks: [
-      { academyId: 'academy-a', domainId: 'domain-a', fieldIds: ['shared-field'] }
+      { academyId: 'academy-a', domainId: 'domain-a', fieldIds: ['shared-field'] },
+      { academyId: 'academy-b', domainId: 'domain-a', fieldIds: ['shared-field'] }
     ]
   });
 
