@@ -75,9 +75,18 @@ export function createKnowledgeTransferRecord({
     errors: [],
     transfer: { ...transfer, missing: [], errors: [] },
     record: {
-      ...record,
-      sourceEvidence: cloneEvidence(record.sourceEvidence),
-      targetEvidence: cloneEvidence(record.targetEvidence)
+      sourceConceptId: record.sourceConceptId,
+      targetConceptId: record.targetConceptId,
+      sourceAcademyId: record.sourceAcademyId,
+      targetAcademyId: record.targetAcademyId,
+      independent: record.independent,
+      reviewStatus: record.reviewStatus,
+      get sourceEvidence() {
+        return cloneEvidence(record.sourceEvidence);
+      },
+      get targetEvidence() {
+        return cloneEvidence(record.targetEvidence);
+      }
     },
     masteryMutation: null
   };
