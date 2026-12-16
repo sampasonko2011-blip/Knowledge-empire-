@@ -19,6 +19,21 @@ export function planIntegratedIntelligenceRoutes({
   academyDomainLinks
 } = {}) {
   const errors = [];
+  if (!Array.isArray(academyList) || !Array.isArray(domains)) {
+    const validationErrors = [];
+    if (!Array.isArray(academyList)) validationErrors.push('academies_must_be_array');
+    if (!Array.isArray(domains)) validationErrors.push('domains_must_be_array');
+    return {
+      status: 'invalid_request',
+      errors: validationErrors,
+      routes: [],
+      coverage: {
+        availableAcademies: 0,
+        routedAcademies: 0,
+        canonicalDomains: 0
+      }
+    };
+  }
   if (!Array.isArray(requiredDomains) || !Array.isArray(requiredFields) || !Array.isArray(requiredSubfields)) {
     return {
       status: 'invalid_request',
@@ -69,7 +84,9 @@ export function planIntegratedIntelligenceRoutes({
     domains,
     links: effectiveLinks
   });
-  if (linkValidation.errors.length > 0) {
+  if (!Array.isArray(linkValidation?.errors)) {
+    errors.push('invalid_academy_domain_mapping:validator_returned_invalid_result');
+  } else if (linkValidation.errors.length > 0) {
     errors.push(...linkValidation.errors.map((error) => `invalid_academy_domain_mapping:${error}`));
   }
 
