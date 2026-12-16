@@ -224,3 +224,40 @@ test('subfield targeting narrows routed fields to the exact field containing the
   assert.equal(combined.status, 'no_matching_routes');
   assert.deepEqual(combined.routes, []);
 });
+
+
+test('reports partial subfield coverage instead of claiming a complete route', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredSubfields: ['subfield-a', 'subfield-b'],
+    academyList: [{ id: 'academy-a' }],
+    domains: [
+      {
+        id: 'domain-a',
+        name: 'Domain A',
+        fields: [{ id: 'field-a', name: 'Field A', subfields: [{ id: 'subfield-a', name: 'Subfield A' }] }],
+        sectors: ['Education'],
+        pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+        qualification: 'educational_pathway_only'
+      },
+      {
+        id: 'domain-b',
+        name: 'Domain B',
+        fields: [{ id: 'field-b', name: 'Field B', subfields: [{ id: 'subfield-b', name: 'Subfield B' }] }],
+        sectors: ['Education'],
+        pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+        qualification: 'educational_pathway_only'
+      }
+    ],
+    academyDomainLinks: [{
+      academyId: 'academy-a',
+      domainId: 'domain-a',
+      fieldIds: ['field-a']
+    }]
+  });
+
+  assert.equal(result.status, 'partially_routed');
+  assert.deepEqual(result.coverage.routedSubfieldIds, ['subfield-a']);
+  assert.deepEqual(result.coverage.unroutedSubfieldIds, ['subfield-b']);
+  assert.deepEqual(result.routes[0].subfieldIds, ['subfield-a']);
+});
