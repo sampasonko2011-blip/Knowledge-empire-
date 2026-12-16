@@ -51,3 +51,15 @@ test('adapter rejects a mission from another academy or model', () => {
   const mismatched = { ...generated.mission, academyId: 'svt' };
   assert.ok(adapter.validateMission(mismatched).errors.length > 0);
 });
+
+test('dispatches a generated physics mission through the registered real adapter', async () => {
+  const { dispatchSimulationMission } = await import('../src/engines/simulationDomainDispatcher.js');
+  const adapter = createPhysicsKinematicsAdapter();
+  const registry = createSimulationDomainRegistry([adapter]);
+  const generated = generateSimulationMission(missionInput);
+  const result = dispatchSimulationMission({ registry, mission: generated.mission });
+  assert.equal(result.status, 'completed');
+  assert.equal(result.adapterId, 'physics-kinematics');
+  assert.equal(result.missionId, generated.mission.id);
+  assert.ok(result.outputs.trajectory.length > 2);
+});
