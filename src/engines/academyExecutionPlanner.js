@@ -21,6 +21,9 @@ export function planAcademyExecutionOrder({ routePlan, dependencies = [] } = {})
   if (!Array.isArray(routePlan.routes)) {
     return invalidResult(['route_plan_routes_must_be_array']);
   }
+  if (routePlan.status !== 'routed' && routePlan.status !== 'partially_routed') {
+    return invalidResult([`invalid_route_plan:${String(routePlan.status ?? 'missing_status')}`]);
+  }
   if (!Array.isArray(dependencies)) {
     return invalidResult(['dependencies_must_be_array']);
   }
