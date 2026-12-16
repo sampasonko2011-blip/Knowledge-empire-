@@ -378,3 +378,38 @@ test('marks legacy field selection as partially routed when a duplicate field ID
   assert.deepEqual(result.coverage.unroutedFieldIds, ['shared-field']);
   assert.deepEqual(result.coverage.unroutedDomainIds, ['domain-b']);
 });
+
+
+test('covers every domain-qualified occurrence of a legacy field ID when all matching domains are routed', () => {
+  const academyList = [{ id: 'academy-a' }, { id: 'academy-b' }];
+  const domains = [
+    {
+      id: 'domain-a', name: 'Domain A',
+      fields: [{ id: 'shared-field', name: 'Field A', subfields: [] }],
+      sectors: ['Education'], pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    },
+    {
+      id: 'domain-b', name: 'Domain B',
+      fields: [{ id: 'shared-field', name: 'Field B', subfields: [] }],
+      sectors: ['Education'], pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }
+  ];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredFields: ['shared-field'],
+    academyList, domains,
+    academyDomainLinks: [
+      { academyId: 'academy-a', domainId: 'domain-a', fieldIds: ['shared-field'] },
+      { academyId: 'academy-b', domainId: 'domain-b', fieldIds: ['shared-field'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.coverage.requestedLegacyFieldRefs, [
+    { domainId: 'domain-a', fieldId: 'shared-field' },
+    { domainId: 'domain-b', fieldId: 'shared-field' }
+  ]);
+  assert.deepEqual(result.coverage.unroutedLegacyFieldRefs, []);
+});
