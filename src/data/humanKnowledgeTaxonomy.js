@@ -1,4 +1,13 @@
-const field = (id, name, subfields = []) => ({ id, name, subfields });
+const toStableSubfieldId = (fieldId, name) =>
+  `${fieldId}-${name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
+const field = (id, name, subfields = []) => ({
+  id,
+  name,
+  subfields: subfields.map((subfield) => typeof subfield === 'string'
+    ? { id: toStableSubfieldId(id, subfield), name: subfield }
+    : subfield)
+});
 const step = (id, title, prerequisites = []) => ({ id, title, prerequisites });
 const domain = (id, name, description, fields, sectors, pathway) => ({
   id, name, description, fields, sectors, pathway,
