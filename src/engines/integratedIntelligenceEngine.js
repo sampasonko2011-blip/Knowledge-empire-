@@ -10,6 +10,70 @@ const isNonEmptyString = (value) =>
 
 const uniqueStrings = (values) => [...new Set(values)];
 
+const validateInputRecords = (academyList, domains) => {
+  const errors = [];
+  const academyIds = new Set();
+
+  academyList.forEach((academy, index) => {
+    if (!academy || typeof academy !== 'object' || Array.isArray(academy) ||
+        !isNonEmptyString(academy.id)) {
+      errors.push(`invalid_academy_entry:${index}`);
+      return;
+    }
+    if (academyIds.has(academy.id)) errors.push(`duplicate_academy_id:${academy.id}`);
+    academyIds.add(academy.id);
+  });
+
+  const domainIds = new Set();
+  domains.forEach((domain, domainIndex) => {
+    if (!domain || typeof domain !== 'object' || Array.isArray(domain) ||
+        !isNonEmptyString(domain.id)) {
+      errors.push(`invalid_domain_entry:${domainIndex}`);
+      return;
+    }
+    if (domainIds.has(domain.id)) errors.push(`duplicate_domain_id:${domain.id}`);
+    domainIds.add(domain.id);
+
+    if (!Array.isArray(domain.fields)) {
+      errors.push(`invalid_domain_fields:${domain.id}`);
+      return;
+    }
+
+    const fieldIds = new Set();
+    domain.fields.forEach((field, fieldIndex) => {
+      if (!field || typeof field !== 'object' || Array.isArray(field) ||
+          !isNonEmptyString(field.id)) {
+        errors.push(`invalid_domain_field:${domain.id}:${fieldIndex}`);
+        return;
+      }
+      if (fieldIds.has(field.id)) errors.push(`duplicate_field_id:${domain.id}:${field.id}`);
+      fieldIds.add(field.id);
+      if (field.subfields !== undefined && !Array.isArray(field.subfields)) {
+        errors.push(`invalid_field_subfields:${domain.id}:${field.id}`);
+      }
+      (Array.isArray(field.subfields) ? field.subfields : []).forEach((subfield, subfieldIndex) => {
+        const subfieldId = typeof subfield === 'string' ? subfield : subfield?.id;
+        if (!isNonEmptyString(subfieldId)) {
+          errors.push(`invalid_subfield:${domain.id}:${field.id}:${subfieldIndex}`);
+        }
+      });
+    });
+  });
+
+  return errors;
+};
+
+const invalidResult = (errors, academyList, domains) => ({
+  status: 'invalid_request',
+  errors,
+  routes: [],
+  coverage: {
+    availableAcademies: Array.isArray(academyList) ? academyList.length : 0,
+    routedAcademies: 0,
+    canonicalDomains: Array.isArray(domains) ? domains.length : 0
+  }
+});
+
 export function planIntegratedIntelligenceRoutes({
   requiredDomains = [],
   requiredFields = [],
@@ -18,48 +82,39 @@ export function planIntegratedIntelligenceRoutes({
   domains = humanKnowledgeDomains,
   academyDomainLinks
 } = {}) {
-  const errors = [];
   if (!Array.isArray(academyList) || !Array.isArray(domains)) {
-    const validationErrors = [];
-    if (!Array.isArray(academyList)) validationErrors.push('academies_must_be_array');
-    if (!Array.isArray(domains)) validationErrors.push('domains_must_be_array');
-    return {
-      status: 'invalid_request',
-      errors: validationErrors,
-      routes: [],
-      coverage: {
-        availableAcademies: 0,
-        routedAcademies: 0,
-        canonicalDomains: 0
-      }
-    };
+    const errors = [];
+    if (!Array.isArray(academyList)) errors.push('academies_must_be_array');
+    if (!Array.isArray(domains)) errors.push('domains_must_be_array');
+    return invalidResult(errors, academyList, domains);
   }
-  if (!Array.isArray(requiredDomains) || !Array.isArray(requiredFields) || !Array.isArray(requiredSubfields)) {
-    return {
-      status: 'invalid_request',
-      errors: ['required_domains_fields_and_subfields_must_be_arrays'],
-      routes: [],
-      coverage: {
-        availableAcademies: Array.isArray(academyList) ? academyList.length : 0,
-        routedAcademies: 0,
-        canonicalDomains: Array.isArray(domains) ? domains.length : 0
-      }
-    };
+
+  if (!Array.isArray(requiredDomains) || !Array.isArray(requiredFields) ||
+      !Array.isArray(requiredSubfields)) {
+    return invalidResult(
+      ['required_domains_fields_and_subfields_must_be_arrays'],
+      academyList,
+      domains
+    );
+  }
+
+  const structureErrors = validateInputRecords(academyList, domains);
+  if (structureErrors.length > 0) {
+    return invalidResult(structureErrors, academyList, domains);
   }
 
   const normalizedDomains = uniqueStrings(requiredDomains.filter(isNonEmptyString));
   const normalizedFields = uniqueStrings(requiredFields.filter(isNonEmptyString));
   const normalizedSubfields = uniqueStrings(requiredSubfields.filter(isNonEmptyString));
-  const domainIds = new Set((Array.isArray(domains) ? domains : []).map((domain) => domain?.id));
-  const fieldIds = new Set((Array.isArray(domains) ? domains : []).flatMap((domain) =>
-    (domain?.fields ?? []).map((field) => field?.id)
-  ));
-  const subfieldIds = new Set((Array.isArray(domains) ? domains : []).flatMap((domain) =>
-    (domain?.fields ?? []).flatMap((field) => (field?.subfields ?? []).map((subfield) =>
-      typeof subfield === 'string' ? subfield : subfield?.id
-    ))
-  ));
+  const domainIds = new Set(domains.map((domain) => domain.id));
+  const fieldIds = new Set(domains.flatMap((domain) => domain.fields.map((field) => field.id)));
+  const subfieldIds = new Set(domains.flatMap((domain) => domain.fields.flatMap((field) =>
+    (field.subfields ?? []).map((subfield) =>
+      typeof subfield === 'string' ? subfield : subfield.id
+    )
+  )));
 
+  const errors = [];
   for (const id of normalizedDomains) {
     if (!domainIds.has(id)) errors.push(`unknown_domain:${id}`);
   }
@@ -76,9 +131,9 @@ export function planIntegratedIntelligenceRoutes({
     errors.push('identifiers_must_be_non_empty_strings');
   }
 
-  const effectiveLinks = academyDomainLinks ?? (Array.isArray(academyList)
-    ? academyList.flatMap((academy) => getHumanMasteryLinksForAcademy(academy?.id))
-    : []);
+  const effectiveLinks = academyDomainLinks ?? academyList.flatMap((academy) =>
+    getHumanMasteryLinksForAcademy(academy.id)
+  );
   const linkValidation = validateHumanMasteryAcademyLinks({
     academies: academyList,
     domains,
@@ -87,21 +142,12 @@ export function planIntegratedIntelligenceRoutes({
   if (!Array.isArray(linkValidation?.errors)) {
     errors.push('invalid_academy_domain_mapping:validator_returned_invalid_result');
   } else if (linkValidation.errors.length > 0) {
-    errors.push(...linkValidation.errors.map((error) => `invalid_academy_domain_mapping:${error}`));
+    errors.push(...linkValidation.errors.map((error) =>
+      `invalid_academy_domain_mapping:${error}`
+    ));
   }
 
-  if (errors.length > 0) {
-    return {
-      status: 'invalid_request',
-      errors,
-      routes: [],
-      coverage: {
-        availableAcademies: Array.isArray(academyList) ? academyList.length : 0,
-        routedAcademies: 0,
-        canonicalDomains: Array.isArray(domains) ? domains.length : 0
-      }
-    };
-  }
+  if (errors.length > 0) return invalidResult(errors, academyList, domains);
 
   const requestedDomainSet = new Set(normalizedDomains);
   const requestedFieldSet = new Set(normalizedFields);
@@ -109,16 +155,17 @@ export function planIntegratedIntelligenceRoutes({
   const routes = [];
 
   for (const academy of academyList) {
-    if (!academy?.id) continue;
     const matchingLinks = getHumanMasteryLinksForAcademy(academy.id, effectiveLinks).filter((link) => {
       if (!requestedDomainSet.has(link.domainId)) return false;
-      if (requestedFieldSet.size > 0 && !link.fieldIds.some((id) => requestedFieldSet.has(id))) return false;
+      if (requestedFieldSet.size > 0 && !link.fieldIds.some((id) => requestedFieldSet.has(id))) {
+        return false;
+      }
       if (requestedSubfieldSet.size > 0) {
         const domain = domains.find((item) => item.id === link.domainId);
-        const linkedSubfields = (domain?.fields ?? [])
+        const linkedSubfields = domain.fields
           .filter((field) => link.fieldIds.includes(field.id))
           .flatMap((field) => (field.subfields ?? []).map((subfield) =>
-            typeof subfield === 'string' ? subfield : subfield?.id
+            typeof subfield === 'string' ? subfield : subfield.id
           ));
         if (!linkedSubfields.some((id) => requestedSubfieldSet.has(id))) return false;
       }
@@ -132,13 +179,14 @@ export function planIntegratedIntelligenceRoutes({
     ));
     const routedSubfieldIds = uniqueStrings(matchingLinks.flatMap((link) => {
       const domain = domains.find((item) => item.id === link.domainId);
-      return (domain?.fields ?? [])
+      return domain.fields
         .filter((field) => link.fieldIds.includes(field.id))
         .flatMap((field) => (field.subfields ?? []).map((subfield) =>
-          typeof subfield === 'string' ? subfield : subfield?.id
+          typeof subfield === 'string' ? subfield : subfield.id
         ))
         .filter((id) => requestedSubfieldSet.size === 0 || requestedSubfieldSet.has(id));
     }));
+
     routes.push({
       academyId: academy.id,
       domainIds: uniqueStrings(matchingLinks.map((link) => link.domainId)),
