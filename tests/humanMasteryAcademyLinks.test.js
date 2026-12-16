@@ -74,7 +74,7 @@ test('connects previously unlinked Human Mastery fields to directly relevant aca
     ['svt', 'agriculture-food-systems', 'forestry'],
     ['svt', 'agriculture-food-systems', 'fisheries'],
     ['civics', 'ethics-philosophy', 'philosophy-history'],
-    ['histoire-geographie', 'history-politics-civilization', 'philosophy-history']
+    ['histoire-geographie', 'ethics-philosophy', 'philosophy-history']
   ];
 
   for (const [academyId, domainId, fieldId] of requiredConnections) {
