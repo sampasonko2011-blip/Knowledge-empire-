@@ -154,3 +154,30 @@ test('rejects malformed academy and taxonomy collections with a structured resul
   assert.ok(result.errors.includes('academies_must_be_array'));
   assert.ok(result.errors.includes('domains_must_be_array'));
 });
+
+
+test('rejects domains whose fields collection is malformed', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['broken-domain'],
+    academyList: [{ id: 'custom-academy' }],
+    domains: [{ id: 'broken-domain', fields: { not: 'an array' } }],
+    academyDomainLinks: []
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.includes('invalid_domain_fields:broken-domain'));
+  assert.deepEqual(result.routes, []);
+});
+
+test('rejects academy records without stable identifiers', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    academyList: [{ name: 'Missing identifier' }],
+    domains: [{ id: 'custom-domain', fields: [{ id: 'custom-field', subfields: [] }] }],
+    academyDomainLinks: []
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.includes('invalid_academy_entry:0'));
+  assert.deepEqual(result.routes, []);
+});
