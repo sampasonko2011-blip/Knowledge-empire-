@@ -125,6 +125,19 @@ test('rejects a playing timeline without a finite timestamp anchor', () => {
   assert.equal(Number.isNaN(result.timeline.time), false);
 });
 
+test('rejects seeking while playing without a finite timestamp anchor', () => {
+  const timeline = {
+    status: 'playing',
+    time: 1,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: null
+  };
+  const result = seekSimulationTimeline({ timeline, time: 4, timestamp: 2000 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline, timeline);
+});
+
 test('pausing exactly at the duration preserves the completed state', () => {
   let timeline = createSimulationTimeline({ duration: 2 });
   timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
