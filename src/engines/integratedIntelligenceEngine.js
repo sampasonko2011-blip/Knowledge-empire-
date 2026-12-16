@@ -104,6 +104,7 @@ export function planIntegratedIntelligenceRoutes({
     return invalidResult(structureErrors, academyList, domains);
   }
 
+  const errors = [];
   const normalizedDomains = uniqueStrings(requiredDomains.filter(isNonEmptyString));
   const normalizedFields = uniqueStrings(requiredFields.filter(isNonEmptyString));
   const normalizedFieldRefs = [];
@@ -135,7 +136,6 @@ export function planIntegratedIntelligenceRoutes({
     )
   )));
 
-  const errors = [];
   for (const id of normalizedDomains) {
     if (!domainIds.has(id)) errors.push(`unknown_domain:${id}`);
   }
