@@ -77,7 +77,7 @@ export function createSimulationDomainRegistry(initialAdapters = []) {
       }
       const adapterId = routes.get(`${academyId}::${modelId}`);
       const adapter = adapters.get(adapterId);
-      return adapter ? { status: 'found', adapter } : { status: 'not_found' };
+      return adapter ? { status: 'found', adapter: { ...adapter, modelIds: [...adapter.modelIds] } } : { status: 'not_found' };
     },
     list() {
       return [...adapters.values()].map(descriptor);
