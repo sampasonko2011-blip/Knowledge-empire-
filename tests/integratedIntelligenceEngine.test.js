@@ -124,3 +124,33 @@ test('rejects unknown subfield identifiers', () => {
   assert.equal(result.status, 'invalid_request');
   assert.ok(result.errors.includes('unknown_subfield:not-a-real-subfield'));
 });
+
+
+test('rejects malformed injected academy links without throwing', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    academyList: [{ id: 'custom-academy' }],
+    domains: [{
+      id: 'custom-domain',
+      fields: [{ id: 'custom-field', subfields: [] }]
+    }],
+    academyDomainLinks: [null]
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.some((error) => error.includes('invalid_academy_domain_mapping')));
+  assert.deepEqual(result.routes, []);
+});
+
+test('rejects malformed academy and taxonomy collections with a structured result', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['natural-sciences'],
+    academyList: {},
+    domains: null
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.deepEqual(result.routes, []);
+  assert.ok(result.errors.includes('academies_must_be_array'));
+  assert.ok(result.errors.includes('domains_must_be_array'));
+});
