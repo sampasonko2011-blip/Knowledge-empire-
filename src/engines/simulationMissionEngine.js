@@ -92,6 +92,14 @@ export function validateSimulationMission(mission) {
   if (!Array.isArray(mission.assumptions) || mission.assumptions.length < 1) errors.push('model_assumptions_required');
   if (!mission.interactiveModel || !Array.isArray(mission.interactiveModel.parameters) ||
       mission.interactiveModel.parameters.length < 2) errors.push('interactive_parameters_required');
+  const registeredModel = DOMAIN_MODELS.find((model) => model.id === mission.domainModelId);
+  if (registeredModel) {
+    if (mission.academyId !== registeredModel.academyId) errors.push('domain_model_academy_mismatch');
+    if (!registeredModel.concepts.includes(mission.conceptId)) errors.push('domain_model_concept_mismatch');
+    if (mission.interactiveModel?.type !== 'kinematics_2d_constant_acceleration') {
+      errors.push('domain_model_runtime_type_mismatch');
+    }
+  }
   const parameterIds = new Set();
   for (const parameter of mission.interactiveModel?.parameters ?? []) {
     if (!parameter?.id || parameterIds.has(parameter.id)) errors.push('duplicate_or_missing_parameter_id');
@@ -99,6 +107,22 @@ export function validateSimulationMission(mission) {
     if (![parameter.initial, parameter.min, parameter.max].every(Number.isFinite) ||
         parameter.min > parameter.max || parameter.initial < parameter.min || parameter.initial > parameter.max) {
       errors.push(`invalid_parameter_bounds:${parameter?.id ?? 'unknown'}`);
+    }
+  }
+  if (registeredModel) {
+    const registeredParameters = new Map(registeredModel.parameters.map((parameter) => [parameter.id, parameter]));
+    for (const parameter of mission.interactiveModel?.parameters ?? []) {
+      const registered = registeredParameters.get(parameter.id);
+      if (!registered) {
+        errors.push(`unregistered_model_parameter:${parameter.id}`);
+        continue;
+      }
+      if (parameter.min !== registered.min || parameter.max !== registered.max || parameter.unit !== registered.unit) {
+        errors.push(`model_parameter_contract_mismatch:${parameter.id}`);
+      }
+    }
+    for (const id of registeredParameters.keys()) {
+      if (!parameterIds.has(id)) errors.push(`missing_model_parameter:${id}`);
     }
   }
   if (!Array.isArray(mission.evaluation?.criteria) || mission.evaluation.criteria.length < 3) errors.push('evaluation_criteria_required');
