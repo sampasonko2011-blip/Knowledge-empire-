@@ -286,6 +286,7 @@ export function validateHumanKnowledgeTaxonomy(domains = humanKnowledgeDomains) 
   const errors = [];
   if (!Array.isArray(domains)) return { errors: ['domains_must_be_array'] };
   const ids = new Set();
+  const stableSubfieldIds = new Set();
   for (const item of domains) {
     if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id)) {
       errors.push('missing_or_duplicate_domain_id');
@@ -302,6 +303,22 @@ export function validateHumanKnowledgeTaxonomy(domains = humanKnowledgeDomains) 
       if (!entry?.id || fieldIds.has(entry.id)) errors.push(`missing_or_duplicate_field:${item.id}`);
       if (entry?.id) fieldIds.add(entry.id);
       if (!entry?.name || !Array.isArray(entry.subfields)) errors.push(`incomplete_field:${item.id}`);
+      for (const [subfieldIndex, subfield] of (entry?.subfields ?? []).entries()) {
+        if (typeof subfield === 'string') {
+          if (!subfield.trim()) errors.push(`invalid_subfield:${item.id}:${entry?.id}:${subfieldIndex}`);
+          continue;
+        }
+        if (!subfield || typeof subfield !== 'object' || Array.isArray(subfield) ||
+            typeof subfield.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(subfield.id) ||
+            typeof subfield.name !== 'string' || !subfield.name.trim()) {
+          errors.push(`invalid_subfield:${item.id}:${entry?.id}:${subfieldIndex}`);
+          continue;
+        }
+        if (stableSubfieldIds.has(subfield.id)) {
+          errors.push(`duplicate_subfield_id:${subfield.id}`);
+        }
+        stableSubfieldIds.add(subfield.id);
+      }
     }
     const stepIds = new Set();
     for (const itemStep of item.pathway ?? []) {
