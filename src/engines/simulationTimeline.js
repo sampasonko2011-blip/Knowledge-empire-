@@ -118,12 +118,24 @@ export function resetSimulationTimeline({ timeline } = {}) {
   };
 }
 
-export function setSimulationPlaybackRate({ timeline, playbackRate } = {}) {
+export function setSimulationPlaybackRate({ timeline, playbackRate, timestamp } = {}) {
   if (!timeline || !['paused', 'playing', 'completed'].includes(timeline.status)) {
     return invalid('invalid_timeline_state', timeline);
   }
   if (!isFiniteNumber(playbackRate) || playbackRate <= 0 || playbackRate > 16) {
     return invalid('invalid_playback_rate', timeline);
+  }
+  if (timeline.status === 'playing') {
+    if (!isFiniteNumber(timestamp) || timestamp < 0 || timestamp < timeline.lastTimestamp) {
+      return invalid('invalid_timestamp', timeline);
+    }
+    const advanced = advanceSimulationTimeline({ timeline, timestamp });
+    if (!['playing', 'completed'].includes(advanced.status)) return advanced;
+    if (advanced.status === 'completed') return advanced;
+    return {
+      status: 'playing',
+      timeline: { ...advanced.timeline, playbackRate }
+    };
   }
   return {
     status: timeline.status,
