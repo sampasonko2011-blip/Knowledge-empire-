@@ -89,3 +89,12 @@ test('rejects duplicated assumptions even when every registered assumption is pr
   };
   assert.ok(validateSimulationMission(duplicated).errors.includes('model_assumptions_contract_mismatch'));
 });
+
+test('rejects missions whose domain model identifier is not registered', () => {
+  const generated = generateSimulationMission(base);
+  const unregistered = {
+    ...generated.mission,
+    domainModelId: 'unreviewed-model-id'
+  };
+  assert.ok(validateSimulationMission(unregistered).errors.includes('unregistered_domain_model'));
+});
