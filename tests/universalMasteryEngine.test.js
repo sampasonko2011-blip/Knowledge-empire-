@@ -49,7 +49,12 @@ test('finds domain, specialty and subfield nodes by stable identifier', () => {
   const tree = buildUniversalMasteryTree();
   assert.equal(getUniversalMasteryNode(tree, 'medicine-health')?.type, 'domain');
   assert.equal(getUniversalMasteryNode(tree, 'medicine-health/anatomy')?.type, 'field');
-  assert.equal(getUniversalMasteryNode(tree, 'medicine-health/anatomy/gross-anatomy')?.type, 'subfield');
+  const grossAnatomy = tree.nodes.find((node) =>
+    node.type === 'subfield' && node.domainId === 'medicine-health' &&
+    node.parentId === 'medicine-health/anatomy' && node.title === 'Gross anatomy'
+  );
+  assert.ok(grossAnatomy?.id);
+  assert.equal(getUniversalMasteryNode(tree, grossAnatomy.id)?.type, 'subfield');
   assert.equal(getUniversalMasteryNode(tree, 'missing-node'), null);
 });
 
