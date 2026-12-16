@@ -12,7 +12,8 @@ const academyDomainFields = {
     'law-governance': ['legal-foundations', 'public-law', 'international-law', 'legal-method'],
     'history-politics-civilization': ['political-science', 'civilization-studies'],
     'ethics-philosophy': ['ethics', 'political-philosophy', 'logic'],
-    'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership']
+    'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership'],
+    'psychology-human-behavior': ['social-psychology', 'behavioral-science', 'communication', 'research-methods']
   },
   economie: {
     'finance-economics': ['personal-finance', 'accounting', 'economics', 'markets', 'risk-finance'],
@@ -82,7 +83,8 @@ const academyDomainFields = {
     'engineering-technology': ['mechanical-engineering', 'electrical-engineering', 'civil-engineering', 'systems-engineering'],
     'computing-ai-cybersecurity': ['programming', 'systems', 'human-computer'],
     'administration-operations': ['project-management', 'operations', 'logistics'],
-    'business-entrepreneurship': ['innovation']
+    'business-entrepreneurship': ['innovation'],
+    'practical-operational-intelligence': ['safety', 'practical-skills', 'household-systems', 'documentation', 'logistics-practice']
   },
   voltaire: {
     'language-communication': ['linguistics', 'writing-rhetoric', 'public-speaking', 'translation'],
