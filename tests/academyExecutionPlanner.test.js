@@ -77,3 +77,26 @@ test('rejects malformed route plans and dependency records with structured error
   assert.equal(malformedDependency.status, 'invalid_request');
   assert.ok(malformedDependency.errors.includes('dependency_academy_ids_must_be_array:mathematiques'));
 });
+
+test('does not schedule an invalid routing result even when it contains route-shaped data', () => {
+  const result = planAcademyExecutionOrder({
+    routePlan: {
+      status: 'invalid_request',
+      errors: ['invalid_academy_domain_mapping:broken'],
+      routes: [{ academyId: 'mathematiques' }]
+    }
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.includes('invalid_route_plan:invalid_request'));
+  assert.deepEqual(result.waves, []);
+});
+
+test('returns no_work when routing found no matching academies', () => {
+  const result = planAcademyExecutionOrder({
+    routePlan: { status: 'no_matching_routes', routes: [], errors: [] }
+  });
+
+  assert.equal(result.status, 'no_work');
+  assert.deepEqual(result.waves, []);
+});
