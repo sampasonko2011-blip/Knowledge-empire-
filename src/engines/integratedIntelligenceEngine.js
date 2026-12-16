@@ -172,6 +172,20 @@ export function planIntegratedIntelligenceRoutes({
 
   const requestedDomainSet = new Set(normalizedDomains);
   const requestedFieldSet = new Set(normalizedFields);
+  const legacyFieldRefCounts = new Map();
+  for (const domainId of normalizedDomains) {
+    const domain = domains.find((item) => item.id === domainId);
+    for (const field of domain?.fields ?? []) {
+      if (requestedFieldSet.has(field.id)) {
+        legacyFieldRefCounts.set(field.id, (legacyFieldRefCounts.get(field.id) ?? 0) + 1);
+      }
+    }
+  }
+  const ambiguousLegacyFieldIds = new Set(
+    [...legacyFieldRefCounts.entries()]
+      .filter(([, count]) => count > 1)
+      .map(([fieldId]) => fieldId)
+  );
   const requestedFieldRefSet = new Set(normalizedFieldRefs.map((ref) =>
     `${ref.domainId}::${ref.fieldId}`
   ));
@@ -192,6 +206,8 @@ export function planIntegratedIntelligenceRoutes({
           );
           if ((requestedFieldSet.size > 0 || requestedFieldRefSet.size > 0) &&
               !matchesLegacyField && !matchesQualifiedField) return false;
+          if (matchesLegacyField && ambiguousLegacyFieldIds.has(field.id) &&
+              !matchesQualifiedField) return false;
           if (requestedSubfieldSet.size > 0) {
             const fieldSubfieldIds = (field.subfields ?? []).map((subfield) =>
               typeof subfield === 'string' ? subfield : subfield.id
@@ -238,7 +254,13 @@ export function planIntegratedIntelligenceRoutes({
   );
   const routedSubfieldIds = uniqueStrings(routes.flatMap((route) => route.subfieldIds));
   const unroutedDomainIds = normalizedDomains.filter((id) => !routedDomainIds.includes(id));
-  const unroutedFieldIds = normalizedFields.filter((id) => !routedFieldIds.includes(id));
+  const unroutedFieldIds = normalizedFields.filter((id) =>
+    ambiguousLegacyFieldIds.has(id) ||
+    !routedFieldIds.includes(id) ||
+    [...legacyFieldRefCounts.entries()].some(([fieldId, count]) =>
+      fieldId === id && count > 1
+    )
+  );
   const unroutedSubfieldIds = normalizedSubfields.filter((id) => !routedSubfieldIds.includes(id));
   const hasPartialCoverage = routes.length > 0 && (
     unroutedDomainIds.length > 0 ||
