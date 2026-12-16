@@ -64,3 +64,48 @@ test('taxonomy rejects cyclic pathway dependencies', () => {
   const result = validateHumanKnowledgeTaxonomy([broken]);
   assert.ok(result.errors.some((error) => error.includes('pathway_cycle')));
 });
+
+
+test('taxonomy accepts stable subfield objects with unique ids and readable names', () => {
+  const base = getHumanKnowledgeDomain('quantitative-intelligence');
+  const valid = {
+    ...base,
+    fields: base.fields.map((entry, index) => index === 0
+      ? { ...entry, subfields: [
+          { id: 'mathematics-arithmetic', name: 'Arithmetic' },
+          { id: 'mathematics-algebra', name: 'Algebra' }
+        ] }
+      : entry)
+  };
+  assert.deepEqual(validateHumanKnowledgeTaxonomy([valid]).errors, []);
+});
+
+test('taxonomy rejects duplicate stable subfield ids within a field', () => {
+  const base = getHumanKnowledgeDomain('quantitative-intelligence');
+  const invalid = {
+    ...base,
+    fields: base.fields.map((entry, index) => index === 0
+      ? { ...entry, subfields: [
+          { id: 'mathematics-shared', name: 'Arithmetic' },
+          { id: 'mathematics-shared', name: 'Algebra' }
+        ] }
+      : entry)
+  };
+  const result = validateHumanKnowledgeTaxonomy([invalid]);
+  assert.ok(result.errors.some((error) => error.includes('duplicate_subfield_id')));
+});
+
+test('taxonomy rejects stable subfield objects without non-empty ids or names', () => {
+  const base = getHumanKnowledgeDomain('quantitative-intelligence');
+  const invalid = {
+    ...base,
+    fields: base.fields.map((entry, index) => index === 0
+      ? { ...entry, subfields: [
+          { id: '', name: 'Arithmetic' },
+          { id: 'mathematics-algebra', name: '  ' }
+        ] }
+      : entry)
+  };
+  const result = validateHumanKnowledgeTaxonomy([invalid]);
+  assert.ok(result.errors.some((error) => error.includes('invalid_subfield')));
+});
