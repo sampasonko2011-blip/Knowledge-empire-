@@ -165,6 +165,41 @@ test('rejects invalid operations without mutating the original timeline', () => 
   assert.deepEqual(timeline, snapshot);
 });
 
+test('resuming after pause starts from the paused time without a time jump', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  timeline = pauseSimulationTimeline({ timeline, timestamp: 3000 }).timeline;
+  assert.equal(timeline.time, 2);
+  timeline = playSimulationTimeline({ timeline, timestamp: 9000 }).timeline;
+  assert.equal(timeline.time, 2);
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 9500 }).timeline;
+  assert.equal(timeline.time, 2.5);
+});
+
+test('restarting a completed timeline begins at zero', () => {
+  let timeline = createSimulationTimeline({ duration: 2 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 4000 }).timeline;
+  assert.equal(timeline.status, 'completed');
+  const restarted = playSimulationTimeline({ timeline, timestamp: 5000 });
+  assert.equal(restarted.status, 'playing');
+  assert.equal(restarted.timeline.time, 0);
+  assert.equal(restarted.timeline.lastTimestamp, 5000);
+});
+
+test('rejects playback-rate changes when a playing timeline has no timestamp anchor', () => {
+  const timeline = {
+    status: 'playing',
+    time: 1,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: null
+  };
+  const result = setSimulationPlaybackRate({ timeline, playbackRate: 2, timestamp: 2000 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline, timeline);
+});
+
 test('pausing exactly at the duration preserves the completed state', () => {
   let timeline = createSimulationTimeline({ duration: 2 });
   timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
