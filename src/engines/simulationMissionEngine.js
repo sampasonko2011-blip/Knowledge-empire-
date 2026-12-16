@@ -111,14 +111,16 @@ export function validateSimulationMission(mission) {
   for (const parameter of mission.interactiveModel?.parameters ?? []) {
     if (!parameter?.id || parameterIds.has(parameter.id)) errors.push('duplicate_or_missing_parameter_id');
     if (parameter?.id) parameterIds.add(parameter.id);
+    if (!parameter || typeof parameter !== 'object') continue;
     if (![parameter.initial, parameter.min, parameter.max].every(Number.isFinite) ||
         parameter.min > parameter.max || parameter.initial < parameter.min || parameter.initial > parameter.max) {
-      errors.push(`invalid_parameter_bounds:${parameter?.id ?? 'unknown'}`);
+      errors.push(`invalid_parameter_bounds:${parameter.id ?? 'unknown'}`);
     }
   }
   if (registeredModel) {
     const registeredParameters = new Map(registeredModel.parameters.map((parameter) => [parameter.id, parameter]));
     for (const parameter of mission.interactiveModel?.parameters ?? []) {
+      if (!parameter || typeof parameter !== 'object') continue;
       const registered = registeredParameters.get(parameter.id);
       if (!registered) {
         errors.push(`unregistered_model_parameter:${parameter.id}`);
