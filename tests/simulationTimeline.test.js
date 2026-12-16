@@ -110,3 +110,13 @@ test('rejects playback-rate changes with an invalid timestamp while playing', ()
   assert.equal(result.timeline.time, 0);
   assert.equal(result.timeline.playbackRate, 1);
 });
+
+test('pausing exactly at the duration preserves the completed state', () => {
+  let timeline = createSimulationTimeline({ duration: 2 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  const result = pauseSimulationTimeline({ timeline, timestamp: 3000 });
+  assert.equal(result.status, 'completed');
+  assert.equal(result.timeline.status, 'completed');
+  assert.equal(result.timeline.time, 2);
+  assert.equal(result.timeline.lastTimestamp, null);
+});
