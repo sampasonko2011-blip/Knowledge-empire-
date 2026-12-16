@@ -98,3 +98,16 @@ test('rejects missions whose domain model identifier is not registered', () => {
   };
   assert.ok(validateSimulationMission(unregistered).errors.includes('unregistered_domain_model'));
 });
+
+test('returns validation errors instead of throwing when a model parameter entry is null', () => {
+  const generated = generateSimulationMission(base);
+  const malformed = {
+    ...generated.mission,
+    interactiveModel: {
+      ...generated.mission.interactiveModel,
+      parameters: [...generated.mission.interactiveModel.parameters, null]
+    }
+  };
+  assert.doesNotThrow(() => validateSimulationMission(malformed));
+  assert.ok(validateSimulationMission(malformed).errors.includes('duplicate_or_missing_parameter_id'));
+});
