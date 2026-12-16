@@ -186,9 +186,12 @@ export function planIntegratedIntelligenceRoutes({
         const domain = domains.find((item) => item.id === link.domainId);
         const matchingFields = domain.fields.filter((field) => {
           if (!link.fieldIds.includes(field.id)) return false;
-          if (requestedFieldSet.size > 0 && !requestedFieldSet.has(field.id)) return false;
-          if (requestedFieldRefSet.size > 0 &&
-              !requestedFieldRefSet.has(`${link.domainId}::${field.id}`)) return false;
+          const matchesLegacyField = requestedFieldSet.has(field.id);
+          const matchesQualifiedField = requestedFieldRefSet.has(
+            `${link.domainId}::${field.id}`
+          );
+          if ((requestedFieldSet.size > 0 || requestedFieldRefSet.size > 0) &&
+              !matchesLegacyField && !matchesQualifiedField) return false;
           if (requestedSubfieldSet.size > 0) {
             const fieldSubfieldIds = (field.subfields ?? []).map((subfield) =>
               typeof subfield === 'string' ? subfield : subfield.id
