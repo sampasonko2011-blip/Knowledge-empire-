@@ -46,8 +46,8 @@ test('returns no links for unknown academy or Human Mastery domain identifiers',
 
 test('connects previously unlinked Human Mastery fields to directly relevant academies', () => {
   const requiredConnections = [
-    ['civics', 'administration-operations', 'administration'],
-    ['civics', 'administration-operations', 'governance'],
+    ['economie', 'administration-operations', 'administration'],
+    ['economie', 'administration-operations', 'governance'],
     ['economie', 'business-entrepreneurship', 'marketing'],
     ['economie', 'business-entrepreneurship', 'sales'],
     ['civics', 'law-governance', 'civil-law'],
