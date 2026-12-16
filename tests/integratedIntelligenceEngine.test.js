@@ -181,3 +181,46 @@ test('rejects academy records without stable identifiers', () => {
   assert.ok(result.errors.includes('invalid_academy_entry:0'));
   assert.deepEqual(result.routes, []);
 });
+
+
+test('subfield targeting narrows routed fields to the exact field containing the requested subfield', () => {
+  const academyList = [{ id: 'custom-academy' }];
+  const domains = [{
+    id: 'custom-domain',
+    name: 'Custom domain',
+    fields: [
+      { id: 'field-algebra', name: 'Algebra', subfields: [{ id: 'subfield-linear', name: 'Linear algebra' }] },
+      { id: 'field-geometry', name: 'Geometry', subfields: [{ id: 'subfield-euclidean', name: 'Euclidean geometry' }] }
+    ],
+    sectors: ['Education'],
+    pathway: [{ id: 'step-foundations', title: 'Foundations', prerequisites: [] }],
+    qualification: 'educational_pathway_only'
+  }];
+  const academyDomainLinks = [{
+    academyId: 'custom-academy',
+    domainId: 'custom-domain',
+    fieldIds: ['field-algebra', 'field-geometry']
+  }];
+
+  const bySubfield = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    requiredSubfields: ['subfield-linear'],
+    academyList,
+    domains,
+    academyDomainLinks
+  });
+  assert.equal(bySubfield.status, 'routed');
+  assert.deepEqual(bySubfield.routes[0].fieldIds, ['field-algebra']);
+  assert.deepEqual(bySubfield.routes[0].subfieldIds, ['subfield-linear']);
+
+  const combined = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    requiredFields: ['field-geometry'],
+    requiredSubfields: ['subfield-linear'],
+    academyList,
+    domains,
+    academyDomainLinks
+  });
+  assert.equal(combined.status, 'no_matching_routes');
+  assert.deepEqual(combined.routes, []);
+});
