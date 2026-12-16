@@ -5,12 +5,16 @@ export const createStableSubfieldId = (fieldId, name) => {
   if (typeof name !== 'string' || !name.trim()) {
     throw new TypeError('subfield_name_must_be_non_empty');
   }
-  const slug = name.normalize('NFKD')
+  const normalizedName = name.normalize('NFKD')
     .replace(/[\\u0300-\\u036f]/g, '')
-    .toLowerCase()
+    .toLowerCase();
+  const readableSlug = normalizedName
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  if (!slug) throw new TypeError('subfield_name_must_contain_letters_or_numbers');
+  const fallbackSlug = [...name.trim()]
+    .map((character) => character.codePointAt(0).toString(16))
+    .join('-');
+  const slug = readableSlug || `unicode-${fallbackSlug}`;
   return `${fieldId}-${slug}`;
 };
 
