@@ -11,7 +11,7 @@ const academyDomainFields = {
   civics: {
     'law-governance': ['legal-foundations', 'civil-law', 'public-law', 'criminal-law', 'international-law', 'legal-method'],
     'history-politics-civilization': ['political-science', 'civilization-studies'],
-    'ethics-philosophy': ['ethics', 'political-philosophy', 'logic'],
+    'ethics-philosophy': ['ethics', 'political-philosophy', 'logic', 'philosophy-history'],
     'leadership-team-intelligence': ['teamwork', 'conflict', 'leadership', 'crisis-management', 'organizational-psychology'],
     'psychology-human-behavior': ['cognitive-psychology', 'developmental-psychology', 'social-psychology', 'behavioral-science', 'communication', 'research-methods']
   },
@@ -40,7 +40,8 @@ const academyDomainFields = {
   'histoire-geographie': {
     'history-politics-civilization': ['world-history', 'civilization-studies', 'historical-method'],
     'geography-environment-navigation': ['physical-geography', 'human-geography', 'cartography-gis', 'navigation'],
-    'research-scientific-method': ['literature-review', 'measurement', 'analysis']
+    'research-scientific-method': ['literature-review', 'measurement', 'analysis'],
+    'ethics-philosophy': ['philosophy-history']
   },
   informatique: {
     'computing-ai-cybersecurity': ['programming', 'algorithms', 'data', 'ai-ml', 'systems', 'cybersecurity', 'human-computer'],
