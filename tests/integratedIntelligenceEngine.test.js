@@ -305,3 +305,44 @@ test('routes a field by its domain-qualified identity when field IDs repeat acro
     { domainId: 'domain-b', fieldId: 'shared-field' }
   ]);
 });
+
+
+test('combines legacy field IDs and domain-qualified field refs as additive targets', () => {
+  const academyList = [{ id: 'custom-academy' }];
+  const domains = [
+    {
+      id: 'domain-a',
+      name: 'Domain A',
+      fields: [{ id: 'legacy-field', name: 'Legacy field', subfields: [] }],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    },
+    {
+      id: 'domain-b',
+      name: 'Domain B',
+      fields: [{ id: 'qualified-field', name: 'Qualified field', subfields: [] }],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }
+  ];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredFields: ['legacy-field'],
+    requiredFieldRefs: [{ domainId: 'domain-b', fieldId: 'qualified-field' }],
+    academyList,
+    domains,
+    academyDomainLinks: [
+      { academyId: 'custom-academy', domainId: 'domain-a', fieldIds: ['legacy-field'] },
+      { academyId: 'custom-academy', domainId: 'domain-b', fieldIds: ['qualified-field'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.routes[0].domainIds, ['domain-a', 'domain-b']);
+  assert.deepEqual(result.routes[0].fieldIds, ['legacy-field', 'qualified-field']);
+  assert.deepEqual(result.coverage.routedFieldRefs, [
+    { domainId: 'domain-b', fieldId: 'qualified-field' }
+  ]);
+});
