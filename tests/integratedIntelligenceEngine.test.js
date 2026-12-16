@@ -346,3 +346,35 @@ test('combines legacy field IDs and domain-qualified field refs as additive targ
     { domainId: 'domain-b', fieldId: 'qualified-field' }
   ]);
 });
+
+
+test('marks legacy field selection as partially routed when a duplicate field ID is missing in one requested domain', () => {
+  const academyList = [{ id: 'academy-a' }, { id: 'academy-b' }];
+  const domains = [
+    {
+      id: 'domain-a', name: 'Domain A',
+      fields: [{ id: 'shared-field', name: 'Field A', subfields: [] }],
+      sectors: ['Education'], pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    },
+    {
+      id: 'domain-b', name: 'Domain B',
+      fields: [{ id: 'shared-field', name: 'Field B', subfields: [] }],
+      sectors: ['Education'], pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }
+  ];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredFields: ['shared-field'],
+    academyList, domains,
+    academyDomainLinks: [
+      { academyId: 'academy-a', domainId: 'domain-a', fieldIds: ['shared-field'] }
+    ]
+  });
+
+  assert.equal(result.status, 'partially_routed');
+  assert.deepEqual(result.coverage.routedFieldIds, ['shared-field']);
+  assert.deepEqual(result.coverage.unroutedFieldIds, ['shared-field']);
+  assert.deepEqual(result.coverage.unroutedDomainIds, ['domain-b']);
+});
