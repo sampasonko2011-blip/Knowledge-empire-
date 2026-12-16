@@ -138,3 +138,23 @@ test('stable subfield ids normalize accented names into readable ASCII slugs', a
   const { createStableSubfieldId } = await import('../src/data/humanKnowledgeTaxonomy.js');
   assert.equal(createStableSubfieldId('language', 'Éducation et société'), 'language-education-et-societe');
 });
+
+
+test('taxonomy rejects a stable subfield id that does not match its field and name', () => {
+  const base = getHumanKnowledgeDomain('quantitative-intelligence');
+  const invalid = {
+    ...base,
+    fields: base.fields.map((entry, index) => index === 0
+      ? { ...entry, subfields: [{ id: 'other-field-arithmetic', name: 'Arithmetic' }] }
+      : entry)
+  };
+  const result = validateHumanKnowledgeTaxonomy([invalid]);
+  assert.ok(result.errors.some((error) => error.includes('non_canonical_subfield_id')));
+});
+
+test('stable subfield id creation rejects invalid field ids and empty names', async () => {
+  const { createStableSubfieldId } = await import('../src/data/humanKnowledgeTaxonomy.js');
+  assert.throws(() => createStableSubfieldId('Bad Field', 'Algebra'), /field_id_must_be_a_stable_slug/);
+  assert.throws(() => createStableSubfieldId('mathematics', '   '), /subfield_name_must_be_non_empty/);
+  assert.throws(() => createStableSubfieldId('mathematics', '---'), /subfield_name_must_contain_letters_or_numbers/);
+});
