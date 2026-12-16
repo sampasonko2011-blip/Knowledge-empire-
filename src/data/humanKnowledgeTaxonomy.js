@@ -1,5 +1,20 @@
-const toStableSubfieldId = (fieldId, name) =>
-  `${fieldId}-${name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+export const createStableSubfieldId = (fieldId, name) => {
+  if (typeof fieldId !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fieldId)) {
+    throw new TypeError('field_id_must_be_a_stable_slug');
+  }
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new TypeError('subfield_name_must_be_non_empty');
+  }
+  const slug = name.normalize('NFKD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  if (!slug) throw new TypeError('subfield_name_must_contain_letters_or_numbers');
+  return `${fieldId}-${slug}`;
+};
+
+const toStableSubfieldId = createStableSubfieldId;
 
 const field = (id, name, subfields = []) => ({
   id,
