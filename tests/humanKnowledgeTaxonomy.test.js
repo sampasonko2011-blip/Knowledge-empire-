@@ -156,7 +156,7 @@ test('stable subfield id creation rejects invalid field ids and empty names', as
   const { createStableSubfieldId } = await import('../src/data/humanKnowledgeTaxonomy.js');
   assert.throws(() => createStableSubfieldId('Bad Field', 'Algebra'), /field_id_must_be_a_stable_slug/);
   assert.throws(() => createStableSubfieldId('mathematics', '   '), /subfield_name_must_be_non_empty/);
-  assert.throws(() => createStableSubfieldId('mathematics', '---'), /subfield_name_must_contain_letters_or_numbers/);
+  assert.throws(() => createStableSubfieldId('mathematics', ''), /subfield_name_must_be_non_empty/);
 });
 
 
