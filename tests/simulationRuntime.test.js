@@ -55,3 +55,19 @@ test('rejects missions linked to an unknown or mismatched domain model', () => {
   });
   assert.equal(result.status, 'invalid_mission');
 });
+
+test('rejects malformed model definitions before evaluating parameter bounds', () => {
+  const malformedMission = {
+    ...mission,
+    interactiveModel: {
+      ...mission.interactiveModel,
+      parameters: mission.interactiveModel.parameters.map((parameter) =>
+        parameter.id === 'gravity' ? { ...parameter, min: undefined } : parameter
+      )
+    }
+  };
+
+  const result = runKinematicsMission({ mission: malformedMission });
+  assert.equal(result.status, 'invalid_mission');
+  assert.ok(result.errors.includes('invalid_parameter_bounds:gravity'));
+});
