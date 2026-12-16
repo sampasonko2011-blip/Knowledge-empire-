@@ -413,3 +413,34 @@ test('covers every domain-qualified occurrence of a legacy field ID when all mat
   ]);
   assert.deepEqual(result.coverage.unroutedLegacyFieldRefs, []);
 });
+
+
+test('returns a shared coordination context when multiple academies contribute to one field', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-shared'],
+    requiredFieldRefs: [{ domainId: 'domain-shared', fieldId: 'field-shared' }],
+    academyList: [{ id: 'academy-one' }, { id: 'academy-two' }],
+    domains: [{
+      id: 'domain-shared',
+      name: 'Shared domain',
+      fields: [{ id: 'field-shared', name: 'Shared field', subfields: [] }],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-shared', title: 'Shared', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }],
+    academyDomainLinks: [
+      { academyId: 'academy-one', domainId: 'domain-shared', fieldIds: ['field-shared'] },
+      { academyId: 'academy-two', domainId: 'domain-shared', fieldIds: ['field-shared'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.coordination.academyExpertise, [
+    { academyId: 'academy-one', domainIds: ['domain-shared'], fieldRefs: [{ domainId: 'domain-shared', fieldId: 'field-shared' }] },
+    { academyId: 'academy-two', domainIds: ['domain-shared'], fieldRefs: [{ domainId: 'domain-shared', fieldId: 'field-shared' }] }
+  ]);
+  assert.deepEqual(result.coordination.sharedFieldRefs, [
+    { domainId: 'domain-shared', fieldId: 'field-shared', academyIds: ['academy-one', 'academy-two'] }
+  ]);
+  assert.deepEqual(result.coordination.uncoveredFieldRefs, []);
+});
