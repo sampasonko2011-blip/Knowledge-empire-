@@ -65,3 +65,17 @@ test('lists registered adapter descriptors without exposing mutable registry sta
   listed[0].modelIds.push('unregistered-model');
   assert.deepEqual(registry.list()[0].modelIds, ['kinematics-constant-acceleration-2d']);
 });
+
+test('resolved adapters cannot mutate the registry route definitions', () => {
+  const registry = createSimulationDomainRegistry([adapter()]);
+  const resolved = registry.resolve({
+    academyId: 'physique-chimie',
+    modelId: 'kinematics-constant-acceleration-2d'
+  });
+  resolved.adapter.modelIds.push('unregistered-model');
+  assert.deepEqual(registry.list()[0].modelIds, ['kinematics-constant-acceleration-2d']);
+  assert.deepEqual(registry.resolve({
+    academyId: 'physique-chimie',
+    modelId: 'unregistered-model'
+  }), { status: 'not_found' });
+});
