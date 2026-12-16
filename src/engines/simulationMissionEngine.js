@@ -96,6 +96,9 @@ export function validateSimulationMission(mission) {
   if (registeredModel) {
     if (mission.academyId !== registeredModel.academyId) errors.push('domain_model_academy_mismatch');
     if (!registeredModel.concepts.includes(mission.conceptId)) errors.push('domain_model_concept_mismatch');
+    if (JSON.stringify(mission.assumptions) !== JSON.stringify(registeredModel.assumptions)) {
+      errors.push('model_assumptions_contract_mismatch');
+    }
     if (mission.interactiveModel?.type !== 'kinematics_2d_constant_acceleration') {
       errors.push('domain_model_runtime_type_mismatch');
     }
