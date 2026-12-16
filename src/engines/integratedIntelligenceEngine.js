@@ -155,37 +155,35 @@ export function planIntegratedIntelligenceRoutes({
   const routes = [];
 
   for (const academy of academyList) {
-    const matchingLinks = getHumanMasteryLinksForAcademy(academy.id, effectiveLinks).filter((link) => {
-      if (!requestedDomainSet.has(link.domainId)) return false;
-      if (requestedFieldSet.size > 0 && !link.fieldIds.some((id) => requestedFieldSet.has(id))) {
-        return false;
-      }
-      if (requestedSubfieldSet.size > 0) {
+    const matchingLinks = getHumanMasteryLinksForAcademy(academy.id, effectiveLinks)
+      .map((link) => {
+        if (!requestedDomainSet.has(link.domainId)) return null;
         const domain = domains.find((item) => item.id === link.domainId);
-        const linkedSubfields = domain.fields
-          .filter((field) => link.fieldIds.includes(field.id))
-          .flatMap((field) => (field.subfields ?? []).map((subfield) =>
-            typeof subfield === 'string' ? subfield : subfield.id
-          ));
-        if (!linkedSubfields.some((id) => requestedSubfieldSet.has(id))) return false;
-      }
-      return true;
-    });
+        const matchingFields = domain.fields.filter((field) => {
+          if (!link.fieldIds.includes(field.id)) return false;
+          if (requestedFieldSet.size > 0 && !requestedFieldSet.has(field.id)) return false;
+          if (requestedSubfieldSet.size > 0) {
+            const fieldSubfieldIds = (field.subfields ?? []).map((subfield) =>
+              typeof subfield === 'string' ? subfield : subfield.id
+            );
+            if (!fieldSubfieldIds.some((id) => requestedSubfieldSet.has(id))) return false;
+          }
+          return true;
+        });
+        return matchingFields.length > 0 ? { ...link, matchingFields } : null;
+      })
+      .filter(Boolean);
 
     if (matchingLinks.length === 0) continue;
 
     const routedFieldIds = uniqueStrings(matchingLinks.flatMap((link) =>
-      link.fieldIds.filter((id) => requestedFieldSet.size === 0 || requestedFieldSet.has(id))
+      link.matchingFields.map((field) => field.id)
     ));
-    const routedSubfieldIds = uniqueStrings(matchingLinks.flatMap((link) => {
-      const domain = domains.find((item) => item.id === link.domainId);
-      return domain.fields
-        .filter((field) => link.fieldIds.includes(field.id))
-        .flatMap((field) => (field.subfields ?? []).map((subfield) =>
-          typeof subfield === 'string' ? subfield : subfield.id
-        ))
-        .filter((id) => requestedSubfieldSet.size === 0 || requestedSubfieldSet.has(id));
-    }));
+    const routedSubfieldIds = uniqueStrings(matchingLinks.flatMap((link) =>
+      link.matchingFields.flatMap((field) => (field.subfields ?? []).map((subfield) =>
+        typeof subfield === 'string' ? subfield : subfield.id
+      )).filter((id) => requestedSubfieldSet.size === 0 || requestedSubfieldSet.has(id))
+    ));
 
     routes.push({
       academyId: academy.id,
