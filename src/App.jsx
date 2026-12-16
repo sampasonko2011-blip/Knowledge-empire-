@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, BrainCircuit, FlaskConical, Gamepad2, GraduationCap, Search, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { academies } from './data/academies.js';
 import { getAcademyExperience } from './engines/gameDesignRegistry.js';
-import { simulateMotion, evaluateMotionPrediction, getMotionStateAtTime } from './engines/motionPilotEngine.js';
+import { simulateMotion, evaluateMotionPrediction } from './engines/motionPilotEngine.js';
+import { createSimulationTimeline, playSimulationTimeline, advanceSimulationTimeline, pauseSimulationTimeline, seekSimulationTimeline, resetSimulationTimeline } from './engines/simulationTimeline.js';
+import { getMotionPlaybackFrame } from './engines/motionPilotPlayback.js';
 import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
 
 const engines = [
@@ -32,7 +34,46 @@ export default function App() {
   const [motionResultVisible, setMotionResultVisible] = useState(false);
   const [motionPlayTime, setMotionPlayTime] = useState(0);
   const [motionIsPlaying, setMotionIsPlaying] = useState(false);
-  const motionResult = simulateMotion({ position: { x: 0, y: 0 }, velocity: { x: motion.vx, y: motion.vy }, acceleration: { x: motion.ax, y: motion.ay }, duration: motion.duration, samples: motion.samples });
+  const motionTimeline = useRef(createSimulationTimeline({ duration: 3 }));
+  const motionInput = { position: { x: 0, y: 0 }, velocity: { x: motion.vx, y: motion.vy }, acceleration: { x: motion.ax, y: motion.ay }, duration: motion.duration, samples: motion.samples };
+  const resetMotionPlayback = (duration = motion.duration) => {
+    motionTimeline.current = createSimulationTimeline({ duration });
+    setMotionPlayTime(0);
+    setMotionIsPlaying(false);
+  };
+  const startMotionPlayback = () => {
+    let timeline = motionTimeline.current;
+    if (timeline.status === 'completed') timeline = resetSimulationTimeline({ timeline }).timeline;
+    const result = playSimulationTimeline({ timeline, timestamp: performance.now() });
+    if (result.timeline) {
+      motionTimeline.current = result.timeline;
+      setMotionPlayTime(result.timeline.time);
+      setMotionIsPlaying(true);
+    }
+  };
+  const pauseMotionPlayback = () => {
+    const result = pauseSimulationTimeline({ timeline: motionTimeline.current, timestamp: performance.now() });
+    if (result.timeline) {
+      motionTimeline.current = result.timeline;
+      setMotionPlayTime(result.timeline.time);
+    }
+    setMotionIsPlaying(false);
+  };
+  const seekMotionPlayback = (time) => {
+    let timeline = motionTimeline.current;
+    if (timeline.status === 'playing') {
+      const paused = pauseSimulationTimeline({ timeline, timestamp: performance.now() });
+      if (!paused.timeline) return;
+      timeline = paused.timeline;
+    }
+    const result = seekSimulationTimeline({ timeline, time });
+    if (result.timeline) {
+      motionTimeline.current = result.timeline;
+      setMotionPlayTime(result.timeline.time);
+    }
+    setMotionIsPlaying(false);
+  };
+  const motionResult = simulateMotion(motionInput);
   const motionEvaluation = motionResult.status === 'success' && motionResultVisible
     ? evaluateMotionPrediction({ predictedPosition: { x: Number(prediction.x), y: Number(prediction.y) }, actualPosition: motionResult.final.position, tolerance: 1 })
     : null;
@@ -44,19 +85,29 @@ export default function App() {
   const graphCursorX = 12 + (motionPlayTime / motion.duration) * 296;
 
   const motionCurrent = motionResult.status === 'success'
-    ? getMotionStateAtTime({ position: { x: 0, y: 0 }, velocity: { x: motion.vx, y: motion.vy }, acceleration: { x: motion.ax, y: motion.ay }, duration: motion.duration, samples: motion.samples }, motionPlayTime)
+    ? getMotionPlaybackFrame({ motionInput, timeline: { ...motionTimeline.current, time: motionPlayTime, duration: motion.duration } })
     : null;
   useEffect(() => {
     if (!motionIsPlaying) return undefined;
-    const timer = window.setInterval(() => {
-      setMotionPlayTime(current => {
-        const next = Math.min(motion.duration, current + 0.04);
-        if (next >= motion.duration) setMotionIsPlaying(false);
-        return next;
-      });
-    }, 40);
-    return () => window.clearInterval(timer);
-  }, [motionIsPlaying, motion.duration]);
+    let frameId;
+    const tick = (timestamp) => {
+      const result = advanceSimulationTimeline({ timeline: motionTimeline.current, timestamp });
+      if (!result.timeline || !['playing', 'completed'].includes(result.status)) {
+        setMotionIsPlaying(false);
+        return;
+      }
+      motionTimeline.current = result.timeline;
+      const frame = getMotionPlaybackFrame({ motionInput, timeline: result.timeline });
+      if (frame.status === 'success') setMotionPlayTime(frame.time);
+      if (result.status === 'completed') {
+        setMotionIsPlaying(false);
+        return;
+      }
+      frameId = window.requestAnimationFrame(tick);
+    };
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [motionIsPlaying, motion.duration, motion.vx, motion.vy, motion.ax, motion.ay, motion.samples]);
 
   const maxAbs = Math.max(10, ...trajectoryPoints.flatMap(p => [Math.abs(p.position.x), Math.abs(p.position.y)]));
   const plotPoint = p => ({ x: 24 + ((p.position.x + maxAbs) / (2 * maxAbs)) * 252, y: 176 - ((p.position.y + maxAbs) / (2 * maxAbs)) * 152 });
@@ -90,8 +141,8 @@ export default function App() {
               ['ax','Accélération X','m/s²',-5,5,0.5],
               ['ay','Accélération Y','m/s²',-5,5,0.5],
               ['duration','Durée','s',0.5,10,0.5]
-            ].map(([key,label,unit,min,max,step])=><label className="motion-slider" key={key}><span>{label}<b>{motion[key]} {unit}</b></span><input type="range" min={min} max={max} step={step} value={motion[key]} onChange={e=>{setMotion(m=>({...m,[key]:Number(e.target.value)}));setMotionResultVisible(false);setMotionIsPlaying(false);setMotionPlayTime(0);}} /></label>)}
-            <button className="motion-reset" onClick={()=>{setMotion({vx:4,vy:6,ax:2,ay:-2,duration:3,samples:61});setPrediction({x:'21',y:'9'});setMotionResultVisible(false);setMotionIsPlaying(false);setMotionPlayTime(0);}}>Réinitialiser le modèle</button>
+            ].map(([key,label,unit,min,max,step])=><label className="motion-slider" key={key}><span>{label}<b>{motion[key]} {unit}</b></span><input type="range" min={min} max={max} step={step} value={motion[key]} onChange={e=>{const nextMotion={...motion,[key]:Number(e.target.value)};setMotion(nextMotion);setMotionResultVisible(false);resetMotionPlayback(nextMotion.duration);}} /></label>)}
+            <button className="motion-reset" onClick={()=>{setMotion({vx:4,vy:6,ax:2,ay:-2,duration:3,samples:61});setPrediction({x:'21',y:'9'});setMotionResultVisible(false);resetMotionPlayback(3);}}>Réinitialiser le modèle</button>
           </div>
           <div className="motion-visual">
             <div className="motion-visual-head"><h3>Trajectoire simulée</h3><span>Position (m)</span></div>
@@ -120,7 +171,7 @@ export default function App() {
               })}
             </div>
             <div className="motion-readouts">{motionResult.status==='success'&&<><div><span>Position finale</span><b>({motionResult.final.position.x.toFixed(2)}, {motionResult.final.position.y.toFixed(2)}) m</b></div><div><span>Vitesse finale</span><b>({motionResult.final.velocity.x.toFixed(2)}, {motionResult.final.velocity.y.toFixed(2)}) m/s</b></div></>}</div>
-            <div className="motion-playback"><div><span>Temps simulé</span><b>{motionPlayTime.toFixed(2)} / {motion.duration.toFixed(2)} s</b></div><input aria-label="Position temporelle de la simulation" type="range" min="0" max={motion.duration} step="0.01" value={motionPlayTime} onChange={e=>{setMotionIsPlaying(false);setMotionPlayTime(Number(e.target.value));}}/><div className="motion-playback-actions"><button onClick={()=>{setMotionPlayTime(0);setMotionIsPlaying(false);}}>Retour au début</button><button className="motion-run" onClick={()=>{if(motionPlayTime>=motion.duration)setMotionPlayTime(0);setMotionIsPlaying(v=>!v);}}>{motionIsPlaying?'Pause':'Lecture'}</button></div></div>
+            <div className="motion-playback"><div><span>Temps simulé</span><b>{motionPlayTime.toFixed(2)} / {motion.duration.toFixed(2)} s</b></div><input aria-label="Position temporelle de la simulation" type="range" min="0" max={motion.duration} step="0.01" value={motionPlayTime} onChange={e=>seekMotionPlayback(Number(e.target.value))}/><div className="motion-playback-actions"><button onClick={()=>{const result=resetSimulationTimeline({timeline:motionTimeline.current});if(result.timeline){motionTimeline.current=result.timeline;setMotionPlayTime(0);}setMotionIsPlaying(false);}}>Retour au début</button><button className="motion-run" onClick={()=>motionIsPlaying?pauseMotionPlayback():startMotionPlayback()}>{motionIsPlaying?'Pause':'Lecture'}</button></div></div>
             <div className="motion-prediction"><h3>1 · Ta prédiction</h3><p>Où sera l’objet à la fin de la simulation ?</p><div className="prediction-inputs"><label>X final (m)<input type="number" value={prediction.x} onChange={e=>{setPrediction(p=>({...p,x:e.target.value}));setMotionResultVisible(false);}} /></label><label>Y final (m)<input type="number" value={prediction.y} onChange={e=>{setPrediction(p=>({...p,y:e.target.value}));setMotionResultVisible(false);}} /></label></div><button className="motion-run" disabled={prediction.x.trim()===''||prediction.y.trim()===''||!Number.isFinite(Number(prediction.x))||!Number.isFinite(Number(prediction.y))} onClick={()=>setMotionResultVisible(true)}>2 · Lancer et comparer</button>
               {motionEvaluation&&<div className="motion-feedback" aria-live="polite"><b>{motionEvaluation.withinTolerance?'Prédiction dans la tolérance':'Écart à analyser'}</b><span>Erreur : {motionEvaluation.errorDistance.toFixed(3)} m · Tolérance : 1 m</span><small>Cette comparaison évalue une prédiction, pas une maîtrise durable.</small></div>}
             </div>
