@@ -78,7 +78,8 @@ test('uses injected academy-domain links instead of the global registry', () => 
   assert.deepEqual(result.routes, [{
     academyId: 'custom-academy',
     domainIds: ['custom-domain'],
-    fieldIds: ['custom-field']
+    fieldIds: ['custom-field'],
+    subfieldIds: ['Custom subfield']
   }]);
 });
 
