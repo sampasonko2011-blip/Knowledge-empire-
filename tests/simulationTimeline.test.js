@@ -111,6 +111,20 @@ test('rejects playback-rate changes with an invalid timestamp while playing', ()
   assert.equal(result.timeline.playbackRate, 1);
 });
 
+test('rejects a playing timeline without a finite timestamp anchor', () => {
+  const timeline = {
+    status: 'playing',
+    time: 1,
+    duration: 10,
+    playbackRate: 1,
+    lastTimestamp: null
+  };
+  const result = advanceSimulationTimeline({ timeline, timestamp: 2000 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline, timeline);
+  assert.equal(Number.isNaN(result.timeline.time), false);
+});
+
 test('pausing exactly at the duration preserves the completed state', () => {
   let timeline = createSimulationTimeline({ duration: 2 });
   timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
