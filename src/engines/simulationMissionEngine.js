@@ -88,7 +88,11 @@ export function validateSimulationMission(mission) {
     if (typeof mission[field] !== 'string' || !mission[field].trim()) errors.push(`missing_${field}`);
   }
   if (!MISSION_TYPES.has(mission.missionType)) errors.push('invalid_mission_type');
-  if (!Array.isArray(mission.tasks) || mission.tasks.length < 3) errors.push('mission_tasks_required');
+  if (!Array.isArray(mission.tasks) || mission.tasks.length < 3) {
+    errors.push('mission_tasks_required');
+  } else if (mission.tasks.some((task) => typeof task !== 'string' || !task.trim())) {
+    errors.push('mission_tasks_invalid');
+  }
   if (!Array.isArray(mission.assumptions) || mission.assumptions.length < 1) errors.push('model_assumptions_required');
   if (!mission.interactiveModel || !Array.isArray(mission.interactiveModel.parameters) ||
       mission.interactiveModel.parameters.length < 2) errors.push('interactive_parameters_required');
@@ -136,7 +140,16 @@ export function validateSimulationMission(mission) {
       if (!parameterIds.has(id)) errors.push(`missing_model_parameter:${id}`);
     }
   }
-  if (!Array.isArray(mission.evaluation?.criteria) || mission.evaluation.criteria.length < 3) errors.push('evaluation_criteria_required');
+  if (!Array.isArray(mission.evaluation?.criteria) || mission.evaluation.criteria.length < 3) {
+    errors.push('evaluation_criteria_required');
+  } else if (mission.evaluation.criteria.some((criterion) =>
+    !criterion || typeof criterion !== 'object' ||
+    typeof criterion.id !== 'string' || !criterion.id.trim() ||
+    typeof criterion.label !== 'string' || !criterion.label.trim() ||
+    typeof criterion.evidence !== 'string' || !criterion.evidence.trim()
+  )) {
+    errors.push('evaluation_criteria_invalid');
+  }
   if (mission.professionalQualification !== false) errors.push('professional_qualification_boundary_required');
   return { errors };
 }
