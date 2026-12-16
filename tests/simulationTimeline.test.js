@@ -87,3 +87,8 @@ test('rejects non-monotonic timestamps without corrupting timeline state', () =>
   assert.equal(result.timeline.time, 0);
   assert.equal(result.timeline.lastTimestamp, 1000);
 });
+
+test('returns a structured error for null timeline creation input', () => {
+  assert.doesNotThrow(() => createSimulationTimeline(null));
+  assert.equal(createSimulationTimeline(null).status, 'invalid_timeline');
+});
