@@ -50,7 +50,7 @@ export function playSimulationTimeline({ timeline, timestamp } = {}) {
 
 export function advanceSimulationTimeline({ timeline, timestamp } = {}) {
   if (!timeline || timeline.status !== 'playing') return invalid('timeline_not_playing', timeline);
-  if (!isFiniteNumber(timestamp) || timestamp < 0 || timestamp < timeline.lastTimestamp) {
+  if (!isFiniteNumber(timeline.lastTimestamp) || !isFiniteNumber(timestamp) || timestamp < 0 || timestamp < timeline.lastTimestamp) {
     return invalid('invalid_timestamp', timeline);
   }
   const elapsedSeconds = (timestamp - timeline.lastTimestamp) / 1000;
