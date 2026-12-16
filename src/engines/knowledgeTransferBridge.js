@@ -1,0 +1,84 @@
+import { evaluateTransferEvidence } from './knowledgeTransferEngine.js';
+
+const isNonEmptyString = (value) =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const cloneEvidence = (value) => ({ ...value });
+
+export function createKnowledgeTransferRecord({
+  sourceConceptId,
+  targetConceptId,
+  sourceAcademyId,
+  targetAcademyId,
+  sourceEvidence,
+  targetEvidence,
+  independent
+} = {}) {
+  const errors = [];
+  const identifiers = [
+    sourceConceptId,
+    targetConceptId,
+    sourceAcademyId,
+    targetAcademyId
+  ];
+
+  if (!identifiers.every(isNonEmptyString)) {
+    errors.push('missing_concept_or_academy_identifier');
+  }
+  if (isNonEmptyString(sourceConceptId) &&
+      isNonEmptyString(targetConceptId) &&
+      sourceConceptId.trim() === targetConceptId.trim()) {
+    errors.push('source_target_concept_must_differ');
+  }
+
+  if (errors.length > 0) {
+    return {
+      status: 'rejected',
+      errors,
+      transfer: null,
+      record: null,
+      masteryMutation: null
+    };
+  }
+
+  const transfer = evaluateTransferEvidence({
+    sourceEvidence,
+    targetEvidence,
+    sourceContext: sourceAcademyId,
+    targetContext: targetAcademyId,
+    independent
+  });
+
+  if (!transfer.transferred) {
+    return {
+      status: transfer.errors.length > 0 ? 'rejected' : 'not_validated',
+      errors: [...transfer.errors],
+      transfer: { ...transfer, missing: [...transfer.missing], errors: [...transfer.errors] },
+      record: null,
+      masteryMutation: null
+    };
+  }
+
+  const record = Object.freeze({
+    sourceConceptId: sourceConceptId.trim(),
+    targetConceptId: targetConceptId.trim(),
+    sourceAcademyId: sourceAcademyId.trim(),
+    targetAcademyId: targetAcademyId.trim(),
+    sourceEvidence: Object.freeze(cloneEvidence(sourceEvidence)),
+    targetEvidence: Object.freeze(cloneEvidence(targetEvidence)),
+    independent: true,
+    reviewStatus: 'pending_review'
+  });
+
+  return {
+    status: 'pending_review',
+    errors: [],
+    transfer: { ...transfer, missing: [], errors: [] },
+    record: {
+      ...record,
+      sourceEvidence: cloneEvidence(record.sourceEvidence),
+      targetEvidence: cloneEvidence(record.targetEvidence)
+    },
+    masteryMutation: null
+  };
+}
