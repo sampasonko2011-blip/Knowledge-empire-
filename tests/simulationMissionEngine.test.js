@@ -111,3 +111,17 @@ test('returns validation errors instead of throwing when a model parameter entry
   assert.doesNotThrow(() => validateSimulationMission(malformed));
   assert.ok(validateSimulationMission(malformed).errors.includes('duplicate_or_missing_parameter_id'));
 });
+
+test('rejects missions with malformed task or evaluation criterion entries', () => {
+  const generated = generateSimulationMission(base);
+  const malformedTasks = {
+    ...generated.mission,
+    tasks: [null, 42, {}]
+  };
+  const malformedCriteria = {
+    ...generated.mission,
+    evaluation: { ...generated.mission.evaluation, criteria: [null, 42, {}] }
+  };
+  assert.ok(validateSimulationMission(malformedTasks).errors.includes('mission_tasks_invalid'));
+  assert.ok(validateSimulationMission(malformedCriteria).errors.includes('evaluation_criteria_invalid'));
+});
