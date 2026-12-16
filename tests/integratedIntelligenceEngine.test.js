@@ -261,3 +261,47 @@ test('reports partial subfield coverage instead of claiming a complete route', (
   assert.deepEqual(result.coverage.unroutedSubfieldIds, ['subfield-b']);
   assert.deepEqual(result.routes[0].subfieldIds, ['subfield-a']);
 });
+
+
+test('routes a field by its domain-qualified identity when field IDs repeat across domains', () => {
+  const academyList = [{ id: 'custom-academy' }];
+  const domains = [
+    {
+      id: 'domain-a',
+      name: 'Domain A',
+      fields: [{ id: 'shared-field', name: 'Field A', subfields: [] }],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-a', title: 'A', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    },
+    {
+      id: 'domain-b',
+      name: 'Domain B',
+      fields: [{ id: 'shared-field', name: 'Field B', subfields: [] }],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-b', title: 'B', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }
+  ];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-a', 'domain-b'],
+    requiredFieldRefs: [{ domainId: 'domain-b', fieldId: 'shared-field' }],
+    academyList,
+    domains,
+    academyDomainLinks: [
+      { academyId: 'custom-academy', domainId: 'domain-a', fieldIds: ['shared-field'] },
+      { academyId: 'custom-academy', domainId: 'domain-b', fieldIds: ['shared-field'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.routes, [{
+    academyId: 'custom-academy',
+    domainIds: ['domain-b'],
+    fieldIds: ['shared-field'],
+    subfieldIds: []
+  }]);
+  assert.deepEqual(result.coverage.routedFieldRefs, [
+    { domainId: 'domain-b', fieldId: 'shared-field' }
+  ]);
+});
