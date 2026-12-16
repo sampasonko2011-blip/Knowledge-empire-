@@ -92,3 +92,21 @@ test('returns a structured error for null timeline creation input', () => {
   assert.doesNotThrow(() => createSimulationTimeline(null));
   assert.equal(createSimulationTimeline(null).status, 'invalid_timeline');
 });
+
+test('changing playback rate while playing first accounts for elapsed time at the old rate', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  timeline = setSimulationPlaybackRate({ timeline, playbackRate: 2, timestamp: 1500 }).timeline;
+  timeline = advanceSimulationTimeline({ timeline, timestamp: 2000 }).timeline;
+  assert.equal(timeline.time, 1.5);
+  assert.equal(timeline.playbackRate, 2);
+});
+
+test('rejects playback-rate changes with an invalid timestamp while playing', () => {
+  let timeline = createSimulationTimeline({ duration: 10 });
+  timeline = playSimulationTimeline({ timeline, timestamp: 1000 }).timeline;
+  const result = setSimulationPlaybackRate({ timeline, playbackRate: 2, timestamp: 900 });
+  assert.equal(result.status, 'invalid_timestamp');
+  assert.equal(result.timeline.time, 0);
+  assert.equal(result.timeline.playbackRate, 1);
+});
