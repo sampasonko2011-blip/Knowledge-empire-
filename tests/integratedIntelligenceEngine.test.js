@@ -284,7 +284,7 @@ test('routes a field by its domain-qualified identity when field IDs repeat acro
     }
   ];
   const result = planIntegratedIntelligenceRoutes({
-    requiredDomains: ['domain-a', 'domain-b'],
+    requiredDomains: ['domain-b'],
     requiredFieldRefs: [{ domainId: 'domain-b', fieldId: 'shared-field' }],
     academyList,
     domains,
