@@ -444,3 +444,37 @@ test('returns a shared coordination context when multiple academies contribute t
   ]);
   assert.deepEqual(result.coordination.uncoveredFieldRefs, []);
 });
+
+
+test('distinguishes distinct academy contributions from shared field expertise', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['domain-combined'],
+    requiredFieldRefs: [
+      { domainId: 'domain-combined', fieldId: 'field-analysis' },
+      { domainId: 'domain-combined', fieldId: 'field-application' }
+    ],
+    academyList: [{ id: 'academy-analysis' }, { id: 'academy-application' }],
+    domains: [{
+      id: 'domain-combined',
+      name: 'Combined domain',
+      fields: [
+        { id: 'field-analysis', name: 'Analysis', subfields: [] },
+        { id: 'field-application', name: 'Application', subfields: [] }
+      ],
+      sectors: ['Education'],
+      pathway: [{ id: 'step-combined', title: 'Combined', prerequisites: [] }],
+      qualification: 'educational_pathway_only'
+    }],
+    academyDomainLinks: [
+      { academyId: 'academy-analysis', domainId: 'domain-combined', fieldIds: ['field-analysis'] },
+      { academyId: 'academy-application', domainId: 'domain-combined', fieldIds: ['field-application'] }
+    ]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.coordination.sharedFieldRefs, []);
+  assert.deepEqual(result.coordination.distinctFieldContributions, [
+    { academyId: 'academy-analysis', fieldRefs: [{ domainId: 'domain-combined', fieldId: 'field-analysis' }] },
+    { academyId: 'academy-application', fieldRefs: [{ domainId: 'domain-combined', fieldId: 'field-application' }] }
+  ]);
+});
