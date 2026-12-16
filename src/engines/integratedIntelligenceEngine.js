@@ -177,6 +177,7 @@ export function planIntegratedIntelligenceRoutes({
   ));
   const requestedSubfieldSet = new Set(normalizedSubfields);
   const routes = [];
+  const routedFieldRefKeys = new Set();
 
   for (const academy of academyList) {
     const matchingLinks = getHumanMasteryLinksForAcademy(academy.id, effectiveLinks)
@@ -205,6 +206,9 @@ export function planIntegratedIntelligenceRoutes({
     const routedFieldIds = uniqueStrings(matchingLinks.flatMap((link) =>
       link.matchingFields.map((field) => field.id)
     ));
+    matchingLinks.forEach((link) => link.matchingFields.forEach((field) => {
+      routedFieldRefKeys.add(`${link.domainId}::${field.id}`);
+    }));
     const routedSubfieldIds = uniqueStrings(matchingLinks.flatMap((link) =>
       link.matchingFields.flatMap((field) => (field.subfields ?? []).map((subfield) =>
         typeof subfield === 'string' ? subfield : subfield.id
@@ -221,16 +225,9 @@ export function planIntegratedIntelligenceRoutes({
 
   const routedDomainIds = uniqueStrings(routes.flatMap((route) => route.domainIds));
   const routedFieldIds = uniqueStrings(routes.flatMap((route) => route.fieldIds));
-  const routedFieldRefs = uniqueStrings(routes.flatMap((route) =>
-    route.domainIds.flatMap((domainId) => route.fieldIds.map((fieldId) =>
-      `${domainId}::${fieldId}`
-    ))
-  )).map((key) => {
-    const [domainId, fieldId] = key.split('::');
-    return { domainId, fieldId };
-  }).filter((ref) => normalizedFieldRefs.some((item) =>
-    item.domainId === ref.domainId && item.fieldId === ref.fieldId
-  ));
+  const routedFieldRefs = normalizedFieldRefs.filter((ref) =>
+    routedFieldRefKeys.has(`${ref.domainId}::${ref.fieldId}`)
+  );
   const unroutedFieldRefs = normalizedFieldRefs.filter((ref) =>
     !routedFieldRefs.some((item) =>
       item.domainId === ref.domainId && item.fieldId === ref.fieldId
