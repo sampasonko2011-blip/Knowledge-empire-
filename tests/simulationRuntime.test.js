@@ -123,3 +123,12 @@ test('rejects altered scientific assumptions for a registered domain model', () 
   assert.equal(result.status, 'invalid_mission');
   assert.ok(result.errors.includes('model_assumptions_contract_mismatch'));
 });
+
+test('returns structured errors for null runtime input and parameter overrides', () => {
+  assert.doesNotThrow(() => runKinematicsMission(null));
+  assert.equal(runKinematicsMission(null).status, 'invalid_request');
+
+  const nullOverrides = runKinematicsMission({ mission, parameterOverrides: null });
+  assert.equal(nullOverrides.status, 'invalid_parameters');
+  assert.ok(nullOverrides.errors.includes('parameter_overrides_must_be_object'));
+});
