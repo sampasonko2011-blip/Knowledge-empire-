@@ -42,3 +42,45 @@ test('returns no links for unknown academy or Human Mastery domain identifiers',
   assert.deepEqual(getHumanMasteryLinksForAcademy('unknown-academy'), []);
   assert.deepEqual(getAcademyLinksForHumanMasteryDomain('unknown-domain'), []);
 });
+
+
+test('connects previously unlinked Human Mastery fields to directly relevant academies', () => {
+  const requiredConnections = [
+    ['civics', 'administration-operations', 'administration'],
+    ['civics', 'administration-operations', 'governance'],
+    ['economie', 'business-entrepreneurship', 'marketing'],
+    ['economie', 'business-entrepreneurship', 'sales'],
+    ['civics', 'law-governance', 'civil-law'],
+    ['civics', 'law-governance', 'criminal-law'],
+    ['svt', 'medicine-health', 'pathology'],
+    ['svt', 'medicine-health', 'pharmacology'],
+    ['svt', 'medicine-health', 'diagnostics'],
+    ['svt', 'medicine-health', 'first-aid'],
+    ['svt', 'medicine-health', 'nutrition'],
+    ['svt', 'medicine-health', 'rehabilitation'],
+    ['svt', 'medicine-health', 'sports-medicine'],
+    ['svt', 'medicine-health', 'neuroscience'],
+    ['svt', 'medicine-health', 'medical-ethics'],
+    ['svt', 'veterinary-one-health', 'comparative-anatomy'],
+    ['svt', 'veterinary-one-health', 'animal-physiology'],
+    ['svt', 'veterinary-one-health', 'veterinary-medicine'],
+    ['svt', 'veterinary-one-health', 'animal-nutrition'],
+    ['svt', 'veterinary-one-health', 'veterinary-public-health'],
+    ['civics', 'psychology-human-behavior', 'cognitive-psychology'],
+    ['civics', 'psychology-human-behavior', 'developmental-psychology'],
+    ['civics', 'leadership-team-intelligence', 'crisis-management'],
+    ['civics', 'leadership-team-intelligence', 'organizational-psychology'],
+    ['technologie', 'engineering-technology', 'biomedical-engineering'],
+    ['svt', 'agriculture-food-systems', 'forestry'],
+    ['svt', 'agriculture-food-systems', 'fisheries'],
+    ['voltaire', 'ethics-philosophy', 'philosophy-history']
+  ];
+
+  for (const [academyId, domainId, fieldId] of requiredConnections) {
+    const domainLink = getHumanMasteryLinksForAcademy(academyId)
+      .find((link) => link.domainId === domainId);
+    assert.ok(domainLink, `missing ${academyId} -> ${domainId}`);
+    assert.ok(domainLink.fieldIds.includes(fieldId),
+      `missing field ${fieldId} in ${academyId} -> ${domainId}`);
+  }
+});
