@@ -81,3 +81,45 @@ test('uses injected academy-domain links instead of the global registry', () => 
     fieldIds: ['custom-field']
   }]);
 });
+
+
+test('routes by stable field and subfield identifiers and reports selected subfields', () => {
+  const customAcademies = [{ id: 'custom-academy' }];
+  const customDomains = [{
+    id: 'custom-domain',
+    name: 'Custom domain',
+    fields: [{
+      id: 'custom-field',
+      name: 'Custom field',
+      subfields: [{ id: 'custom-subfield', name: 'Custom subfield' }]
+    }],
+    sectors: ['Education'],
+    pathway: [{ id: 'custom-step', title: 'Foundations', prerequisites: [] }],
+    qualification: 'educational_pathway_only'
+  }];
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['custom-domain'],
+    requiredFields: ['custom-field'],
+    requiredSubfields: ['custom-subfield'],
+    academyList: customAcademies,
+    domains: customDomains,
+    academyDomainLinks: [{
+      academyId: 'custom-academy',
+      domainId: 'custom-domain',
+      fieldIds: ['custom-field']
+    }]
+  });
+
+  assert.equal(result.status, 'routed');
+  assert.deepEqual(result.routes[0].subfieldIds, ['custom-subfield']);
+});
+
+test('rejects unknown subfield identifiers', () => {
+  const result = planIntegratedIntelligenceRoutes({
+    requiredDomains: ['natural-sciences'],
+    requiredSubfields: ['not-a-real-subfield']
+  });
+
+  assert.equal(result.status, 'invalid_request');
+  assert.ok(result.errors.includes('unknown_subfield:not-a-real-subfield'));
+});
