@@ -117,7 +117,9 @@ export function validateSimulationMission(mission) {
         errors.push(`unregistered_model_parameter:${parameter.id}`);
         continue;
       }
-      if (parameter.min !== registered.min || parameter.max !== registered.max || parameter.unit !== registered.unit) {
+      if (parameter.label !== registered.label || parameter.initial !== registered.initial ||
+          parameter.min !== registered.min || parameter.max !== registered.max ||
+          parameter.unit !== registered.unit) {
         errors.push(`model_parameter_contract_mismatch:${parameter.id}`);
       }
     }
