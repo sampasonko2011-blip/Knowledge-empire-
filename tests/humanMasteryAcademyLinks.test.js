@@ -34,7 +34,7 @@ test('validates academy, Human Mastery domain and field references', () => {
   assert.deepEqual(result.errors, []);
   assert.equal(result.coverage.academyCount, 16);
   assert.equal(result.coverage.linkedAcademyCount, 16);
-  assert.ok(result.coverage.domainCount > 0);
+  assert.equal(result.coverage.domainCount, humanKnowledgeDomains.length);
   assert.ok(result.coverage.fieldLinkCount > result.coverage.academyCount);
 });
 
