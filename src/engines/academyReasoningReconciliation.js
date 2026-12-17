@@ -108,13 +108,23 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const refutingAcademies = new Set(
       claim.evidence.filter(({ stance }) => stance === 'refutes').map(({ academyId }) => academyId)
     ).size;
+    const qualifyingAcademies = new Set(
+      claim.evidence.filter(({ stance }) => stance === 'qualifies').map(({ academyId }) => academyId)
+    ).size;
+
+    const resolutionReasons = [];
+    if (claim.positions.length < 2) resolutionReasons.push('cross_academy_confirmation_required');
+    if (!claim.evidence.length || !everyPositionHasEvidence) {
+      resolutionReasons.push('evidence_missing_for_one_or_more_positions');
+    }
+    if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
+    if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
 
     let status;
     let selectedConclusion = null;
     if (conclusions.length > 1) {
       status = 'disputed';
-    } else if (!claim.evidence.length || !everyPositionHasEvidence ||
-               refutingAcademies > 0 || claim.evidence.some(({ stance }) => stance === 'qualifies')) {
+    } else if (resolutionReasons.length > 0) {
       status = 'insufficient_evidence';
     } else {
       status = 'convergent';
@@ -128,10 +138,12 @@ export function reconcileAcademyConclusions(academyResults = []) {
       positions: claim.positions,
       selectedConclusion,
       resolutionRequired: status !== 'convergent',
+      resolutionReasons,
       evidence: {
         items: claim.evidence,
         supportingAcademies,
         refutingAcademies,
+        qualifyingAcademies,
         evidenceAcademies: evidenceAcademies.size
       }
     };
