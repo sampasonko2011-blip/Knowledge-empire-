@@ -73,3 +73,12 @@ test('does not register definitions when their academy identity is unknown', () 
   assert.ok(result.errors.includes('unknown_academy:unknown-academy'));
   assert.equal(registry.list().length, 0);
 });
+
+
+test('uses canonical Human Mastery links when registry links are omitted', () => {
+  const registry = createAcademyExpertRegistry();
+  const result = registry.register(definition());
+
+  assert.equal(result.valid, true, result.errors?.join('; '));
+  assert.equal(registry.get('mathematiques').academyId, 'mathematiques');
+});
