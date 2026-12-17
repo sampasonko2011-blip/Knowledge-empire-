@@ -226,3 +226,27 @@ test('does not invoke academy execution when canonical routing rejects an unknow
   assert.equal(result.status, 'invalid_routing');
   assert.ok(result.routing.errors.includes('unknown_domain:unknown-domain'));
 });
+
+test('uses canonical expert and protocol registries when no runtime registries are injected', async () => {
+  let executionCount = 0;
+  const result = await runIntegratedIntelligenceMission({
+    requiredFieldRefs: [{ domainId: 'quantitative-intelligence', fieldId: 'mathematics' }],
+    executeAcademy: async ({ academyId }) => {
+      executionCount += 1;
+      return {
+        academyId, status: 'completed', output: { solved: true },
+        evidence: ['verified-derivation'], verification: { passed: true }
+      };
+    },
+    synthesizeMission: async ({ academyResults }) => ({
+      status: 'completed',
+      output: { academyCount: academyResults.length },
+      evidence: ['cross-check'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.ok(executionCount > 0);
+  assert.equal(result.routing.status, 'routed');
+});
