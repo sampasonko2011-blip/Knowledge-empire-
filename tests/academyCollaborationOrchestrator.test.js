@@ -34,7 +34,7 @@ test('executes interdisciplinary academies in dependency order and passes verifi
   });
 
   assert.deepEqual(calls, ['mathematiques', 'physique-chimie']);
-  assert.equal(result.status, 'completed');
+  assert.equal(result.status, 'awaiting_synthesis');
   assert.deepEqual(result.coverage, { routedAcademies: 2, completedAcademies: 2, failedAcademies: 0, blockedAcademies: 0 });
   assert.equal(result.results[1].upstreamResults[0].academyId, 'mathematiques');
 });
@@ -129,4 +129,46 @@ test('does not pass failed academy output to downstream execution', async () => 
   assert.equal(result.results[0].status, 'failed');
   assert.equal(result.results[1].status, 'blocked');
   assert.equal(downstreamReceived, null);
+});
+
+test('declares mission completion only after a separately verified synthesis', async () => {
+  const registries = makeRegistries(['mathematiques']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan: { status: 'routed', routes: [{ academyId: 'mathematiques' }] },
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId, status: 'completed', output: { conclusion: 'validated-result' },
+      evidence: ['calculation'], verification: { passed: true }
+    }),
+    synthesizeMission: async ({ academyResults }) => ({
+      status: 'completed',
+      output: { conclusion: 'integrated-conclusion', sources: academyResults.length },
+      evidence: ['cross-academy-consistency-check'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.synthesis.status, 'completed');
+  assert.equal(result.synthesis.output.conclusion, 'integrated-conclusion');
+});
+
+test('does not declare mission completion when synthesis is unverified', async () => {
+  const registries = makeRegistries(['mathematiques']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan: { status: 'routed', routes: [{ academyId: 'mathematiques' }] },
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId, status: 'completed', output: { conclusion: 'validated-result' },
+      evidence: ['calculation'], verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed', output: { conclusion: 'unsupported' },
+      evidence: [], verification: { passed: false }
+    })
+  });
+
+  assert.equal(result.status, 'synthesis_failed');
+  assert.equal(result.synthesis.status, 'failed');
+  assert.ok(result.synthesis.errors.includes('mission_synthesis_evidence_missing'));
 });
