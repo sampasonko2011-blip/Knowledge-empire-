@@ -85,6 +85,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
           !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
       }
+      if (item.sourceId !== undefined && !isNonEmptyString(item.sourceId)) {
+        throw new TypeError(`invalid_academy_evidence_source_id:${academyId}`);
+      }
       const evidenceKey = JSON.stringify([
         item.claimId, item.stance, item.kind, item.description
       ]);
@@ -99,7 +102,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         academyId,
         stance: item.stance,
         kind: item.kind,
-        description: item.description
+        description: item.description,
+        ...(item.sourceId ? { sourceId: item.sourceId } : {})
       });
     }
   }
@@ -119,6 +123,15 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const qualifyingAcademies = new Set(
       claim.evidence.filter(({ stance }) => stance === 'qualifies').map(({ academyId }) => academyId)
     ).size;
+    const sourceAcademies = new Map();
+    for (const item of claim.evidence) {
+      if (!item.sourceId) continue;
+      if (!sourceAcademies.has(item.sourceId)) sourceAcademies.set(item.sourceId, new Set());
+      sourceAcademies.get(item.sourceId).add(item.academyId);
+    }
+    const sharedSourceIds = [...sourceAcademies.entries()]
+      .filter(([, academies]) => academies.size > 1)
+      .map(([sourceId]) => sourceId);
 
     const resolutionReasons = [];
     if (claim.positions.length < 2) resolutionReasons.push('cross_academy_confirmation_required');
@@ -127,6 +140,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
     }
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
+    if (sharedSourceIds.length > 0) {
+      resolutionReasons.push('independent_source_confirmation_required');
+    }
 
     let status;
     let selectedConclusion = null;
@@ -152,7 +168,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         supportingAcademies,
         refutingAcademies,
         qualifyingAcademies,
-        evidenceAcademies: evidenceAcademies.size
+        evidenceAcademies: evidenceAcademies.size,
+        distinctSourceIds: sourceAcademies.size,
+        sharedSourceIds
       }
     };
   });
