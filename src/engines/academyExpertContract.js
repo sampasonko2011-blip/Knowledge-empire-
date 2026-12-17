@@ -11,7 +11,8 @@ const invalidShape = (value) => !isRecord(value);
 
 export function validateAcademyExpertDefinition(definition, {
   knownAcademyIds = [],
-  knownDomainIds = []
+  knownDomainIds = [],
+  knownFieldRefs
 } = {}) {
   const errors = [];
   if (invalidShape(definition)) {
@@ -61,6 +62,15 @@ export function validateAcademyExpertDefinition(definition, {
         }
         if (!knownDomainIds.includes(ref.domainId)) {
           errors.push(`unknown_expertise_domain:${ref.domainId}`);
+        }
+        if (knownFieldRefs !== undefined) {
+          if (!Array.isArray(knownFieldRefs)) {
+            errors.push('known_field_refs_must_be_array');
+          } else if (!knownFieldRefs.some((knownRef) =>
+            isRecord(knownRef) && knownRef.domainId === ref.domainId && knownRef.fieldId === ref.fieldId
+          )) {
+            errors.push(`unknown_expertise_field:${ref.domainId}:${ref.fieldId}`);
+          }
         }
       }
     }
