@@ -78,12 +78,20 @@ export function reconcileAcademyConclusions(academyResults = []) {
       });
     }
 
+    const localEvidenceKeys = new Set();
     for (const item of result.evidence) {
       if (!isRecord(item) || !isNonEmptyString(item.claimId) ||
           !isNonEmptyString(item.kind) || !isNonEmptyString(item.description) ||
           !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
       }
+      const evidenceKey = JSON.stringify([
+        item.claimId, item.stance, item.kind, item.description
+      ]);
+      if (localEvidenceKeys.has(evidenceKey)) {
+        throw new TypeError(`duplicate_academy_evidence:${academyId}:${item.claimId}`);
+      }
+      localEvidenceKeys.add(evidenceKey);
       if (!localClaimIds.has(item.claimId)) {
         throw new TypeError(`evidence_claim_not_found:${academyId}:${item.claimId}`);
       }
