@@ -28,7 +28,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
 
   for (const result of academyResults) {
     const academyId = result?.academyId;
-    if (!isNonEmptyString(academyId)) {
+    if (!isNonEmptyString(academyId) || academyId.trim() !== academyId) {
       throw new TypeError('academy_result_identity_required');
     }
     if (seenAcademies.has(academyId)) {
@@ -52,6 +52,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const localClaimIds = new Set();
     for (const claim of claims) {
       if (!isRecord(claim) || !isNonEmptyString(claim.claimId) ||
+          claim.claimId.trim() !== claim.claimId ||
           !isNonEmptyString(claim.statement) || !isNonEmptyString(claim.conclusion)) {
         throw new TypeError(`invalid_academy_claim:${academyId}`);
       }
