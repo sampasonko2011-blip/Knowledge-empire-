@@ -141,3 +141,37 @@ test('does not treat refuting evidence as erased by a larger number of supportin
   assert.equal(report.claims[0].evidence.refutingAcademies, 1);
   assert.ok(report.claims[0].resolutionReasons.includes('refuting_evidence_present'));
 });
+
+
+test('rejects duplicate academy results instead of double-counting one discipline', () => {
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [evidence('First result')]),
+      result('physique-chimie', 'conserved', [evidence('Second result')])
+    ]),
+    /duplicate_academy_result:physique-chimie/
+  );
+});
+
+test('rejects a shared claim identifier when academies describe different statements', () => {
+  const second = result('mathematiques', 'conserved', [evidence('Independent derivation')]);
+  second.output.claims[0].statement = 'A different claim disguised with the same identifier.';
+
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [evidence('Energy balance')]),
+      second
+    ]),
+    /claim_statement_mismatch:claim:energy/
+  );
+});
+
+test('rejects duplicate claim identifiers inside one academy result', () => {
+  const invalid = result('physique-chimie', 'conserved', [evidence('Energy balance')]);
+  invalid.output.claims.push({ ...invalid.output.claims[0] });
+
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /duplicate_academy_claim:physique-chimie:claim:energy/
+  );
+});
