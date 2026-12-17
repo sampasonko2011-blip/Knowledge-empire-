@@ -96,10 +96,27 @@ export async function executeInterdisciplinaryMission({
     if (typeof academyId !== 'string' || academyId.trim().length === 0) continue;
     const expert = expertRegistry.get(academyId);
     const protocol = protocolRegistry.get(academyId);
-    if (!expert) configurationErrors.push(`missing_academy_expert:${academyId}`);
-    else experts.set(academyId, expert);
-    if (!protocol) configurationErrors.push(`missing_reasoning_protocol:${academyId}`);
-    else protocols.set(academyId, protocol);
+    if (!expert) {
+      configurationErrors.push(`missing_academy_expert:${academyId}`);
+    } else if (expert.academyId !== academyId) {
+      configurationErrors.push(`academy_expert_identity_mismatch:${academyId}`);
+    } else {
+      experts.set(academyId, expert);
+    }
+
+    if (!protocol) {
+      configurationErrors.push(`missing_reasoning_protocol:${academyId}`);
+    } else if (
+      protocol.academyId !== academyId ||
+      typeof protocol.protocolVersion !== 'string' ||
+      protocol.protocolVersion.trim().length === 0 ||
+      !Array.isArray(protocol.methods) || protocol.methods.length === 0 ||
+      !protocol.methods.every((method) => typeof method === 'string' && method.trim().length > 0)
+    ) {
+      configurationErrors.push(`invalid_reasoning_protocol:${academyId}`);
+    } else {
+      protocols.set(academyId, protocol);
+    }
   }
 
   if (configurationErrors.length) {
