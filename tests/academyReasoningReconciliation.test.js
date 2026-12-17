@@ -254,3 +254,31 @@ test('rejects blank evidence source-family identifiers', () => {
     /invalid_academy_evidence_source_family_id:physique-chimie/
   );
 });
+
+
+test('marks source independence as unknown when evidence has no provenance identifiers', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [evidence('Energy balance')]),
+    result('mathematiques', 'conserved', [evidence('Algebraic derivation')])
+  ]);
+
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.equal(report.claims[0].evidence.provenanceStatus, 'unknown');
+  assert.equal(report.claims[0].evidence.unattributedEvidenceItems, 2);
+  assert.ok(report.claims[0].resolutionReasons.includes('source_independence_unverified'));
+  assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
+});
+
+test('marks partially supplied provenance without treating missing identifiers as independent sources', () => {
+  const first = evidence('Traceable derivation');
+  first.sourceId = 'document:math-derivation';
+  const second = evidence('Unattributed derivation');
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
+  assert.equal(report.claims[0].evidence.unattributedEvidenceItems, 1);
+});
