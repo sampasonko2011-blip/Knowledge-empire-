@@ -35,6 +35,13 @@ export function buildAcademyArbitrationPlan(report) {
   if (!['convergent', 'disputed', 'unresolved'].includes(report.status)) {
     throw new TypeError('invalid_arbitration_report_status');
   }
+  if (report.participatingAcademies !== undefined &&
+      (!Number.isInteger(report.participatingAcademies) || report.participatingAcademies < 0)) {
+    throw new TypeError('invalid_participating_academies_count');
+  }
+  if (report.claims.length === 0 && report.status !== 'unresolved') {
+    throw new TypeError('empty_arbitration_report_must_be_unresolved');
+  }
 
   if (report.claims.length === 0) {
     return {
