@@ -205,3 +205,21 @@ test('keeps an academy with no structured claims unresolved rather than inventin
   assert.deepEqual(report.claims, []);
   assert.equal(report.participatingAcademies, 1);
 });
+
+
+test('does not treat the same evidence source reused by two academies as independent confirmation', () => {
+  const first = evidence('Shared textbook calculation');
+  const second = evidence('Shared textbook calculation');
+  first.sourceId = 'source:shared-textbook-page-12';
+  second.sourceId = 'source:shared-textbook-page-12';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+});
