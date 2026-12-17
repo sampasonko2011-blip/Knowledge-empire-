@@ -147,6 +147,17 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const sharedSourceFamilyIds = [...sourceFamilyAcademies.entries()]
       .filter(([, academies]) => academies.size > 1)
       .map(([sourceFamilyId]) => sourceFamilyId);
+    const unattributedEvidenceItems = claim.evidence.filter(({ sourceId, sourceFamilyId }) =>
+      !sourceId && !sourceFamilyId
+    ).length;
+    const hasAnyProvenance = claim.evidence.some(({ sourceId, sourceFamilyId }) =>
+      Boolean(sourceId || sourceFamilyId)
+    );
+    const hasCompleteProvenance = claim.evidence.every(({ sourceId, sourceFamilyId }) =>
+      Boolean(sourceId || sourceFamilyId)
+    );
+    const provenanceStatus = !hasAnyProvenance ? 'unknown'
+      : hasCompleteProvenance ? 'complete' : 'partial';
 
     const resolutionReasons = [];
     if (claim.positions.length < 2) resolutionReasons.push('cross_academy_confirmation_required');
@@ -157,6 +168,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
     if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0) {
       resolutionReasons.push('independent_source_confirmation_required');
+    }
+    if (provenanceStatus !== 'complete') {
+      resolutionReasons.push('source_independence_unverified');
     }
 
     let status;
@@ -187,7 +201,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         distinctSourceIds: sourceAcademies.size,
         sharedSourceIds,
         distinctSourceFamilyIds: sourceFamilyAcademies.size,
-        sharedSourceFamilyIds
+        sharedSourceFamilyIds,
+        provenanceStatus,
+        unattributedEvidenceItems
       }
     };
   });
@@ -202,8 +218,13 @@ export function reconcileAcademyConclusions(academyResults = []) {
     status,
     claims,
     participatingAcademies: seenAcademies.size,
-    limitations: status === 'convergent'
-      ? ['convergence_is_not_a_substitute_for_domain_specific_external_validation']
-      : ['no_consensus_was_invented; disputed_or_insufficiently_supported_claims_require_review']
+    limitations: [
+      ...(status === 'convergent'
+        ? ['convergence_is_not_a_substitute_for_domain_specific_external_validation']
+        : ['no_consensus_was_invented; disputed_or_insufficiently_supported_claims_require_review']),
+      ...(claims.some(({ evidence }) => evidence.provenanceStatus !== 'complete')
+        ? ['source_independence_is_not_verified_without_provenance']
+        : [])
+    ]
   };
 }
