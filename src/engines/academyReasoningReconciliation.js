@@ -82,6 +82,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const localEvidenceKeys = new Set();
     for (const item of result.evidence) {
       if (!isRecord(item) || !isNonEmptyString(item.claimId) ||
+          item.claimId.trim() !== item.claimId ||
           !isNonEmptyString(item.kind) || !isNonEmptyString(item.description) ||
           !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
