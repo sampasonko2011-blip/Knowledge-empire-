@@ -251,3 +251,61 @@ test('uses canonical expert and protocol registries when no runtime registries a
   assert.ok(executionCount > 0);
   assert.equal(result.routing.status, 'routed');
 });
+
+test('integrates claim reconciliation and arbitration planning into verified mission synthesis', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const claim = {
+    claimId: 'claim:energy',
+    statement: 'Energy is conserved under the stated conditions.',
+    conclusion: 'conserved'
+  };
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [claim] },
+      evidence: [{
+        claimId: 'claim:energy',
+        stance: 'supports',
+        kind: 'calculation',
+        description: `Independent derivation by ${academyId}`
+      }],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed',
+      output: { summary: 'Energy conservation supported' },
+      evidence: ['independent-cross-check'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning.status, 'convergent');
+  assert.equal(result.reasoning.claims[0].selectedConclusion, 'conserved');
+  assert.equal(result.arbitration.status, 'provisional_validation');
+  assert.equal(result.arbitration.items[0].action, 'external_domain_validation');
+});
+
+test('keeps mission synthesis complete but marks reasoning pending when academies provide no structured claims', async () => {
+  const registries = makeRegistries(['mathematiques']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan: { status: 'routed', routes: [{ academyId: 'mathematiques' }] },
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId, status: 'completed', output: { summary: 'A result' },
+      evidence: ['source'], verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed', output: { summary: 'Integrated' },
+      evidence: ['cross-check'], verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning, null);
+  assert.equal(result.arbitration, null);
+  assert.equal(result.reasoningStatus, 'awaiting_structured_claims');
+});
