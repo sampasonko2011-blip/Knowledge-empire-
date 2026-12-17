@@ -110,3 +110,25 @@ test('rejects unknown report-level statuses', () => {
     participatingAcademies: 2
   }), /invalid_arbitration_report_status/);
 });
+
+
+test('rejects empty reports that claim convergence or dispute', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'convergent',
+    claims: [],
+    participatingAcademies: 2
+  }), /empty_arbitration_report_must_be_unresolved/);
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'disputed',
+    claims: [],
+    participatingAcademies: 2
+  }), /empty_arbitration_report_must_be_unresolved/);
+});
+
+test('rejects invalid participating academy counts', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [],
+    participatingAcademies: -1
+  }), /invalid_participating_academies_count/);
+});
