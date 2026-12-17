@@ -403,7 +403,10 @@ test('rejects malformed structured claims without disguising reasoning failure a
       academyId,
       status: 'completed',
       output: { claims: [{ claimId: 'claim:broken', conclusion: 'unknown' }] },
-      evidence: [],
+      evidence: [{
+        claimId: 'claim:broken', stance: 'supports',
+        kind: 'analysis', description: 'Malformed claim fixture'
+      }],
       verification: { passed: true }
     }),
     synthesizeMission: async () => ({
