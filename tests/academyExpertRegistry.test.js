@@ -33,7 +33,7 @@ test('registers and retrieves an academy expert after validating its linked taxo
   const registry = createAcademyExpertRegistry({ academies, domains, links });
   const result = registry.register(definition());
 
-  assert.equal(result.valid, true);
+  assert.equal(result.valid, true, result.errors?.join('; '));
   assert.equal(registry.get('mathematiques').academyId, 'mathematiques');
   assert.deepEqual(registry.list().map((entry) => entry.academyId), ['mathematiques']);
 });
