@@ -76,3 +76,20 @@ test('returns an explicit no-work plan for a valid empty report', () => {
     limitations: ['no_claims_were_supplied']
   });
 });
+
+
+test('rejects convergent claims without a selected conclusion', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'convergent',
+    claims: [claim('convergent', { selectedConclusion: null })],
+    participatingAcademies: 2
+  }), /convergent_claim_requires_selected_conclusion:claim:energy/);
+});
+
+test('rejects disputed claims that already contain a selected winner', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'disputed',
+    claims: [claim('disputed', { selectedConclusion: 'conserved' })],
+    participatingAcademies: 2
+  }), /non_convergent_claim_must_not_select_conclusion:claim:energy/);
+});
