@@ -3,6 +3,8 @@ import { planAcademyExecutionOrder } from './academyExecutionPlanner.js';
 import { planIntegratedIntelligenceRoutes } from './integratedIntelligenceEngine.js';
 import { createCanonicalAcademyExpertRegistry } from './canonicalAcademyExperts.js';
 import { createAcademyReasoningProtocolRegistry } from './academyReasoningProtocols.js';
+import { reconcileAcademyConclusions } from './academyReasoningReconciliation.js';
+import { buildAcademyArbitrationPlan } from './academyArbitrationPlanner.js';
 
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -289,17 +291,60 @@ export async function executeInterdisciplinaryMission({
     };
   }
 
+  const synthesis = {
+    status: 'completed',
+    errors: [],
+    output: rawSynthesis.output,
+    evidence: rawSynthesis.evidence,
+    verification: rawSynthesis.verification
+  };
+
+  // Reasoning is deliberately pending unless every participating academy
+  // supplies structured claims; summaries alone are not silently promoted.
+  const hasStructuredClaims = orderedResults.every((result) =>
+    isRecord(result.output) && Array.isArray(result.output.claims)
+  );
+
+  if (!hasStructuredClaims) {
+    return {
+      status: 'completed',
+      errors: [],
+      results: orderedResults,
+      synthesis,
+      reasoning: null,
+      arbitration: null,
+      reasoningStatus: 'awaiting_structured_claims',
+      coverage
+    };
+  }
+
+  let reasoning;
+  let arbitration;
+  try {
+    reasoning = reconcileAcademyConclusions(orderedResults);
+    arbitration = buildAcademyArbitrationPlan(reasoning);
+  } catch (error) {
+    return {
+      status: 'reasoning_failed',
+      errors: ['academy_reasoning_reconciliation_failed'],
+      reasoningError: error instanceof Error ? error.message : String(error),
+      results: orderedResults,
+      synthesis,
+      reasoning: null,
+      arbitration: null,
+      reasoningStatus: 'invalid_structured_claims',
+      coverage
+    };
+  }
+
   return {
     status: 'completed',
     errors: [],
     results: orderedResults,
-    synthesis: {
-      status: 'completed',
-      errors: [],
-      output: rawSynthesis.output,
-      evidence: rawSynthesis.evidence,
-      verification: rawSynthesis.verification
-    },
+    synthesis,
+    reasoning,
+    arbitration,
+    reasoningStatus: reasoning.status,
     coverage
   };
 }
