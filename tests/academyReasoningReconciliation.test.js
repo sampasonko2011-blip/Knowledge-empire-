@@ -92,3 +92,52 @@ test('returns a stable empty report for no academy results', () => {
     limitations: ['no_academy_results_supplied']
   });
 });
+
+test('does not label a single academy opinion as cross-academy convergence', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [evidence('Energy balance')])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.ok(report.claims[0].resolutionRequired);
+});
+
+test('exposes supporting, refuting and qualifying evidence separately', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('Energy balance', 'supports'),
+      evidence('Measurement uncertainty', 'qualifies')
+    ]),
+    result('mathematiques', 'conserved', [
+      evidence('Independent derivation', 'supports')
+    ])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.supportingAcademies, 2);
+  assert.equal(report.claims[0].evidence.qualifyingAcademies, 1);
+  assert.equal(report.claims[0].evidence.refutingAcademies, 0);
+  assert.ok(report.claims[0].resolutionReasons.includes('qualifying_evidence_present'));
+});
+
+test('does not treat refuting evidence as erased by a larger number of supporting items', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('First calculation', 'supports'),
+      evidence('Second calculation', 'supports'),
+      evidence('Counter-observation', 'refutes')
+    ]),
+    result('mathematiques', 'conserved', [
+      evidence('Independent derivation', 'supports')
+    ])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.supportingAcademies, 2);
+  assert.equal(report.claims[0].evidence.refutingAcademies, 1);
+  assert.ok(report.claims[0].resolutionReasons.includes('refuting_evidence_present'));
+});
