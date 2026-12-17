@@ -1,7 +1,7 @@
 import { planAcademyExecutionOrder } from './academyExecutionPlanner.js';
 
 import { planIntegratedIntelligenceRoutes } from './integratedIntelligenceEngine.js';
-import { createAcademyExpertRegistry } from './academyExpertRegistry.js';
+import { createCanonicalAcademyExpertRegistry } from './canonicalAcademyExperts.js';
 import { createAcademyReasoningProtocolRegistry } from './academyReasoningProtocols.js';
 
 const isRecord = (value) =>
@@ -348,12 +348,11 @@ export async function runIntegratedIntelligenceMission({
   let protocols = protocolRegistry;
   try {
     if (!experts) {
-      experts = createAcademyExpertRegistry({
+      experts = createCanonicalAcademyExpertRegistry({
         ...(academyList === undefined ? {} : { academyList }),
-        ...(domains === undefined ? {} : { domains })
+        ...(domains === undefined ? {} : { domains }),
+        ...(protocols === undefined ? {} : { protocolRegistry: protocols })
       });
-      // The canonical expert definitions are explicit registry data; callers
-      // may inject a populated registry when their runtime owns expert profiles.
     }
     if (!protocols) {
       protocols = createAcademyReasoningProtocolRegistry({
