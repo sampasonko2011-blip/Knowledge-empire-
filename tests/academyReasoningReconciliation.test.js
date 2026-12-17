@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { reconcileAcademyConclusions } from '../src/engines/academyReasoningReconciliation.js';
+
+const result = (academyId, conclusion, evidence = []) => ({
+  academyId,
+  status: 'completed',
+  output: {
+    claims: [{
+      claimId: 'claim:energy',
+      statement: 'The system conserves energy under the stated conditions.',
+      conclusion
+    }]
+  },
+  evidence,
+  verification: { passed: true }
+});
+
+const evidence = (description, stance = 'supports') => ({
+  claimId: 'claim:energy',
+  stance,
+  kind: 'calculation',
+  description
+});
+
+test('marks aligned academy conclusions as convergent without inventing extra certainty', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [evidence('Independent energy balance')]),
+    result('mathematiques', 'conserved', [evidence('Algebraic derivation')])
+  ]);
+
+  assert.equal(report.status, 'convergent');
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.deepEqual(report.claims[0].positions.map(({ conclusion }) => conclusion), ['conserved']);
+  assert.equal(report.claims[0].selectedConclusion, 'conserved');
+  assert.equal(report.claims[0].evidence.supportingAcademies, 2);
+});
+
+test('preserves divergent conclusions and never selects a winner by academy count alone', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [evidence('Energy balance')]),
+    result('mathematiques', 'not-conserved', [evidence('Counterexample calculation')])
+  ]);
+
+  assert.equal(report.status, 'disputed');
+  assert.equal(report.claims[0].status, 'disputed');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].positions.length, 2);
+  assert.ok(report.claims[0].resolutionRequired);
+});
+
+test('marks a claim unresolved when its positions have no linked evidence', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+});
+
+test('rejects results that are not completed and independently verified', () => {
+  const invalid = result('mathematiques', 'conserved', [evidence('Proof')]);
+  invalid.verification.passed = false;
+
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /unverified_academy_result:mathematiques/
+  );
+});
+
+test('rejects malformed or unlinked evidence instead of counting it', () => {
+  const invalid = result('physique-chimie', 'conserved', [{
+    claimId: 'claim:other',
+    stance: 'supports',
+    kind: 'calculation',
+    description: 'Evidence for a different claim'
+  }]);
+
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /evidence_claim_not_found:physique-chimie:claim:other/
+  );
+});
+
+test('returns a stable empty report for no academy results', () => {
+  assert.deepEqual(reconcileAcademyConclusions([]), {
+    status: 'unresolved',
+    claims: [],
+    participatingAcademies: 0,
+    limitations: ['no_academy_results_supplied']
+  });
+});
