@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAcademyExpertReasoningProtocol } from '../src/engines/academyReasoningProtocols.js';
+import { validateAcademyExpertReasoningProtocol, createAcademyReasoningProtocolRegistry } from '../src/engines/academyReasoningProtocols.js';
 
 const validProtocol = () => ({
   protocolVersion: '1.0.0',
@@ -56,4 +56,16 @@ test('rejects protocols without explicit limitations and escalation triggers', (
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes('reasoning_protocol_limitations_required'));
   assert.ok(result.errors.includes('reasoning_protocol_escalation_triggers_required'));
+});
+
+
+test('registers every canonical academy protocol with an explicit version', () => {
+  const registry = createAcademyReasoningProtocolRegistry();
+  const protocols = registry.list();
+
+  assert.equal(protocols.length, 16);
+  for (const protocol of protocols) {
+    assert.equal(typeof protocol.protocolVersion, 'string', protocol.academyId);
+    assert.ok(protocol.protocolVersion.trim().length > 0, protocol.academyId);
+  }
 });
