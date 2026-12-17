@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAcademyExpertRegistry } from '../src/engines/academyExpertRegistry.js';
+import { academies as canonicalAcademies } from '../src/data/academies.js';
+import { humanKnowledgeDomains } from '../src/data/humanKnowledgeTaxonomy.js';
+import { getHumanMasteryLinksForAcademy } from '../src/engines/humanMasteryAcademyLinks.js';
 
 const academies = [
   { id: 'mathematiques', name: 'Mathématiques' },
@@ -81,4 +84,33 @@ test('uses canonical Human Mastery links when registry links are omitted', () =>
 
   assert.equal(result.valid, true, result.errors?.join('; '));
   assert.equal(registry.get('mathematiques').academyId, 'mathematiques');
+});
+
+
+test('registers all sixteen canonical academies against their real Human Mastery links', () => {
+  const registry = createAcademyExpertRegistry();
+
+  for (const academy of canonicalAcademies) {
+    const links = getHumanMasteryLinksForAcademy(academy.id);
+    const domainIds = [...new Set(links.map((link) => link.domainId))];
+    const fieldRefs = links.flatMap((link) =>
+      link.fieldIds.map((fieldId) => ({ domainId: link.domainId, fieldId }))
+    );
+    const result = registry.register({
+      contractVersion: '1.0.0',
+      academyId: academy.id,
+      name: academy.name,
+      expertiseScope: { domainIds, fieldRefs },
+      reasoningProtocol: {
+        methods: ['discipline-specific-analysis'],
+        verificationChecks: ['cross-check-evidence']
+      },
+      supportedOutputs: ['structured-result']
+    });
+
+    assert.equal(result.valid, true, `${academy.id}: ${result.errors?.join('; ')}`);
+  }
+
+  assert.equal(registry.list().length, 16);
+  assert.equal(humanKnowledgeDomains.length, 21);
 });
