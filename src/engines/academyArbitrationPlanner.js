@@ -55,6 +55,14 @@ export function buildAcademyArbitrationPlan(report) {
       throw new TypeError(`invalid_arbitration_claim_status:${claim.claimId}`);
     }
 
+    if (claim.status === 'convergent' &&
+        (typeof claim.selectedConclusion !== 'string' || !claim.selectedConclusion.trim())) {
+      throw new TypeError(`convergent_claim_requires_selected_conclusion:${claim.claimId}`);
+    }
+    if (claim.status !== 'convergent' && claim.selectedConclusion !== null) {
+      throw new TypeError(`non_convergent_claim_must_not_select_conclusion:${claim.claimId}`);
+    }
+
     let action;
     if (claim.status === 'disputed') {
       action = 'independent_adjudication';
