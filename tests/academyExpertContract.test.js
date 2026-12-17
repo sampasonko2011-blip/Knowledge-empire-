@@ -148,3 +148,40 @@ test('accepts a field reference only when its domain and field pair both exist',
   assert.equal(result.valid, true);
   assert.deepEqual(result.errors, []);
 });
+
+
+import { humanKnowledgeDomains } from '../src/data/humanKnowledgeTaxonomy.js';
+
+test('validates academy expertise against field references extracted from the canonical taxonomy', () => {
+  const knownFieldRefs = humanKnowledgeDomains.flatMap((domain) =>
+    domain.fields.map((field) => ({ domainId: domain.id, fieldId: field.id }))
+  );
+  const result = validateAcademyExpertDefinition(validDefinition(), {
+    knownAcademyIds: ['mathematiques'],
+    knownDomainIds: humanKnowledgeDomains.map((domain) => domain.id),
+    knownFieldRefs
+  });
+
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.errors, []);
+});
+
+test('rejects a field that exists in another domain but not in the declared domain', () => {
+  const definition = validDefinition();
+  definition.expertiseScope.fieldRefs = [{
+    domainId: 'quantitative-intelligence',
+    fieldId: 'economics'
+  }];
+  const knownFieldRefs = humanKnowledgeDomains.flatMap((domain) =>
+    domain.fields.map((field) => ({ domainId: domain.id, fieldId: field.id }))
+  );
+
+  const result = validateAcademyExpertDefinition(definition, {
+    knownAcademyIds: ['mathematiques'],
+    knownDomainIds: humanKnowledgeDomains.map((domain) => domain.id),
+    knownFieldRefs
+  });
+
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('unknown_expertise_field:quantitative-intelligence:economics'));
+});
