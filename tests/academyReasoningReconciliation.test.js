@@ -223,3 +223,34 @@ test('does not treat the same evidence source reused by two academies as indepen
   assert.equal(report.claims[0].selectedConclusion, null);
   assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
 });
+
+
+test('does not treat distinct documents from one shared origin as independent sources', () => {
+  const first = evidence('Derivative calculation from report A');
+  const second = evidence('Derivative calculation from report B');
+  first.sourceId = 'document:report-a';
+  second.sourceId = 'document:report-b';
+  first.sourceFamilyId = 'origin:single-dataset';
+  second.sourceFamilyId = 'origin:single-dataset';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+  assert.deepEqual(report.claims[0].evidence.sharedSourceFamilyIds, ['origin:single-dataset']);
+});
+
+test('rejects blank evidence source-family identifiers', () => {
+  const item = evidence('Evidence with malformed provenance');
+  item.sourceFamilyId = '   ';
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [item])
+    ]),
+    /invalid_academy_evidence_source_family_id:physique-chimie/
+  );
+});
