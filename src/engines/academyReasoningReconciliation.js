@@ -88,6 +88,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
       if (item.sourceId !== undefined && !isNonEmptyString(item.sourceId)) {
         throw new TypeError(`invalid_academy_evidence_source_id:${academyId}`);
       }
+      if (item.sourceFamilyId !== undefined && !isNonEmptyString(item.sourceFamilyId)) {
+        throw new TypeError(`invalid_academy_evidence_source_family_id:${academyId}`);
+      }
       const evidenceKey = JSON.stringify([
         item.claimId, item.stance, item.kind, item.description
       ]);
@@ -103,7 +106,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         stance: item.stance,
         kind: item.kind,
         description: item.description,
-        ...(item.sourceId ? { sourceId: item.sourceId } : {})
+        ...(item.sourceId ? { sourceId: item.sourceId } : {}),
+        ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {})
       });
     }
   }
@@ -132,6 +136,17 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const sharedSourceIds = [...sourceAcademies.entries()]
       .filter(([, academies]) => academies.size > 1)
       .map(([sourceId]) => sourceId);
+    const sourceFamilyAcademies = new Map();
+    for (const item of claim.evidence) {
+      if (!item.sourceFamilyId) continue;
+      if (!sourceFamilyAcademies.has(item.sourceFamilyId)) {
+        sourceFamilyAcademies.set(item.sourceFamilyId, new Set());
+      }
+      sourceFamilyAcademies.get(item.sourceFamilyId).add(item.academyId);
+    }
+    const sharedSourceFamilyIds = [...sourceFamilyAcademies.entries()]
+      .filter(([, academies]) => academies.size > 1)
+      .map(([sourceFamilyId]) => sourceFamilyId);
 
     const resolutionReasons = [];
     if (claim.positions.length < 2) resolutionReasons.push('cross_academy_confirmation_required');
@@ -140,7 +155,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
     }
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
-    if (sharedSourceIds.length > 0) {
+    if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0) {
       resolutionReasons.push('independent_source_confirmation_required');
     }
 
@@ -170,7 +185,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         qualifyingAcademies,
         evidenceAcademies: evidenceAcademies.size,
         distinctSourceIds: sourceAcademies.size,
-        sharedSourceIds
+        sharedSourceIds,
+        distinctSourceFamilyIds: sourceFamilyAcademies.size,
+        sharedSourceFamilyIds
       }
     };
   });
