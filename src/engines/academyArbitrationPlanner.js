@@ -32,6 +32,9 @@ export function buildAcademyArbitrationPlan(report) {
   if (!Array.isArray(report.claims)) {
     throw new TypeError('arbitration_claims_must_be_array');
   }
+  if (!['convergent', 'disputed', 'unresolved'].includes(report.status)) {
+    throw new TypeError('invalid_arbitration_report_status');
+  }
 
   if (report.claims.length === 0) {
     return {
@@ -87,6 +90,15 @@ export function buildAcademyArbitrationPlan(report) {
         : []
     };
   });
+
+  const expectedReportStatus = items.some(({ sourceStatus }) => sourceStatus === 'disputed')
+    ? 'disputed'
+    : items.length === 0 || items.some(({ sourceStatus }) => sourceStatus !== 'convergent')
+      ? 'unresolved'
+      : 'convergent';
+  if (report.status !== expectedReportStatus) {
+    throw new TypeError('arbitration_report_status_mismatch');
+  }
 
   const status = items.some(({ sourceStatus }) => sourceStatus === 'disputed')
     ? 'review_required'
