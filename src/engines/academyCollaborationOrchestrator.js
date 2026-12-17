@@ -57,7 +57,8 @@ export async function executeInterdisciplinaryMission({
   dependencies = [],
   expertRegistry,
   protocolRegistry,
-  executeAcademy
+  executeAcademy,
+  synthesizeMission
 } = {}) {
   if (!isRecord(routePlan) || !Array.isArray(routePlan.routes)) {
     return invalidResult('invalid_request', ['route_plan_must_contain_routes_array']);
@@ -199,19 +200,102 @@ export async function executeInterdisciplinaryMission({
   const failedAcademies = orderedResults.filter((item) => item.status === 'failed').length;
   const blockedAcademies = orderedResults.filter((item) => item.status === 'blocked').length;
   const allCompleted = completedAcademies === routedIds.length;
-  const status = allCompleted
-    ? (routePlan.status === 'partially_routed' ? 'partial' : 'completed')
-    : 'partial';
+  const coverage = {
+    routedAcademies: routedIds.length,
+    completedAcademies,
+    failedAcademies,
+    blockedAcademies
+  };
+
+  if (!allCompleted || routePlan.status === 'partially_routed') {
+    return {
+      status: 'partial',
+      errors: [],
+      results: orderedResults,
+      synthesis: null,
+      coverage
+    };
+  }
+
+  if (typeof synthesizeMission !== 'function') {
+    return {
+      status: 'awaiting_synthesis',
+      errors: [],
+      results: orderedResults,
+      synthesis: null,
+      coverage
+    };
+  }
+
+  let rawSynthesis;
+  try {
+    rawSynthesis = await synthesizeMission({
+      routePlan,
+      academyResults: orderedResults
+    });
+  } catch (error) {
+    return {
+      status: 'synthesis_failed',
+      errors: [],
+      results: orderedResults,
+      synthesis: {
+        status: 'failed',
+        errors: ['mission_synthesis_threw'],
+        error: error instanceof Error ? error.message : String(error),
+        output: null,
+        evidence: [],
+        verification: { passed: false }
+      },
+      coverage
+    };
+  }
+
+  const synthesisErrors = [];
+  if (!isRecord(rawSynthesis) || rawSynthesis.status !== 'completed') {
+    synthesisErrors.push('mission_synthesis_not_completed');
+  }
+  if (!isRecord(rawSynthesis) || !Object.hasOwn(rawSynthesis, 'output')) {
+    synthesisErrors.push('mission_synthesis_output_missing');
+  }
+  if (!isRecord(rawSynthesis) || !Array.isArray(rawSynthesis.evidence) ||
+      rawSynthesis.evidence.length === 0) {
+    synthesisErrors.push('mission_synthesis_evidence_missing');
+  }
+  if (!isRecord(rawSynthesis) || !isRecord(rawSynthesis.verification) ||
+      rawSynthesis.verification.passed !== true) {
+    synthesisErrors.push('mission_synthesis_verification_not_passed');
+  }
+
+  if (synthesisErrors.length) {
+    return {
+      status: 'synthesis_failed',
+      errors: [],
+      results: orderedResults,
+      synthesis: {
+        status: 'failed',
+        errors: synthesisErrors,
+        output: isRecord(rawSynthesis) && Object.hasOwn(rawSynthesis, 'output')
+          ? rawSynthesis.output : null,
+        evidence: isRecord(rawSynthesis) && Array.isArray(rawSynthesis.evidence)
+          ? rawSynthesis.evidence : [],
+        verification: isRecord(rawSynthesis) && isRecord(rawSynthesis.verification)
+          ? rawSynthesis.verification : { passed: false }
+      },
+      coverage
+    };
+  }
 
   return {
-    status,
+    status: 'completed',
     errors: [],
     results: orderedResults,
-    coverage: {
-      routedAcademies: routedIds.length,
-      completedAcademies,
-      failedAcademies,
-      blockedAcademies
-    }
+    synthesis: {
+      status: 'completed',
+      errors: [],
+      output: rawSynthesis.output,
+      evidence: rawSynthesis.evidence,
+      verification: rawSynthesis.verification
+    },
+    coverage
   };
 }
