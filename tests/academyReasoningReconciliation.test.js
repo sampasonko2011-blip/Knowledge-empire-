@@ -325,3 +325,13 @@ test('rejects claim identifiers with surrounding whitespace', () => {
     /invalid_academy_claim:physique-chimie/
   );
 });
+
+
+test('rejects evidence claim references with surrounding whitespace', () => {
+  const invalid = result('physique-chimie', 'conserved', [evidence('Energy balance')]);
+  invalid.evidence[0].claimId = ' claim:energy ';
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /invalid_academy_evidence:physique-chimie/
+  );
+});
