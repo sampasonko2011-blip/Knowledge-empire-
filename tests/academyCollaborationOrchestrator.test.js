@@ -309,3 +309,97 @@ test('keeps mission synthesis complete but marks reasoning pending when academie
   assert.equal(result.arbitration, null);
   assert.equal(result.reasoningStatus, 'awaiting_structured_claims');
 });
+
+
+test('routes conflicting academy conclusions to independent arbitration without selecting a winner', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:model',
+        statement: 'The model is valid under the stated conditions.',
+        conclusion: academyId === 'mathematiques' ? 'valid' : 'invalid'
+      }] },
+      evidence: [{
+        claimId: 'claim:model',
+        stance: 'supports',
+        kind: 'analysis',
+        description: `Reviewed by ${academyId}`
+      }],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed', output: { summary: 'Conflicting findings' },
+      evidence: ['review-trace'], verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning.status, 'disputed');
+  assert.equal(result.reasoning.claims[0].selectedConclusion, null);
+  assert.equal(result.arbitration.status, 'review_required');
+  assert.equal(result.arbitration.items[0].action, 'independent_adjudication');
+});
+
+test('routes missing claim-linked evidence to evidence collection rather than provisional agreement', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:motion',
+        statement: 'The measured motion follows the stated model.',
+        conclusion: 'model-supported'
+      }] },
+      evidence: academyId === 'mathematiques' ? [{
+        claimId: 'claim:motion',
+        stance: 'supports',
+        kind: 'calculation',
+        description: 'Derivation'
+      }] : [],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed', output: { summary: 'Evidence incomplete' },
+      evidence: ['review-trace'], verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning.status, 'unresolved');
+  assert.equal(result.reasoning.claims[0].status, 'insufficient_evidence');
+  assert.equal(result.reasoning.claims[0].selectedConclusion, null);
+  assert.equal(result.arbitration.status, 'evidence_collection_required');
+  assert.equal(result.arbitration.items[0].action, 'collect_missing_evidence');
+});
+
+test('rejects malformed structured claims without disguising reasoning failure as completion', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [{ claimId: 'claim:broken', conclusion: 'unknown' }] },
+      evidence: [],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed', output: { summary: 'Synthesis complete' },
+      evidence: ['review-trace'], verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'reasoning_failed');
+  assert.equal(result.reasoning, null);
+  assert.equal(result.arbitration, null);
+  assert.equal(result.reasoningStatus, 'invalid_structured_claims');
+});
