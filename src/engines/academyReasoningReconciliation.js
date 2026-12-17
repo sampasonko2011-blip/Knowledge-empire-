@@ -1,0 +1,154 @@
+const isRecord = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const isNonEmptyString = (value) =>
+  typeof value === 'string' && value.trim().length > 0;
+
+/**
+ * Compares completed, verified academy claims without treating vote count as
+ * proof. A conclusion is selected only when all participating positions agree
+ * and each position has at least one claim-linked evidence item.
+ */
+export function reconcileAcademyConclusions(academyResults = []) {
+  if (!Array.isArray(academyResults)) {
+    throw new TypeError('academy_results_must_be_array');
+  }
+
+  if (academyResults.length === 0) {
+    return {
+      status: 'unresolved',
+      claims: [],
+      participatingAcademies: 0,
+      limitations: ['no_academy_results_supplied']
+    };
+  }
+
+  const seenAcademies = new Set();
+  const claimsById = new Map();
+
+  for (const result of academyResults) {
+    const academyId = result?.academyId;
+    if (!isNonEmptyString(academyId)) {
+      throw new TypeError('academy_result_identity_required');
+    }
+    if (seenAcademies.has(academyId)) {
+      throw new TypeError(`duplicate_academy_result:${academyId}`);
+    }
+    seenAcademies.add(academyId);
+
+    if (result.status !== 'completed' || !isRecord(result.verification) ||
+        result.verification.passed !== true) {
+      throw new TypeError(`unverified_academy_result:${academyId}`);
+    }
+
+    const claims = result.output?.claims;
+    if (!Array.isArray(claims)) {
+      throw new TypeError(`academy_claims_must_be_array:${academyId}`);
+    }
+    if (!Array.isArray(result.evidence)) {
+      throw new TypeError(`academy_evidence_must_be_array:${academyId}`);
+    }
+
+    const localClaimIds = new Set();
+    for (const claim of claims) {
+      if (!isRecord(claim) || !isNonEmptyString(claim.claimId) ||
+          !isNonEmptyString(claim.statement) || !isNonEmptyString(claim.conclusion)) {
+        throw new TypeError(`invalid_academy_claim:${academyId}`);
+      }
+      if (localClaimIds.has(claim.claimId)) {
+        throw new TypeError(`duplicate_academy_claim:${academyId}:${claim.claimId}`);
+      }
+      localClaimIds.add(claim.claimId);
+
+      if (!claimsById.has(claim.claimId)) {
+        claimsById.set(claim.claimId, {
+          claimId: claim.claimId,
+          statement: claim.statement,
+          positions: [],
+          evidence: []
+        });
+      }
+      const aggregate = claimsById.get(claim.claimId);
+      if (aggregate.statement !== claim.statement) {
+        throw new TypeError(`claim_statement_mismatch:${claim.claimId}`);
+      }
+      aggregate.positions.push({
+        academyId,
+        conclusion: claim.conclusion
+      });
+    }
+
+    for (const item of result.evidence) {
+      if (!isRecord(item) || !isNonEmptyString(item.claimId) ||
+          !isNonEmptyString(item.kind) || !isNonEmptyString(item.description) ||
+          !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
+        throw new TypeError(`invalid_academy_evidence:${academyId}`);
+      }
+      if (!localClaimIds.has(item.claimId)) {
+        throw new TypeError(`evidence_claim_not_found:${academyId}:${item.claimId}`);
+      }
+      claimsById.get(item.claimId).evidence.push({
+        academyId,
+        stance: item.stance,
+        kind: item.kind,
+        description: item.description
+      });
+    }
+  }
+
+  const claims = [...claimsById.values()].map((claim) => {
+    const conclusions = [...new Set(claim.positions.map(({ conclusion }) => conclusion))];
+    const evidenceAcademies = new Set(claim.evidence.map(({ academyId }) => academyId));
+    const everyPositionHasEvidence = claim.positions.every(({ academyId }) =>
+      evidenceAcademies.has(academyId)
+    );
+    const supportingAcademies = new Set(
+      claim.evidence.filter(({ stance }) => stance === 'supports').map(({ academyId }) => academyId)
+    ).size;
+    const refutingAcademies = new Set(
+      claim.evidence.filter(({ stance }) => stance === 'refutes').map(({ academyId }) => academyId)
+    ).size;
+
+    let status;
+    let selectedConclusion = null;
+    if (conclusions.length > 1) {
+      status = 'disputed';
+    } else if (!claim.evidence.length || !everyPositionHasEvidence ||
+               refutingAcademies > 0 || claim.evidence.some(({ stance }) => stance === 'qualifies')) {
+      status = 'insufficient_evidence';
+    } else {
+      status = 'convergent';
+      selectedConclusion = conclusions[0] ?? null;
+    }
+
+    return {
+      claimId: claim.claimId,
+      statement: claim.statement,
+      status,
+      positions: claim.positions,
+      selectedConclusion,
+      resolutionRequired: status !== 'convergent',
+      evidence: {
+        items: claim.evidence,
+        supportingAcademies,
+        refutingAcademies,
+        evidenceAcademies: evidenceAcademies.size
+      }
+    };
+  });
+
+  const status = claims.some(({ status }) => status === 'disputed')
+    ? 'disputed'
+    : claims.length === 0 || claims.some(({ status }) => status !== 'convergent')
+      ? 'unresolved'
+      : 'convergent';
+
+  return {
+    status,
+    claims,
+    participatingAcademies: seenAcademies.size,
+    limitations: status === 'convergent'
+      ? ['convergence_is_not_a_substitute_for_domain_specific_external_validation']
+      : ['no_consensus_was_invented; disputed_or_insufficiently_supported_claims_require_review']
+  };
+}
