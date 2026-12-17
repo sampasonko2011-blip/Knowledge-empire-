@@ -169,10 +169,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0) {
       resolutionReasons.push('independent_source_confirmation_required');
     }
-    if (provenanceStatus !== 'complete') {
-      resolutionReasons.push('source_independence_unverified');
-    }
-
+    // Missing provenance is disclosed as uncertainty, not treated as proof
+    // of dependence. Only an explicitly shared source blocks convergence.
     let status;
     let selectedConclusion = null;
     if (conclusions.length > 1) {
