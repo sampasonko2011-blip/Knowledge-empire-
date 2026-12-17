@@ -1,5 +1,9 @@
 import { planAcademyExecutionOrder } from './academyExecutionPlanner.js';
 
+import { planIntegratedIntelligenceRoutes } from './integratedIntelligenceEngine.js';
+import { createAcademyExpertRegistry } from './academyExpertRegistry.js';
+import { createAcademyReasoningProtocolRegistry } from './academyReasoningProtocols.js';
+
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -297,5 +301,88 @@ export async function executeInterdisciplinaryMission({
       verification: rawSynthesis.verification
     },
     coverage
+  };
+}
+
+
+/**
+ * Canonical entry point: route a learning/problem-solving request across the
+ * Human Mastery taxonomy, then execute only registered experts and versioned
+ * discipline protocols. Dependency edges remain explicit caller inputs.
+ */
+export async function runIntegratedIntelligenceMission({
+  requiredDomains = [],
+  requiredFields = [],
+  requiredFieldRefs = [],
+  requiredSubfields = [],
+  academyList,
+  domains,
+  academyDomainLinks,
+  expertRegistry,
+  protocolRegistry,
+  dependencies = [],
+  executeAcademy,
+  synthesizeMission
+} = {}) {
+  const routing = planIntegratedIntelligenceRoutes({
+    requiredDomains,
+    requiredFields,
+    requiredFieldRefs,
+    requiredSubfields,
+    ...(academyList === undefined ? {} : { academyList }),
+    ...(domains === undefined ? {} : { domains }),
+    ...(academyDomainLinks === undefined ? {} : { academyDomainLinks })
+  });
+
+  if (routing.status !== 'routed' && routing.status !== 'partially_routed') {
+    return {
+      status: routing.status === 'no_matching_routes' ? 'no_work' : 'invalid_routing',
+      routing,
+      execution: null,
+      results: [],
+      synthesis: null
+    };
+  }
+
+  let experts = expertRegistry;
+  let protocols = protocolRegistry;
+  try {
+    if (!experts) {
+      experts = createAcademyExpertRegistry({
+        ...(academyList === undefined ? {} : { academyList }),
+        ...(domains === undefined ? {} : { domains })
+      });
+      // The canonical expert definitions are explicit registry data; callers
+      // may inject a populated registry when their runtime owns expert profiles.
+    }
+    if (!protocols) {
+      protocols = createAcademyReasoningProtocolRegistry({
+        ...(academyList === undefined ? {} : { academyList })
+      });
+    }
+  } catch (error) {
+    return {
+      status: 'invalid_configuration',
+      routing,
+      execution: null,
+      results: [],
+      synthesis: null,
+      errors: [error instanceof Error ? error.message : String(error)]
+    };
+  }
+
+  const execution = await executeInterdisciplinaryMission({
+    routePlan: routing,
+    dependencies,
+    expertRegistry: experts,
+    protocolRegistry: protocols,
+    executeAcademy,
+    synthesizeMission
+  });
+
+  return {
+    ...execution,
+    routing,
+    execution
   };
 }
