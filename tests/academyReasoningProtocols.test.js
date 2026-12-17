@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAcademyReasoningProtocol } from '../src/engines/academyReasoningProtocols.js';
+import { validateAcademyExpertReasoningProtocol } from '../src/engines/academyReasoningProtocols.js';
 
 const validProtocol = () => ({
   protocolVersion: '1.0.0',
