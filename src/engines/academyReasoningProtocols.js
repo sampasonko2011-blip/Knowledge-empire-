@@ -114,3 +114,7 @@ export function createAcademyReasoningProtocolRegistry({
     }
   });
 }
+
+export const academyReasoningProtocolDefinitions = Object.freeze(
+  canonicalProtocolDefinitions.map((protocol) => Object.freeze(structuredClone(protocol)))
+);
