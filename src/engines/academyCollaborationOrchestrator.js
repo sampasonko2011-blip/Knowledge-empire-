@@ -1,0 +1,200 @@
+import { planAcademyExecutionOrder } from './academyExecutionPlanner.js';
+
+const isRecord = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const invalidResult = (status, errors, routedAcademies = 0) => ({
+  status,
+  errors,
+  results: [],
+  coverage: {
+    routedAcademies,
+    completedAcademies: 0,
+    failedAcademies: 0,
+    blockedAcademies: 0
+  }
+});
+
+const normalizeExecutionResult = (academyId, value) => {
+  if (!isRecord(value) || value.academyId !== academyId) {
+    return {
+      academyId,
+      status: 'failed',
+      errors: ['execution_result_identity_mismatch'],
+      output: null,
+      evidence: [],
+      verification: { passed: false }
+    };
+  }
+
+  const errors = [];
+  if (value.status !== 'completed') errors.push('academy_execution_not_completed');
+  if (!Object.hasOwn(value, 'output')) errors.push('academy_output_missing');
+  if (!Array.isArray(value.evidence) || value.evidence.length === 0) {
+    errors.push('academy_evidence_missing');
+  }
+  if (!isRecord(value.verification) || value.verification.passed !== true) {
+    errors.push('academy_verification_not_passed');
+  }
+
+  return {
+    academyId,
+    status: errors.length === 0 ? 'completed' : 'failed',
+    errors,
+    output: Object.hasOwn(value, 'output') ? value.output : null,
+    evidence: Array.isArray(value.evidence) ? value.evidence : [],
+    verification: isRecord(value.verification) ? value.verification : { passed: false }
+  };
+};
+
+/**
+ * Executes a routed interdisciplinary mission using registered academy experts
+ * and versioned reasoning protocols. Only verified outputs are made available
+ * to dependent academies. Academies in the same dependency wave run concurrently.
+ */
+export async function executeInterdisciplinaryMission({
+  routePlan,
+  dependencies = [],
+  expertRegistry,
+  protocolRegistry,
+  executeAcademy
+} = {}) {
+  if (!isRecord(routePlan) || !Array.isArray(routePlan.routes)) {
+    return invalidResult('invalid_request', ['route_plan_must_contain_routes_array']);
+  }
+  if (routePlan.status !== 'routed' && routePlan.status !== 'partially_routed') {
+    if (routePlan.status === 'no_matching_routes' && routePlan.routes.length === 0) {
+      return invalidResult('no_work', []);
+    }
+    return invalidResult('invalid_request', [`invalid_route_plan_status:${String(routePlan.status ?? 'missing')}`]);
+  }
+  if (!Array.isArray(dependencies)) {
+    return invalidResult('invalid_request', ['dependencies_must_be_array'], routePlan.routes.length);
+  }
+  if (!expertRegistry || typeof expertRegistry.get !== 'function') {
+    return invalidResult('invalid_configuration', ['expert_registry_required'], routePlan.routes.length);
+  }
+  if (!protocolRegistry || typeof protocolRegistry.get !== 'function') {
+    return invalidResult('invalid_configuration', ['protocol_registry_required'], routePlan.routes.length);
+  }
+  if (typeof executeAcademy !== 'function') {
+    return invalidResult('invalid_configuration', ['academy_executor_required'], routePlan.routes.length);
+  }
+
+  const routedIds = routePlan.routes.map((route) => route?.academyId);
+  const configurationErrors = [];
+  if (routedIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+    configurationErrors.push('invalid_routed_academy_id');
+  }
+  if (new Set(routedIds).size !== routedIds.length) {
+    configurationErrors.push('duplicate_routed_academy');
+  }
+
+  const experts = new Map();
+  const protocols = new Map();
+  for (const academyId of routedIds) {
+    if (typeof academyId !== 'string' || academyId.trim().length === 0) continue;
+    const expert = expertRegistry.get(academyId);
+    const protocol = protocolRegistry.get(academyId);
+    if (!expert) configurationErrors.push(`missing_academy_expert:${academyId}`);
+    else experts.set(academyId, expert);
+    if (!protocol) configurationErrors.push(`missing_reasoning_protocol:${academyId}`);
+    else protocols.set(academyId, protocol);
+  }
+
+  if (configurationErrors.length) {
+    return invalidResult('invalid_configuration', [...new Set(configurationErrors)], routePlan.routes.length);
+  }
+
+  const plan = planAcademyExecutionOrder({ routePlan, dependencies });
+  if (plan.status !== 'scheduled' && plan.status !== 'no_work') {
+    return invalidResult('invalid_request', plan.errors, routePlan.routes.length);
+  }
+  if (plan.status === 'no_work') return invalidResult('no_work', [], 0);
+
+  const dependencyMap = new Map(routedIds.map((id) => [id, []]));
+  for (const dependency of dependencies) {
+    for (const upstreamId of dependency.dependsOnAcademyIds) {
+      dependencyMap.get(dependency.academyId).push(upstreamId);
+    }
+  }
+
+  const resultsByAcademy = new Map();
+  const orderedResults = [];
+  for (const wave of plan.waves) {
+    const runnable = [];
+    for (const academyId of wave) {
+      const upstreamIds = dependencyMap.get(academyId);
+      const failedUpstream = upstreamIds.filter((id) =>
+        resultsByAcademy.get(id)?.status !== 'completed'
+      );
+      if (failedUpstream.length) {
+        const blocked = {
+          academyId,
+          status: 'blocked',
+          errors: ['upstream_academy_not_verified'],
+          blockedBy: failedUpstream,
+          upstreamResults: [],
+          output: null,
+          evidence: [],
+          verification: { passed: false }
+        };
+        resultsByAcademy.set(academyId, blocked);
+        orderedResults.push(blocked);
+      } else {
+        runnable.push({ academyId, upstreamIds });
+      }
+    }
+
+    const waveResults = await Promise.all(runnable.map(async ({ academyId, upstreamIds }) => {
+      const upstreamResults = upstreamIds.map((id) => resultsByAcademy.get(id));
+      let raw;
+      try {
+        raw = await executeAcademy({
+          academyId,
+          route: routePlan.routes.find((route) => route.academyId === academyId),
+          expert: experts.get(academyId),
+          protocol: protocols.get(academyId),
+          upstreamResults
+        });
+      } catch (error) {
+        return {
+          academyId,
+          status: 'failed',
+          errors: ['academy_execution_threw'],
+          error: error instanceof Error ? error.message : String(error),
+          upstreamResults,
+          output: null,
+          evidence: [],
+          verification: { passed: false }
+        };
+      }
+      return { ...normalizeExecutionResult(academyId, raw), upstreamResults };
+    }));
+
+    for (const result of waveResults) {
+      resultsByAcademy.set(result.academyId, result);
+      orderedResults.push(result);
+    }
+  }
+
+  const completedAcademies = orderedResults.filter((item) => item.status === 'completed').length;
+  const failedAcademies = orderedResults.filter((item) => item.status === 'failed').length;
+  const blockedAcademies = orderedResults.filter((item) => item.status === 'blocked').length;
+  const allCompleted = completedAcademies === routedIds.length;
+  const status = allCompleted
+    ? (routePlan.status === 'partially_routed' ? 'partial' : 'completed')
+    : 'partial';
+
+  return {
+    status,
+    errors: [],
+    results: orderedResults,
+    coverage: {
+      routedAcademies: routedIds.length,
+      completedAcademies,
+      failedAcademies,
+      blockedAcademies
+    }
+  };
+}
