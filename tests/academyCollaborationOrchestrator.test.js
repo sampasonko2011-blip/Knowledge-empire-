@@ -230,6 +230,7 @@ test('does not invoke academy execution when canonical routing rejects an unknow
 test('uses canonical expert and protocol registries when no runtime registries are injected', async () => {
   let executionCount = 0;
   const result = await runIntegratedIntelligenceMission({
+    requiredDomains: ['quantitative-intelligence'],
     requiredFieldRefs: [{ domainId: 'quantitative-intelligence', fieldId: 'mathematics' }],
     executeAcademy: async ({ academyId }) => {
       executionCount += 1;
