@@ -1,3 +1,5 @@
+import { academies } from '../data/academies.js';
+
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -66,11 +68,10 @@ const canonicalProtocolDefinitions = [
 ];
 
 export function createAcademyReasoningProtocolRegistry({
-  academyList,
+  academyList = academies,
   protocolDefinitions = canonicalProtocolDefinitions
 } = {}) {
-  const { academies: canonicalAcademies } = {};
-  const knownAcademyIds = (academyList ?? []).map(({ id }) => id);
+  const knownAcademyIds = academyList.map(({ id }) => id);
   const definitions = protocolDefinitions.map((protocol) => structuredClone(protocol));
   const entries = new Map();
   const errors = [];
