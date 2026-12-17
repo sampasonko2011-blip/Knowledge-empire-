@@ -175,3 +175,33 @@ test('rejects duplicate claim identifiers inside one academy result', () => {
     /duplicate_academy_claim:physique-chimie:claim:energy/
   );
 });
+
+
+test('rejects duplicate evidence entries within one academy result', () => {
+  const duplicate = evidence('Same calculation repeated');
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [duplicate, { ...duplicate }])
+    ]),
+    /duplicate_academy_evidence:physique-chimie:claim:energy/
+  );
+});
+
+test('rejects evidence entries with an invalid stance or blank provenance fields', () => {
+  const invalid = result('physique-chimie', 'conserved', [
+    { claimId: 'claim:energy', stance: 'maybe', kind: ' ', description: 'Evidence' }
+  ]);
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /invalid_academy_evidence:physique-chimie/
+  );
+});
+
+test('keeps an academy with no structured claims unresolved rather than inventing a claim', () => {
+  const empty = result('physique-chimie', 'conserved', []);
+  empty.output.claims = [];
+  const report = reconcileAcademyConclusions([empty]);
+  assert.equal(report.status, 'unresolved');
+  assert.deepEqual(report.claims, []);
+  assert.equal(report.participatingAcademies, 1);
+});
