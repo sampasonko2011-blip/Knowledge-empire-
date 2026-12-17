@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { executeInterdisciplinaryMission } from '../src/engines/academyCollaborationOrchestrator.js';
+import { executeInterdisciplinaryMission, runIntegratedIntelligenceMission } from '../src/engines/academyCollaborationOrchestrator.js';
 
 const makeRegistries = (academyIds) => ({
   expertRegistry: { get: (id) => academyIds.includes(id) ? { academyId: id, name: id } : undefined },
@@ -171,4 +171,58 @@ test('does not declare mission completion when synthesis is unverified', async (
   assert.equal(result.status, 'synthesis_failed');
   assert.equal(result.synthesis.status, 'failed');
   assert.ok(result.synthesis.errors.includes('mission_synthesis_evidence_missing'));
+});
+
+test('integrates canonical intelligence routing with verified academy execution and synthesis', async () => {
+  const calls = [];
+  const result = await runIntegratedIntelligenceMission({
+    requiredDomains: ['quantitative-intelligence'],
+    expertRegistry: {
+      get: (id) => ({ academyId: id, name: id })
+    },
+    protocolRegistry: {
+      get: (id) => ({
+        academyId: id,
+        protocolVersion: '1.0.0',
+        methods: ['formal-proof'],
+        evidenceCriteria: ['traceable-derivation'],
+        verificationChecks: ['independent-recalculation'],
+        limitations: ['assumptions-bound-conclusion'],
+        escalationTriggers: ['empirical-check-required']
+      })
+    },
+    executeAcademy: async ({ academyId, route }) => {
+      calls.push({ academyId, route });
+      return {
+        academyId, status: 'completed', output: { result: 'proved' },
+        evidence: ['proof-step-chain'], verification: { passed: true }
+      };
+    },
+    synthesizeMission: async ({ academyResults }) => ({
+      status: 'completed',
+      output: { integrated: true, contributingAcademies: academyResults.length },
+      evidence: ['cross-academy-review'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.ok(calls.length > 0);
+  assert.ok(calls.every(({ route }) => route.domainIds.includes('quantitative-intelligence')));
+  assert.equal(result.routing.status, 'routed');
+  assert.equal(result.synthesis.output.integrated, true);
+});
+
+test('does not invoke academy execution when canonical routing rejects an unknown domain', async () => {
+  let executed = false;
+  const result = await runIntegratedIntelligenceMission({
+    requiredDomains: ['unknown-domain'],
+    expertRegistry: { get: () => undefined },
+    protocolRegistry: { get: () => undefined },
+    executeAcademy: async () => { executed = true; }
+  });
+
+  assert.equal(executed, false);
+  assert.equal(result.status, 'invalid_routing');
+  assert.ok(result.routing.errors.includes('unknown_domain:unknown-domain'));
 });
