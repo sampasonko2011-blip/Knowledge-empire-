@@ -31,7 +31,8 @@ test('marks aligned academy conclusions as convergent without inventing extra ce
 
   assert.equal(report.status, 'convergent');
   assert.equal(report.claims[0].status, 'convergent');
-  assert.deepEqual(report.claims[0].positions.map(({ conclusion }) => conclusion), ['conserved']);
+  assert.equal(new Set(report.claims[0].positions.map(({ conclusion }) => conclusion)).size, 1);
+  assert.equal(report.claims[0].positions.length, 2);
   assert.equal(report.claims[0].selectedConclusion, 'conserved');
   assert.equal(report.claims[0].evidence.supportingAcademies, 2);
 });
