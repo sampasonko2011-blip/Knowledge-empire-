@@ -78,3 +78,55 @@ test('refuses to execute a routed academy without its registered expert and prot
   assert.ok(result.errors.includes('missing_academy_expert:mathematiques'));
   assert.ok(result.errors.includes('missing_reasoning_protocol:mathematiques'));
 });
+
+test('rejects expert or protocol records bound to a different academy identity', async () => {
+  let executed = false;
+  const result = await executeInterdisciplinaryMission({
+    routePlan: { status: 'routed', routes: [{ academyId: 'mathematiques' }] },
+    expertRegistry: { get: () => ({ academyId: 'physique-chimie' }) },
+    protocolRegistry: { get: () => ({ academyId: 'mathematiques', protocolVersion: '1.0.0' }) },
+    executeAcademy: async () => { executed = true; }
+  });
+
+  assert.equal(executed, false);
+  assert.equal(result.status, 'invalid_configuration');
+  assert.ok(result.errors.includes('academy_expert_identity_mismatch:mathematiques'));
+});
+
+test('rejects an unversioned or mismatched reasoning protocol before execution', async () => {
+  let executed = false;
+  const result = await executeInterdisciplinaryMission({
+    routePlan: { status: 'routed', routes: [{ academyId: 'mathematiques' }] },
+    expertRegistry: { get: () => ({ academyId: 'mathematiques' }) },
+    protocolRegistry: { get: () => ({ academyId: 'mathematiques', methods: ['analysis'] }) },
+    executeAcademy: async () => { executed = true; }
+  });
+
+  assert.equal(executed, false);
+  assert.equal(result.status, 'invalid_configuration');
+  assert.ok(result.errors.includes('invalid_reasoning_protocol:mathematiques'));
+});
+
+test('does not pass failed academy output to downstream execution', async () => {
+  let downstreamReceived = null;
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    dependencies: [{ academyId: 'physique-chimie', dependsOnAcademyIds: ['mathematiques'] }],
+    ...registries,
+    executeAcademy: async ({ academyId, upstreamResults }) => {
+      if (academyId === 'physique-chimie') downstreamReceived = upstreamResults;
+      return {
+        academyId,
+        status: 'completed',
+        output: { conclusion: academyId },
+        evidence: academyId === 'mathematiques' ? [] : ['evidence'],
+        verification: { passed: true }
+      };
+    }
+  });
+
+  assert.equal(result.results[0].status, 'failed');
+  assert.equal(result.results[1].status, 'blocked');
+  assert.equal(downstreamReceived, null);
+});
