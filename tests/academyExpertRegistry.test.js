@@ -33,7 +33,7 @@ const definition = () => ({
 });
 
 test('registers and retrieves an academy expert after validating its linked taxonomy scope', () => {
-  const registry = createAcademyExpertRegistry({ academies, domains, links });
+  const registry = createAcademyExpertRegistry({ academyList: academies, domains, links });
   const result = registry.register(definition());
 
   assert.equal(result.valid, true, result.errors?.join('; '));
@@ -42,7 +42,7 @@ test('registers and retrieves an academy expert after validating its linked taxo
 });
 
 test('rejects a globally valid field that is not linked to the registering academy', () => {
-  const registry = createAcademyExpertRegistry({ academies, domains, links });
+  const registry = createAcademyExpertRegistry({ academyList: academies, domains, links });
   const expert = definition();
   expert.expertiseScope.fieldRefs = [
     { domainId: 'natural-sciences', fieldId: 'physics' }
@@ -57,7 +57,7 @@ test('rejects a globally valid field that is not linked to the registering acade
 });
 
 test('rejects duplicate academy registration instead of silently replacing expertise', () => {
-  const registry = createAcademyExpertRegistry({ academies, domains, links });
+  const registry = createAcademyExpertRegistry({ academyList: academies, domains, links });
   assert.equal(registry.register(definition()).valid, true);
   const duplicate = registry.register(definition());
 
@@ -66,7 +66,7 @@ test('rejects duplicate academy registration instead of silently replacing exper
 });
 
 test('does not register definitions when their academy identity is unknown', () => {
-  const registry = createAcademyExpertRegistry({ academies, domains, links });
+  const registry = createAcademyExpertRegistry({ academyList: academies, domains, links });
   const expert = definition();
   expert.academyId = 'unknown-academy';
 
