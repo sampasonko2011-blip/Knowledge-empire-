@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildAcademyArbitrationPlan } from '../src/engines/academyArbitrationPlanner.js';
+
+const claim = (status, overrides = {}) => ({
+  claimId: 'claim:energy',
+  statement: 'Energy is conserved under stated conditions.',
+  status,
+  positions: [
+    { academyId: 'physique-chimie', conclusion: 'conserved' },
+    { academyId: 'mathematiques', conclusion: status === 'disputed' ? 'not-conserved' : 'conserved' }
+  ],
+  selectedConclusion: status === 'convergent' ? 'conserved' : null,
+  resolutionRequired: status !== 'convergent',
+  resolutionReasons: status === 'disputed' ? [] : ['refuting_evidence_present'],
+  evidence: { items: [], supportingAcademies: 1, refutingAcademies: 1, qualifyingAcademies: 0 },
+  ...overrides
+});
+
+test('routes disputed claims to independent review without selecting a winner', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'disputed',
+    claims: [claim('disputed')],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.status, 'review_required');
+  assert.equal(plan.items[0].action, 'independent_adjudication');
+  assert.equal(plan.items[0].selectedConclusion, null);
+  assert.ok(plan.items[0].requiredChecks.includes('compare_evidence_methods_and_assumptions'));
+});
+
+test('routes insufficient evidence to targeted evidence collection', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [claim('insufficient_evidence', {
+      resolutionReasons: ['evidence_missing_for_one_or_more_positions']
+    })],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.items[0].action, 'collect_missing_evidence');
+  assert.ok(plan.items[0].requiredChecks.includes('obtain_evidence_for_each_academy_position'));
+  assert.equal(plan.items[0].selectedConclusion, null);
+});
+
+test('keeps convergent claims provisional pending domain-specific validation', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'convergent',
+    claims: [claim('convergent')],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.status, 'provisional_validation');
+  assert.equal(plan.items[0].action, 'external_domain_validation');
+  assert.equal(plan.items[0].selectedConclusion, 'conserved');
+});
+
+test('rejects malformed reports and duplicate claim identifiers', () => {
+  assert.throws(() => buildAcademyArbitrationPlan(null), /arbitration_report_must_be_object/);
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'disputed',
+    claims: [claim('disputed'), claim('disputed')],
+    participatingAcademies: 2
+  }), /duplicate_arbitration_claim:claim:energy/);
+});
+
+test('returns an explicit no-work plan for a valid empty report', () => {
+  assert.deepEqual(buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [],
+    participatingAcademies: 0
+  }), {
+    status: 'no_claims_to_arbitrate',
+    items: [],
+    limitations: ['no_claims_were_supplied']
+  });
+});
