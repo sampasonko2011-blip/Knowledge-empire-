@@ -357,13 +357,27 @@ test('routes missing claim-linked evidence to evidence collection rather than pr
         claimId: 'claim:motion',
         statement: 'The measured motion follows the stated model.',
         conclusion: 'model-supported'
+      }, {
+        claimId: 'claim:auxiliary',
+        statement: 'The auxiliary check is internally consistent.',
+        conclusion: 'consistent'
       }] },
       evidence: academyId === 'mathematiques' ? [{
         claimId: 'claim:motion',
         stance: 'supports',
         kind: 'calculation',
         description: 'Derivation'
-      }] : [],
+      }, {
+        claimId: 'claim:auxiliary',
+        stance: 'supports',
+        kind: 'cross-check',
+        description: 'Auxiliary derivation'
+      }] : [{
+        claimId: 'claim:auxiliary',
+        stance: 'supports',
+        kind: 'cross-check',
+        description: 'Auxiliary derivation'
+      }],
       verification: { passed: true }
     }),
     synthesizeMission: async () => ({
