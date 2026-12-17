@@ -282,3 +282,26 @@ test('marks partially supplied provenance without treating missing identifiers a
   assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
   assert.equal(report.claims[0].evidence.unattributedEvidenceItems, 1);
 });
+
+
+test('rejects source identifiers with surrounding whitespace instead of creating provenance aliases', () => {
+  const item = evidence('Traceable evidence');
+  item.sourceId = ' source:shared ';
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [item])
+    ]),
+    /invalid_academy_evidence_source_id:physique-chimie/
+  );
+});
+
+test('rejects source-family identifiers with surrounding whitespace', () => {
+  const item = evidence('Traceable evidence');
+  item.sourceFamilyId = ' origin:shared ';
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [item])
+    ]),
+    /invalid_academy_evidence_source_family_id:physique-chimie/
+  );
+});
