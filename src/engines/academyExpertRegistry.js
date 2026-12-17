@@ -1,7 +1,7 @@
 import { humanKnowledgeDomains } from '../data/humanKnowledgeTaxonomy.js';
 import { academies } from '../data/academies.js';
 import { validateAcademyExpertDefinition } from './academyExpertContract.js';
-import { validateHumanMasteryAcademyLinks } from './humanMasteryAcademyLinks.js';
+import { getHumanMasteryLinksForAcademy, validateHumanMasteryAcademyLinks } from './humanMasteryAcademyLinks.js';
 
 const clone = (value) => structuredClone(value);
 
@@ -21,7 +21,7 @@ export function createAcademyExpertRegistry({
     ...(links === undefined ? {} : { links })
   });
   const linkedFieldsByAcademy = new Map(academyIds.map((id) => [id, new Set()]));
-  const effectiveLinks = links ?? [];
+  const effectiveLinks = links ?? academyList.flatMap(({ id }) => getHumanMasteryLinksForAcademy(id));
   for (const link of effectiveLinks) {
     const linked = linkedFieldsByAcademy.get(link.academyId);
     if (linked) {
