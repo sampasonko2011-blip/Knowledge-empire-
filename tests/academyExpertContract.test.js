@@ -122,3 +122,29 @@ test('rejects a result returned under a different academy identity', () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes('academy_identity_mismatch:expected:mathematiques:received:physique-chimie'));
 });
+
+test('rejects expertise field references that do not exist in the canonical taxonomy', () => {
+  const result = validateAcademyExpertDefinition(validDefinition(), {
+    knownAcademyIds: ['mathematiques'],
+    knownDomainIds: ['quantitative-intelligence'],
+    knownFieldRefs: [
+      { domainId: 'quantitative-intelligence', fieldId: 'statistics' }
+    ]
+  });
+
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('unknown_expertise_field:quantitative-intelligence:mathematics'));
+});
+
+test('accepts a field reference only when its domain and field pair both exist', () => {
+  const result = validateAcademyExpertDefinition(validDefinition(), {
+    knownAcademyIds: ['mathematiques'],
+    knownDomainIds: ['quantitative-intelligence'],
+    knownFieldRefs: [
+      { domainId: 'quantitative-intelligence', fieldId: 'mathematics' }
+    ]
+  });
+
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.errors, []);
+});
