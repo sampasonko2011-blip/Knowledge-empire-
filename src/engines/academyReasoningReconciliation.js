@@ -85,10 +85,10 @@ export function reconcileAcademyConclusions(academyResults = []) {
           !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
       }
-      if (item.sourceId !== undefined && !isNonEmptyString(item.sourceId)) {
+      if (item.sourceId !== undefined && (!isNonEmptyString(item.sourceId) || item.sourceId.trim() !== item.sourceId)) {
         throw new TypeError(`invalid_academy_evidence_source_id:${academyId}`);
       }
-      if (item.sourceFamilyId !== undefined && !isNonEmptyString(item.sourceFamilyId)) {
+      if (item.sourceFamilyId !== undefined && (!isNonEmptyString(item.sourceFamilyId) || item.sourceFamilyId.trim() !== item.sourceFamilyId)) {
         throw new TypeError(`invalid_academy_evidence_source_family_id:${academyId}`);
       }
       const evidenceKey = JSON.stringify([
