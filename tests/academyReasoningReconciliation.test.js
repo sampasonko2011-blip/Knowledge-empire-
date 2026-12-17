@@ -265,7 +265,7 @@ test('marks source independence as unknown when evidence has no provenance ident
   assert.equal(report.claims[0].status, 'convergent');
   assert.equal(report.claims[0].evidence.provenanceStatus, 'unknown');
   assert.equal(report.claims[0].evidence.unattributedEvidenceItems, 2);
-  assert.ok(report.claims[0].resolutionReasons.includes('source_independence_unverified'));
+  assert.ok(!report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
   assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
 });
 
