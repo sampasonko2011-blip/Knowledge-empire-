@@ -305,3 +305,23 @@ test('rejects source-family identifiers with surrounding whitespace', () => {
     /invalid_academy_evidence_source_family_id:physique-chimie/
   );
 });
+
+
+test('rejects academy identifiers with surrounding whitespace instead of creating duplicate identities', () => {
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie ', 'conserved', [evidence('Energy balance')])
+    ]),
+    /academy_result_identity_required/
+  );
+});
+
+test('rejects claim identifiers with surrounding whitespace', () => {
+  const invalid = result('physique-chimie', 'conserved', [evidence('Energy balance')]);
+  invalid.output.claims[0].claimId = ' claim:energy';
+  invalid.evidence[0].claimId = ' claim:energy';
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /invalid_academy_claim:physique-chimie/
+  );
+});
