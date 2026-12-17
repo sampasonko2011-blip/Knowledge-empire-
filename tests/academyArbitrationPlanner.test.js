@@ -93,3 +93,20 @@ test('rejects disputed claims that already contain a selected winner', () => {
     participatingAcademies: 2
   }), /non_convergent_claim_must_not_select_conclusion:claim:energy/);
 });
+
+
+test('rejects a report-level status that contradicts its claim statuses', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'convergent',
+    claims: [claim('disputed')],
+    participatingAcademies: 2
+  }), /arbitration_report_status_mismatch/);
+});
+
+test('rejects unknown report-level statuses', () => {
+  assert.throws(() => buildAcademyArbitrationPlan({
+    status: 'approved',
+    claims: [claim('convergent')],
+    participatingAcademies: 2
+  }), /invalid_arbitration_report_status/);
+});
