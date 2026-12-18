@@ -148,10 +148,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {}),
         ...(item.dependsOnSourceIds ? { dependsOnSourceIds: [...item.dependsOnSourceIds] } : {}),
         ...(item.sourceChallenges ? { sourceChallenges: item.sourceChallenges.map(({ sourceId, status }) => ({ sourceId, status })) } : {}),
-        dependencyDisclosureStatus: Array.isArray(item.dependsOnSourceIds) ? 'declared' : 'unknown',
-        ...(item.sourceId && sourceValidityById.has(item.sourceId)
-          ? { sourceValidity: sourceValidityById.get(item.sourceId) }
-          : {})
+        dependencyDisclosureStatus: Array.isArray(item.dependsOnSourceIds) ? 'declared' : 'unknown'
       });
     }
   }
@@ -245,6 +242,11 @@ export function reconcileAcademyConclusions(academyResults = []) {
     for (const dependentSourceId of challengedDependencySourceIds) {
       if (!sourceValidityById.has(dependentSourceId)) {
         sourceValidityById.set(dependentSourceId, 'affected_by_challenge');
+      }
+    }
+    for (const item of claim.evidence) {
+      if (item.sourceId && sourceValidityById.has(item.sourceId)) {
+        item.sourceValidity = sourceValidityById.get(item.sourceId);
       }
     }
     const dependencySourceAcademies = new Map();
