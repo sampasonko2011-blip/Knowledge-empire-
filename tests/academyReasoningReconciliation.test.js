@@ -501,3 +501,24 @@ test('scopes shared source-family dependence to the claim it actually supports',
   assert.equal(motion.status, 'convergent');
   assert.deepEqual(motion.evidence.sharedSourceFamilyIds, []);
 });
+
+test('detects indirect dependence when distinct evidence documents cite the same upstream source', () => {
+  const first = evidence('Review A reanalyses the primary study');
+  first.sourceId = 'source:review-a';
+  first.sourceFamilyId = 'family:review-a';
+  first.dependsOnSourceIds = ['source:primary-study'];
+
+  const second = evidence('Review B reanalyses the primary study');
+  second.sourceId = 'source:review-b';
+  second.sourceFamilyId = 'family:review-b';
+  second.dependsOnSourceIds = ['source:primary-study'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(report.claims[0].evidence.sharedDependencySourceIds, ['source:primary-study']);
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+});
