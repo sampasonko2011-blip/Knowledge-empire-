@@ -20,6 +20,7 @@ const evidence = (description, stance = 'supports') => ({
   claimId: 'claim:energy',
   stance,
   relevance: 'direct',
+  probativeStrength: 'moderate',
   kind: 'calculation',
   description
 });
