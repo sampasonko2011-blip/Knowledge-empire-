@@ -909,3 +909,28 @@ test('detects indirect dependence when distinct evidence documents cite the same
   assert.deepEqual(report.claims[0].evidence.sharedDependencySourceIds, ['source:primary-study']);
   assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
 });
+
+
+test('detects a primary source used directly by one academy and indirectly by another', () => {
+  const direct = evidence('Primary dataset measured directly');
+  direct.sourceId = 'source:primary-dataset';
+  direct.sourceFamilyId = 'family:primary-dataset';
+  direct.dependsOnSourceIds = [];
+
+  const review = evidence('Review report derived from the primary dataset');
+  review.sourceId = 'source:review-report';
+  review.sourceFamilyId = 'family:review-report';
+  review.dependsOnSourceIds = ['source:primary-dataset'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [direct]),
+    result('mathematiques', 'conserved', [review])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(
+    report.claims[0].evidence.sharedDependencySourceIds,
+    ['source:primary-dataset']
+  );
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+});
