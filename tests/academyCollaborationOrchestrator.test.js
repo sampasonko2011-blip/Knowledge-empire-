@@ -269,6 +269,7 @@ test('integrates claim reconciliation and arbitration planning into verified mis
       evidence: [{
         claimId: 'claim:energy',
         stance: 'supports',
+        relevance: 'direct',
         kind: 'calculation',
         description: `Independent derivation by ${academyId}`
       }],
