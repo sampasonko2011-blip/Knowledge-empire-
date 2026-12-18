@@ -369,3 +369,20 @@ test('keeps same-method evidence distinct when it has distinct declared source i
   assert.equal(report.claims[0].evidence.items.length, 3);
   assert.equal(report.claims[0].evidence.distinctSourceIds, 2);
 });
+
+test('rejects one declared source identity mapped to conflicting source families', () => {
+  const first = evidence('Primary dataset measurement');
+  first.sourceId = 'source:dataset-17';
+  first.sourceFamilyId = 'family:dataset-origin-a';
+  const second = evidence('Same source cited by another academy');
+  second.sourceId = 'source:dataset-17';
+  second.sourceFamilyId = 'family:dataset-origin-b';
+
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', 'conserved', [first]),
+      result('mathematiques', 'conserved', [second])
+    ]),
+    /source_family_identity_mismatch:source:dataset-17/
+  );
+});
