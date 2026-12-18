@@ -375,6 +375,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
       resolutionReasons.push('supporting_evidence_missing_for_one_or_more_positions');
     }
     if (unassessedRelevanceItems > 0) resolutionReasons.push('evidence_relevance_unassessed');
+    if (unknownDependencyDisclosureItems > 0) {
+      resolutionReasons.push('source_dependency_disclosure_incomplete');
+    }
     if (insufficientRelevanceItems > 0) resolutionReasons.push('evidence_relevance_insufficient');
     if (offTopicEvidenceItems > 0) resolutionReasons.push('off_topic_evidence_excluded');
     if (probativeStrengthCounts.unassessed > 0) {
