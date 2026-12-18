@@ -95,6 +95,13 @@ export function reconcileAcademyConclusions(academyResults = []) {
       if (item.sourceFamilyId !== undefined && (!isNonEmptyString(item.sourceFamilyId) || item.sourceFamilyId.trim() !== item.sourceFamilyId)) {
         throw new TypeError(`invalid_academy_evidence_source_family_id:${academyId}`);
       }
+      if (item.dependsOnSourceIds !== undefined &&
+          (!Array.isArray(item.dependsOnSourceIds) ||
+           item.dependsOnSourceIds.some((id) => !isNonEmptyString(id) || id.trim() !== id) ||
+           new Set(item.dependsOnSourceIds).size !== item.dependsOnSourceIds.length ||
+           (item.sourceId !== undefined && item.dependsOnSourceIds.includes(item.sourceId)))) {
+        throw new TypeError(`invalid_academy_evidence_dependencies:${academyId}`);
+      }
       if (item.sourceId !== undefined) {
         const declaredFamily = item.sourceFamilyId ?? null;
         if (sourceFamilyBySourceId.has(item.sourceId) &&
@@ -109,7 +116,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         item.kind,
         item.description,
         item.sourceId ?? null,
-        item.sourceFamilyId ?? null
+        item.sourceFamilyId ?? null,
+        [...(item.dependsOnSourceIds ?? [])].sort()
       ]);
       if (localEvidenceKeys.has(evidenceKey)) {
         throw new TypeError(`duplicate_academy_evidence:${academyId}:${item.claimId}`);
@@ -126,7 +134,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         kind: item.kind,
         description: item.description,
         ...(item.sourceId ? { sourceId: item.sourceId } : {}),
-        ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {})
+        ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {}),
+        ...(item.dependsOnSourceIds ? { dependsOnSourceIds: [...item.dependsOnSourceIds] } : {})
       });
     }
   }
@@ -166,6 +175,18 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const sharedSourceFamilyIds = [...sourceFamilyAcademies.entries()]
       .filter(([, academies]) => academies.size > 1)
       .map(([sourceFamilyId]) => sourceFamilyId);
+    const dependencySourceAcademies = new Map();
+    for (const item of claim.evidence) {
+      for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
+        if (!dependencySourceAcademies.has(dependencySourceId)) {
+          dependencySourceAcademies.set(dependencySourceId, new Set());
+        }
+        dependencySourceAcademies.get(dependencySourceId).add(item.academyId);
+      }
+    }
+    const sharedDependencySourceIds = [...dependencySourceAcademies.entries()]
+      .filter(([, academies]) => academies.size > 1)
+      .map(([sourceId]) => sourceId);
     const unattributedEvidenceItems = claim.evidence.filter(({ sourceId, sourceFamilyId }) =>
       !sourceId && !sourceFamilyId
     ).length;
@@ -190,7 +211,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
     }
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
-    if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0) {
+    if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0 ||
+        sharedDependencySourceIds.length > 0) {
       resolutionReasons.push('independent_source_confirmation_required');
     }
     // Missing provenance is disclosed as uncertainty, not treated as proof
@@ -224,6 +246,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         sharedSourceIds,
         distinctSourceFamilyIds: sourceFamilyAcademies.size,
         sharedSourceFamilyIds,
+        sharedDependencySourceIds,
         provenanceStatus,
         provenanceCompleteness,
         unattributedEvidenceItems
