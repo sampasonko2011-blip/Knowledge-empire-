@@ -25,6 +25,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
 
   const seenAcademies = new Set();
   const claimsById = new Map();
+  const sourceFamilyBySourceId = new Map();
 
   for (const result of academyResults) {
     const academyId = result?.academyId;
@@ -93,6 +94,14 @@ export function reconcileAcademyConclusions(academyResults = []) {
       }
       if (item.sourceFamilyId !== undefined && (!isNonEmptyString(item.sourceFamilyId) || item.sourceFamilyId.trim() !== item.sourceFamilyId)) {
         throw new TypeError(`invalid_academy_evidence_source_family_id:${academyId}`);
+      }
+      if (item.sourceId !== undefined) {
+        const declaredFamily = item.sourceFamilyId ?? null;
+        if (sourceFamilyBySourceId.has(item.sourceId) &&
+            sourceFamilyBySourceId.get(item.sourceId) !== declaredFamily) {
+          throw new TypeError(`source_family_identity_mismatch:${item.sourceId}`);
+        }
+        sourceFamilyBySourceId.set(item.sourceId, declaredFamily);
       }
       const evidenceKey = JSON.stringify([
         item.claimId,
