@@ -95,7 +95,12 @@ export function reconcileAcademyConclusions(academyResults = []) {
         throw new TypeError(`invalid_academy_evidence_source_family_id:${academyId}`);
       }
       const evidenceKey = JSON.stringify([
-        item.claimId, item.stance, item.kind, item.description
+        item.claimId,
+        item.stance,
+        item.kind,
+        item.description,
+        item.sourceId ?? null,
+        item.sourceFamilyId ?? null
       ]);
       if (localEvidenceKeys.has(evidenceKey)) {
         throw new TypeError(`duplicate_academy_evidence:${academyId}:${item.claimId}`);
