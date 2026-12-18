@@ -527,6 +527,49 @@ test('validates upstream dependency declarations before reconciliation', () => {
   ]), /invalid_academy_evidence_dependencies/);
 });
 
+test('detects a shared transitive upstream source through an intermediate source', () => {
+  const first = evidence('Review A cites source B, which cites source C');
+  first.sourceId = 'source:review-a';
+  first.sourceFamilyId = 'family:review-a';
+  first.dependsOnSourceIds = ['source:review-b'];
+  const bridge = evidence('Review B cites primary source C');
+  bridge.sourceId = 'source:review-b';
+  bridge.sourceFamilyId = 'family:review-b';
+  bridge.dependsOnSourceIds = ['source:primary-c'];
+  const second = evidence('Review D cites primary source C');
+  second.sourceId = 'source:review-d';
+  second.sourceFamilyId = 'family:review-d';
+  second.dependsOnSourceIds = ['source:primary-c'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first, bridge]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(report.claims[0].evidence.sharedDependencySourceIds, ['source:primary-c']);
+});
+
+test('detects cycles in declared source dependency graphs', () => {
+  const first = evidence('Source A depends on source B');
+  first.sourceId = 'source:a';
+  first.sourceFamilyId = 'family:a';
+  first.dependsOnSourceIds = ['source:b'];
+  const second = evidence('Source B depends on source A');
+  second.sourceId = 'source:b';
+  second.sourceFamilyId = 'family:b';
+  second.dependsOnSourceIds = ['source:a'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first, second]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, true);
+  assert.ok(report.claims[0].resolutionReasons.includes('cyclic_source_dependencies'));
+});
+
 test('detects indirect dependence when distinct evidence documents cite the same upstream source', () => {
   const first = evidence('Review A reanalyses the primary study');
   first.sourceId = 'source:review-a';
