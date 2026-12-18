@@ -432,3 +432,23 @@ test('reports source identity and ancestry completeness as separate provenance d
     complete: false
   });
 });
+
+test('reports evidence provenance completeness per item without upgrading evidence quality', () => {
+  const identified = evidence('Measured energy balance');
+  identified.sourceId = 'source:lab-report-42';
+  identified.sourceFamilyId = 'family:university-lab';
+  const unknown = evidence('Unattributed independent derivation');
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [identified]),
+    result('mathematiques', 'conserved', [unknown])
+  ]);
+
+  assert.deepEqual(
+    report.claims[0].evidence.items.map((item) => item.provenanceStatus),
+    ['complete', 'unknown']
+  );
+  assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
+});
