@@ -502,6 +502,15 @@ test('scopes shared source-family dependence to the claim it actually supports',
   assert.deepEqual(motion.evidence.sharedSourceFamilyIds, []);
 });
 
+test('validates upstream dependency declarations before reconciliation', () => {
+  const invalid = evidence('Review with malformed dependency');
+  invalid.dependsOnSourceIds = ['source:primary-study', 'source:primary-study'];
+
+  assert.throws(() => reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [invalid])
+  ]), /invalid_academy_evidence_dependencies/);
+});
+
 test('detects indirect dependence when distinct evidence documents cite the same upstream source', () => {
   const first = evidence('Review A reanalyses the primary study');
   first.sourceId = 'source:review-a';
