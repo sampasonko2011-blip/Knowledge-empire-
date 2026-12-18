@@ -354,9 +354,12 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const unattributedEvidenceItems = claim.evidence.filter(({ sourceId, sourceFamilyId }) =>
       !sourceId && !sourceFamilyId
     ).length;
-    const unknownDependencyDisclosureItems = claim.evidence.filter(({ sourceId, dependencyDisclosureStatus }) =>
-      Boolean(sourceId) && dependencyDisclosureStatus === 'unknown'
+    const unknownDependencyDisclosureItems = claim.evidence.filter(({ dependencyDisclosureStatus }) =>
+      dependencyDisclosureStatus === 'unknown'
     ).length;
+    const unresolvedDependencyDisclosureItems = claim.evidence.filter(({
+      sourceId, sourceFamilyId, dependencyDisclosureStatus
+    }) => Boolean(sourceId && sourceFamilyId) && dependencyDisclosureStatus === 'unknown').length;
     const hasAnyProvenance = claim.evidence.some(({ sourceId, sourceFamilyId }) =>
       Boolean(sourceId || sourceFamilyId)
     );
@@ -401,7 +404,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (conflictingSourceChallengeIds.length > 0) {
       resolutionReasons.push('conflicting_source_challenge_statuses');
     }
-    if (unknownDependencyDisclosureItems > 0) {
+    if (unresolvedDependencyDisclosureItems > 0) {
       resolutionReasons.push('source_dependency_disclosure_incomplete');
     }
     // Missing provenance is disclosed as uncertainty, not treated as proof
