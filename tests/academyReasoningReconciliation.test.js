@@ -414,3 +414,21 @@ test('does not treat a source family without a source identity as complete prove
   assert.equal(report.claims[0].status, 'convergent');
   assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
 });
+
+test('reports source identity and ancestry completeness as separate provenance dimensions', () => {
+  const identifiedDocument = evidence('Measured energy balance');
+  identifiedDocument.sourceId = 'source:lab-report-42';
+  const familyOnly = evidence('Published methodological lineage');
+  familyOnly.sourceFamilyId = 'family:university-lab';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [identifiedDocument]),
+    result('mathematiques', 'conserved', [familyOnly])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.provenanceCompleteness, {
+    sourceIdentity: false,
+    sourceAncestry: false,
+    complete: false
+  });
+});
