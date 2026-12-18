@@ -1,0 +1,23 @@
+name: Source lineage diagnostic
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/engines/academyReasoningReconciliation.js'
+      - 'tests/sourceLineage.test.js'
+      - 'package.json'
+      - '.github/workflows/lineage-probe.yml'
+permissions:
+  contents: read
+jobs:
+  lineage-red:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated source-lineage regression
+        run: npm test
