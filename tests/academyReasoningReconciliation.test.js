@@ -50,6 +50,25 @@ test('preserves divergent conclusions and never selects a winner by academy coun
   assert.ok(report.claims[0].resolutionRequired);
 });
 
+test('requires positive supporting evidence from every academy position', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('Relevant energy balance', 'supports')
+    ]),
+    result('mathematiques', 'conserved', [
+      evidence('Unrelated methodological note', 'qualifies')
+    ])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.supportingAcademies, 1);
+  assert.ok(report.claims[0].resolutionReasons.includes(
+    'supporting_evidence_missing_for_one_or_more_positions'
+  ));
+});
+
 test('does not declare convergence when all linked evidence refutes the shared conclusion', () => {
   const report = reconcileAcademyConclusions([
     result('physique-chimie', 'conserved', [
