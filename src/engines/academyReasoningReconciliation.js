@@ -102,6 +102,16 @@ export function reconcileAcademyConclusions(academyResults = []) {
            (item.sourceId !== undefined && item.dependsOnSourceIds.includes(item.sourceId)))) {
         throw new TypeError(`invalid_academy_evidence_dependencies:${academyId}`);
       }
+      if (item.sourceChallenges !== undefined &&
+          (!Array.isArray(item.sourceChallenges) ||
+           item.sourceChallenges.some((challenge) =>
+             !isRecord(challenge) ||
+             !isNonEmptyString(challenge.sourceId) ||
+             challenge.sourceId.trim() !== challenge.sourceId ||
+             !['contested', 'invalidated'].includes(challenge.status)) ||
+           new Set(item.sourceChallenges.map(({ sourceId }) => sourceId)).size !== item.sourceChallenges.length)) {
+        throw new TypeError(`invalid_academy_evidence_source_challenges:${academyId}`);
+      }
       if (item.sourceId !== undefined) {
         const declaredFamily = item.sourceFamilyId ?? null;
         if (sourceFamilyBySourceId.has(item.sourceId) &&
@@ -117,7 +127,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         item.description,
         item.sourceId ?? null,
         item.sourceFamilyId ?? null,
-        [...(item.dependsOnSourceIds ?? [])].sort()
+        [...(item.dependsOnSourceIds ?? [])].sort(),
+        [...(item.sourceChallenges ?? [])].map(({ sourceId, status }) => [sourceId, status]).sort(([a],[b]) => a.localeCompare(b))
       ]);
       if (localEvidenceKeys.has(evidenceKey)) {
         throw new TypeError(`duplicate_academy_evidence:${academyId}:${item.claimId}`);
@@ -136,7 +147,11 @@ export function reconcileAcademyConclusions(academyResults = []) {
         ...(item.sourceId ? { sourceId: item.sourceId } : {}),
         ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {}),
         ...(item.dependsOnSourceIds ? { dependsOnSourceIds: [...item.dependsOnSourceIds] } : {}),
-        dependencyDisclosureStatus: Array.isArray(item.dependsOnSourceIds) ? 'declared' : 'unknown'
+        ...(item.sourceChallenges ? { sourceChallenges: item.sourceChallenges.map(({ sourceId, status }) => ({ sourceId, status })) } : {}),
+        dependencyDisclosureStatus: Array.isArray(item.dependsOnSourceIds) ? 'declared' : 'unknown',
+        ...(item.sourceId && sourceValidityById.has(item.sourceId)
+          ? { sourceValidity: sourceValidityById.get(item.sourceId) }
+          : {})
       });
     }
   }
@@ -188,6 +203,39 @@ export function reconcileAcademyConclusions(academyResults = []) {
         for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
           dependencyGraph.get(item.sourceId).add(dependencySourceId);
         }
+      }
+    }
+    const sourceChallengeStatuses = new Map();
+    for (const item of claim.evidence) {
+      for (const challenge of item.sourceChallenges ?? []) {
+        const previous = sourceChallengeStatuses.get(challenge.sourceId);
+        if (!previous || challenge.status === 'invalidated') {
+          sourceChallengeStatuses.set(challenge.sourceId, challenge.status);
+        }
+      }
+    }
+    const challengedSourceIds = [...sourceChallengeStatuses.entries()]
+      .filter(([, status]) => status === 'contested')
+      .map(([sourceId]) => sourceId).sort();
+    const invalidatedSourceIds = [...sourceChallengeStatuses.entries()]
+      .filter(([, status]) => status === 'invalidated')
+      .map(([sourceId]) => sourceId).sort();
+    const challengedDependencySourceIds = new Set();
+    const pendingChallengeSources = [...sourceChallengeStatuses.keys()];
+    while (pendingChallengeSources.length > 0) {
+      const challengedSourceId = pendingChallengeSources.pop();
+      for (const [dependentSourceId, dependencies] of dependencyGraph) {
+        if (dependencies.has(challengedSourceId) && !challengedDependencySourceIds.has(dependentSourceId)) {
+          challengedDependencySourceIds.add(dependentSourceId);
+          pendingChallengeSources.push(dependentSourceId);
+        }
+      }
+    }
+    const evidenceAffectedBySourceChallenges = [...challengedDependencySourceIds].sort();
+    const sourceValidityById = new Map(sourceChallengeStatuses);
+    for (const dependentSourceId of challengedDependencySourceIds) {
+      if (!sourceValidityById.has(dependentSourceId)) {
+        sourceValidityById.set(dependentSourceId, 'affected_by_challenge');
       }
     }
     const dependencySourceAcademies = new Map();
@@ -280,6 +328,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (hasCyclicSourceDependencies) {
       resolutionReasons.push('cyclic_source_dependencies');
     }
+    if (sourceChallengeStatuses.size > 0) {
+      resolutionReasons.push('upstream_source_challenged');
+    }
     // Missing provenance is disclosed as uncertainty, not treated as proof
     // of dependence. Only an explicitly shared source blocks convergence.
     let status;
@@ -312,6 +363,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         distinctSourceFamilyIds: sourceFamilyAcademies.size,
         sharedSourceFamilyIds,
         sharedDependencySourceIds,
+        contestedSourceIds: challengedSourceIds,
+        invalidatedSourceIds,
+        evidenceAffectedBySourceChallenges,
         hasCyclicSourceDependencies,
         unknownDependencyDisclosureItems,
         provenanceStatus,
