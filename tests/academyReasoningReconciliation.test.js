@@ -335,3 +335,21 @@ test('rejects evidence claim references with surrounding whitespace', () => {
     /invalid_academy_evidence:physique-chimie/
   );
 });
+
+
+test('rejects blank or noncanonical evidence method metadata', () => {
+  const invalid = result('physique-chimie', 'conserved', [evidence('Energy balance')]);
+  invalid.evidence[0].kind = ' calculation ';
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /invalid_academy_evidence:physique-chimie/
+  );
+});
+
+test('rejects evidence descriptions with surrounding whitespace rather than treating formatting as evidence quality', () => {
+  const invalid = result('physique-chimie', 'conserved', [evidence(' Energy balance ')]);
+  assert.throws(
+    () => reconcileAcademyConclusions([invalid]),
+    /invalid_academy_evidence:physique-chimie/
+  );
+});
