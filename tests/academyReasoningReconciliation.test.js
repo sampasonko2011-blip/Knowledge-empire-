@@ -386,3 +386,17 @@ test('rejects one declared source identity mapped to conflicting source families
     /source_family_identity_mismatch:source:dataset-17/
   );
 });
+
+test('marks source identity without source-family ancestry as partial provenance', () => {
+  const identifiedDocument = evidence('Measured energy balance');
+  identifiedDocument.sourceId = 'source:lab-report-42';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [identifiedDocument]),
+    result('mathematiques', 'conserved', [evidence('Independent algebraic derivation')])
+  ]);
+
+  assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
+});
