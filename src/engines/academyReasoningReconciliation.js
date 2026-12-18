@@ -343,6 +343,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (!claim.evidence.length || !everyPositionHasEvidence) {
       resolutionReasons.push('evidence_missing_for_one_or_more_positions');
     }
+    if (supportingAcademies === 0) resolutionReasons.push('supporting_evidence_required');
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
     if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0 ||
