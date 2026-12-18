@@ -173,7 +173,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
       Boolean(sourceId || sourceFamilyId)
     );
     const hasCompleteProvenance = claim.evidence.every(({ sourceId, sourceFamilyId }) =>
-      Boolean(sourceId || sourceFamilyId)
+      Boolean(sourceId && sourceFamilyId)
     );
     const provenanceStatus = !hasAnyProvenance ? 'unknown'
       : hasCompleteProvenance ? 'complete' : 'partial';
