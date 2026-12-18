@@ -175,13 +175,45 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const sharedSourceFamilyIds = [...sourceFamilyAcademies.entries()]
       .filter(([, academies]) => academies.size > 1)
       .map(([sourceFamilyId]) => sourceFamilyId);
-    const dependencySourceAcademies = new Map();
+    const dependencyGraph = new Map();
     for (const item of claim.evidence) {
+      if (item.sourceId && !dependencyGraph.has(item.sourceId)) {
+        dependencyGraph.set(item.sourceId, new Set());
+      }
+      if (item.sourceId) {
+        for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
+          dependencyGraph.get(item.sourceId).add(dependencySourceId);
+        }
+      }
+    }
+    const dependencySourceAcademies = new Map();
+    let hasCyclicSourceDependencies = false;
+    for (const item of claim.evidence) {
+      const visited = new Set();
+      const active = new Set();
+      const visit = (sourceId) => {
+        if (active.has(sourceId)) {
+          hasCyclicSourceDependencies = true;
+          return;
+        }
+        if (visited.has(sourceId)) return;
+        visited.add(sourceId);
+        active.add(sourceId);
+        for (const dependencySourceId of dependencyGraph.get(sourceId) ?? []) {
+          if (!dependencySourceAcademies.has(dependencySourceId)) {
+            dependencySourceAcademies.set(dependencySourceId, new Set());
+          }
+          dependencySourceAcademies.get(dependencySourceId).add(item.academyId);
+          visit(dependencySourceId);
+        }
+        active.delete(sourceId);
+      };
       for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
         if (!dependencySourceAcademies.has(dependencySourceId)) {
           dependencySourceAcademies.set(dependencySourceId, new Set());
         }
         dependencySourceAcademies.get(dependencySourceId).add(item.academyId);
+        visit(dependencySourceId);
       }
     }
     const sharedDependencySourceIds = [...dependencySourceAcademies.entries()]
@@ -215,6 +247,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         sharedDependencySourceIds.length > 0) {
       resolutionReasons.push('independent_source_confirmation_required');
     }
+    if (hasCyclicSourceDependencies) {
+      resolutionReasons.push('cyclic_source_dependencies');
+    }
     // Missing provenance is disclosed as uncertainty, not treated as proof
     // of dependence. Only an explicitly shared source blocks convergence.
     let status;
@@ -247,6 +282,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         distinctSourceFamilyIds: sourceFamilyAcademies.size,
         sharedSourceFamilyIds,
         sharedDependencySourceIds,
+        hasCyclicSourceDependencies,
         provenanceStatus,
         provenanceCompleteness,
         unattributedEvidenceItems
