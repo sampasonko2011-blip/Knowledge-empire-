@@ -51,6 +51,40 @@ test('preserves divergent conclusions and never selects a winner by academy coun
   assert.ok(report.claims[0].resolutionRequired);
 });
 
+test('reports probative strength separately from relevance and keeps unassessed strength explicit', () => {
+  const strong = evidence('Directly relevant controlled measurement', 'supports');
+  strong.probativeStrength = 'strong';
+  const limited = evidence('Directly relevant but narrowly scoped observation', 'supports');
+  limited.probativeStrength = 'limited';
+  const unassessed = evidence('Directly relevant evidence awaiting appraisal', 'supports');
+  delete unassessed.probativeStrength;
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [strong, limited]),
+    result('mathematiques', 'conserved', [unassessed])
+  ]);
+
+  assert.equal(report.claims[0].evidence.items[0].relevanceStatus, 'direct');
+  assert.equal(report.claims[0].evidence.items[0].probativeStrengthStatus, 'strong');
+  assert.deepEqual(report.claims[0].evidence.probativeStrengthCounts, {
+    strong: 1,
+    moderate: 0,
+    limited: 1,
+    unassessed: 1
+  });
+  assert.ok(report.claims[0].resolutionReasons.includes('evidence_probative_strength_unassessed'));
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
+
+test('rejects unsupported probative strength labels', () => {
+  const invalid = evidence('Evidence with invalid strength');
+  invalid.probativeStrength = 'certain';
+
+  assert.throws(() => reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [invalid])
+  ]), /invalid_academy_evidence:physique-chimie/);
+});
+
 test('does not count off-topic favorable evidence as support for a claim', () => {
   const unrelated = evidence('An unrelated methodological note', 'supports');
   unrelated.relevance = 'off_topic';
