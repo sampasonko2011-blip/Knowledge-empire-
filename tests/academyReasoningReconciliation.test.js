@@ -19,6 +19,7 @@ const result = (academyId, conclusion, evidence = []) => ({
 const evidence = (description, stance = 'supports') => ({
   claimId: 'claim:energy',
   stance,
+  relevance: 'direct',
   kind: 'calculation',
   description
 });
@@ -48,6 +49,42 @@ test('preserves divergent conclusions and never selects a winner by academy coun
   assert.equal(report.claims[0].selectedConclusion, null);
   assert.equal(report.claims[0].positions.length, 2);
   assert.ok(report.claims[0].resolutionRequired);
+});
+
+test('does not count off-topic favorable evidence as support for a claim', () => {
+  const unrelated = evidence('An unrelated methodological note', 'supports');
+  unrelated.relevance = 'off_topic';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('Direct energy balance', 'supports')
+    ]),
+    result('mathematiques', 'conserved', [unrelated])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.supportingAcademies, 1);
+  assert.equal(report.claims[0].evidence.offTopicEvidenceItems, 1);
+  assert.ok(report.claims[0].resolutionReasons.includes('off_topic_evidence_excluded'));
+});
+
+test('does not silently treat missing relevance assessment as direct support', () => {
+  const unassessed = evidence('Evidence awaiting relevance review', 'supports');
+  delete unassessed.relevance;
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('Direct energy balance', 'supports')
+    ]),
+    result('mathematiques', 'conserved', [unassessed])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].evidence.supportingAcademies, 1);
+  assert.equal(report.claims[0].evidence.unassessedRelevanceItems, 1);
+  assert.ok(report.claims[0].resolutionReasons.includes('evidence_relevance_unassessed'));
 });
 
 test('requires positive supporting evidence from every academy position', () => {
