@@ -400,3 +400,17 @@ test('marks source identity without source-family ancestry as partial provenance
   assert.equal(report.claims[0].status, 'convergent');
   assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
 });
+
+test('does not treat a source family without a source identity as complete provenance', () => {
+  const familyOnly = evidence('Published methodological lineage');
+  familyOnly.sourceFamilyId = 'family:university-lab';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [familyOnly]),
+    result('mathematiques', 'conserved', [evidence('Independent algebraic derivation')])
+  ]);
+
+  assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
+});
