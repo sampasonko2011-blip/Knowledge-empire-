@@ -210,20 +210,20 @@ export function reconcileAcademyConclusions(academyResults = []) {
           declaredChallengeStatuses.set(challenge.sourceId, new Set());
         }
         declaredChallengeStatuses.get(challenge.sourceId).add(challenge.status);
-        const previous = sourceChallengeStatuses.get(challenge.sourceId);
-        if (!previous || challenge.status === 'invalidated') {
-          sourceChallengeStatuses.set(challenge.sourceId, challenge.status);
+        if (!sourceChallengeStatuses.has(challenge.sourceId)) {
+          sourceChallengeStatuses.set(challenge.sourceId, new Set());
         }
+        sourceChallengeStatuses.get(challenge.sourceId).add(challenge.status);
       }
     }
     const conflictingSourceChallengeIds = [...declaredChallengeStatuses.entries()]
       .filter(([, statuses]) => statuses.size > 1)
       .map(([sourceId]) => sourceId).sort();
     const challengedSourceIds = [...sourceChallengeStatuses.entries()]
-      .filter(([, status]) => status === 'contested')
+      .filter(([, statuses]) => statuses.has('contested'))
       .map(([sourceId]) => sourceId).sort();
     const invalidatedSourceIds = [...sourceChallengeStatuses.entries()]
-      .filter(([, status]) => status === 'invalidated')
+      .filter(([, statuses]) => statuses.has('invalidated'))
       .map(([sourceId]) => sourceId).sort();
     const reverseDependencyGraph = new Map();
     for (const [sourceId, dependencies] of dependencyGraph) {
@@ -246,7 +246,12 @@ export function reconcileAcademyConclusions(academyResults = []) {
       }
     }
     const evidenceAffectedBySourceChallenges = [...challengedDependencySourceIds].sort();
-    const sourceValidityById = new Map(sourceChallengeStatuses);
+    const sourceValidityById = new Map(
+      [...sourceChallengeStatuses.entries()].map(([sourceId, statuses]) => [
+        sourceId,
+        statuses.size > 1 ? 'conflicting_challenge_statuses' : [...statuses][0]
+      ])
+    );
     for (const dependentSourceId of challengedDependencySourceIds) {
       if (!sourceValidityById.has(dependentSourceId)) {
         sourceValidityById.set(dependentSourceId, 'affected_by_challenge');
