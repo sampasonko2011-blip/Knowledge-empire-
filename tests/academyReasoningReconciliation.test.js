@@ -502,6 +502,22 @@ test('scopes shared source-family dependence to the claim it actually supports',
   assert.deepEqual(motion.evidence.sharedSourceFamilyIds, []);
 });
 
+test('does not mutate caller-owned upstream dependency arrays', () => {
+  const dependencies = ['source:primary-study'];
+  const item = evidence('Review with upstream dependency');
+  item.sourceId = 'source:review-a';
+  item.sourceFamilyId = 'family:review-a';
+  item.dependsOnSourceIds = dependencies;
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [item])
+  ]);
+
+  assert.deepEqual(dependencies, ['source:primary-study']);
+  assert.deepEqual(report.claims[0].evidence.items[0].dependsOnSourceIds, ['source:primary-study']);
+  assert.notEqual(report.claims[0].evidence.items[0].dependsOnSourceIds, dependencies);
+});
+
 test('validates upstream dependency declarations before reconciliation', () => {
   const invalid = evidence('Review with malformed dependency');
   invalid.dependsOnSourceIds = ['source:primary-study', 'source:primary-study'];
