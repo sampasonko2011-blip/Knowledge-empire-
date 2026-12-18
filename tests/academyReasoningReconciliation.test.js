@@ -470,3 +470,34 @@ test('blocks independent confirmation when different documents share one source 
   assert.deepEqual(report.claims[0].evidence.sharedSourceFamilyIds, ['family:single-lab-dataset']);
   assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
 });
+
+test('scopes shared source-family dependence to the claim it actually supports', () => {
+  const first = result('physique-chimie', 'conserved', [
+    { ...evidence('Energy measurement A'), sourceId: 'source:energy-a', sourceFamilyId: 'family:shared-energy' },
+    { ...evidence('Motion derivation A'), claimId: 'claim:motion', sourceId: 'source:motion-a', sourceFamilyId: 'family:motion-a' }
+  ]);
+  first.output.claims.push({
+    claimId: 'claim:motion',
+    statement: 'The object maintains constant velocity under the stated conditions.',
+    conclusion: 'constant'
+  });
+
+  const second = result('mathematiques', 'conserved', [
+    { ...evidence('Energy measurement B'), sourceId: 'source:energy-b', sourceFamilyId: 'family:shared-energy' },
+    { ...evidence('Motion derivation B'), claimId: 'claim:motion', sourceId: 'source:motion-b', sourceFamilyId: 'family:motion-b' }
+  ]);
+  second.output.claims.push({
+    claimId: 'claim:motion',
+    statement: 'The object maintains constant velocity under the stated conditions.',
+    conclusion: 'constant'
+  });
+
+  const report = reconcileAcademyConclusions([first, second]);
+  const energy = report.claims.find(({ claimId }) => claimId === 'claim:energy');
+  const motion = report.claims.find(({ claimId }) => claimId === 'claim:motion');
+
+  assert.equal(energy.status, 'insufficient_evidence');
+  assert.deepEqual(energy.evidence.sharedSourceFamilyIds, ['family:shared-energy']);
+  assert.equal(motion.status, 'convergent');
+  assert.deepEqual(motion.evidence.sharedSourceFamilyIds, []);
+});
