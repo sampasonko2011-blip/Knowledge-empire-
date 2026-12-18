@@ -306,3 +306,31 @@ test('production engine exposes conflicting challenge statuses for the same upst
   assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
   assert.equal(report.claims[0].status, 'insufficient_evidence');
 });
+
+
+test('production engine marks the shared source itself as conflicted and propagates uncertainty to dependents', () => {
+  const sharedContested = {
+    ...evidence('Shared upstream source reported as contested', 'source:shared-upstream', 'family:shared-upstream', []),
+    sourceChallenges: [{ sourceId: 'source:shared-upstream', status: 'contested' }]
+  };
+  const sharedInvalidated = {
+    ...evidence('Same upstream source reported as invalidated', 'source:shared-upstream', 'family:shared-upstream', []),
+    sourceChallenges: [{ sourceId: 'source:shared-upstream', status: 'invalidated' }]
+  };
+  const downstream = evidence(
+    'Downstream report depends on the disputed upstream source',
+    'source:downstream',
+    'family:downstream',
+    ['source:shared-upstream']
+  );
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [sharedContested, downstream]),
+    result('mathematiques', [sharedInvalidated])
+  ]);
+  const sharedItem = report.claims[0].evidence.items.find(({ sourceId }) => sourceId === 'source:shared-upstream');
+  const downstreamItem = report.claims[0].evidence.items.find(({ sourceId }) => sourceId === 'source:downstream');
+  assert.equal(sharedItem.sourceValidity, 'conflicting_challenge_statuses');
+  assert.equal(downstreamItem.sourceValidity, 'affected_by_challenge');
+  assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-upstream']);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
