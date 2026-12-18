@@ -279,7 +279,7 @@ test('production engine keeps contested upstream sources distinct from invalidat
       evidence('Independent replication', 'source:replication-contested', 'family:replication-contested', [])
     ])
   ]);
-  assert.deepEqual(report.claims[0].evidence.challengedSourceIds, ['source:upstream-contested']);
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:upstream-contested']);
   assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, []);
   assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:dependent-contested']);
   assert.equal(report.claims[0].status, 'insufficient_evidence');
