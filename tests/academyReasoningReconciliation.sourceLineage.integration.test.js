@@ -53,3 +53,54 @@ test('production engine does not certify independence when dependency disclosure
   assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 2);
   assert.ok(report.claims[0].resolutionReasons.includes('source_dependency_disclosure_incomplete'));
 });
+
+
+test('production engine scopes shared lineage to the claim it supports', () => {
+  const makeAcademy = (academyId, energySourceId, motionSourceId) => ({
+    academyId,
+    status: 'completed',
+    output: { claims: [
+      { claimId: 'claim:energy', statement: 'Energy is conserved.', conclusion: 'conserved' },
+      { claimId: 'claim:motion', statement: 'Velocity is constant.', conclusion: 'constant' }
+    ] },
+    evidence: [
+      {
+        claimId: 'claim:energy', stance: 'supports', relevance: 'direct',
+        probativeStrength: 'moderate', kind: 'measurement',
+        description: 'Energy evidence', sourceId: energySourceId,
+        sourceFamilyId: 'family:shared-energy', dependsOnSourceIds: []
+      },
+      {
+        claimId: 'claim:motion', stance: 'supports', relevance: 'direct',
+        probativeStrength: 'moderate', kind: 'calculation',
+        description: 'Motion evidence', sourceId: motionSourceId,
+        sourceFamilyId: `family:${motionSourceId}`, dependsOnSourceIds: []
+      }
+    ],
+    verification: { passed: true }
+  });
+  const report = reconcileAcademyConclusions([
+    makeAcademy('physique-chimie', 'source:energy-a', 'source:motion-a'),
+    makeAcademy('mathematiques', 'source:energy-b', 'source:motion-b')
+  ]);
+  const energy = report.claims.find(({ claimId }) => claimId === 'claim:energy');
+  const motion = report.claims.find(({ claimId }) => claimId === 'claim:motion');
+  assert.equal(energy.status, 'insufficient_evidence');
+  assert.ok(energy.resolutionReasons.includes('independent_source_confirmation_required'));
+  assert.equal(motion.status, 'convergent');
+  assert.deepEqual(motion.evidence.sharedSourceFamilyIds, []);
+});
+
+test('production engine detects cyclic source dependencies without recursion failure', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      evidence('Source A depends on B', 'source:a', 'family:a', ['source:b'])
+    ]),
+    result('mathematiques', [
+      evidence('Source B depends on A', 'source:b', 'family:b', ['source:a'])
+    ])
+  ]);
+  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, true);
+  assert.ok(report.claims[0].resolutionReasons.includes('cyclic_source_dependencies'));
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
