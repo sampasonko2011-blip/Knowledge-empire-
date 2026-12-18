@@ -284,3 +284,25 @@ test('production engine keeps contested upstream sources distinct from invalidat
   assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:dependent-contested']);
   assert.equal(report.claims[0].status, 'insufficient_evidence');
 });
+
+test('production engine exposes conflicting challenge statuses for the same upstream source', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      {
+        ...evidence('Physics report challenges upstream source', 'source:physics-conflict', 'family:physics-conflict', []),
+        sourceChallenges: [{ sourceId: 'source:shared-upstream', status: 'contested' }]
+      }
+    ]),
+    result('mathematiques', [
+      {
+        ...evidence('Math report invalidates the same upstream source', 'source:math-conflict', 'family:math-conflict', []),
+        sourceChallenges: [{ sourceId: 'source:shared-upstream', status: 'invalidated' }]
+      }
+    ])
+  ]);
+  assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-upstream']);
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:shared-upstream']);
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-upstream']);
+  assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
