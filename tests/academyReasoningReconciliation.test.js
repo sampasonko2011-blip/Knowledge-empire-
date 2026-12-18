@@ -353,3 +353,19 @@ test('rejects evidence descriptions with surrounding whitespace rather than trea
     /invalid_academy_evidence:physique-chimie/
   );
 });
+
+
+test('keeps same-method evidence distinct when it has distinct declared source identities', () => {
+  const first = evidence('Measured energy balance');
+  first.sourceId = 'source:lab-a';
+  first.sourceFamilyId = 'family:lab-a';
+  const second = evidence('Measured energy balance');
+  second.sourceId = 'source:lab-b';
+  second.sourceFamilyId = 'family:lab-b';
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first, second]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+  assert.equal(report.claims[0].evidence.items.length, 3);
+  assert.equal(report.claims[0].evidence.distinctSourceIds, 2);
+});
