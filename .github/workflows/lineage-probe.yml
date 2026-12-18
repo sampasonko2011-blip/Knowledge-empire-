@@ -1,5 +1,12 @@
 name: Source lineage diagnostic
 on:
+  push:
+    branches: [diagnostic/source-lineage-red]
+    paths:
+      - 'src/engines/academyReasoningReconciliation.js'
+      - 'tests/sourceLineage.test.js'
+      - 'package.json'
+      - '.github/workflows/lineage-probe.yml'
   pull_request:
     branches: [main]
     paths:
