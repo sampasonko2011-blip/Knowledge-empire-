@@ -293,23 +293,21 @@ export function reconcileAcademyConclusions(academyResults = []) {
     }
     const dependencySourceAcademies = new Map();
     for (const [academyId, rootSourceIds] of sourceIdsByAcademy) {
-      const visitedSources = new Set(rootSourceIds);
-      const pendingSources = [];
-      for (const sourceId of rootSourceIds) {
-        for (const dependencySourceId of dependencyGraph.get(sourceId) ?? []) {
-          pendingSources.push(dependencySourceId);
-        }
-      }
+      // Compare the complete source lineage for each academy: direct roots and
+      // every transitive dependency. Otherwise a source used directly by one
+      // academy and indirectly by another is incorrectly treated as independent.
+      const visitedSources = new Set();
+      const pendingSources = [...rootSourceIds];
       while (pendingSources.length > 0) {
-        const dependencySourceId = pendingSources.pop();
-        if (!dependencySourceAcademies.has(dependencySourceId)) {
-          dependencySourceAcademies.set(dependencySourceId, new Set());
+        const sourceId = pendingSources.pop();
+        if (visitedSources.has(sourceId)) continue;
+        visitedSources.add(sourceId);
+        if (!dependencySourceAcademies.has(sourceId)) {
+          dependencySourceAcademies.set(sourceId, new Set());
         }
-        dependencySourceAcademies.get(dependencySourceId).add(academyId);
-        if (visitedSources.has(dependencySourceId)) continue;
-        visitedSources.add(dependencySourceId);
-        for (const nextSourceId of dependencyGraph.get(dependencySourceId) ?? []) {
-          pendingSources.push(nextSourceId);
+        dependencySourceAcademies.get(sourceId).add(academyId);
+        for (const nextSourceId of dependencyGraph.get(sourceId) ?? []) {
+          if (!visitedSources.has(nextSourceId)) pendingSources.push(nextSourceId);
         }
       }
     }
