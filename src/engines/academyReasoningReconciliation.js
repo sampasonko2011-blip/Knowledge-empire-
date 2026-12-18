@@ -203,14 +203,22 @@ export function reconcileAcademyConclusions(academyResults = []) {
       }
     }
     const sourceChallengeStatuses = new Map();
+    const declaredChallengeStatuses = new Map();
     for (const item of claim.evidence) {
       for (const challenge of item.sourceChallenges ?? []) {
+        if (!declaredChallengeStatuses.has(challenge.sourceId)) {
+          declaredChallengeStatuses.set(challenge.sourceId, new Set());
+        }
+        declaredChallengeStatuses.get(challenge.sourceId).add(challenge.status);
         const previous = sourceChallengeStatuses.get(challenge.sourceId);
         if (!previous || challenge.status === 'invalidated') {
           sourceChallengeStatuses.set(challenge.sourceId, challenge.status);
         }
       }
     }
+    const conflictingSourceChallengeIds = [...declaredChallengeStatuses.entries()]
+      .filter(([, statuses]) => statuses.size > 1)
+      .map(([sourceId]) => sourceId).sort();
     const challengedSourceIds = [...sourceChallengeStatuses.entries()]
       .filter(([, status]) => status === 'contested')
       .map(([sourceId]) => sourceId).sort();
@@ -342,6 +350,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (sourceChallengeStatuses.size > 0) {
       resolutionReasons.push('upstream_source_challenged');
     }
+    if (conflictingSourceChallengeIds.length > 0) {
+      resolutionReasons.push('conflicting_source_challenge_statuses');
+    }
     // Missing provenance is disclosed as uncertainty, not treated as proof
     // of dependence. Only an explicitly shared source blocks convergence.
     let status;
@@ -376,6 +387,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         sharedDependencySourceIds,
         contestedSourceIds: challengedSourceIds,
         invalidatedSourceIds,
+        conflictingSourceChallengeIds,
         evidenceAffectedBySourceChallenges,
         hasCyclicSourceDependencies,
         unknownDependencyDisclosureItems,
