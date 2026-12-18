@@ -83,7 +83,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
     for (const item of result.evidence) {
       if (!isRecord(item) || !isNonEmptyString(item.claimId) ||
           item.claimId.trim() !== item.claimId ||
-          !isNonEmptyString(item.kind) || !isNonEmptyString(item.description) ||
+          !isNonEmptyString(item.kind) || item.kind.trim() !== item.kind ||
+          !isNonEmptyString(item.description) || item.description.trim() !== item.description ||
           !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
       }
