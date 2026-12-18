@@ -134,3 +134,23 @@ test('duplicate dependency identifiers are rejected instead of silently normaliz
     /invalid_academy_evidence_dependencies/
   );
 });
+
+test('RED: incomplete dependency disclosure cannot certify cross-academy independence', () => {
+  const physics = evidence('Experimental measurement with undocumented ancestry');
+  physics.sourceId = 'source:physics-result';
+  physics.sourceFamilyId = 'family:physics-result';
+  // dependsOnSourceIds intentionally omitted: ancestry is unknown.
+
+  const mathematics = evidence('Mathematical review with undocumented ancestry');
+  mathematics.sourceId = 'source:math-review';
+  mathematics.sourceFamilyId = 'family:math-review';
+  // dependsOnSourceIds intentionally omitted: ancestry is unknown.
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [physics]),
+    result('mathematiques', [mathematics])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 2);
+});
