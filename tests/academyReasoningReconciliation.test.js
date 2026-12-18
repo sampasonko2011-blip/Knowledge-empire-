@@ -702,8 +702,9 @@ test('reports unknown dependency disclosure separately from proven dependence', 
     result('mathematiques', 'conserved', [second])
   ]);
 
-  assert.equal(report.claims[0].status, 'convergent');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
   assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 2);
+  assert.ok(report.claims[0].resolutionReasons.includes('source_dependency_disclosure_incomplete'));
   assert.ok(report.limitations.includes('source_dependency_disclosure_is_incomplete'));
   assert.ok(report.claims[0].evidence.items.every((item) => item.dependencyDisclosureStatus === 'unknown'));
 });
