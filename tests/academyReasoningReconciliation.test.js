@@ -587,11 +587,19 @@ test('preserves conflicting source challenge declarations instead of selecting o
   invalidated.sourceFamilyId = 'family:audit-b';
   invalidated.sourceChallenges = [{ sourceId: 'source:shared-primary', status: 'invalidated' }];
 
+  const primary = evidence('Primary source under conflicting audit', 'supports');
+  primary.sourceId = 'source:shared-primary';
+  primary.sourceFamilyId = 'family:primary';
+
   const report = reconcileAcademyConclusions([
-    result('physique-chimie', 'conserved', [contested]),
+    result('physique-chimie', 'conserved', [contested, primary]),
     result('mathematiques', 'conserved', [invalidated])
   ]);
 
+  assert.equal(
+    report.claims[0].evidence.items.find((item) => item.sourceId === 'source:shared-primary').sourceValidity,
+    'conflicting_challenge_statuses'
+  );
   assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:shared-primary']);
   assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-primary']);
   assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
