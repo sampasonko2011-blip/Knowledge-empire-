@@ -159,9 +159,13 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const everyPositionHasEvidence = claim.positions.every(({ academyId }) =>
       evidenceAcademies.has(academyId)
     );
-    const supportingAcademies = new Set(
+    const supportingAcademyIds = new Set(
       claim.evidence.filter(({ stance }) => stance === 'supports').map(({ academyId }) => academyId)
-    ).size;
+    );
+    const supportingAcademies = supportingAcademyIds.size;
+    const everyPositionHasSupportingEvidence = claim.positions.every(({ academyId }) =>
+      supportingAcademyIds.has(academyId)
+    );
     const refutingAcademies = new Set(
       claim.evidence.filter(({ stance }) => stance === 'refutes').map(({ academyId }) => academyId)
     ).size;
@@ -344,6 +348,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
       resolutionReasons.push('evidence_missing_for_one_or_more_positions');
     }
     if (supportingAcademies === 0) resolutionReasons.push('supporting_evidence_required');
+    if (!everyPositionHasSupportingEvidence) {
+      resolutionReasons.push('supporting_evidence_missing_for_one_or_more_positions');
+    }
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
     if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0 ||
