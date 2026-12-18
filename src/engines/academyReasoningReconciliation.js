@@ -135,7 +135,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
         description: item.description,
         ...(item.sourceId ? { sourceId: item.sourceId } : {}),
         ...(item.sourceFamilyId ? { sourceFamilyId: item.sourceFamilyId } : {}),
-        ...(item.dependsOnSourceIds ? { dependsOnSourceIds: [...item.dependsOnSourceIds] } : {})
+        ...(item.dependsOnSourceIds ? { dependsOnSourceIds: [...item.dependsOnSourceIds] } : {}),
+        dependencyDisclosureStatus: Array.isArray(item.dependsOnSourceIds) ? 'declared' : 'unknown'
       });
     }
   }
@@ -176,44 +177,70 @@ export function reconcileAcademyConclusions(academyResults = []) {
       .filter(([, academies]) => academies.size > 1)
       .map(([sourceFamilyId]) => sourceFamilyId);
     const dependencyGraph = new Map();
+    const sourceIdsByAcademy = new Map();
     for (const item of claim.evidence) {
-      if (item.sourceId && !dependencyGraph.has(item.sourceId)) {
-        dependencyGraph.set(item.sourceId, new Set());
+      if (!sourceIdsByAcademy.has(item.academyId)) {
+        sourceIdsByAcademy.set(item.academyId, new Set());
       }
       if (item.sourceId) {
+        if (!dependencyGraph.has(item.sourceId)) dependencyGraph.set(item.sourceId, new Set());
+        sourceIdsByAcademy.get(item.academyId).add(item.sourceId);
         for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
           dependencyGraph.get(item.sourceId).add(dependencySourceId);
         }
       }
     }
     const dependencySourceAcademies = new Map();
-    let hasCyclicSourceDependencies = false;
-    for (const item of claim.evidence) {
-      const visited = new Set();
-      const active = new Set();
-      const visit = (sourceId) => {
-        if (active.has(sourceId)) {
-          hasCyclicSourceDependencies = true;
-          return;
-        }
-        if (visited.has(sourceId)) return;
-        visited.add(sourceId);
-        active.add(sourceId);
+    for (const [academyId, rootSourceIds] of sourceIdsByAcademy) {
+      const visitedSources = new Set(rootSourceIds);
+      const pendingSources = [];
+      for (const sourceId of rootSourceIds) {
         for (const dependencySourceId of dependencyGraph.get(sourceId) ?? []) {
-          if (!dependencySourceAcademies.has(dependencySourceId)) {
-            dependencySourceAcademies.set(dependencySourceId, new Set());
-          }
-          dependencySourceAcademies.get(dependencySourceId).add(item.academyId);
-          visit(dependencySourceId);
+          pendingSources.push(dependencySourceId);
         }
-        active.delete(sourceId);
-      };
-      for (const dependencySourceId of item.dependsOnSourceIds ?? []) {
+      }
+      while (pendingSources.length > 0) {
+        const dependencySourceId = pendingSources.pop();
         if (!dependencySourceAcademies.has(dependencySourceId)) {
           dependencySourceAcademies.set(dependencySourceId, new Set());
         }
-        dependencySourceAcademies.get(dependencySourceId).add(item.academyId);
-        visit(dependencySourceId);
+        dependencySourceAcademies.get(dependencySourceId).add(academyId);
+        if (visitedSources.has(dependencySourceId)) continue;
+        visitedSources.add(dependencySourceId);
+        for (const nextSourceId of dependencyGraph.get(dependencySourceId) ?? []) {
+          pendingSources.push(nextSourceId);
+        }
+      }
+    }
+
+    // Iterative three-colour DFS avoids call-stack overflow on long chains.
+    const dependencyVisitState = new Map();
+    let hasCyclicSourceDependencies = false;
+    for (const sourceId of dependencyGraph.keys()) {
+      if (dependencyVisitState.get(sourceId) === 2) continue;
+      const stack = [{ sourceId, exiting: false }];
+      while (stack.length > 0) {
+        const frame = stack.pop();
+        if (frame.exiting) {
+          dependencyVisitState.set(frame.sourceId, 2);
+          continue;
+        }
+        const state = dependencyVisitState.get(frame.sourceId) ?? 0;
+        if (state === 1) {
+          hasCyclicSourceDependencies = true;
+          continue;
+        }
+        if (state === 2) continue;
+        dependencyVisitState.set(frame.sourceId, 1);
+        stack.push({ sourceId: frame.sourceId, exiting: true });
+        for (const nextSourceId of dependencyGraph.get(frame.sourceId) ?? []) {
+          const nextState = dependencyVisitState.get(nextSourceId) ?? 0;
+          if (nextState === 1) {
+            hasCyclicSourceDependencies = true;
+          } else if (nextState === 0 && dependencyGraph.has(nextSourceId)) {
+            stack.push({ sourceId: nextSourceId, exiting: false });
+          }
+        }
       }
     }
     const sharedDependencySourceIds = [...dependencySourceAcademies.entries()]
@@ -221,6 +248,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
       .map(([sourceId]) => sourceId);
     const unattributedEvidenceItems = claim.evidence.filter(({ sourceId, sourceFamilyId }) =>
       !sourceId && !sourceFamilyId
+    ).length;
+    const unknownDependencyDisclosureItems = claim.evidence.filter(({ dependencyDisclosureStatus }) =>
+      dependencyDisclosureStatus === 'unknown'
     ).length;
     const hasAnyProvenance = claim.evidence.some(({ sourceId, sourceFamilyId }) =>
       Boolean(sourceId || sourceFamilyId)
@@ -283,6 +313,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         sharedSourceFamilyIds,
         sharedDependencySourceIds,
         hasCyclicSourceDependencies,
+        unknownDependencyDisclosureItems,
         provenanceStatus,
         provenanceCompleteness,
         unattributedEvidenceItems
@@ -306,6 +337,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         : ['no_consensus_was_invented; disputed_or_insufficiently_supported_claims_require_review']),
       ...(claims.some(({ evidence }) => evidence.provenanceStatus !== 'complete')
         ? ['source_independence_is_not_verified_without_provenance']
+        : []),
+      ...(claims.some(({ evidence }) => evidence.unknownDependencyDisclosureItems > 0)
+        ? ['source_dependency_disclosure_is_incomplete']
         : [])
     ]
   };
