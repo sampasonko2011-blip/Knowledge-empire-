@@ -232,6 +232,35 @@ test('exposes supporting, refuting and qualifying evidence separately', () => {
   assert.ok(report.claims[0].resolutionReasons.includes('qualifying_evidence_present'));
 });
 
+test('does not let multiple limited supports outvote one strong refutation', () => {
+  const strongRefutation = evidence('Controlled counter-measurement', 'refutes');
+  strongRefutation.probativeStrength = 'strong';
+  const limitedSupports = [
+    evidence('Limited supporting observation A'),
+    evidence('Limited supporting observation B'),
+    evidence('Limited supporting observation C')
+  ];
+  for (const item of limitedSupports) item.probativeStrength = 'limited';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      ...limitedSupports,
+      strongRefutation
+    ]),
+    result('mathematiques', 'conserved', [
+      evidence('Independent limited derivation')
+    ])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.probativeStrengthCounts.strong, 1);
+  assert.equal(report.claims[0].evidence.probativeStrengthCounts.limited, 3);
+  assert.equal(report.claims[0].evidence.refutingAcademies, 1);
+  assert.ok(report.claims[0].resolutionReasons.includes('refuting_evidence_present'));
+});
+
 test('does not treat refuting evidence as erased by a larger number of supporting items', () => {
   const report = reconcileAcademyConclusions([
     result('physique-chimie', 'conserved', [
