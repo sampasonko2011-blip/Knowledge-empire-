@@ -575,6 +575,7 @@ test('reports evidence provenance completeness per item without upgrading eviden
   const identified = evidence('Measured energy balance');
   identified.sourceId = 'source:lab-report-42';
   identified.sourceFamilyId = 'family:university-lab';
+  identified.dependsOnSourceIds = [];
   const unknown = evidence('Unattributed independent derivation');
 
   const report = reconcileAcademyConclusions([
@@ -636,7 +637,7 @@ test('blocks independent confirmation when distinct documents depend on the same
 test('scopes shared source-family dependence to the claim it actually supports', () => {
   const first = result('physique-chimie', 'conserved', [
     { ...evidence('Energy measurement A'), sourceId: 'source:energy-a', sourceFamilyId: 'family:shared-energy' },
-    { ...evidence('Motion derivation A'), claimId: 'claim:motion', sourceId: 'source:motion-a', sourceFamilyId: 'family:motion-a' }
+    { ...evidence('Motion derivation A'), claimId: 'claim:motion', sourceId: 'source:motion-a', sourceFamilyId: 'family:motion-a', dependsOnSourceIds: [] }
   ]);
   first.output.claims.push({
     claimId: 'claim:motion',
@@ -646,7 +647,7 @@ test('scopes shared source-family dependence to the claim it actually supports',
 
   const second = result('mathematiques', 'conserved', [
     { ...evidence('Energy measurement B'), sourceId: 'source:energy-b', sourceFamilyId: 'family:shared-energy' },
-    { ...evidence('Motion derivation B'), claimId: 'claim:motion', sourceId: 'source:motion-b', sourceFamilyId: 'family:motion-b' }
+    { ...evidence('Motion derivation B'), claimId: 'claim:motion', sourceId: 'source:motion-b', sourceFamilyId: 'family:motion-b', dependsOnSourceIds: [] }
   ]);
   second.output.claims.push({
     claimId: 'claim:motion',
