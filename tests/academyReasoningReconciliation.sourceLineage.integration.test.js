@@ -127,3 +127,26 @@ test('production engine handles a long acyclic dependency chain iteratively', ()
   assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, false);
   assert.equal(report.claims[0].status, 'convergent');
 });
+
+
+test('production engine propagates an invalidated upstream source to dependent evidence', () => {
+  const dependentEvidence = evidence(
+    'Final report derived from challenged upstream data',
+    'source:final-report',
+    'family:final-report',
+    ['source:upstream-data']
+  );
+  dependentEvidence.sourceChallenges = [
+    { sourceId: 'source:upstream-data', status: 'invalidated' }
+  ];
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [dependentEvidence]),
+    result('mathematiques', [
+      evidence('Independent replication', 'source:replication', 'family:replication', [])
+    ])
+  ]);
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:upstream-data']);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:final-report']);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
+});
