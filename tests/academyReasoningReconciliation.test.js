@@ -527,6 +527,40 @@ test('validates upstream dependency declarations before reconciliation', () => {
   ]), /invalid_academy_evidence_dependencies/);
 });
 
+test('reports unknown dependency disclosure separately from proven dependence', () => {
+  const first = evidence('Evidence with no dependency declaration');
+  first.sourceId = 'source:document-a';
+  first.sourceFamilyId = 'family:document-a';
+  const second = evidence('Evidence with no dependency declaration');
+  second.sourceId = 'source:document-b';
+  second.sourceFamilyId = 'family:document-b';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].status, 'convergent');
+  assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 2);
+  assert.ok(report.limitations.includes('source_dependency_disclosure_is_incomplete'));
+  assert.ok(report.claims[0].evidence.items.every((item) => item.dependencyDisclosureStatus === 'unknown'));
+});
+
+test('marks an explicitly empty dependency declaration as declared rather than unknown', () => {
+  const first = evidence('Evidence with explicit dependency disclosure');
+  first.sourceId = 'source:document-a';
+  first.sourceFamilyId = 'family:document-a';
+  first.dependsOnSourceIds = [];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+
+  assert.equal(report.claims[0].evidence.items[0].dependencyDisclosureStatus, 'declared');
+  assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 1);
+});
+
 test('detects a shared transitive upstream source through an intermediate source', () => {
   const first = evidence('Review A cites source B, which cites source C');
   first.sourceId = 'source:review-a';
