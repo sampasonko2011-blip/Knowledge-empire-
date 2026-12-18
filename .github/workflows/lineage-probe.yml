@@ -27,4 +27,4 @@ jobs:
         with:
           node-version: 22
       - name: Run isolated source-lineage regression
-        run: npm test
+        run: node --test tests/sourceLineage.test.js
