@@ -609,6 +609,30 @@ test('blocks independent confirmation when different documents share one source 
   assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
 });
 
+test('blocks independent confirmation when distinct documents depend on the same transitive primary source', () => {
+  const first = evidence('Independent-looking report A');
+  first.sourceId = 'source:report-a';
+  first.sourceFamilyId = 'family:report-a';
+  first.dependsOnSourceIds = ['source:primary-dataset'];
+
+  const second = evidence('Independent-looking report B');
+  second.sourceId = 'source:report-b';
+  second.sourceFamilyId = 'family:report-b';
+  second.dependsOnSourceIds = ['source:primary-dataset'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(
+    report.claims[0].evidence.sharedDependencySourceIds,
+    ['source:primary-dataset']
+  );
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+});
+
 test('scopes shared source-family dependence to the claim it actually supports', () => {
   const first = result('physique-chimie', 'conserved', [
     { ...evidence('Energy measurement A'), sourceId: 'source:energy-a', sourceFamilyId: 'family:shared-energy' },
