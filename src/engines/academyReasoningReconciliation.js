@@ -120,6 +120,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
       }
       claimsById.get(item.claimId).evidence.push({
         academyId,
+        provenanceStatus: item.sourceId && item.sourceFamilyId ? 'complete'
+          : item.sourceId || item.sourceFamilyId ? 'partial' : 'unknown',
         stance: item.stance,
         kind: item.kind,
         description: item.description,
