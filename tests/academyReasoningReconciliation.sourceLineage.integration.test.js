@@ -226,16 +226,16 @@ test('production engine does not mistake a converging acyclic dependency graph f
   assert.equal(report.claims[0].status, 'convergent');
 });
 
-test('production engine detects a self-referencing source dependency', () => {
-  const report = reconcileAcademyConclusions([
-    result('physique-chimie', [
-      evidence('Source refers to itself as an upstream dependency', 'source:self', 'family:self', ['source:self'])
+test('production engine rejects a self-referencing source dependency at input validation', () => {
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', [
+        evidence('Source refers to itself as an upstream dependency', 'source:self', 'family:self', ['source:self'])
+      ]),
+      result('mathematiques', [
+        evidence('Independent control source', 'source:control-self-loop', 'family:control-self-loop', [])
+      ])
     ]),
-    result('mathematiques', [
-      evidence('Independent control source', 'source:control-self-loop', 'family:control-self-loop', [])
-    ])
-  ]);
-  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, true);
-  assert.ok(report.claims[0].resolutionReasons.includes('cyclic_source_dependencies'));
-  assert.equal(report.claims[0].status, 'insufficient_evidence');
+    { name: 'TypeError', message: 'invalid_academy_evidence_dependencies:physique-chimie' }
+  );
 });
