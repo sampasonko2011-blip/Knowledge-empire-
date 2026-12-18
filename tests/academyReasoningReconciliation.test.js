@@ -50,6 +50,24 @@ test('preserves divergent conclusions and never selects a winner by academy coun
   assert.ok(report.claims[0].resolutionRequired);
 });
 
+test('does not declare convergence when all linked evidence refutes the shared conclusion', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [
+      evidence('Counter-observation A', 'refutes')
+    ]),
+    result('mathematiques', 'conserved', [
+      evidence('Counter-calculation B', 'refutes')
+    ])
+  ]);
+
+  assert.equal(report.status, 'unresolved');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].selectedConclusion, null);
+  assert.equal(report.claims[0].evidence.supportingAcademies, 0);
+  assert.equal(report.claims[0].evidence.refutingAcademies, 2);
+  assert.ok(report.claims[0].resolutionReasons.includes('supporting_evidence_required'));
+});
+
 test('marks a claim unresolved when its positions have no linked evidence', () => {
   const report = reconcileAcademyConclusions([
     result('physique-chimie', 'conserved', [])
