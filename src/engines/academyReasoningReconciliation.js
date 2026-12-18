@@ -175,6 +175,11 @@ export function reconcileAcademyConclusions(academyResults = []) {
     );
     const provenanceStatus = !hasAnyProvenance ? 'unknown'
       : hasCompleteProvenance ? 'complete' : 'partial';
+    const provenanceCompleteness = {
+      sourceIdentity: claim.evidence.every(({ sourceId }) => Boolean(sourceId)),
+      sourceAncestry: claim.evidence.every(({ sourceFamilyId }) => Boolean(sourceFamilyId)),
+      complete: hasCompleteProvenance
+    };
 
     const resolutionReasons = [];
     if (claim.positions.length < 2) resolutionReasons.push('cross_academy_confirmation_required');
@@ -218,6 +223,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         distinctSourceFamilyIds: sourceFamilyAcademies.size,
         sharedSourceFamilyIds,
         provenanceStatus,
+        provenanceCompleteness,
         unattributedEvidenceItems
       }
     };
