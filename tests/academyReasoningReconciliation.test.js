@@ -452,3 +452,21 @@ test('reports evidence provenance completeness per item without upgrading eviden
   assert.equal(report.claims[0].status, 'convergent');
   assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
 });
+
+test('blocks independent confirmation when different documents share one source family', () => {
+  const first = evidence('Energy measurement from report A');
+  first.sourceId = 'source:report-a';
+  first.sourceFamilyId = 'family:single-lab-dataset';
+  const second = evidence('Energy measurement from report B');
+  second.sourceId = 'source:report-b';
+  second.sourceFamilyId = 'family:single-lab-dataset';
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(report.claims[0].evidence.sharedSourceFamilyIds, ['family:single-lab-dataset']);
+  assert.ok(report.claims[0].resolutionReasons.includes('independent_source_confirmation_required'));
+});
