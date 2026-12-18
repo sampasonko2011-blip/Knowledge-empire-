@@ -577,7 +577,7 @@ test('retains a source challenge even when no downstream evidence is known', () 
   assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
 });
 
-test('aggregates challenges from multiple academies and preserves the strongest declared status', () => {
+test('preserves conflicting source challenge declarations instead of selecting one as authoritative', () => {
   const contested = evidence('First academy contests the primary source', 'qualifies');
   contested.sourceId = 'source:audit-a';
   contested.sourceFamilyId = 'family:audit-a';
@@ -592,9 +592,11 @@ test('aggregates challenges from multiple academies and preserves the strongest 
     result('mathematiques', 'conserved', [invalidated])
   ]);
 
-  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, []);
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:shared-primary']);
   assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-primary']);
+  assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
   assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
+  assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
 });
 
 test('reports conflicting contested and invalidated declarations for the same source', () => {
@@ -614,7 +616,9 @@ test('reports conflicting contested and invalidated declarations for the same so
 
   assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
   assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:shared-primary']);
   assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-primary']);
+  assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
 });
 
 test('flags evidence that depends on a source reported as contested without declaring it false', () => {
