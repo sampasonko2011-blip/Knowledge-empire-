@@ -86,7 +86,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
           item.claimId.trim() !== item.claimId ||
           !isNonEmptyString(item.kind) || item.kind.trim() !== item.kind ||
           !isNonEmptyString(item.description) || item.description.trim() !== item.description ||
-          !['supports', 'refutes', 'qualifies'].includes(item.stance)) {
+          !['supports', 'refutes', 'qualifies'].includes(item.stance) ||
+          (item.relevance !== undefined &&
+            !['direct', 'indirect', 'insufficient', 'off_topic', 'unknown'].includes(item.relevance))) {
         throw new TypeError(`invalid_academy_evidence:${academyId}`);
       }
       if (item.sourceId !== undefined && (!isNonEmptyString(item.sourceId) || item.sourceId.trim() !== item.sourceId)) {
@@ -142,6 +144,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
         provenanceStatus: item.sourceId && item.sourceFamilyId ? 'complete'
           : item.sourceId || item.sourceFamilyId ? 'partial' : 'unknown',
         stance: item.stance,
+        relevanceStatus: item.relevance ?? 'unknown',
         kind: item.kind,
         description: item.description,
         ...(item.sourceId ? { sourceId: item.sourceId } : {}),
@@ -160,8 +163,21 @@ export function reconcileAcademyConclusions(academyResults = []) {
       evidenceAcademies.has(academyId)
     );
     const supportingAcademyIds = new Set(
-      claim.evidence.filter(({ stance }) => stance === 'supports').map(({ academyId }) => academyId)
+      claim.evidence
+        .filter(({ stance, relevanceStatus }) =>
+          stance === 'supports' && ['direct', 'indirect'].includes(relevanceStatus)
+        )
+        .map(({ academyId }) => academyId)
     );
+    const unassessedRelevanceItems = claim.evidence.filter(({ relevanceStatus }) =>
+      relevanceStatus === 'unknown'
+    ).length;
+    const insufficientRelevanceItems = claim.evidence.filter(({ relevanceStatus }) =>
+      relevanceStatus === 'insufficient'
+    ).length;
+    const offTopicEvidenceItems = claim.evidence.filter(({ relevanceStatus }) =>
+      relevanceStatus === 'off_topic'
+    ).length;
     const supportingAcademies = supportingAcademyIds.size;
     const everyPositionHasSupportingEvidence = claim.positions.every(({ academyId }) =>
       supportingAcademyIds.has(academyId)
@@ -351,6 +367,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
     if (!everyPositionHasSupportingEvidence) {
       resolutionReasons.push('supporting_evidence_missing_for_one_or_more_positions');
     }
+    if (unassessedRelevanceItems > 0) resolutionReasons.push('evidence_relevance_unassessed');
+    if (insufficientRelevanceItems > 0) resolutionReasons.push('evidence_relevance_insufficient');
+    if (offTopicEvidenceItems > 0) resolutionReasons.push('off_topic_evidence_excluded');
     if (refutingAcademies > 0) resolutionReasons.push('refuting_evidence_present');
     if (qualifyingAcademies > 0) resolutionReasons.push('qualifying_evidence_present');
     if (sharedSourceIds.length > 0 || sharedSourceFamilyIds.length > 0 ||
@@ -391,6 +410,9 @@ export function reconcileAcademyConclusions(academyResults = []) {
         items: claim.evidence,
         supportingAcademies,
         refutingAcademies,
+        unassessedRelevanceItems,
+        insufficientRelevanceItems,
+        offTopicEvidenceItems,
         qualifyingAcademies,
         evidenceAcademies: evidenceAcademies.size,
         distinctSourceIds: sourceAcademies.size,
