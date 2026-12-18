@@ -561,6 +561,42 @@ test('marks an explicitly empty dependency declaration as declared rather than u
   assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 1);
 });
 
+test('retains a source challenge even when no downstream evidence is known', () => {
+  const challenge = evidence('Audit challenges a source with no known dependents', 'qualifies');
+  challenge.sourceId = 'source:audit-report';
+  challenge.sourceFamilyId = 'family:audit';
+  challenge.sourceChallenges = [{ sourceId: 'source:unmapped-primary', status: 'contested' }];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [challenge]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:unmapped-primary']);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, []);
+  assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
+});
+
+test('aggregates challenges from multiple academies and preserves the strongest declared status', () => {
+  const contested = evidence('First academy contests the primary source', 'qualifies');
+  contested.sourceId = 'source:audit-a';
+  contested.sourceFamilyId = 'family:audit-a';
+  contested.sourceChallenges = [{ sourceId: 'source:shared-primary', status: 'contested' }];
+  const invalidated = evidence('Second academy invalidates the primary source provenance', 'refutes');
+  invalidated.sourceId = 'source:audit-b';
+  invalidated.sourceFamilyId = 'family:audit-b';
+  invalidated.sourceChallenges = [{ sourceId: 'source:shared-primary', status: 'invalidated' }];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [contested]),
+    result('mathematiques', 'conserved', [invalidated])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, []);
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-primary']);
+  assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
+});
+
 test('flags evidence that depends on a source reported as contested without declaring it false', () => {
   const downstream = evidence('Review based on primary source');
   downstream.sourceId = 'source:review-a';
