@@ -104,3 +104,26 @@ test('production engine detects cyclic source dependencies without recursion fai
   assert.ok(report.claims[0].resolutionReasons.includes('cyclic_source_dependencies'));
   assert.equal(report.claims[0].status, 'insufficient_evidence');
 });
+
+
+test('production engine handles a long acyclic dependency chain iteratively', () => {
+  const chainLength = 2500;
+  const chainEvidence = Array.from({ length: chainLength }, (_, index) => {
+    const sourceId = `source:chain:${index}`;
+    const dependencyId = index + 1 < chainLength ? [`source:chain:${index + 1}`] : [];
+    return evidence(
+      `Chain evidence ${index}`,
+      sourceId,
+      `family:chain:${index}`,
+      dependencyId
+    );
+  });
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', chainEvidence),
+    result('mathematiques', [
+      evidence('Independent control source', 'source:independent-control', 'family:independent-control', [])
+    ])
+  ]);
+  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, false);
+  assert.equal(report.claims[0].status, 'convergent');
+});
