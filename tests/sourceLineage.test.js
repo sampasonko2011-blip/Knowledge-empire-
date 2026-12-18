@@ -97,3 +97,40 @@ test('detects a shared source through a multi-hop dependency chain', () => {
     ['source:primary']
   );
 });
+
+
+test('cyclic source dependencies are reported and cannot produce convergence', () => {
+  const sourceA = evidence('Source A derived from source B');
+  sourceA.sourceId = 'source:a';
+  sourceA.sourceFamilyId = 'family:a';
+  sourceA.dependsOnSourceIds = ['source:b'];
+
+  const sourceB = evidence('Source B derived from source A');
+  sourceB.sourceId = 'source:b';
+  sourceB.sourceFamilyId = 'family:b';
+  sourceB.dependsOnSourceIds = ['source:a'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [sourceA]),
+    result('mathematiques', [sourceB])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, true);
+  assert.ok(report.claims[0].resolutionReasons.includes('cyclic_source_dependencies'));
+});
+
+test('duplicate dependency identifiers are rejected instead of silently normalized', () => {
+  const source = evidence('Dataset with malformed duplicate ancestry');
+  source.sourceId = 'source:dataset';
+  source.sourceFamilyId = 'family:dataset';
+  source.dependsOnSourceIds = ['source:root', 'source:root'];
+
+  assert.throws(
+    () => reconcileAcademyConclusions([
+      result('physique-chimie', [source]),
+      result('mathematiques', [evidence('Independent corroboration')])
+    ]),
+    /invalid_academy_evidence_dependencies/
+  );
+});
