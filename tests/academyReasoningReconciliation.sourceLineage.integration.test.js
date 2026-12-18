@@ -239,3 +239,48 @@ test('production engine rejects a self-referencing source dependency at input va
     { name: 'TypeError', message: 'invalid_academy_evidence_dependencies:physique-chimie' }
   );
 });
+
+test('production engine propagates an invalidated source through multiple dependency levels', () => {
+  const finalReport = evidence(
+    'Final report depends on intermediate analysis',
+    'source:final',
+    'family:final',
+    ['source:intermediate']
+  );
+  finalReport.sourceChallenges = [{ sourceId: 'source:root', status: 'invalidated' }];
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      finalReport,
+      evidence('Intermediate analysis depends on root data', 'source:intermediate', 'family:intermediate', ['source:root'])
+    ]),
+    result('mathematiques', [
+      evidence('Independent replication', 'source:replication-chain', 'family:replication-chain', [])
+    ])
+  ]);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, [
+    'source:final',
+    'source:intermediate'
+  ]);
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:root']);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
+
+test('production engine keeps contested upstream sources distinct from invalidated sources', () => {
+  const dependent = evidence(
+    'Report depends on a contested source',
+    'source:dependent-contested',
+    'family:dependent-contested',
+    ['source:upstream-contested']
+  );
+  dependent.sourceChallenges = [{ sourceId: 'source:upstream-contested', status: 'contested' }];
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [dependent]),
+    result('mathematiques', [
+      evidence('Independent replication', 'source:replication-contested', 'family:replication-contested', [])
+    ])
+  ]);
+  assert.deepEqual(report.claims[0].evidence.challengedSourceIds, ['source:upstream-contested']);
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, []);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:dependent-contested']);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+});
