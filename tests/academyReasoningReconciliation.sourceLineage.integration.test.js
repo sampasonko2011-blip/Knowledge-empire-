@@ -210,3 +210,18 @@ test('production engine does not resolve a dependency using evidence from a diff
   assert.deepEqual(energy.evidence.unresolvedSourceDependencyIds, ['source:motion-only']);
   assert.ok(energy.resolutionReasons.includes('unresolved_source_dependencies'));
 });
+
+test('production engine does not mistake a converging acyclic dependency graph for a cycle', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      evidence('Root depends on left and right', 'source:root', 'family:root', ['source:left', 'source:right']),
+      evidence('Left also depends on right', 'source:left', 'family:left', ['source:right']),
+      evidence('Right is terminal', 'source:right', 'family:right', [])
+    ]),
+    result('mathematiques', [
+      evidence('Independent control source', 'source:control', 'family:control', [])
+    ])
+  ]);
+  assert.equal(report.claims[0].evidence.hasCyclicSourceDependencies, false);
+  assert.equal(report.claims[0].status, 'convergent');
+});
