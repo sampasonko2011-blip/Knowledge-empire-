@@ -597,6 +597,26 @@ test('aggregates challenges from multiple academies and preserves the strongest 
   assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
 });
 
+test('reports conflicting contested and invalidated declarations for the same source', () => {
+  const first = evidence('Audit A contests the source', 'qualifies');
+  first.sourceId = 'source:audit-a';
+  first.sourceFamilyId = 'family:audit-a';
+  first.sourceChallenges = [{ sourceId: 'source:shared-primary', status: 'contested' }];
+  const second = evidence('Audit B invalidates the source', 'refutes');
+  second.sourceId = 'source:audit-b';
+  second.sourceFamilyId = 'family:audit-b';
+  second.sourceChallenges = [{ sourceId: 'source:shared-primary', status: 'invalidated' }];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [first]),
+    result('mathematiques', 'conserved', [second])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
+  assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:shared-primary']);
+});
+
 test('flags evidence that depends on a source reported as contested without declaring it false', () => {
   const downstream = evidence('Review based on primary source');
   downstream.sourceId = 'source:review-a';
