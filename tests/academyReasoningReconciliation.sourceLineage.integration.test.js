@@ -150,3 +150,16 @@ test('production engine propagates an invalidated upstream source to dependent e
   assert.equal(report.claims[0].status, 'insufficient_evidence');
   assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
 });
+
+test('production engine does not treat a missing dependency target as resolved provenance', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      evidence('Report derived from an unavailable source', 'source:report', 'family:report', ['source:missing'])
+    ]),
+    result('mathematiques', [
+      evidence('Independent replication', 'source:replication', 'family:replication', [])
+    ])
+  ]);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.ok(report.claims[0].resolutionReasons.includes('unresolved_source_dependencies'));
+});
