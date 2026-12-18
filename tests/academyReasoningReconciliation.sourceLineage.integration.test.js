@@ -163,3 +163,50 @@ test('production engine does not treat a missing dependency target as resolved p
   assert.equal(report.claims[0].status, 'insufficient_evidence');
   assert.ok(report.claims[0].resolutionReasons.includes('unresolved_source_dependencies'));
 });
+
+test('production engine detects unresolved dependencies at the end of a transitive chain', () => {
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', [
+      evidence('Report depends on an intermediate source', 'source:report', 'family:report', ['source:intermediate']),
+      evidence('Intermediate source depends on a missing archive', 'source:intermediate', 'family:intermediate', ['source:missing-archive'])
+    ]),
+    result('mathematiques', [
+      evidence('Independent replication', 'source:replication', 'family:replication', [])
+    ])
+  ]);
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(report.claims[0].evidence.unresolvedSourceDependencyIds, ['source:missing-archive']);
+  assert.ok(report.claims[0].resolutionReasons.includes('unresolved_source_dependencies'));
+});
+
+test('production engine does not resolve a dependency using evidence from a different claim', () => {
+  const makeAcademy = (academyId, energySourceId, motionEvidence) => ({
+    academyId,
+    status: 'completed',
+    output: { claims: [
+      { claimId: 'claim:energy', statement: 'Energy is conserved.', conclusion: 'conserved' },
+      { claimId: 'claim:motion', statement: 'Velocity is constant.', conclusion: 'constant' }
+    ] },
+    evidence: [
+      evidence('Energy report with claim-local dependency', energySourceId, `family:${energySourceId}`, ['source:motion-only']),
+      motionEvidence
+    ],
+    verification: { passed: true }
+  });
+  const report = reconcileAcademyConclusions([
+    makeAcademy(
+      'physique-chimie',
+      'source:energy-a',
+      { ...evidence('Motion-only source', 'source:motion-only', 'family:motion-only', []), claimId: 'claim:motion' }
+    ),
+    makeAcademy(
+      'mathematiques',
+      'source:energy-b',
+      { ...evidence('Independent motion source', 'source:motion-independent', 'family:motion-independent', []), claimId: 'claim:motion' }
+    )
+  ]);
+  const energy = report.claims.find(({ claimId }) => claimId === 'claim:energy');
+  assert.equal(energy.status, 'insufficient_evidence');
+  assert.deepEqual(energy.evidence.unresolvedSourceDependencyIds, ['source:motion-only']);
+  assert.ok(energy.resolutionReasons.includes('unresolved_source_dependencies'));
+});
