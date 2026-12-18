@@ -220,12 +220,21 @@ export function reconcileAcademyConclusions(academyResults = []) {
     const invalidatedSourceIds = [...sourceChallengeStatuses.entries()]
       .filter(([, status]) => status === 'invalidated')
       .map(([sourceId]) => sourceId).sort();
+    const reverseDependencyGraph = new Map();
+    for (const [sourceId, dependencies] of dependencyGraph) {
+      for (const dependencySourceId of dependencies) {
+        if (!reverseDependencyGraph.has(dependencySourceId)) {
+          reverseDependencyGraph.set(dependencySourceId, new Set());
+        }
+        reverseDependencyGraph.get(dependencySourceId).add(sourceId);
+      }
+    }
     const challengedDependencySourceIds = new Set();
     const pendingChallengeSources = [...sourceChallengeStatuses.keys()];
     while (pendingChallengeSources.length > 0) {
       const challengedSourceId = pendingChallengeSources.pop();
-      for (const [dependentSourceId, dependencies] of dependencyGraph) {
-        if (dependencies.has(challengedSourceId) && !challengedDependencySourceIds.has(dependentSourceId)) {
+      for (const dependentSourceId of reverseDependencyGraph.get(challengedSourceId) ?? []) {
+        if (!challengedDependencySourceIds.has(dependentSourceId)) {
           challengedDependencySourceIds.add(dependentSourceId);
           pendingChallengeSources.push(dependentSourceId);
         }
