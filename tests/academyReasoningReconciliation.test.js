@@ -561,6 +561,61 @@ test('marks an explicitly empty dependency declaration as declared rather than u
   assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 1);
 });
 
+test('flags evidence that depends on a source reported as contested without declaring it false', () => {
+  const downstream = evidence('Review based on primary source');
+  downstream.sourceId = 'source:review-a';
+  downstream.sourceFamilyId = 'family:review-a';
+  downstream.dependsOnSourceIds = ['source:primary-study'];
+  const challenge = evidence('Independent audit identifies a limitation in the primary study', 'qualifies');
+  challenge.sourceId = 'source:audit-report';
+  challenge.sourceFamilyId = 'family:independent-audit';
+  challenge.sourceChallenges = [{ sourceId: 'source:primary-study', status: 'contested' }];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [downstream, challenge]),
+    result('mathematiques', 'conserved', [evidence('Independent algebraic derivation')])
+  ]);
+
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.deepEqual(report.claims[0].evidence.contestedSourceIds, ['source:primary-study']);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:review-a']);
+  assert.ok(report.claims[0].resolutionReasons.includes('upstream_source_challenged'));
+  assert.equal(report.claims[0].evidence.items.find((item) => item.sourceId === 'source:review-a').sourceValidity, 'affected_by_challenge');
+});
+
+test('propagates invalidated upstream source status through multiple dependency levels without calling downstream evidence false', () => {
+  const levelA = evidence('Review A depends on review B');
+  levelA.sourceId = 'source:review-a';
+  levelA.sourceFamilyId = 'family:review-a';
+  levelA.dependsOnSourceIds = ['source:review-b'];
+  const levelB = evidence('Review B depends on primary study');
+  levelB.sourceId = 'source:review-b';
+  levelB.sourceFamilyId = 'family:review-b';
+  levelB.dependsOnSourceIds = ['source:primary-study'];
+  const challenge = evidence('Audit invalidates the primary dataset provenance', 'qualifies');
+  challenge.sourceId = 'source:audit-report';
+  challenge.sourceFamilyId = 'family:independent-audit';
+  challenge.sourceChallenges = [{ sourceId: 'source:primary-study', status: 'invalidated' }];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [levelA, levelB, challenge]),
+    result('mathematiques', 'conserved', [evidence('Independent algebraic derivation')])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.invalidatedSourceIds, ['source:primary-study']);
+  assert.deepEqual(report.claims[0].evidence.evidenceAffectedBySourceChallenges, ['source:review-a', 'source:review-b']);
+  assert.equal(report.claims[0].evidence.items.find((item) => item.sourceId === 'source:review-a').sourceValidity, 'affected_by_challenge');
+  assert.equal(report.claims[0].evidence.items.find((item) => item.sourceId === 'source:review-b').sourceValidity, 'affected_by_challenge');
+});
+
+test('rejects malformed source challenge declarations', () => {
+  const invalid = evidence('Malformed source challenge');
+  invalid.sourceChallenges = [{ sourceId: 'source:primary-study', status: 'maybe' }];
+  assert.throws(() => reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [invalid])
+  ]), /invalid_academy_evidence_source_challenges/);
+});
+
 test('detects a shared transitive upstream source through an intermediate source', () => {
   const first = evidence('Review A cites source B, which cites source C');
   first.sourceId = 'source:review-a';
