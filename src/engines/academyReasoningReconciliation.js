@@ -104,6 +104,7 @@ export function reconcileAcademyConclusions(academyResults = []) {
            item.dependsOnSourceIds.some((id) => !isNonEmptyString(id) || id.trim() !== id) ||
            new Set(item.dependsOnSourceIds).size !== item.dependsOnSourceIds.length ||
            (item.dependsOnSourceIds.length > 0 && !item.sourceId) ||
+           (item.dependsOnSourceIds.length > 0 && item.sourceId === undefined) ||
            (item.sourceId !== undefined && item.dependsOnSourceIds.includes(item.sourceId)))) {
         throw new TypeError(`invalid_academy_evidence_dependencies:${academyId}`);
       }
