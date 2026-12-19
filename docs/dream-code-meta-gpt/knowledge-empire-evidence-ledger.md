@@ -297,3 +297,33 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - For analytics/visualization, wait until stable machine-readable coverage fields exist; then Data Analytics can define metrics and Build Web Data Visualization can expose coverage without conflating blueprint counts with runtime coverage.
 - Parallel is selected for external research and evidence triangulation; Superpowers for disciplined change workflow; Context7 for current API/runtime documentation; GitHub remains source of truth.
 - This corpus is a traceable project/method record for future retrieval and decision support. It does not modify or train GPT model weights.
+
+
+## 2026-12-19 — Phase 3.5 continuation: academy simulation coverage regression
+
+### OBSERVED — failed verification and root cause
+- Previous implementation commit: `2e2d91abd858b414be7d02581546d47ef2b4d8a1`.
+- GitHub Actions run `50527545057` completed with failure. The verify job ran 450 tests: 448 passed, 2 failed; production build was skipped because the test step failed.
+- Exact failing tests: `global report smoke-tests the registered simulation model and reports academy coverage honestly` and `global report marks simulation coverage unavailable when no models are registered` in `tests/globalSimulationCoverage.test.js`.
+- The log showed the canonical case expected 15 uncovered academies but received 0. The empty-model case expected all 16 canonical academy IDs as uncovered but received an empty list.
+- Root cause in `globalKnowledgeValidationEngine.js`: uncovered academies were derived only from academies present in the model map. Academies with no registered model were therefore omitted. The report also applied an unnecessary runtime-failure filter to covered academy output.
+- The canonical academy registry contains 16 IDs. Simulation runtime coverage remains distinct from blueprint/design coverage, adapter coverage and learner-facing experience.
+
+### OBSERVED — correction applied
+- Updated the calculation to derive `uncoveredAcademies` from the full canonical `academyIds` set minus the validated `coveredAcademies` set.
+- Removed the redundant runtime-failure filter from the `coveredAcademies` output. An academy is covered only when it has one or more registered models and every registered model for that academy passes its smoke test.
+- Commit: `da1a7dadb61cc37d641711b1dcf42cc7640dccd7`.
+- Read-after-write verification of the branch head confirmed this commit is the current head at the time of this entry.
+- CI for this commit was not returned by the workflow-run lookup at the time this entry was written. Unit-test and build outcome therefore remain UNPROVEN. Do not mark the correction GREEN until a workflow run confirms all tests and the production build.
+
+### VALIDATED — reusable debugging lesson
+- Academy coverage denominators must come from the canonical academy registry, not from observed model registrations. Absence of a model is a coverage gap, not absence from the report.
+- Model registration, successful runtime execution, academy-level coverage, adapter availability and learner-facing usability are separate evidence dimensions.
+- A model-backed academy is covered only if all its registered models pass; an academy with no model is uncovered; a failed model must not be hidden by another model's success.
+- Preserve the full failed CI result in the evidence corpus rather than overwriting it with the later correction.
+
+### Router / capability record
+- GitHub was CONNECTED and INVOKED for branch/file/commit/CI inspection and branch-scoped writes. The current branch remained `product/learning-experience-foundation`; no main-branch write, merge, delete or deployment was performed.
+- Superpowers `systematic-debugging`, `test-driven-development` and `verification-before-completion` skills were loaded; engineering-suite `evidence-first-repo-work` and `review-code-changes` were also requested. The two simulation-coverage tests already existed before this correction; the correction was based on their observed CI failures. A fresh RED run for the exact changed calculation has not yet been observed.
+- No additional external extension was required for this backend validation task. Context7, Parallel, Exa, Figma, Replit and analytics/visualization tools remain optional and should be routed only when the next task requires them.
+- This ledger is a traceable project/method corpus for future retrieval and decision support. It does not train GPT model weights or establish persistent autonomous self-learning.
