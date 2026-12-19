@@ -162,7 +162,8 @@ const makeTransferRating = ({
   score = 4,
   role = 'assessor',
   conflictOfInterest = false,
-  blind = true
+  blind = true,
+  submittedAt = '2026-12-19T13:00:00.000Z'
 } = {}) => ({
   ratingId: 'rating-' + assessorId,
   assessorId,
@@ -171,7 +172,7 @@ const makeTransferRating = ({
   trainingStatus: 'qualified',
   conflictOfInterest,
   scoredWithoutSeeingOtherRating: blind,
-  submittedAt: '2026-12-19T13:00:00.000Z',
+  submittedAt,
   evidenceId: 'target-applied',
   taskId: 'task-target-applied',
   taskVersion: '1.0.0',
