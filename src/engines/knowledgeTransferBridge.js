@@ -4,7 +4,7 @@ import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
 const isNonEmptyString = (value) =>
   typeof value === 'string' && value.trim().length > 0;
 
-const cloneEvidence = (value) => ({ ...value });
+const cloneEvidence = (value) => structuredClone(value);
 
 export function createKnowledgeTransferRecord({
   sourceConceptId,
