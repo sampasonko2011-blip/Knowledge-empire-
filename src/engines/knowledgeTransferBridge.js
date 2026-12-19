@@ -1,4 +1,5 @@
 import { evaluateTransferEvidence } from './knowledgeTransferEngine.js';
+import { adjudicateTransferEvidence } from './transferAdjudicationEngine.js';
 import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
 
 const isNonEmptyString = (value) =>
@@ -114,6 +115,71 @@ export function createKnowledgeTransferRecord({
       get targetEvidence() {
         return cloneEvidence(record.targetEvidence);
       }
+    },
+    masteryMutation: null
+  };
+}
+
+
+export function adjudicateKnowledgeTransferRecord({
+  transferRecord,
+  ratings,
+  policy,
+  adjudicatorRating = null
+} = {}) {
+  if (transferRecord?.status !== 'pending_review' ||
+      !transferRecord.record ||
+      transferRecord.record.reviewStatus !== 'pending_review') {
+    return {
+      status: 'rejected',
+      errors: ['transfer_not_pending_review'],
+      adjudication: null,
+      transferRecord: null,
+      masteryMutation: null
+    };
+  }
+
+  const targetEvidence = transferRecord.record.targetEvidence?.applied_challenge;
+  const targetTask = targetEvidence?.task;
+  const targetArtifact = targetEvidence?.artifact;
+  const targetScoring = targetEvidence?.scoring;
+
+  if (!targetEvidence ||
+      policy?.evidenceId !== targetEvidence.evidenceId ||
+      policy?.taskId !== targetTask?.taskId ||
+      policy?.taskVersion !== targetTask?.version ||
+      policy?.artifactId !== targetArtifact?.artifactId ||
+      policy?.artifactSha256 !== targetArtifact?.sha256 ||
+      policy?.rubricId !== targetScoring?.rubricId ||
+      policy?.rubricVersion !== targetScoring?.rubricVersion) {
+    return {
+      status: 'rejected',
+      errors: ['review_policy_target_evidence_mismatch'],
+      adjudication: null,
+      transferRecord: {
+        status: transferRecord.status,
+        record: transferRecord.record
+      },
+      masteryMutation: null
+    };
+  }
+
+  const adjudication = adjudicateTransferEvidence({
+    ratings,
+    policy,
+    adjudicatorRating
+  });
+
+  const rejected = adjudication.status === 'rejected_invalid_policy' ||
+    adjudication.status === 'rejected_invalid_ratings';
+
+  return {
+    status: rejected ? 'rejected' : adjudication.status,
+    errors: [...(adjudication.errors ?? [])],
+    adjudication,
+    transferRecord: {
+      status: transferRecord.status,
+      record: transferRecord.record
     },
     masteryMutation: null
   };
