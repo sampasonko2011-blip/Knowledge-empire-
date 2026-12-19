@@ -363,8 +363,8 @@ export function reconcileAcademyConclusions(academyResults = []) {
       dependencyDisclosureStatus === 'unknown'
     ).length;
     const unresolvedDependencyDisclosureItems = claim.evidence.filter(({
-      sourceId, sourceFamilyId, dependencyDisclosureStatus
-    }) => Boolean(sourceId && sourceFamilyId) && dependencyDisclosureStatus === 'unknown').length;
+      sourceId, dependencyDisclosureStatus
+    }) => Boolean(sourceId) && dependencyDisclosureStatus === 'unknown').length;
     const hasAnyProvenance = claim.evidence.some(({ sourceId, sourceFamilyId }) =>
       Boolean(sourceId || sourceFamilyId)
     );
