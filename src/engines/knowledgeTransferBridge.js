@@ -71,6 +71,8 @@ export function createKnowledgeTransferRecord({
     targetEvidence,
     sourceContext: sourceAcademyId,
     targetContext: targetAcademyId,
+    sourceConceptId,
+    targetConceptId,
     independent
   });
 
