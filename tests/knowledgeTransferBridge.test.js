@@ -155,3 +155,149 @@ test('rejects a real concept assigned to the wrong academy', () => {
   assert.ok(result.errors.includes('unknown_source_concept:mathematiques:game-theory'));
   assert.equal(result.record, null);
 });
+
+
+const makeTransferRating = ({
+  assessorId,
+  score = 4,
+  role = 'assessor',
+  conflictOfInterest = false,
+  blind = true
+} = {}) => ({
+  ratingId: 'rating-' + assessorId,
+  assessorId,
+  role,
+  qualificationIds: ['subject-matter', 'rubric-calibration'],
+  trainingStatus: 'qualified',
+  conflictOfInterest,
+  scoredWithoutSeeingOtherRating: blind,
+  submittedAt: '2026-12-19T13:00:00.000Z',
+  evidenceId: 'target-applied',
+  taskId: 'task-target-applied',
+  taskVersion: '1.0.0',
+  artifactId: 'artifact-target-applied',
+  artifactSha256: 'a'.repeat(64),
+  rubricId: 'transfer-rubric',
+  rubricVersion: '1.0.0',
+  criteria: [{
+    criterionId: 'application',
+    score,
+    maxScore: 4,
+    rationale: 'The learner adapts the source concept in the target context.',
+    evidenceRefs: ['artifact-target-applied#response']
+  }]
+});
+
+const transferReviewPolicy = {
+  policyId: 'transfer-review',
+  policyVersion: '1.0.0',
+  evidenceId: 'target-applied',
+  taskId: 'task-target-applied',
+  taskVersion: '1.0.0',
+  artifactId: 'artifact-target-applied',
+  artifactSha256: 'a'.repeat(64),
+  rubricId: 'transfer-rubric',
+  rubricVersion: '1.0.0',
+  criterionRules: {
+    application: { maxScore: 4, maxDisagreement: 1 }
+  },
+  agreementResolution: 'mean',
+  adjudicationResolution: 'third_assessor_decision'
+};
+
+test('integrates independent scoring into a valid pending transfer review without certifying mastery', async () => {
+  const { adjudicateKnowledgeTransferRecord } = await import('../src/engines/knowledgeTransferBridge.js');
+  const transferRecord = createKnowledgeTransferRecord(validInput());
+  const result = adjudicateKnowledgeTransferRecord({
+    transferRecord,
+    ratings: [
+      makeTransferRating({ assessorId: 'assessor-A', score: 4 }),
+      makeTransferRating({ assessorId: 'assessor-B', score: 3 })
+    ],
+    policy: transferReviewPolicy
+  });
+
+  assert.equal(result.status, 'scored_by_agreement');
+  assert.equal(result.adjudication.finalScore.total, 3.5);
+  assert.equal(result.adjudication.finalScore.certifiesMastery, false);
+  assert.equal(result.transferRecord.status, 'pending_review');
+  assert.equal(result.masteryMutation, null);
+});
+
+test('keeps a valid transfer pending when assessors materially disagree', async () => {
+  const { adjudicateKnowledgeTransferRecord } = await import('../src/engines/knowledgeTransferBridge.js');
+  const transferRecord = createKnowledgeTransferRecord(validInput());
+  const result = adjudicateKnowledgeTransferRecord({
+    transferRecord,
+    ratings: [
+      makeTransferRating({ assessorId: 'assessor-A', score: 4 }),
+      makeTransferRating({ assessorId: 'assessor-B', score: 1 })
+    ],
+    policy: transferReviewPolicy
+  });
+
+  assert.equal(result.status, 'pending_adjudication');
+  assert.equal(result.adjudication.finalScore, null);
+  assert.equal(result.transferRecord.status, 'pending_review');
+  assert.equal(result.masteryMutation, null);
+});
+
+test('resolves a disagreement through a third assessor but never mutates mastery', async () => {
+  const { adjudicateKnowledgeTransferRecord } = await import('../src/engines/knowledgeTransferBridge.js');
+  const transferRecord = createKnowledgeTransferRecord(validInput());
+  const result = adjudicateKnowledgeTransferRecord({
+    transferRecord,
+    ratings: [
+      makeTransferRating({ assessorId: 'assessor-A', score: 4 }),
+      makeTransferRating({ assessorId: 'assessor-B', score: 1 })
+    ],
+    policy: transferReviewPolicy,
+    adjudicatorRating: makeTransferRating({
+      assessorId: 'assessor-C',
+      score: 3,
+      role: 'adjudicator'
+    })
+  });
+
+  assert.equal(result.status, 'adjudicated');
+  assert.equal(result.adjudication.finalScore.total, 3);
+  assert.equal(result.adjudication.finalScore.certifiesMastery, false);
+  assert.equal(result.masteryMutation, null);
+});
+
+test('rejects a review policy that points to a different target evidence artifact', async () => {
+  const { adjudicateKnowledgeTransferRecord } = await import('../src/engines/knowledgeTransferBridge.js');
+  const transferRecord = createKnowledgeTransferRecord(validInput());
+  const result = adjudicateKnowledgeTransferRecord({
+    transferRecord,
+    ratings: [
+      makeTransferRating({ assessorId: 'assessor-A' }),
+      makeTransferRating({ assessorId: 'assessor-B', score: 3 })
+    ],
+    policy: { ...transferReviewPolicy, artifactId: 'unrelated-artifact' }
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('review_policy_target_evidence_mismatch'));
+  assert.equal(result.masteryMutation, null);
+});
+
+test('cannot adjudicate a transfer that did not reach pending review', async () => {
+  const { adjudicateKnowledgeTransferRecord } = await import('../src/engines/knowledgeTransferBridge.js');
+  const invalidTransfer = createKnowledgeTransferRecord({
+    ...validInput(),
+    sourceConceptId: 'unknown-source-concept'
+  });
+  const result = adjudicateKnowledgeTransferRecord({
+    transferRecord: invalidTransfer,
+    ratings: [
+      makeTransferRating({ assessorId: 'assessor-A' }),
+      makeTransferRating({ assessorId: 'assessor-B', score: 3 })
+    ],
+    policy: transferReviewPolicy
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('transfer_not_pending_review'));
+  assert.equal(result.masteryMutation, null);
+});
