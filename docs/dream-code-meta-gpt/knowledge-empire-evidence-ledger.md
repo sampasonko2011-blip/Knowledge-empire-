@@ -92,3 +92,48 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Research synthesis: core coverage should span molecules, cells, organisms and ecosystems; include evolution, information flow, structure-function, energy/matter transformations, systems thinking, inquiry and lab methods.
 - UNPROVEN: no local test execution or completed CI run has yet been observed for this commit. Figma coverage note was added to the existing blueprint (nodes 5:2 and 5:3 under frame 2:2).
 - Decision rule: add a new academy only when curriculum requirements, learner-facing distinction and navigation evidence justify a separate learning identity. Otherwise expand the relevant existing academy and Human Mastery field.
+
+## 2026-12-19 — learning architecture research and Informatique graph correction
+
+### OBSERVED — product scope and implementation boundary
+- The learner-facing app currently exposes six modules: Learn, Practice, Prove, Apply, Analyze and Mini-Games. These labels do not prove that all modalities are complete.
+- The app renders an academy experience with a simulation brief and three mini-game design cards. The UI explicitly labels the games 'CONCEPTION — PAS ENCORE JOUABLE'; therefore the three-per-academy registry is design coverage, not 48 playable games.
+- A Physics Motion Pilot provides an interactive 2D constant-acceleration model with adjustable parameters, playback, graphs and prediction comparison. Its stated assumptions exclude air resistance, rotation and collisions.
+- There are 16 academy definitions and a 16-graph invariant test. The source object currently contains 15 visibly named keys in its declaration excerpt; the full test enforces 16 graph subject IDs matching all academy IDs. Treat this as a test-backed requirement, not a verified count of literal source keys until the full export and test run are inspected.
+- The Informatique academy description is explicitly hardware-focused, but its original seeded graph still described variables, loops, functions, data structures, algorithms, debugging and software architecture. This was a direct scope contradiction.
+- lessonEngine, conceptLearningUnitEngine, learningPathwayEngine, knowledgeTransferEngine, schoolAssessmentEngine, simulation engines and taxonomy/mastery engines exist. Their existence and unit tests do not establish complete, learner-facing, persistent end-to-end experiences.
+- The concept-learning-unit validator requires explanatory content, examples, misconceptions, guided exploration, application and transfer missions, retrieval questions, progressive exercises, assessment references, delayed retention, validated simulation model, concept-aware tutor and source status. A validator is not itself a populated lesson library.
+- The simulation domain registry supports registering adapters, but only the Physics kinematics runtime was observed as concretely implemented in the inspected runtime path. Do not infer a full lab/simulation for every subject.
+- The Senegal curriculum framework records its level structure, but explicitly marks subject syllabi as not yet imported and the framework as incomplete.
+
+### OBSERVED — verification
+- Branch: product/learning-experience-foundation.
+- Before the new hardware-scope test, commit b0f5574e9615a9f972cc58bc518a5c656224ad98 had CI run 50492385474 / run 387 complete with success. The job executed unit tests and production build.
+- TDD regression test commit: 06dd881f156d183dd502652cd994a8aa385f9f44. It added required hardware concept assertions and prohibited the out-of-scope programming concepts in the Informatique graph. CI run 50493530374 / run 389 failed at unit tests and skipped the build. This is consistent with the known mismatch; exact failing assertion log was not retrieved, so classify the precise failure message as UNPROVEN.
+- Implementation commit: 3b8c9f71ff95a63086a68013f22ef9625f786aca. Replaced the Informatique graph's programming/software concepts with 10 hardware curriculum nodes: computer architecture; CPU architecture; motherboard/chipset; VRM; memory/storage; GPU; power/cooling; BIOS/UEFI firmware; interfaces/expansion buses; compatibility/diagnostics.
+- Static read-after-write verification: fetched the file from the same branch; exact content matched the intended update, all 10 hardware nodes were present, and the old programming loop concept was absent.
+- CI for the implementation commit: no run was returned by the immediate push-event lookup. Test/build result is UNPROVEN until a run is observed.
+
+### VALIDATED — research corpus persisted
+- Consensus research thread completed with 15 cited papers and 5 research steps; 20 papers were read at abstract level, with 110,723 retrieved, 161 eligible and 20 included in the analysis.
+- Full 30,132-character research document was written to docs/dream-code-meta-gpt/research/Research the strongest evidence-informed learning design for a high-ambition….md.
+- Read-after-write verification confirmed exact content equality with the Consensus document and retrieved the stored blob SHA.
+- Research synthesis supports a layered sequence: explanatory instruction and worked examples; scaffolded practice with elaborated feedback; inquiry, experiments and virtual/hybrid labs; simulations and authentic projects; transfer and reflection; multiple forms of assessment. Retrieval practice/quizzes are only one component.
+- Evidence is mixed by modality and context: gamification has mixed outcomes; project/problem-based learning has promising but uneven empirical coverage; virtual labs benefit from structured inquiry and scaffolding; cross-domain knowledge graphs remain an emerging area with construction and evaluation limitations.
+- Research citations and limitations are preserved verbatim in the research document. Consensus UI: https://consensus.app/search/research-the-strongest-evidence-informed-learning-/Y1XccL3HTLqeJEqAQc4waw/
+
+### PROPOSED — next product work
+1. Keep the existing eight-phase roadmap; recover canonical phase titles from source/history rather than inventing names.
+2. Build a complete 16-academy × Human Mastery coverage matrix, including concepts, prerequisites, explanations, worked examples, exercises, inquiry, lab/simulation, projects, discussion/writing, creative production, games, assessment, delayed retention and transfer.
+3. Define a modality-neutral learning experience contract, with discipline-specific activity adapters and explicit evidence outcomes. Do not force every subject into identical activities.
+4. Add cross-academy links for concepts, reasoning operations and transferable skills, with relation types, provenance, confidence and validation.
+5. Design knowledge evolution and academy expansion gates: update existing nodes first where appropriate; propose a new academy only when distinct identity, non-duplication, learner value and source evidence justify it; require human approval before publication.
+6. Treat learner profiles and progress as a separate graph layer from the public knowledge graph; never equate engagement or quiz score alone with mastery.
+7. Complete persistent learner journeys and verify actual browser/iPad experience after the underlying roots are stable.
+
+### Router and process lessons
+- User explicitly restated that Knowledge Empire must not be reduced to quizzes. Product acceptance criteria must cover courses, worked examples, practice, labs, simulations, projects, discussion/debate, creative work, games, assessment, transfer and mastery.
+- Context7 was invoked for GitHub REST API documentation before using the GitHub API; library ID: /websites/github_en_rest.
+- Superpowers/TDD skill was loaded. A hardware-scope regression test was committed before the implementation change.
+- Consensus was invoked for a broad research synthesis. Its full output was persisted and verified.
+- GitHub actions remain branch-scoped. No merge, delete, main-branch write or deployment was performed.
