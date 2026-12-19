@@ -418,3 +418,34 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Data: AVAILABLE, not invoked; no learner dataset or analytics artifact was supplied or connected for this audit.
 - Tool selection lesson: use extensions when their evidence or deliverable is relevant, not merely because they are available. Do not claim unused tools participated.
 - The evidence ledger is a project knowledge corpus for retrieval and method improvement; it does not train GPT model weights or prove persistent autonomous self-learning.
+
+
+## 2026-12-19 — Phase 4 first RED/GREEN: canonical concept identity for transfer
+
+### OBSERVED — transfer bridge gap
+- Phase 4 structural audit baseline: `725b0c32c656c9af867ef5cb3fef3beac2260a14`.
+- Existing `knowledgeTransferBridge.js` accepted any non-empty source/target concept IDs. It did not verify that a concept existed in the declared academy's canonical graph.
+- Existing positive bridge tests used synthetic concept IDs (`probability-basics`, `market-risk`) absent from the canonical graphs. This made the positive test insufficient to establish real academy-concept identity.
+- The canonical graph contains `probability` under Mathematics and `game-theory` under Economics.
+- New test-only commit: `8c37d85aeb0b2c385b1ab6f2206491773542d0b3`. CI run `50530060166` completed with 453 tests: 450 passed, 3 failed. All three new tests failed because invalid concept identities were incorrectly accepted as `pending_review`. This is observed RED evidence.
+- Failed cases: unknown source concept; unknown target concept; real concept assigned to the wrong academy.
+
+### OBSERVED — implementation applied
+- Implementation commit: `75a25cff20854618859a1e967184d362a61e08e9`.
+- `knowledgeTransferBridge.js` now resolves source and target academy graphs by canonical `subjectId` and checks that the supplied concept ID exists in the matching graph before evaluating evidence or creating a pending record.
+- Invalid source/target academy-concept pairs return `rejected`, a specific error and no record. Existing mastery immutability remains unchanged.
+- CI run `50530148450` was observed queued after the implementation commit. GREEN status and production build are UNPROVEN until that run completes.
+
+### VALIDATED — Phase 4 design constraint
+- A cross-disciplinary transfer record must reference real concepts in their declared canonical academy graphs; non-empty strings are not sufficient identity evidence.
+- Positive example: `mathematiques/probability` → `economie/game-theory`.
+- A transfer record remains `pending_review` after evidence checks and does not mutate mastery (`masteryMutation: null`). This protects learner mastery from automatic promotion by an unreviewed transfer assertion.
+- Next work after CI: inspect the transfer evidence contract for provenance, scores/rubrics, timestamps, delayed-retention intervals and source lineage. Then design a transfer task whose receiving concept is meaningfully distinct and whose assessment is not simply a renamed source task.
+
+### Router update
+- GitHub: CONNECTED, INVOKED; branch-scoped tests and implementation commits written, read-after-write verified.
+- Superpowers: systematic-debugging, TDD and verification-before-completion loaded; exact test-first failure observed before implementation.
+- Parallel/Exa research and global project audit were recorded in the prior Phase 3.5/4 entry.
+- Context7 not invoked because this change uses existing local JavaScript modules and no external API/library.
+- Figma and Data not invoked because this checkpoint is backend contract work, not UI design or learner analytics.
+- Main branch, merge, deployment and deletion remain untouched.
