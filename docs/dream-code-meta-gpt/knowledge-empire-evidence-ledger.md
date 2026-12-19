@@ -250,3 +250,50 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Add RED tests for missing, duplicate and malformed academy game-design entries, then implement the smallest integration.
 - Keep lesson/unit catalogs as not_assessed until canonical authored catalogs exist; do not manufacture catalog coverage from test fixtures.
 - Keep simulation registry and runtime validation as a separate follow-on gate after reading its canonical adapter/mission/runtime sources.
+
+
+## 2026-12-19 — Phase 3.5 continuation: game blueprint integration verified; simulation runtime audit
+
+### VALIDATED — global game-design coverage integration
+- Working branch: `product/learning-experience-foundation`.
+- Implementation commit: `83ef5a0b713efe8d13205e133608b499ae4c3b1f` — global report now invokes `validateGameDesignRegistry` and emits academy/game counts plus explicit blueprint/runtime status.
+- TDD RED commit: `8c51adab362244a44518520b0c2c657953384589`; CI run `50513517918` / #405 failed as expected because `report.gameDesign` did not yet exist. The failure was the intended integration RED.
+- GREEN CI run: `50513989852` / #406 completed successfully. The verify job confirms unit tests and production build succeeded.
+- Unit-test output: 444 tests, 444 passed, 0 failed. Production build ran `vite build` and completed successfully.
+- Global game-design report distinguishes `design_blueprint_only` from `runtime_not_verified`. A valid blueprint registry is not evidence that games are playable.
+- Scope: five new integration tests cover canonical registry validity, missing academy, duplicate academy entry, weak/invalid mechanic and non-array registry input.
+
+### OBSERVED — simulation implementation inventory
+- `simulationMissionEngine.js` currently exposes one canonical domain model: `kinematics-constant-acceleration-2d`, academy `physique-chimie`, with three supported concepts.
+- `simulationRuntime.js` implements executable kinematics missions and returns trajectory, position-time and velocity-time outputs.
+- `simulationDomainRegistry.js` is a registry factory; it validates adapter contracts but does not itself provide a canonical set of registered adapters. Tests instantiate adapters as fixtures. Therefore factory tests must not be counted as production adapter coverage.
+- `simulationDomainDispatcher.js` validates and dispatches to supplied adapters, but repository search did not establish a canonical production adapter set.
+- `simulationEngine.js` provides a generic decision-session engine, but the inspected sources do not establish a complete learner-facing scenario catalog or UI journey.
+- Existing simulation tests verify mission generation, model metadata, parameter bounds, runtime output, changed-parameter behavior, invalid input and adapter dispatch behavior. These are useful code-level checks, not proof of all 16 academy simulations or end-user usability.
+
+### OBSERVED — external research for simulation verification
+- Parallel search returned:
+  - PLOS One (2020), “A content analysis-based approach to explore simulation verification and identify its current challenges”: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0232929
+  - Sargent (2020), “Verification and Validation of Simulation Models: An Advanced Tutorial”: https://informs-sim.org/wsc20papers/002.pdf
+  - Sargent (2013), “An Introduction to Verification and Validation of Simulation Models”: https://informs-sim.org/wsc13papers/includes/files/027.pdf
+  - OpenHydroLab technical verification protocol (2026): https://eprints.gla.ac.uk/397019/1/397019.pdf
+  - Usability testing of medical education simulations tutorial (2026): https://pmc.ncbi.nlm.nih.gov/articles/PMC13601883
+- Practical synthesis: distinguish conceptual-model validity, implementation verification, operational validation and user-facing usability. A passing smoke test proves only that the tested runtime path executed under the tested conditions; it does not prove scientific validity across the full input space, educational effectiveness or usability.
+- For numerical models, use independently derived reference cases, explicit tolerances, bounded parameter sweeps and browser/runtime checks where applicable. For learner-facing simulation, add workflow/usability tests with representative users before claiming learner experience is validated.
+
+### PROPOSED — next narrow implementation (awaiting user approval)
+- Add a `simulationCoverage` section to the global report using the canonical model catalog from `getAvailableSimulationModels`.
+- For each registered model, generate one guided mission using its own declared concept and prerequisite metadata, then execute it through `runKinematicsMission` as an in-process smoke test.
+- Report registered models, runnable models, supported academies, unsupported academies, runtime smoke-test status and a separate `learnerExperienceStatus: not_verified`.
+- Keep adapter coverage as `not_assessed` until a canonical production adapter collection exists.
+- Do not infer that 16 simulation blueprints equal 16 implemented simulations. Current source evidence indicates one executable domain model in one academy.
+- Add RED tests first for the known canonical case, unavailable/empty catalog, malformed descriptor and runtime failure injection; then implement the smallest integration.
+- Later verification gates: independent numerical reference cases and parameter sweeps; browser interaction and accessibility; learner workflow/usability; learning-outcome and transfer evidence.
+
+### Router lessons / reusable Dream Code Meta GPT corpus
+- The latest TDD cycle is preserved as a concrete example: failing integration test exposed missing global linkage; smallest integration fixed the missing report; full CI then passed.
+- Do not count test fixtures as production registrations.
+- Keep design, implementation, runtime execution, learner-facing workflow and educational effectiveness as separate evidence levels.
+- For analytics/visualization, wait until stable machine-readable coverage fields exist; then Data Analytics can define metrics and Build Web Data Visualization can expose coverage without conflating blueprint counts with runtime coverage.
+- Parallel is selected for external research and evidence triangulation; Superpowers for disciplined change workflow; Context7 for current API/runtime documentation; GitHub remains source of truth.
+- This corpus is a traceable project/method record for future retrieval and decision support. It does not modify or train GPT model weights.
