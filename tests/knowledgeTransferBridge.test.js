@@ -149,7 +149,7 @@ test('rejects a target concept absent from its declared academy graph', () => {
 
 test('rejects a real concept assigned to the wrong academy', () => {
   const result = createKnowledgeTransferRecord({
-    ...validInput(), sourceConceptId: 'game-theory'
+    ...validInput(), sourceConceptId: 'game-theory', targetConceptId: 'scarcity'
   });
   assert.equal(result.status, 'rejected');
   assert.ok(result.errors.includes('unknown_source_concept:mathematiques:game-theory'));
