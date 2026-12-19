@@ -154,6 +154,7 @@ export function buildGlobalKnowledgeValidationReport({
   const simulationAcademies = new Set();
   let runnableModels = 0;
   let runtimeFailures = 0;
+  const runnableModelIds = new Set();
   for (const model of simulationEntries) {
     if (!isRecord(model) || typeof model.id !== 'string' || !model.id.trim() ||
         typeof model.academyId !== 'string' || !model.academyId.trim() ||
@@ -191,19 +192,25 @@ export function buildGlobalKnowledgeValidationReport({
     }
     if (runResult?.status === 'completed') {
       runnableModels += 1;
+      runnableModelIds.add(model.id);
     } else {
       runtimeFailures += 1;
       simulationErrors.push('simulation_runtime_failed:' + model.id);
     }
   }
-  const unsupportedAcademies = [...academyIds].filter((academyId) => !simulationEntries.some(
-    (model) => model?.academyId === academyId && model?.id && !simulationErrors.includes('unknown_academy:' + model.academyId)
-  ));
-  const coveredAcademies = [...new Set(simulationEntries
-    .filter((model) => model && simulationIds.has(model.id) && academyIds.has(model.academyId))
-    .filter((model) => model.id && runnableModels > 0)
-    .map((model) => model.academyId)
-    .filter((academyId) => simulationEntries.some((model) => model?.academyId === academyId)))];
+  const modelsByAcademy = new Map();
+  for (const model of simulationEntries) {
+    if (!isRecord(model) || !simulationIds.has(model.id) || !academyIds.has(model.academyId)) continue;
+    const academyModels = modelsByAcademy.get(model.academyId) ?? [];
+    academyModels.push(model.id);
+    modelsByAcademy.set(model.academyId, academyModels);
+  }
+  const coveredAcademies = [...modelsByAcademy.entries()]
+    .filter(([, modelIds]) => modelIds.length > 0 && modelIds.every((modelId) => runnableModelIds.has(modelId)))
+    .map(([academyId]) => academyId);
+  const uncoveredAcademies = [...modelsByAcademy.entries()]
+    .filter(([, modelIds]) => modelIds.some((modelId) => !runnableModelIds.has(modelId)))
+    .map(([academyId]) => academyId);
   const simulationCoverage = {
     status: simulationErrors.some((error) => error.startsWith('unknown_academy:') || error.startsWith('invalid_simulation_model') || error.startsWith('duplicate_simulation_model:'))
       ? 'invalid_registry'
@@ -216,7 +223,7 @@ export function buildGlobalKnowledgeValidationReport({
     coveredAcademies: runtimeFailures === 0 ? coveredAcademies : coveredAcademies.filter((academyId) =>
       simulationEntries.some((model) => model?.academyId === academyId)
     ),
-    uncoveredAcademies: unsupportedAcademies,
+    uncoveredAcademies,
     runtimeSmokeTestStatus: simulationEntries.length === 0 ? 'not_run' : runtimeFailures > 0 ? 'failed' : 'passed',
     adapterCoverage: 'not_assessed',
     learnerExperienceStatus: 'not_verified',
