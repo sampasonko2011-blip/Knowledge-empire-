@@ -148,7 +148,7 @@ const validateRetentionInterval = (evidence, anchor, role, key) => {
       anchorAt === null ||
       occurredAt <= anchorAt ||
       occurredAt - anchorAt < retention.minimumDelayHours * 60 * 60 * 1000) {
-    return role + '_' + key + '_retention_interval_not_met';
+    return role + '_' + key + '_interval_not_met';
   }
   return null;
 };
