@@ -21,16 +21,16 @@ const experience = {
 };
 
 test('starts a valid learner session in Learn without claiming completion or persistence', () => {
-  const session = createLearningExperienceSession({
+  const result = createLearningExperienceSession({
     experience,
     sessionId: 'session-001',
     startedAt: '2026-12-19T10:00:00.000Z'
   });
-  assert.equal(session.status, 'active');
-  assert.equal(session.stage, 'learn');
-  assert.equal(session.persistenceStatus, 'draft');
-  assert.equal(session.completed, false);
-  assert.deepEqual(session.attempts, []);
+  assert.equal(result.status, 'active');
+  assert.equal(result.session.stage, 'learn');
+  assert.equal(result.session.persistenceStatus, 'draft');
+  assert.equal(result.session.completed, false);
+  assert.deepEqual(result.session.attempts, []);
 });
 
 test('rejects an invalid or unsupported experience before creating a session', () => {
@@ -44,7 +44,7 @@ test('rejects an invalid or unsupported experience before creating a session', (
 });
 
 test('requires an attempt before moving from Learn into feedback or Apply', () => {
-  const session = createLearningExperienceSession({ experience, sessionId: 'session-003' });
+  const session = createLearningExperienceSession({ experience, sessionId: 'session-003' }).session;
   const result = transitionLearningExperienceSession({
     session,
     event: 'START_APPLY',
@@ -56,7 +56,7 @@ test('requires an attempt before moving from Learn into feedback or Apply', () =
 });
 
 test('records an attempt and moves Practice to Feedback without treating assisted work as independent', () => {
-  const session = createLearningExperienceSession({ experience, sessionId: 'session-004' });
+  const session = createLearningExperienceSession({ experience, sessionId: 'session-004' }).session;
   const practice = transitionLearningExperienceSession({ session, event: 'START_PRACTICE', at: '2026-12-19T10:01:00.000Z' });
   const result = transitionLearningExperienceSession({
     session: practice.session,
@@ -72,7 +72,7 @@ test('records an attempt and moves Practice to Feedback without treating assiste
 });
 
 test('requires actionable feedback before moving to Apply', () => {
-  const session = createLearningExperienceSession({ experience, sessionId: 'session-005' });
+  const session = createLearningExperienceSession({ experience, sessionId: 'session-005' }).session;
   const practice = transitionLearningExperienceSession({ session, event: 'START_PRACTICE' });
   const attempt = transitionLearningExperienceSession({
     session: practice.session,
@@ -89,7 +89,7 @@ test('requires actionable feedback before moving to Apply', () => {
 });
 
 test('runs Feedback to Apply to Review to Progress and preserves independent evidence boundaries', () => {
-  let session = createLearningExperienceSession({ experience, sessionId: 'session-006' });
+  let session = createLearningExperienceSession({ experience, sessionId: 'session-006' }).session;
   session = transitionLearningExperienceSession({ session, event: 'START_PRACTICE' }).session;
   session = transitionLearningExperienceSession({
     session, event: 'SUBMIT_ATTEMPT',
@@ -117,7 +117,7 @@ test('runs Feedback to Apply to Review to Progress and preserves independent evi
 });
 
 test('does not claim saved until a save operation is confirmed', () => {
-  const session = createLearningExperienceSession({ experience, sessionId: 'session-007' });
+  const session = createLearningExperienceSession({ experience, sessionId: 'session-007' }).session;
   const saving = setLearningExperiencePersistenceStatus(session, 'saving');
   assert.equal(saving.status, 'accepted');
   assert.equal(saving.session.persistenceStatus, 'saving');
@@ -129,10 +129,10 @@ test('does not claim saved until a save operation is confirmed', () => {
 });
 
 test('returns defensive copies so callers cannot mutate a prior session result', () => {
-  const session = createLearningExperienceSession({ experience, sessionId: 'session-008' });
+  const session = createLearningExperienceSession({ experience, sessionId: 'session-008' }).session;
   session.attempts.push({ id: 'external-mutation' });
   const next = transitionLearningExperienceSession({
-    session: createLearningExperienceSession({ experience, sessionId: 'session-009' }),
+    session: createLearningExperienceSession({ experience, sessionId: 'session-009' }).session,
     event: 'START_PRACTICE'
   });
   assert.deepEqual(next.session.attempts, []);
