@@ -1,4 +1,5 @@
 import { evaluateTransferEvidence } from './knowledgeTransferEngine.js';
+import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
 
 const isNonEmptyString = (value) =>
   typeof value === 'string' && value.trim().length > 0;
@@ -29,6 +30,30 @@ export function createKnowledgeTransferRecord({
       isNonEmptyString(targetConceptId) &&
       sourceConceptId.trim() === targetConceptId.trim()) {
     errors.push('source_target_concept_must_differ');
+  }
+
+  if (errors.length > 0) {
+    return {
+      status: 'rejected',
+      errors,
+      transfer: null,
+      record: null,
+      masteryMutation: null
+    };
+  }
+
+  const sourceGraph = Object.values(knowledgeGraphs).find((graph) =>
+    graph.subjectId === sourceAcademyId
+  );
+  if (!sourceGraph?.concepts?.some((concept) => concept.id === sourceConceptId)) {
+    errors.push('unknown_source_concept:' + sourceAcademyId + ':' + sourceConceptId);
+  }
+
+  const targetGraph = Object.values(knowledgeGraphs).find((graph) =>
+    graph.subjectId === targetAcademyId
+  );
+  if (!targetGraph?.concepts?.some((concept) => concept.id === targetConceptId)) {
+    errors.push('unknown_target_concept:' + targetAcademyId + ':' + targetConceptId);
   }
 
   if (errors.length > 0) {
