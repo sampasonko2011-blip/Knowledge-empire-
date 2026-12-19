@@ -142,3 +142,49 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - CI run 50493615732 / run 390 for commit 3b8c9f71ff95a63086a68013f22ef9625f786aca completed successfully.
 - The verify job explicitly completed both Run unit tests and Build production bundle with success.
 - The earlier RED run 50493530374 failed as expected before implementation; the GREEN implementation commit then passed the complete CI workflow.
+
+## 2026-12-19 — AI Tutor architecture, research and first policy engine
+
+### OBSERVED — repository baseline
+- Branch product/learning-experience-foundation; package scripts use node --test and vite build.
+- Existing engines include adaptiveLearning, adaptiveLearningPathEngine, learningPathwayEngine, masteryOrchestrator, knowledgeTransferEngine, conceptLearningUnitEngine, simulationDomainDispatcher and academy reasoning protocols.
+- Existing mastery policy requires independent concept exam, applied challenge and delayed retention; self-claimed completion is not enough.
+- Existing concept-learning-unit validator requires explanatory content, examples, misconceptions, guided exploration, application and transfer missions, retrieval questions, progressive exercises, assessments, delayed retention, validated simulation model and concept-aware tutor context.
+- Existing simulation mission registry had one registered Physics constant-acceleration model. The academy UI has six learning modules; the app UI does not yet expose a complete AI Tutor interaction.
+- Figma blueprint file MG5n1TUeothDzVlsobelCE has a new editable AI Tutor architecture frame, node 6:2, with 26 editable layers. Read-after-write metadata confirmed the frame and children.
+
+### VALIDATED — AI Tutor research corpus
+- Consensus research thread z_XBioSwTZiPrsKhvZQ9aQ completed with 17 citations, 20 papers read at abstract/PDF level, 140,831 retrieved, 177 eligible and 20 included in analysis.
+- Full 29,441-character research document stored at docs/dream-code-meta-gpt/research/AI Tutor Architecture for Knowledge Empire.md; read-after-write exact content verified. Consensus thread: https://consensus.app/search/conduct-a-focused-evidence-led-research-synthesis-/z_XBioSwTZiPrsKhvZQ9aQ/
+- Evidence supports ITS and adaptive tutoring in some contexts, but effects vary by population, comparison condition and implementation. K-12 evidence remains limited in duration and diversity.
+- Generative tutor evidence is mixed. A randomized study of AI-generated math hints found gains comparable to human tutor-authored hints in that setting, but 32% of generated help failed quality checks before mitigation.
+- A high-school mathematics study found unguided GPT assistance increased assisted performance but could harm later unaided performance; constrained tutoring reduced that harm. Design implication: preserve learner attempts and independent assessment.
+- Tutor diagnostic errors include rejecting valid-but-suboptimal reasoning and accepting incorrect reasoning. Use deterministic/domain-grounded checks where possible; do not let an LLM alone decide correctness or mastery.
+- Human oversight and age-appropriate safeguards matter. AI must not replace teacher judgement for consequential assessment.
+- Proposed hypotheses, not yet proven for Knowledge Empire: cross-disciplinary transfer coaching and personalized support-fading policies improve far transfer and durable independence.
+
+### OBSERVED — RED / GREEN implementation
+- Added tests/aiTutorPolicyEngine.test.js first. Initial RED CI run 50494329767 / run 393 failed as expected because src/engines/aiTutorPolicyEngine.js did not yet exist; 423 other tests passed, 1 failed, build skipped.
+- The exact failure was ERR_MODULE_NOT_FOUND for the missing tutor policy module.
+- Implemented src/engines/aiTutorPolicyEngine.js in commit 87e165e6f08ccd2bb9fb78a6500adc538ac079f4.
+- The pure policy engine validates context and learner-state inputs; routes across lesson, practice, assessment, simulation, lab, project, discussion, creative and transfer activities; begins with learner attempt; escalates orientation -> method -> unblock; protects independent assessment from answer leakage; requires source refs before factual explanation; never decides mastery.
+- Eight targeted tests cover invalid context, first attempt, progressive hints, independent assessment, missing grounding, five activity-specific tutor modes, self-reported confidence not determining mastery, and unsupported activities/invalid attempt counts.
+- CI run 50494432431 / run 394 for the implementation commit completed successfully: unit tests and production build both succeeded.
+- Source and test files were fetched after the commit; exact source presence and eight test cases confirmed.
+- The engine is a pedagogical policy selector only. It does not yet call a language model, retrieve curriculum sources, persist learner state, render tutor UI, evaluate answers, or provide a fully working tutor experience.
+
+### PROPOSED — next engineering sequence
+1. Expand tutor policy with discipline-specific reasoning protocols and explicit uncertainty / escalation paths; do not change prerequisite or mastery standards.
+2. Add source retrieval contract with source IDs, version, excerpt, trust status and evidence references; refuse factual claims when no verified source is available.
+3. Add misconception state and intervention history using observed evidence only, with privacy-aware learner-state boundaries.
+4. Add activity adapters so the tutor behaves differently in lessons, practice, simulations, labs, projects, discussions, creative tasks, transfer and independent assessment.
+5. Integrate the tutor into the learner UI only after the service contracts are stable; preserve the existing DM Sans / Manrope visual language.
+6. Evaluate answer correctness, diagnostic precision/recall, hint usefulness, learner agency, delayed retention, transfer and unaided independence. Do not use chat satisfaction or quiz score as sole success metrics.
+7. Keep the existing eight-phase roadmap; no phase renumbering or scope reduction.
+
+### Router and process lessons
+- Superpowers TDD skill was loaded and applied: tests were committed before the policy engine.
+- Consensus was invoked for a full research synthesis and its exact document was persisted.
+- Exa search found current sources including a K-12 ITS systematic review, a high-school mathematics RCT on guardrails, an AI hint study and OECD education guidance. Findings were used as context, not treated as a substitute for full evaluation.
+- Figma skill prerequisites were loaded. Figma library discovery found no directly relevant tutor component, so the existing blueprint visual language was used for a semantic editable architecture frame instead of importing unrelated components.
+- No changes to main, no merge, no deletion, no deployment.
