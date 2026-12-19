@@ -188,3 +188,38 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Exa search found current sources including a K-12 ITS systematic review, a high-school mathematics RCT on guardrails, an AI hint study and OECD education guidance. Findings were used as context, not treated as a substitute for full evaluation.
 - Figma skill prerequisites were loaded. Figma library discovery found no directly relevant tutor component, so the existing blueprint visual language was used for a semantic editable architecture frame instead of importing unrelated components.
 - No changes to main, no merge, no deletion, no deployment.
+ 
+## 2026-12-19 — Phase 3.5 global structural validation (in progress)
+
+### OBSERVED — scope and baseline
+- Rechecked the active branch product/learning-experience-foundation and the canonical academy, knowledge graph, Human Mastery taxonomy, academy-domain link, curriculum framework, lesson, concept-unit and simulation registries.
+- The canonical academy registry contains 16 distinct academies. The seeded knowledge graph object uses camelCase object keys for some academy names, while each graph's canonical `subjectId` matches the academy ID. The global validator must resolve graph identity by `subjectId`, not assume object key equals academy ID.
+- The Senegal curriculum framework explicitly reports its structure as verified while subject syllabi, exam specifications, teacher resources and alternative pathway catalog remain incomplete/not imported.
+- Lesson and concept-learning-unit validators exist, but no full learner-facing authored content catalog was inspected that would justify claiming complete lesson/activity coverage. The global report therefore reports those dimensions as not_assessed rather than inventing a coverage percentage.
+- Existing contradiction reconciliation and arbitration are substantial: 61 tests in academyReasoningReconciliation.test.js and 17 tests in academyArbitrationPlanner.test.js. These cover claim divergence, evidence relevance/strength, repeated-source independence, source ancestry, transitive dependencies, missing provenance, source challenges and arbitration routing.
+
+### OBSERVED — TDD RED
+- Added tests/globalKnowledgeValidationEngine.test.js before implementation, commit a596d494145225b12b0d8e92f9d8dc0dd813c77b.
+- CI run 50495439350 / run 397 failed as expected because the imported globalKnowledgeValidationEngine.js did not yet exist. Logs showed ERR_MODULE_NOT_FOUND. This was the intended RED.
+
+### OBSERVED — initial implementation and regression discoveries
+- Added src/engines/globalKnowledgeValidationEngine.js, commit 328848892cf7c61618cbc04b9d8328763249e08b.
+- The first implementation assumed academy graph object keys matched academy IDs and used a stale graphKeys variable. CI run 50495529262 / run 398 exposed the identity mismatch, incorrect Human Mastery error expectation and related assertions.
+- Updated graph resolution to index graphs by canonical subjectId and preserve explicit mismatch/duplicate/unknown checks. Updated the Human Mastery test to match the validator's namespaced error contract. Commits 746f880b85353b10b2bd1ef0096e6789f3a2ecdf and d86e71fc7e61927c8778e06675a97c3281aab4e8.
+- CI run 50495653793 / run 400 then exposed a remaining stale graphKeys reference in the output coverage count. This is a real implementation defect, not a passing test.
+- Fixed the stale count to use graphEntries.length in commit 57065a3d5f5719b0f7c06d703df17c5beb4f87d8.
+- Latest commit has CI run 50495741858 / run 401 queued/in progress at time of this ledger update. Final test and build result is not yet known. Do not claim GREEN until the run completes and both unit tests and production build succeed.
+
+### PROPOSED — remaining global validation work
+1. Confirm CI run 401 outcome; retrieve failure logs if not green and continue RED/GREEN correction.
+2. Re-read the global validation report from the branch and verify exact 16/16 graph identity, taxonomy and academy-link validity, curriculum gaps and honest not_assessed boundaries.
+3. Add global checks for lesson catalogs, concept-learning units, activity adapters, simulation mission/model registration, game registry and mastery evidence only where the underlying canonical data sources exist. Missing data must remain not_assessed/coverage_gap, not fabricated as zero or complete.
+4. Add integration tests that connect the global report to the actual learner-facing experience only after those runtime sources are established.
+5. Do not close Phase 3.5 or start claiming Phase 4 complete until structural, evidence and product-coverage gates have explicit results.
+
+### Router lessons and scope
+- Superpowers TDD skill was loaded and followed: tests committed first; CI RED confirmed missing implementation; implementation exposed additional defects which were preserved and fixed rather than hidden.
+- Context7 resolved Node.js v22 test-runner documentation (/websites/nodejs_latest-v22_x_api) for the repository's node:test/ESM environment.
+- Exa research and Consensus paper retrieval were used for evidence-appraisal context: reproducible selection and appraisal, outcome-specific certainty, bias, inconsistency, indirectness, imprecision and reporting bias; source overlap/double-counting must not be treated as independent confirmation.
+- No Figma changes were warranted for this backend validation task. Hugging Face was not invoked because no model/dataset task is in scope. Availability of those connectors does not imply they are connected or authenticated.
+- All writes remained on product/learning-experience-foundation. No main writes, merge, delete or deployment.
