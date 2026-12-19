@@ -5,6 +5,8 @@ import { validateKnowledgeGraph } from './knowledgeGraph.js';
 import { validateHumanMasteryAcademyLinks } from './humanMasteryAcademyLinks.js';
 import { getCurriculumImportStatus } from './curriculumFrameworkEngine.js';
 import { academyGameDesigns as canonicalAcademyGameDesigns, validateGameDesignRegistry } from './gameDesignRegistry.js';
+import { getAvailableSimulationModels, generateSimulationMission } from './simulationMissionEngine.js';
+import { runKinematicsMission } from './simulationRuntime.js';
 
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -25,7 +27,9 @@ export function buildGlobalKnowledgeValidationReport({
   academyGraphs = canonicalAcademyGraphs,
   domains = canonicalHumanKnowledgeDomains,
   links,
-  gameDesigns = canonicalAcademyGameDesigns
+  gameDesigns = canonicalAcademyGameDesigns,
+  simulationModels = getAvailableSimulationModels(),
+  simulationRunner = runKinematicsMission
 } = {}) {
   const errors = [];
   const coverageGaps = [];
@@ -141,6 +145,89 @@ export function buildGlobalKnowledgeValidationReport({
   };
   coverageGaps.push('game_runtime_not_verified');
 
+  const simulationEntries = Array.isArray(simulationModels) ? simulationModels : [];
+  const simulationErrors = [];
+  if (!Array.isArray(simulationModels)) {
+    simulationErrors.push('simulation_models_must_be_array');
+  }
+  const simulationIds = new Set();
+  const simulationAcademies = new Set();
+  let runnableModels = 0;
+  let runtimeFailures = 0;
+  for (const model of simulationEntries) {
+    if (!isRecord(model) || typeof model.id !== 'string' || !model.id.trim() ||
+        typeof model.academyId !== 'string' || !model.academyId.trim() ||
+        !Array.isArray(model.concepts) || model.concepts.length === 0 ||
+        model.concepts.some((concept) => typeof concept !== 'string' || !concept.trim()) ||
+        !Array.isArray(model.requiredPrerequisites)) {
+      simulationErrors.push('invalid_simulation_model_descriptor');
+      continue;
+    }
+    if (simulationIds.has(model.id)) {
+      simulationErrors.push('duplicate_simulation_model:' + model.id);
+      continue;
+    }
+    simulationIds.add(model.id);
+    if (!academyIds.has(model.academyId)) {
+      simulationErrors.push('unknown_academy:' + model.academyId);
+      continue;
+    }
+    simulationAcademies.add(model.academyId);
+    const missionResult = generateSimulationMission({
+      academyId: model.academyId,
+      conceptId: model.concepts[0],
+      missionType: 'guided_exploration',
+      learnerProfile: { masteredPrerequisites: model.requiredPrerequisites, hintLevel: 0 }
+    });
+    if (missionResult.status !== 'generated') {
+      runtimeFailures += 1;
+      continue;
+    }
+    let runResult;
+    try {
+      runResult = simulationRunner({ mission: missionResult.mission });
+    } catch (error) {
+      runResult = { status: 'simulation_failed', errors: [error?.message ?? 'simulation_runner_threw'] };
+    }
+    if (runResult?.status === 'completed') {
+      runnableModels += 1;
+    } else {
+      runtimeFailures += 1;
+      simulationErrors.push('simulation_runtime_failed:' + model.id);
+    }
+  }
+  const unsupportedAcademies = [...academyIds].filter((academyId) => !simulationEntries.some(
+    (model) => model?.academyId === academyId && model?.id && !simulationErrors.includes('unknown_academy:' + model.academyId)
+  ));
+  const coveredAcademies = [...new Set(simulationEntries
+    .filter((model) => model && simulationIds.has(model.id) && academyIds.has(model.academyId))
+    .filter((model) => model.id && runnableModels > 0)
+    .map((model) => model.academyId)
+    .filter((academyId) => simulationEntries.some((model) => model?.academyId === academyId)))];
+  const simulationCoverage = {
+    status: simulationErrors.some((error) => error.startsWith('unknown_academy:') || error.startsWith('invalid_simulation_model') || error.startsWith('duplicate_simulation_model:'))
+      ? 'invalid_registry'
+      : runtimeFailures > 0 ? 'runtime_failure'
+        : simulationEntries.length === 0 ? 'unavailable'
+          : coveredAcademies.length === academyIds.size ? 'complete' : 'partial',
+    expectedAcademies: academyIds.size,
+    registeredModels: simulationEntries.length,
+    runnableModels,
+    coveredAcademies: runtimeFailures === 0 ? coveredAcademies : coveredAcademies.filter((academyId) =>
+      simulationEntries.some((model) => model?.academyId === academyId)
+    ),
+    uncoveredAcademies: unsupportedAcademies,
+    runtimeSmokeTestStatus: simulationEntries.length === 0 ? 'not_run' : runtimeFailures > 0 ? 'failed' : 'passed',
+    adapterCoverage: 'not_assessed',
+    learnerExperienceStatus: 'not_verified',
+    errors: simulationErrors
+  };
+  for (const error of simulationErrors) errors.push('invalid_simulation_registry:' + error);
+  if (simulationCoverage.status === 'runtime_failure') coverageGaps.push('simulation_runtime_smoke_test_failed');
+  if (simulationCoverage.status !== 'complete') coverageGaps.push('simulation_runtime_not_implemented_for_all_academies');
+  coverageGaps.push('simulation_adapter_coverage_not_assessed');
+  coverageGaps.push('simulation_learner_experience_not_verified');
+
   const curriculum = getCurriculumImportStatus('SN');
   if (!curriculum) {
     errors.push('senegal_curriculum_framework_unavailable');
@@ -187,6 +274,7 @@ export function buildGlobalKnowledgeValidationReport({
       alternativePathways: curriculum?.alternativePathways ?? 'unavailable'
     },
     gameDesign,
+    simulationCoverage,
     learningContent: {
       status: 'not_assessed',
       lessonCatalogs: 'not_assessed',
