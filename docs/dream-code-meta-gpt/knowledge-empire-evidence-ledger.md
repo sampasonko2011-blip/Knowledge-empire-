@@ -80,3 +80,15 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Which of the 48 mini-games and 16 simulations are implemented versus only designed.
 - Persistence, learner account model, privacy/security posture and iPad Safari behavior.
 - End-to-end learning journey and cognitive assessment validity.
+
+
+## 2026-12-19 — Biology coverage expansion
+- User requested broader subject coverage and explicit notice before/after curriculum improvements.
+- OBSERVED: Biology was already a field inside Human Mastery > Natural Sciences and was linked to the SVT academy. Therefore, creating a separate Biology academy immediately would duplicate the existing school subject without evidence that SVT cannot contain the scope.
+- VALIDATED: expanded the existing Natural Sciences > Biology subfield list on the working branch. Added foundational biology/scientific inquiry, biochemistry, cell biology, membrane transport/signaling, molecular biology, genetics, genomics, epigenetics, evolutionary biology, systematics/phylogenetics, developmental biology, botany/plant physiology, zoology/animal physiology, human biology, microbiology, virology, mycology, parasitology, immunology, neuroscience, ecology, population/community biology, conservation/biodiversity, marine/freshwater biology, ethology, reproductive biology, biotechnology, bioinformatics, systems/synthetic biology, laboratory methods and biostatistics.
+- Commit: 457daf838403ff7bfc8e20bc157416281d5166b3
+- Existing SVT -> Natural Sciences -> Biology link remains valid because the field ID is unchanged.
+- Research consulted: College Board AP Biology Course and Exam Description; IB Biology guide; Hong Kong Education Bureau Biology curriculum guide; C-ID Biology Sequence for Majors; Cary & Branchaw (2017), Conceptual Elements / Vision and Change framework.
+- Research synthesis: core coverage should span molecules, cells, organisms and ecosystems; include evolution, information flow, structure-function, energy/matter transformations, systems thinking, inquiry and lab methods.
+- UNPROVEN: no local test execution or completed CI run has yet been observed for this commit. Figma coverage note was added to the existing blueprint (nodes 5:2 and 5:3 under frame 2:2).
+- Decision rule: add a new academy only when curriculum requirements, learner-facing distinction and navigation evidence justify a separate learning identity. Otherwise expand the relevant existing academy and Human Mastery field.
