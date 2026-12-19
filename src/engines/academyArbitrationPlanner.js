@@ -21,6 +21,13 @@ const checksByStatus = {
   ]
 };
 
+const conflictingSourceValidityReason = 'conflicting_source_challenge_statuses';
+const sourceAdjudicationChecks = [
+  'identify_conflicting_source_validity_assessments',
+  'compare_challenge_provenance_and_methods',
+  'reassess_dependent_evidence_after_adjudication'
+];
+
 /**
  * Converts a reconciliation report into explicit next actions.
  * This planner never resolves a disputed claim or upgrades its certainty.
@@ -73,9 +80,18 @@ export function buildAcademyArbitrationPlan(report) {
       throw new TypeError(`non_convergent_claim_must_not_select_conclusion:${claim.claimId}`);
     }
 
+    const resolutionReasons = Array.isArray(claim.resolutionReasons)
+      ? [...claim.resolutionReasons]
+      : [];
+    const requiresSourceValidityAdjudication =
+      claim.status === 'insufficient_evidence' &&
+      resolutionReasons.includes(conflictingSourceValidityReason);
+
     let action;
     if (claim.status === 'disputed') {
       action = 'independent_adjudication';
+    } else if (requiresSourceValidityAdjudication) {
+      action = 'independent_source_adjudication';
     } else if (claim.status === 'insufficient_evidence') {
       action = 'collect_missing_evidence';
     } else {
@@ -91,10 +107,10 @@ export function buildAcademyArbitrationPlan(report) {
         typeof claim.selectedConclusion === 'string'
         ? claim.selectedConclusion
         : null,
-      requiredChecks: [...checksByStatus[claim.status]],
-      resolutionReasons: Array.isArray(claim.resolutionReasons)
-        ? [...claim.resolutionReasons]
-        : []
+      requiredChecks: requiresSourceValidityAdjudication
+        ? [...sourceAdjudicationChecks]
+        : [...checksByStatus[claim.status]],
+      resolutionReasons
     };
   });
 
@@ -107,7 +123,8 @@ export function buildAcademyArbitrationPlan(report) {
     throw new TypeError('arbitration_report_status_mismatch');
   }
 
-  const status = items.some(({ sourceStatus }) => sourceStatus === 'disputed')
+  const status = items.some(({ action }) =>
+    action === 'independent_adjudication' || action === 'independent_source_adjudication')
     ? 'review_required'
     : items.some(({ sourceStatus }) => sourceStatus === 'insufficient_evidence')
       ? 'evidence_collection_required'
