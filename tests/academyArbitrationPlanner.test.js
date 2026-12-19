@@ -165,3 +165,46 @@ test('preserves missing-evidence work when source validity also needs independen
   assert.ok(plan.items[0].requiredChecks.includes('identify_missing_measurements_or_sources'));
   assert.ok(plan.items[0].requiredChecks.includes('reassess_after_evidence_collection'));
 });
+
+test('deduplicates repeated source-conflict reasons without dropping evidence checks', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [claim('insufficient_evidence', {
+      resolutionReasons: [
+        'conflicting_source_challenge_statuses',
+        'conflicting_source_challenge_statuses',
+        'evidence_missing_for_one_or_more_positions'
+      ]
+    })],
+    participatingAcademies: 2
+  });
+
+  const checks = plan.items[0].requiredChecks;
+  assert.equal(plan.items[0].action, 'independent_source_adjudication');
+  assert.equal(new Set(checks).size, checks.length);
+  assert.ok(checks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(checks.includes('obtain_evidence_for_each_academy_position'));
+});
+
+test('keeps independent arbitration plans isolated across multiple claims', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [
+      claim('insufficient_evidence', {
+        claimId: 'claim:energy',
+        resolutionReasons: ['conflicting_source_challenge_statuses']
+      }),
+      claim('insufficient_evidence', {
+        claimId: 'claim:momentum',
+        resolutionReasons: ['evidence_missing_for_one_or_more_positions']
+      })
+    ],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.status, 'review_required');
+  assert.equal(plan.items[0].action, 'independent_source_adjudication');
+  assert.equal(plan.items[1].action, 'collect_missing_evidence');
+  assert.ok(plan.items[0].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(!plan.items[1].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+});
