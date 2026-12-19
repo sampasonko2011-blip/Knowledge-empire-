@@ -327,3 +327,35 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Superpowers `systematic-debugging`, `test-driven-development` and `verification-before-completion` skills were loaded; engineering-suite `evidence-first-repo-work` and `review-code-changes` were also requested. The two simulation-coverage tests already existed before this correction; the correction was based on their observed CI failures. A fresh RED run for the exact changed calculation has not yet been observed.
 - No additional external extension was required for this backend validation task. Context7, Parallel, Exa, Figma, Replit and analytics/visualization tools remain optional and should be routed only when the next task requires them.
 - This ledger is a traceable project/method corpus for future retrieval and decision support. It does not train GPT model weights or establish persistent autonomous self-learning.
+
+
+## 2026-12-19 — Phase 3.5 continuation: separate coverage gaps from runtime failures
+
+### OBSERVED — second regression and contract clarification
+- Correction commit `da1a7dadb61cc37d641711b1dcf42cc7640dccd7` fixed the canonical denominator for uncovered academies but exposed two earlier assertions that expected only the model-bearing academy in `uncoveredAcademies`.
+- CI run `50528335641` for that correction failed at 448/450 tests. Both failures were the two academy-level runtime-failure tests in `tests/globalKnowledgeValidationEngine.test.js`; the expected array was only `['physique-chimie']`, while the canonical report correctly listed all academies without validated coverage.
+- Root-cause distinction: `uncoveredAcademies` is the complete set of canonical academies without validated coverage; `runtimeFailedAcademies` is the narrower set whose registered model smoke tests failed. They are not interchangeable.
+- Test-only commit `0fd0e958c60ea83051e0d1ba8625d7bf87026cd2` updated the two assertions to the clarified contract and asserted a separate `runtimeFailedAcademies` field.
+- CI run `50528530487` for the test-only commit failed as intended: both targeted tests reported `runtimeFailedAcademies` as undefined. This is the observed RED evidence for the new field.
+
+### OBSERVED — implementation correction and current verification
+- Implementation commit `a0c49fa2085578bda6ab915953e4d112f770814a` adds per-model failure tracking and derives `runtimeFailedAcademies` from registered models whose mission generation or runtime execution failed.
+- Read-after-write inspection confirmed the branch contains: all canonical uncovered academies, separately listed runtime-failed academies, and covered academies only when every registered model for that academy passes.
+- CI run `50528566534` for the implementation commit was observed `in_progress` at the time of this ledger update. The final unit-test and production-build outcome is UNPROVEN until the run completes.
+- The previous failure runs are retained as evidence; do not overwrite them with a claim that the implementation is green.
+
+### VALIDATED — reusable contract
+- `coveredAcademies`: canonical academies with at least one registered model and all such models passing smoke tests.
+- `uncoveredAcademies`: every canonical academy not meeting the covered definition, including academies with no model and academies with failed/incomplete models.
+- `runtimeFailedAcademies`: subset of model-bearing academies with at least one failed mission generation or runtime smoke test.
+- These dimensions must be reported separately; do not force one field to represent all three.
+- RED/GREEN method: test-only commit `0fd0e958c60ea83051e0d1ba8625d7bf87026cd2` demonstrated the new field was missing; implementation followed in `a0c49fa2085578bda6ab915953e4d112f770814a`.
+
+### Router / extension selection
+- Current task: backend validation, data-contract correction and CI verification.
+- GitHub: CONNECTED and INVOKED for source-of-truth inspection, branch writes and CI logs.
+- Superpowers: systematic-debugging, TDD and verification-before-completion skills loaded for this task.
+- Engineering-suite: evidence-first-repo-work and review-code-changes skills loaded for this task.
+- No additional external extension is needed now. Context7 is optional only if an API/runtime documentation uncertainty arises; Parallel/Exa only for external evidence research; Figma only for learner-facing interaction design; Replit only for a later runtime/prototype task; Data Analytics/visualization only after stable coverage metrics exist.
+- All writes remain on `product/learning-experience-foundation`; no main-branch write, merge, deletion or deployment.
+- This ledger remains a traceable decision/evidence corpus for Dream Code Meta GPT retrieval and methodology. It does not train GPT weights or prove autonomous persistent learning.
