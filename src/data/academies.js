@@ -7,7 +7,7 @@ export const academies = [
   { id: 'geopolitics-ir', name: 'Geopolitics & IR', family: 'Humanités', description: 'Puissance, acteurs, systèmes et scénarios internationaux.' },
   { id: 'hg-anglais', name: 'HG Anglais', family: 'Humanités', description: 'Histoire-géographie étudiée et exprimée en anglais.' },
   { id: 'histoire-geographie', name: 'Histoire-Géographie', family: 'Humanités', description: 'Contextualiser, analyser les sources et raisonner dans l’espace.' },
-  { id: 'informatique', name: 'Informatique', family: 'Sciences', description: 'Algorithmique, programmation, architecture et débogage.' },
+  { id: 'informatique', name: 'Informatique', family: 'Sciences', description: 'Architecture matérielle, composants, cartes mères, VRM, mémoire, stockage, GPU, alimentation, refroidissement et diagnostic des systèmes.' },
   { id: 'mathematiques', name: 'Mathématiques', family: 'Sciences', description: 'Abstraction, démonstration et résolution de problèmes.' },
   { id: 'maths-anglais', name: 'Maths Anglais', family: 'Sciences', description: 'Mathématiques avec vocabulaire et problèmes en anglais.' },
   { id: 'musique', name: 'Musique', family: 'Arts', description: 'Écoute, théorie, pratique, composition et improvisation.' },
