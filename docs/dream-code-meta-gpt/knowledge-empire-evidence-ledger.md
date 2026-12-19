@@ -672,3 +672,60 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Phase 5: implementation started; versioned shared contract v2.0.0 validated by CI.
 - Current branch: product/learning-experience-foundation.
 - Main branch unchanged; no merge/deploy/delete.
+
+
+### 2026-12-19 — resumed Phase 5 orchestration checkpoint
+
+#### OBSERVED — canonical repository state
+- Working branch HEAD: a0f69bb316b9533fd140e9f29409d3b1ea90d8f7.
+- Latest implementation commit: a0f69bb316b9533fd140e9f29409d3b1ea90d8f7 — `fix: reject apply transition before practice and feedback`.
+- Main HEAD remains 369eba49a5fb80787736507275a49bdad7d2c180.
+- CI run 50542705910 for a0f69bb316b9533fd140e9f29409d3b1ea90d8f7 completed successfully.
+- Workflow job `verify`: 501/501 unit tests passed, 0 failed, 0 skipped; production build passed (Vite 7.3.8; 1,580 modules transformed).
+- The latest code-level changes are on the product branch only. No merge, deployment or deletion occurred.
+
+#### IMPLEMENTED — Phase 5 P0 software foundations
+- `src/engines/lessonEngine.js` exports `validateLearningExperienceContract`; supported schema is 2.0.0 and unsupported versions are rejected.
+- The contract validates objectives and observable success criteria, versioned content blocks, worked examples, versioned activities, actionable success/misconception feedback, evidence policy and related concept identifiers.
+- `src/engines/learningExperienceOrchestrator.js` adds pure session creation, stage transitions and persistence-status transition semantics.
+- Current stages: Learn → Practice → Feedback → Apply → Review → Progress.
+- The orchestrator requires an attempt before Feedback, actionable feedback before Apply, an application artifact before Review, and a review outcome before Progress.
+- Assisted attempts are kept distinct from independent evidence. A local state transition to `saved` is only a software state-machine transition; no durable backend save is implemented or implied.
+- Tests: `tests/learningExperienceOrchestrator.test.js` includes session creation, unsupported contract rejection, invalid early Apply transition, assisted attempt handling, actionable feedback gating, full stage progression, save lifecycle and defensive-copy behavior.
+
+#### VALIDATED — software evidence and limits
+- CI 50542705910 confirms 501/501 tests and production build for HEAD a0f69bb.
+- The orchestration is a pure in-memory engine and is not yet integrated into the learner-facing React interface.
+- No authenticated learner identity, server-side authorization, durable persistence, retry/idempotency across network requests, or real learner-data lifecycle is implemented.
+- No browser E2E, iPad/tablet interaction, keyboard/screen-reader manual audit or WCAG 2.2 AA conformance assessment has been completed for this flow.
+- No instructional efficacy, delayed retention or novel-transfer outcome has been measured.
+- Therefore Phase 5 is IN PROGRESS, not complete. The contract and orchestration are software foundations, not a finished Universal Learning Experience.
+
+#### ROADMAP POSITION — eight phases
+- Phase 1 — Foundations & Restoration: prior foundation; current full exit criteria not re-audited in this checkpoint.
+- Phase 2 — Academy & Knowledge Coverage: prior foundation; content/runtime coverage gaps remain documented.
+- Phase 3 — Evidence & Global Validation: structural gate previously validated, but global product/content completeness must not be inferred from unit tests alone.
+- Phase 4 — Interdisciplinary Transfer: IN PROGRESS. Phase 4.4 adjudication chronology/bridge software contracts have passing CI evidence; Phase 4.5/4.6 and full transfer validation remain open.
+- Phase 5 — Universal Learning Experience: IN PROGRESS. Versioned content contract and in-memory orchestration implemented and CI-validated; UI, durable persistence, accessibility and end-to-end learner flow remain.
+- Phase 6 — AI Tutor & Cognitive Intelligence: NOT STARTED. Do not mark active until Phase 5 exit criteria and required prior gates are met.
+- Phase 7 — Global Integration: NOT STARTED.
+- Phase 8 — Final Validation & Stabilization: NOT STARTED.
+- Do not claim Phase 6 is unlocked merely because Phase 5 foundations compile or unit tests pass.
+
+#### ROUTER / EXTENSIONS
+- GitHub: invoked for branch, commits, files and CI evidence.
+- Superpowers: TDD, systematic debugging, evidence-first repository work, resume-interrupted-work and code-review methodology loaded.
+- Parallel and Exa: available for targeted research; not invoked for this state-reconciliation checkpoint because no new external research question was needed.
+- Figma: proposed for learner-facing interaction design once the P0 interaction brief is stable; no Figma artifact created in this checkpoint.
+- Browser/Playwright: next useful extension for real browser flows, keyboard and responsive verification after UI integration.
+- Context7: conditional for a concrete version-sensitive API/library requirement.
+- Replit: optional external runtime/prototype extension, not a native skill; not required while GitHub Actions provides the repository's CI.
+- Data: no authorized learner-outcome dataset; no efficacy analytics performed.
+- No additional plugin installation is required at this checkpoint.
+
+#### NEXT SAFE ACTION
+1. Reconcile and test the existing Phase 4.5/4.6 transfer pathway and global acceptance criteria; keep Phase 4 open until evidence supports closure.
+2. For Phase 5, inspect the current React app and existing engines before wiring the orchestrator into the learner-facing flow; do not duplicate adaptive/pathway/mastery engines.
+3. Add focused tests for idempotent save/retry semantics and invalid transition edges before adding persistence.
+4. Create the first responsive Learn → Practice → Feedback → Apply flow, then activate Browser/Playwright and Figma for the appropriate design/verification tasks.
+5. Keep real learner accounts/data out of scope until privacy, access, retention and jurisdictional requirements have human review.
