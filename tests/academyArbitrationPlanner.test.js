@@ -208,3 +208,21 @@ test('keeps independent arbitration plans isolated across multiple claims', () =
   assert.ok(plan.items[0].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
   assert.ok(!plan.items[1].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
 });
+
+test('preserves source-validity adjudication checks when academy conclusions are also disputed', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'disputed',
+    claims: [claim('disputed', {
+      resolutionReasons: ['conflicting_source_challenge_statuses']
+    })],
+    participatingAcademies: 2
+  });
+
+  const checks = plan.items[0].requiredChecks;
+  assert.equal(plan.items[0].action, 'independent_adjudication');
+  assert.equal(plan.items[0].selectedConclusion, null);
+  assert.ok(checks.includes('compare_evidence_methods_and_assumptions'));
+  assert.ok(checks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(checks.includes('compare_challenge_provenance_and_methods'));
+  assert.ok(checks.includes('reassess_dependent_evidence_after_adjudication'));
+});
