@@ -476,3 +476,72 @@ test('preserves conflicting source-validity checks through the complete interdis
   assert.ok(item.requiredChecks.includes('compare_challenge_provenance_and_methods'));
   assert.ok(item.requiredChecks.includes('reassess_dependent_evidence_after_adjudication'));
 });
+
+
+test('isolates source-validity arbitration checks between multiple disputed claims in one mission', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:energy',
+        statement: 'Energy is conserved under the stated conditions.',
+        conclusion: academyId === 'mathematiques' ? 'conserved' : 'not-conserved'
+      }, {
+        claimId: 'claim:motion',
+        statement: 'The object maintains constant velocity under the stated conditions.',
+        conclusion: academyId === 'mathematiques' ? 'constant' : 'changing'
+      }] },
+      evidence: [{
+        claimId: 'claim:energy',
+        stance: academyId === 'mathematiques' ? 'supports' : 'refutes',
+        kind: 'audit',
+        description: `Energy review by ${academyId}`,
+        sourceId: `source:energy-audit:${academyId}`,
+        sourceFamilyId: `family:energy-audit:${academyId}`,
+        sourceChallenges: [{
+          sourceId: 'source:shared-energy-primary',
+          status: academyId === 'mathematiques' ? 'contested' : 'invalidated'
+        }]
+      }, {
+        claimId: 'claim:motion',
+        stance: academyId === 'mathematiques' ? 'supports' : 'refutes',
+        kind: 'analysis',
+        description: `Motion analysis by ${academyId}`,
+        sourceId: `source:motion-analysis:${academyId}`,
+        sourceFamilyId: `family:motion-analysis:${academyId}`,
+        dependsOnSourceIds: []
+      }],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed',
+      output: { summary: 'Two independently disputed claims' },
+      evidence: ['cross-claim-review'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning.status, 'disputed');
+  assert.equal(result.reasoning.claims.length, 2);
+  const energy = result.reasoning.claims.find(({ claimId }) => claimId === 'claim:energy');
+  const motion = result.reasoning.claims.find(({ claimId }) => claimId === 'claim:motion');
+  assert.equal(energy.status, 'disputed');
+  assert.equal(motion.status, 'disputed');
+  assert.ok(energy.resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.ok(!motion.resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.deepEqual(energy.evidence.conflictingSourceChallengeIds, ['source:shared-energy-primary']);
+  assert.deepEqual(motion.evidence.conflictingSourceChallengeIds, []);
+
+  const energyPlan = result.arbitration.items.find(({ claimId }) => claimId === 'claim:energy');
+  const motionPlan = result.arbitration.items.find(({ claimId }) => claimId === 'claim:motion');
+  assert.equal(energyPlan.action, 'independent_adjudication');
+  assert.equal(motionPlan.action, 'independent_adjudication');
+  assert.ok(energyPlan.requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(!motionPlan.requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(!motionPlan.requiredChecks.includes('compare_challenge_provenance_and_methods'));
+});
