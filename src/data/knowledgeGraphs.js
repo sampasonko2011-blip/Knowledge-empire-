@@ -23,15 +23,17 @@ export const knowledgeGraphs = {
   informatique: {
     subjectId: 'informatique',
     concepts: [
-      concept('digital-basics', 'Systèmes numériques et données', 'foundation'),
-      concept('logic', 'Logique et conditions', 'beginner', ['digital-basics']),
-      concept('variables', 'Variables et types', 'beginner', ['digital-basics']),
-      concept('control-flow', 'Boucles et contrôle du flux', 'beginner', ['logic', 'variables']),
-      concept('functions', 'Fonctions et modularité', 'intermediate', ['control-flow']),
-      concept('data-structures', 'Structures de données', 'intermediate', ['functions']),
-      concept('algorithms', 'Algorithmique et complexité', 'advanced', ['data-structures']),
-      concept('testing', 'Tests et débogage', 'intermediate', ['functions']),
-      concept('architecture', 'Architecture logicielle', 'expert', ['algorithms', 'testing'])
+      concept('digital-basics', 'Systèmes numériques et données', 'foundation', [], 'Fondamentaux numériques'),
+      concept('computer-architecture', 'Architecture des ordinateurs', 'beginner', ['digital-basics'], 'Architecture matérielle'),
+      concept('cpu-architecture', 'Processeur et architecture CPU', 'intermediate', ['computer-architecture'], 'Architecture matérielle'),
+      concept('motherboard-chipset', 'Cartes mères et chipset', 'intermediate', ['computer-architecture'], 'Architecture matérielle'),
+      concept('vrm-power-regulation', 'Modules de régulation de tension (VRM)', 'advanced', ['motherboard-chipset'], 'Architecture matérielle'),
+      concept('memory-storage', 'Mémoire et stockage', 'intermediate', ['computer-architecture'], 'Architecture matérielle'),
+      concept('gpu-architecture', 'Architecture GPU', 'advanced', ['computer-architecture'], 'Architecture matérielle'),
+      concept('power-cooling', 'Alimentation et refroidissement', 'advanced', ['cpu-architecture', 'gpu-architecture', 'vrm-power-regulation'], 'Architecture matérielle'),
+      concept('firmware-bios-uefi', 'Firmware et BIOS/UEFI', 'advanced', ['computer-architecture', 'motherboard-chipset'], 'Architecture matérielle'),
+      concept('interfaces-expansion-buses', 'Interfaces et bus d’extension', 'intermediate', ['motherboard-chipset'], 'Architecture matérielle'),
+      concept('hardware-compatibility-diagnostics', 'Compatibilité et diagnostic matériel', 'expert', ['cpu-architecture', 'motherboard-chipset', 'vrm-power-regulation', 'memory-storage', 'gpu-architecture', 'power-cooling', 'firmware-bios-uefi', 'interfaces-expansion-buses'], 'Architecture matérielle')
     ]
   },
   physiqueChimie: {
