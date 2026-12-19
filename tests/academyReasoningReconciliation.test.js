@@ -775,6 +775,21 @@ test('marks an explicitly empty dependency declaration as declared rather than u
   assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 1);
 });
 
+test('flags a declared dependency whose source is absent from the evidence graph', () => {
+  const dependent = evidence('Evidence with a declared dependency that cannot be resolved');
+  dependent.sourceId = 'source:dependent';
+  dependent.dependsOnSourceIds = ['source:missing'];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [dependent]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+
+  assert.deepEqual(report.claims[0].evidence.unresolvedSourceDependencyIds, ['source:missing']);
+  assert.ok(report.claims[0].resolutionReasons.includes('unresolved_source_dependencies'));
+  assert.ok(!report.claims[0].resolutionReasons.includes('source_dependency_disclosure_incomplete'));
+});
+
 test('retains a source challenge even when no downstream evidence is known', () => {
   const challenge = evidence('Audit challenges a source with no known dependents', 'qualifies');
   challenge.sourceId = 'source:audit-report';
