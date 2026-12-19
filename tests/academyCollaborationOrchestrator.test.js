@@ -422,3 +422,57 @@ test('rejects malformed structured claims without disguising reasoning failure a
   assert.equal(result.arbitration, null);
   assert.equal(result.reasoningStatus, 'invalid_structured_claims');
 });
+
+
+test('preserves conflicting source-validity checks through the complete interdisciplinary mission', async () => {
+  const registries = makeRegistries(['mathematiques', 'physique-chimie']);
+  const result = await executeInterdisciplinaryMission({
+    routePlan,
+    ...registries,
+    executeAcademy: async ({ academyId }) => ({
+      academyId,
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:energy',
+        statement: 'Energy is conserved under the stated conditions.',
+        conclusion: academyId === 'mathematiques' ? 'conserved' : 'not-conserved'
+      }] },
+      evidence: [{
+        claimId: 'claim:energy',
+        stance: academyId === 'mathematiques' ? 'supports' : 'refutes',
+        relevance: 'direct',
+        probativeStrength: 'moderate',
+        kind: 'audit',
+        description: `Independent source review by ${academyId}`,
+        sourceId: `source:audit:${academyId}`,
+        sourceFamilyId: `family:audit:${academyId}`,
+        sourceChallenges: [{
+          sourceId: 'source:shared-primary',
+          status: academyId === 'mathematiques' ? 'contested' : 'invalidated'
+        }]
+      }],
+      verification: { passed: true }
+    }),
+    synthesizeMission: async () => ({
+      status: 'completed',
+      output: { summary: 'Conflicting academy conclusions and source assessments' },
+      evidence: ['cross-academy-review'],
+      verification: { passed: true }
+    })
+  });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.reasoning.status, 'disputed');
+  assert.equal(result.reasoning.claims[0].status, 'disputed');
+  assert.ok(result.reasoning.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
+  assert.deepEqual(result.reasoning.claims[0].evidence.conflictingSourceChallengeIds, ['source:shared-primary']);
+
+  const item = result.arbitration.items[0];
+  assert.equal(result.arbitration.status, 'review_required');
+  assert.equal(item.action, 'independent_adjudication');
+  assert.equal(item.selectedConclusion, null);
+  assert.ok(item.requiredChecks.includes('compare_evidence_methods_and_assumptions'));
+  assert.ok(item.requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(item.requiredChecks.includes('compare_challenge_provenance_and_methods'));
+  assert.ok(item.requiredChecks.includes('reassess_dependent_evidence_after_adjudication'));
+});
