@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAcademyArbitrationPlan } from '../src/engines/academyArbitrationPlanner.js';
+import { reconcileAcademyConclusions } from '../src/engines/academyReasoningReconciliation.js';
 
 const claim = (status, overrides = {}) => ({
   claimId: 'claim:energy',
@@ -218,6 +219,70 @@ test('preserves source-validity adjudication checks when academy conclusions are
     participatingAcademies: 2
   });
 
+  const checks = plan.items[0].requiredChecks;
+  assert.equal(plan.items[0].action, 'independent_adjudication');
+  assert.equal(plan.items[0].selectedConclusion, null);
+  assert.ok(checks.includes('compare_evidence_methods_and_assumptions'));
+  assert.ok(checks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(checks.includes('compare_challenge_provenance_and_methods'));
+  assert.ok(checks.includes('reassess_dependent_evidence_after_adjudication'));
+});
+
+
+test('integrates conflicting source challenges from reconciliation into disputed arbitration', () => {
+  const firstChallenge = {
+    claimId: 'claim:energy',
+    stance: 'qualifies',
+    relevance: 'direct',
+    probativeStrength: 'moderate',
+    kind: 'audit',
+    description: 'First academy contests the shared primary source',
+    sourceId: 'source:audit-a',
+    sourceFamilyId: 'family:audit-a',
+    sourceChallenges: [{ sourceId: 'source:shared-primary', status: 'contested' }]
+  };
+  const secondChallenge = {
+    claimId: 'claim:energy',
+    stance: 'refutes',
+    relevance: 'direct',
+    probativeStrength: 'moderate',
+    kind: 'audit',
+    description: 'Second academy invalidates the shared primary source',
+    sourceId: 'source:audit-b',
+    sourceFamilyId: 'family:audit-b',
+    sourceChallenges: [{ sourceId: 'source:shared-primary', status: 'invalidated' }]
+  };
+
+  const report = reconcileAcademyConclusions([
+    {
+      academyId: 'physique-chimie',
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:energy',
+        statement: 'Energy is conserved under stated conditions.',
+        conclusion: 'conserved'
+      }] },
+      evidence: [firstChallenge],
+      verification: { passed: true }
+    },
+    {
+      academyId: 'mathematiques',
+      status: 'completed',
+      output: { claims: [{
+        claimId: 'claim:energy',
+        statement: 'Energy is conserved under stated conditions.',
+        conclusion: 'not-conserved'
+      }] },
+      evidence: [secondChallenge],
+      verification: { passed: true }
+    }
+  ]);
+
+  assert.equal(report.status, 'disputed');
+  assert.equal(report.claims[0].status, 'disputed');
+  assert.ok(report.claims[0].resolutionReasons.includes('conflicting_source_challenge_statuses'));
+
+  const plan = buildAcademyArbitrationPlan(report);
   const checks = plan.items[0].requiredChecks;
   assert.equal(plan.items[0].action, 'independent_adjudication');
   assert.equal(plan.items[0].selectedConclusion, null);
