@@ -97,7 +97,8 @@ test('uses a qualified, disinterested third assessor decision to resolve a mater
   const adjudicatorRating = makeRating({
     assessorId: 'assessor-C',
     role: 'adjudicator',
-    scores: { conceptual_reasoning: 3, application: 4 }
+    scores: { conceptual_reasoning: 3, application: 4 },
+    submittedAt: '2026-12-19T12:10:00.000Z'
   });
   const result = evaluate({ ratings, adjudicatorRating });
   assert.equal(result.status, 'adjudicated');
