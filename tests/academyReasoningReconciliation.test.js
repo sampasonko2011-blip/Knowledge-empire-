@@ -535,8 +535,10 @@ test('marks source identity without source-family ancestry as partial provenance
   ]);
 
   assert.equal(report.claims[0].evidence.provenanceStatus, 'partial');
-  assert.equal(report.claims[0].status, 'convergent');
+  assert.equal(report.claims[0].status, 'insufficient_evidence');
+  assert.ok(report.claims[0].resolutionReasons.includes('source_dependency_disclosure_incomplete'));
   assert.ok(report.limitations.includes('source_independence_is_not_verified_without_provenance'));
+  assert.ok(report.limitations.includes('source_dependency_disclosure_is_incomplete'));
 });
 
 test('does not treat a source family without a source identity as complete provenance', () => {
