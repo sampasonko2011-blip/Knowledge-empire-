@@ -233,3 +233,30 @@ test('rejects a policy with missing or negative disagreement rules', () => {
   assert.equal(result.status, 'rejected_invalid_policy');
   assert.ok(result.errors.includes('invalid_criterion_disagreement_rule'));
 });
+
+
+test('rejects duplicate rating identifiers even when assessor identities differ', () => {
+  const ratings = [
+    makeRating({ assessorId: 'assessor-A' }),
+    { ...makeRating({ assessorId: 'assessor-B', scores: { conceptual_reasoning: 3, application: 4 } }), ratingId: 'rating-assessor-A' }
+  ];
+  const result = evaluate({ ratings });
+  assert.equal(result.status, 'rejected_invalid_ratings');
+  assert.ok(result.errors.includes('rating_identity_not_unique'));
+});
+
+test('requires the third assessor decision to occur after both independent initial ratings', () => {
+  const ratings = [
+    makeRating({ assessorId: 'assessor-A', scores: { conceptual_reasoning: 4, application: 4 }, submittedAt: '2026-12-19T12:00:00.000Z' }),
+    makeRating({ assessorId: 'assessor-B', scores: { conceptual_reasoning: 1, application: 4 }, submittedAt: '2026-12-19T12:05:00.000Z' })
+  ];
+  const adjudicatorRating = makeRating({
+    assessorId: 'assessor-C',
+    role: 'adjudicator',
+    scores: { conceptual_reasoning: 3, application: 4 },
+    submittedAt: '2026-12-19T11:59:00.000Z'
+  });
+  const result = evaluate({ ratings, adjudicatorRating });
+  assert.equal(result.status, 'rejected_invalid_ratings');
+  assert.ok(result.errors.includes('adjudicator_timestamp_must_follow_initial_ratings'));
+});
