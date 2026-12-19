@@ -145,6 +145,18 @@ export const humanKnowledgeDomains = [
     step('science-frontier','Independent research and interdisciplinary synthesis',['science-methods'])
   ]),
   domain('computing-ai-cybersecurity','Computing, AI and Cybersecurity','Computational systems, software, data and defensive security.',[
+    field('computer-hardware','Computer hardware and architecture',[
+      'Computer architecture',
+      'CPU and processor architecture',
+      'Motherboards and chipsets',
+      'Voltage regulator modules (VRM)',
+      'Memory and storage systems',
+      'GPU architecture',
+      'Power delivery and cooling',
+      'Firmware and BIOS/UEFI',
+      'Peripheral interfaces and expansion buses',
+      'System compatibility and diagnostics'
+    ]),
     field('programming','Programming',['Python','JavaScript','Systems languages','Software testing']),
     field('algorithms','Algorithms and data structures',['Complexity','Graphs','Optimization','Distributed algorithms']),
     field('data','Data engineering',['Databases','SQL','Data pipelines','Data governance']),
