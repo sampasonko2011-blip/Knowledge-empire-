@@ -255,7 +255,8 @@ test('resolves a disagreement through a third assessor but never mutates mastery
     adjudicatorRating: makeTransferRating({
       assessorId: 'assessor-C',
       score: 3,
-      role: 'adjudicator'
+      role: 'adjudicator',
+      submittedAt: '2026-12-19T13:10:00.000Z'
     })
   });
 
