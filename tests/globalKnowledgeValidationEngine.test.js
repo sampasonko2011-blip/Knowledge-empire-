@@ -113,3 +113,46 @@ test('keeps curriculum and authored-experience gaps separate from structural err
   assert.ok(report.coverageGaps.includes('learning_content_catalogs_not_assessed'));
   assert.ok(report.coverageGaps.includes('activity_coverage_not_assessed'));
 });
+
+
+test('does not count an academy as simulation-covered when its runtime smoke test fails', () => {
+  const report = buildGlobalKnowledgeValidationReport({
+    simulationRunner: () => ({ status: 'simulation_failed', errors: ['injected_failure'] })
+  });
+
+  assert.equal(report.simulationCoverage.runtimeSmokeTestStatus, 'failed');
+  assert.equal(report.simulationCoverage.runnableModels, 0);
+  assert.deepEqual(report.simulationCoverage.coveredAcademies, []);
+  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, ['physique-chimie']);
+});
+
+test('keeps per-academy simulation coverage independent when one academy succeeds and another fails', () => {
+  const models = [
+    {
+      id: 'physics-model',
+      academyId: 'physique-chimie',
+      concepts: ['constant-acceleration'],
+      requiredPrerequisites: ['vectors', 'speed']
+    },
+    {
+      id: 'physics-model-second',
+      academyId: 'physique-chimie',
+      concepts: ['projectile-motion'],
+      requiredPrerequisites: ['vectors', 'speed']
+    }
+  ];
+  let calls = 0;
+  const report = buildGlobalKnowledgeValidationReport({
+    simulationModels: models,
+    simulationRunner: () => {
+      calls += 1;
+      return calls === 1
+        ? { status: 'completed' }
+        : { status: 'simulation_failed', errors: ['injected_failure'] };
+    }
+  });
+
+  assert.equal(report.simulationCoverage.runnableModels, 1);
+  assert.deepEqual(report.simulationCoverage.coveredAcademies, []);
+  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, ['physique-chimie']);
+});
