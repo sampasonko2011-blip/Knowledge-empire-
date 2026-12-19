@@ -223,3 +223,30 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Exa research and Consensus paper retrieval were used for evidence-appraisal context: reproducible selection and appraisal, outcome-specific certainty, bias, inconsistency, indirectness, imprecision and reporting bias; source overlap/double-counting must not be treated as independent confirmation.
 - No Figma changes were warranted for this backend validation task. Hugging Face was not invoked because no model/dataset task is in scope. Availability of those connectors does not imply they are connected or authenticated.
 - All writes remained on product/learning-experience-foundation. No main writes, merge, delete or deployment.
+
+
+## 2026-12-19 — Phase 3.5 continuation: validation scope and evidence synthesis
+
+### VALIDATED — branch and CI reconciliation
+- Re-read refs/heads/product/learning-experience-foundation: branch head was 495d36acf7f3914884668791da12c199cfe4dcc5 before this research-document commit.
+- CI run 50495820533 / run 402 for commit 495d36acf7f3914884668791da12c199cfe4dcc5 completed successfully. The verify job explicitly completed Run unit tests and Build production bundle successfully.
+- The research-document commit is recorded separately; its CI must be checked independently before any claim that the new HEAD is green.
+
+### OBSERVED — actual registries and boundaries
+- The global report currently validates academy graphs, Human Mastery taxonomy/links and Senegal curriculum framework, but it does not call the existing lesson, concept-learning-unit, game-design or simulation validators.
+- src/data currently contains academy definitions, Human Mastery taxonomy and knowledge graphs; no canonical authored lesson or concept-learning-unit data catalog is present there. Therefore authored lesson/unit coverage cannot yet be reported as a measured percentage.
+- validateGameDesignRegistry exists and the game-design registry has one blueprint per academy with three designed mini-games each. These are design specifications, not proof that the games are implemented or playable.
+- validateConceptLearningCatalog and validateLessonCatalog exist, but the repo currently exposes no canonical full catalog to pass into the global report.
+- SimulationDomainRegistry validates adapter registration contracts; registration and mission availability must remain separate from proof that a learner-facing simulation runtime is executable and pedagogically valid.
+
+### VALIDATED — external evidence synthesis
+- Consensus research thread: https://consensus.app/search/for-the-design-of-a-software-quality-validation-en/2uJOMysASTuSB2cglQHqKw/
+- Full document persisted at docs/dream-code-meta-gpt/research/Knowledge Empire Global Validation Research.md. It distinguishes structural completeness, pedagogical implementation, assessment validity, runtime behavior, transfer and learner outcomes.
+- Exa retrieved and read the e-ECD framework (Arieli-Attali et al., 2019), simulation validity and transfer framework (Harris et al., 2020), and educational assessment validation primer (Cook & Hatala, 2016).
+- Context7 resolved Node.js documentation at /nodejs/node and returned Node.js v22.23.4 guidance for the existing node:test / ESM setup.
+
+### PROPOSED — next narrow implementation
+- Extend buildGlobalKnowledgeValidationReport to invoke the existing game-design registry validator and report academy-level design coverage (expected, registered, valid), while explicitly labelling game status as design_blueprint_only / runtime_not_verified.
+- Add RED tests for missing, duplicate and malformed academy game-design entries, then implement the smallest integration.
+- Keep lesson/unit catalogs as not_assessed until canonical authored catalogs exist; do not manufacture catalog coverage from test fixtures.
+- Keep simulation registry and runtime validation as a separate follow-on gate after reading its canonical adapter/mission/runtime sources.
