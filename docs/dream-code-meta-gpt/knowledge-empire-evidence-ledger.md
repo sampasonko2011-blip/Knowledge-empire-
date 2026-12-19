@@ -451,3 +451,56 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Main branch, merge, deployment and deletion remain untouched.
 
 - Follow-up CI verification: run `50530148450` for implementation commit `75a25cff20854618859a1e967184d362a61e08e9` completed successfully. GitHub Actions step summaries confirm `Run unit tests` passed and `Build production bundle` passed. This validates the canonical concept-identity correction and the 453-test suite at that implementation commit.
+
+
+## 2026-12-19 — Phase 4 checkpoint 2: structured evidence provenance
+
+### OBSERVED — baseline and failure evidence
+- Starting branch head before this checkpoint: `8643d6ae84faa23e020433a6507d3f087e5723e3`.
+- The previous transfer bridge accepted boolean flags (`concept_exam`, `applied_challenge`, `delayed_retention`) as if they were proof records. The engine had no evidence identity, learner identity, artifact, task version, rubric, score, assessor or occurrence-time contract.
+- Parallel research response `resp_39ca03e8-6ed2-4055-aa1c-3d8a85ef58c5` and Exa source discovery independently identified Evidence-Centered Design, assessment validity, structured evidence traces and the distinction between activity logs and assessment evidence.
+- New test-first commit `2019ae66cf9c30b7ba874cb6cfe877e49af2b739` produced observed RED: 460 tests, 455 passed, 5 failed. The legacy boolean-only engine incorrectly accepted untraceable evidence and lacked learner/concept/provenance/independence/time/novelty checks.
+- The first implementation CI for `cf4d870643ac87a0727a23edcf94332197fb41d7` failed. Subsequent CI failures exposed fixture/contract issues: old bridge fixtures were still boolean-shaped, nested evidence cloning was shallow, one wrong-academy test supplied a target concept not in the target academy, retention error naming was inconsistent, and one source mastery assertion expected an error instead of a missing-evidence status.
+- CI run `50533196805` for commit `3b05d416010a31c087095f65b4eedef94dfa0ce9` completed successfully. GitHub Actions step summaries explicitly confirm `Run unit tests` passed and `Build production bundle` passed. The run contains 460 tests.
+
+### IMPLEMENTED — structured transfer evidence contract
+- `knowledgeTransferEngine.js` now requires structured records rather than booleans for three source evidence items (concept exam, applied challenge, delayed retention) and two target evidence items (applied challenge, delayed retention).
+- Each evidence record carries stable evidence/learner/concept IDs; occurrence timestamp; versioned task and discipline/context; work-product artifact ID and SHA-256 digest; administration conditions (independent mode, hints, collaboration, assistance); versioned scoring rubric, threshold and criterion-level scores; assessor ID/role and scoring timestamp.
+- Target evidence additionally requires a reviewed novelty assessment (changed dimensions, rationale, reviewer) and a prior-exposure check recorded as `not_seen`, with timestamp and basis. Unknown exposure is not treated as no exposure.
+- Validation checks evidence-to-concept identity, common learner identity, task/context identity, artifact hash format, rubric/score structure and threshold, independent administration, target novelty/prior exposure, scoring chronology, source-to-target chronology, and source/target delayed-retention intervals anchored to named evidence IDs.
+- The bridge passes canonical source and target concept IDs to the engine. It continues to reject unknown academy/concept pairs and never mutates mastery automatically.
+- `knowledgeTransferBridge.js` now deep-clones nested evidence with `structuredClone` before freezing the stored record; getter reads return isolated copies.
+
+### VALIDATED — current bounded claim
+- The CI run `50533196805` passed all 460 tests and the production bundle build at commit `3b05d416010a31c087095f65b4eedef94dfa0ce9`.
+- Valid test fixtures demonstrate a structured Mathématiques `probability` → Économie `game-theory` evidence bundle reaching `pending_review`, not automatic mastery.
+- Negative tests cover legacy booleans, learner mismatch, concept mismatch, missing artifact/task/rubric provenance, hints/collaboration, unknown novelty/exposure, below-threshold target scoring, inadequate delayed-retention interval, incomplete source mastery and target evidence predating source mastery.
+- This validates a software evidence-contract prototype only. It does not prove that current learner-facing tasks exist, that the evidence is collected in production, that the artifact hashes are authentic, that reviewer/scorer identities are authenticated, or that the scoring instrument is psychometrically valid. Those remain UNPROVEN until capture, storage, identity controls, rubric validation and real learner pilot evidence exist.
+- The configured minimum retention intervals in tests are examples of an explicit policy field, not a universal scientifically established number of days. Production policy must be designed per competency/age/context and validated.
+- Prior-exposure `not_seen` is only as reliable as the exposure-history source and reviewer; the current engine validates the supplied assertion and provenance fields but cannot independently query an authoritative learner activity store.
+
+### RESEARCH — evidence design principles
+- Evidence-Centered Design separates the proficiency claim, the task that elicits evidence, and the evidence/scoring model. The assessment claim must be bounded to what the task and score actually support.
+- A task-completion event or raw telemetry log is not itself proof of learning. Assessment-oriented evidence traces must capture the observations and context needed for scoring and inference.
+- Transfer distance is multidimensional. Changing only a story wrapper is not sufficient to establish far transfer; task novelty and the learner's prior exposure must be considered separately.
+- Delayed performance is distinct from immediate performance. A delayed result should report its known interval and intervening exposure, not overclaim uninterrupted retention or causal learning.
+- Sources: ETS Evidence Trace File paper (Hao & Mislevy, 2018) https://doi.org/10.1002/ets2.12215 ; Mislevy & Riconscente, Evidence-Centered Assessment Design https://www.sri.com/wp-content/uploads/2021/12/tr9_ecd.pdf ; National Academies assessment task validation https://www.nationalacademies.org/read/10019/chapter/9 ; Barnett & Ceci far-transfer taxonomy https://doi.org/10.1037/0033-2909.128.4.612 ; National Academies Learning and Transfer https://www.nationalacademies.org/read/9853/chapter/6 ; W3C PROV primer https://www.w3.org/TR/prov-primer ; xAPI data specification https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md
+
+### REVIEW — known follow-up hardening
+- Score validation currently checks each criterion is individually within range, but does not yet verify that criterion IDs are unique or that aggregate criterion scores reconcile to the overall score. This should be designed before consequential scoring.
+- Evidence IDs and artifact IDs are not yet checked for uniqueness across the five-record bundle.
+- The engine accepts a reviewer-supplied novelty judgment and a prior-exposure assertion; production must bind these to authenticated reviewer identity and authoritative exposure records.
+- The current SHA-256 field format is validated, but the engine does not fetch/re-hash an artifact. A future evidence store must verify the digest against actual immutable bytes.
+- The engine records an assessor role, but does not yet require role-specific permissions or independent second scoring. Those are follow-up controls, not claims already implemented.
+- The bridge's pending-review status remains a deliberate human-review gate. No mastery mutation or automatic certification is permitted from this prototype.
+
+### Router / capability ledger
+- GitHub: CONNECTED, INVOKED and EXECUTED for branch-scoped source/test/ledger reads and writes; CI verified on run `50533196805`.
+- Superpowers: systematic-debugging, TDD, verification-before-completion, evidence-first-repo-work and review-code-changes loaded. RED was observed before implementation; CI logs were inspected after failures; each correction was driven by specific failure evidence.
+- Parallel: INVOKED; returned a high-effort research synthesis on ECD, assessment validity, evidence provenance, retention and transfer.
+- Exa: INVOKED; surfaced ETS Evidence Trace File paper and National Academies assessment-validation source.
+- Context7: not required; no external SDK/library API change.
+- Figma: not required for this backend contract checkpoint.
+- Data: no learner dataset or connected analytics source; not invoked.
+- Project evidence ledger is retrievable project knowledge, not model-weight training or proof of persistent self-modification.
+- Branch remains `product/learning-experience-foundation`; no main-branch write, merge, deployment or deletion occurred.
