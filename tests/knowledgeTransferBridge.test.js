@@ -11,8 +11,8 @@ const targetEvidence = { applied_challenge: true, delayed_retention: true };
 
 test('creates a pending evidence record without mutating mastery state', () => {
   const result = createKnowledgeTransferRecord({
-    sourceConceptId: 'probability-basics',
-    targetConceptId: 'market-risk',
+    sourceConceptId: 'probability',
+    targetConceptId: 'game-theory',
     sourceAcademyId: 'mathematiques',
     targetAcademyId: 'economie',
     sourceEvidence: masteredSource,
@@ -44,8 +44,8 @@ test('rejects source and target concepts that are identical or lack identifiers'
 
 test('does not create a pending review when evidence is incomplete', () => {
   const result = createKnowledgeTransferRecord({
-    sourceConceptId: 'probability-basics',
-    targetConceptId: 'market-risk',
+    sourceConceptId: 'probability',
+    targetConceptId: 'game-theory',
     sourceAcademyId: 'mathematiques',
     targetAcademyId: 'economie',
     sourceEvidence: { concept_exam: true, applied_challenge: false, delayed_retention: true },
@@ -59,8 +59,8 @@ test('does not create a pending review when evidence is incomplete', () => {
 
 test('returns isolated record data so callers cannot mutate internal evidence', () => {
   const result = createKnowledgeTransferRecord({
-    sourceConceptId: 'probability-basics',
-    targetConceptId: 'market-risk',
+    sourceConceptId: 'probability',
+    targetConceptId: 'game-theory',
     sourceAcademyId: 'mathematiques',
     targetAcademyId: 'economie',
     sourceEvidence: masteredSource,
@@ -69,4 +69,53 @@ test('returns isolated record data so callers cannot mutate internal evidence', 
   });
   result.record.sourceEvidence.concept_exam = false;
   assert.equal(result.record.sourceEvidence.concept_exam, true);
+});
+
+
+test('rejects a source concept that is absent from its declared academy graph', () => {
+  const result = createKnowledgeTransferRecord({
+    sourceConceptId: 'unknown-source-concept',
+    targetConceptId: 'game-theory',
+    sourceAcademyId: 'mathematiques',
+    targetAcademyId: 'economie',
+    sourceEvidence: masteredSource,
+    targetEvidence,
+    independent: true
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('unknown_source_concept:mathematiques:unknown-source-concept'));
+  assert.equal(result.record, null);
+});
+
+test('rejects a target concept that is absent from its declared academy graph', () => {
+  const result = createKnowledgeTransferRecord({
+    sourceConceptId: 'probability',
+    targetConceptId: 'unknown-target-concept',
+    sourceAcademyId: 'mathematiques',
+    targetAcademyId: 'economie',
+    sourceEvidence: masteredSource,
+    targetEvidence,
+    independent: true
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('unknown_target_concept:economie:unknown-target-concept'));
+  assert.equal(result.record, null);
+});
+
+test('rejects a real concept when it belongs to a different academy than declared', () => {
+  const result = createKnowledgeTransferRecord({
+    sourceConceptId: 'game-theory',
+    targetConceptId: 'probability',
+    sourceAcademyId: 'mathematiques',
+    targetAcademyId: 'economie',
+    sourceEvidence: masteredSource,
+    targetEvidence,
+    independent: true
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('unknown_source_concept:mathematiques:game-theory'));
+  assert.equal(result.record, null);
 });
