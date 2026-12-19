@@ -729,3 +729,57 @@ Static post-write inspection confirmed the hardware field, required topics, link
 3. Add focused tests for idempotent save/retry semantics and invalid transition edges before adding persistence.
 4. Create the first responsive Learn → Practice → Feedback → Apply flow, then activate Browser/Playwright and Figma for the appropriate design/verification tasks.
 5. Keep real learner accounts/data out of scope until privacy, access, retention and jurisdictional requirements have human review.
+
+
+### 2026-12-19 — Phase 5 learner-stage presentation checkpoint
+
+#### OBSERVED — repository and protected state
+- Repository: `sampasonko2011-blip/Knowledge-empire-`.
+- Working branch: `product/learning-experience-foundation`.
+- `main` HEAD observed unchanged at `369eba49a5fb80787736507275a49bdad7d2c180`.
+- Before this checkpoint, branch HEAD was `85a598712cf75d7b0a34142ccb9ade861544012c`; CI 50543334506 completed successfully for the documentation checkpoint.
+- Existing Phase 5 implementation CI 50542705910 for `a0f69bb316b9533fd140e9f29409d3b1ea90d8f7`: 501/501 unit tests passed and Vite production build succeeded.
+- New RED test commit: `51cb3edbf3246add569b3c5e1f56cb382be62051`.
+- New implementation commit: `eee20a8f97a742eeb0af28049aa91ecbaf6d4006`.
+- CI 50544023204 for RED test commit failed as expected with 501/502 tests passing; exact failure was `ERR_MODULE_NOT_FOUND` because `src/engines/learningExperiencePresentation.js` did not yet exist.
+- CI 50544066198 for implementation commit `eee20a8` was observed `in_progress` at checkpoint time. Do not claim green until a fresh completed run confirms tests and build.
+
+#### IMPLEMENTED — learner-stage presentation contract
+- Added `tests/learningExperiencePresentation.test.js` before implementation.
+- Added `src/engines/learningExperiencePresentation.js`.
+- `getLearningStagePresentation` maps Learn, Practice, Feedback, Apply, Review and Progress to learner-facing titles, descriptions and allowed next events.
+- Unknown/malformed stages are rejected; a completed session cannot be presented as an active stage, and Progress requires completed session status.
+- The presentation model is intentionally separate from React UI and does not itself advance session state, save learner data, or certify mastery.
+- RED evidence is currently import-missing only; a later behavioral RED (after adding a minimal module) was not captured. Record this as a TDD process limitation rather than overstating a full behavioral red-green cycle.
+
+#### RESEARCH — Parallel and Exa synthesis
+- Parallel research identified useful design constraints: goal-aligned formative feedback with actionable next steps; worked examples paired with progressively less scaffolded practice (strongest support in novice mathematics contexts); low-stakes retrieval and distributed practice with context-sensitive intervals; uncluttered, segmented explanations; bounded learner choice with explicit structure; WCAG 2.2 AA as a testable accessibility baseline.
+- Effects vary by subject, learner prior knowledge, task and timing; do not hardcode one universal feedback delay or spacing schedule.
+- Key sources:
+  - Feedback systematic review: https://discovery.ucl.ac.uk/id/eprint/10138571/1/Systematic-Review-of-Feedback-EPPI-2021.pdf
+  - OECD formative assessment and feedback (2025): https://www.oecd.org/en/publications/2025/04/unlocking-high-quality-teaching_808bd876/full-report/using-formative-assessment-and-feedback_189fb6dc.html
+  - Worked examples meta-analysis: https://link.springer.com/article/10.1007/s10648-023-09745-1
+  - Retrieval practice classroom meta-analysis: https://link.springer.com/article/10.1007/s10648-026-10225-5
+  - Multimedia design overview/meta-meta-analysis: https://journals.sagepub.com/doi/10.3102/00346543211052329
+  - Autonomy support and structure meta-analysis: https://link.springer.com/article/10.1007/s10648-025-09994-2
+  - W3C WCAG 2.2: https://www.w3.org/TR/WCAG22/
+  - CAST UDL Guidelines: https://udlguidelines.cast.org/
+- Research is design guidance, not proof that this product improves learning. Validate outcomes later using delayed independent performance and novel transfer, with accessibility and learner agency guardrails.
+
+#### EXTENSION ROUTER — actual use and decisions
+- GitHub: invoked for branch/commit/source/CI reads and branch-only writes.
+- Superpowers: TDD, systematic debugging, evidence-first repository work, resume-interrupted-work and verification-before-completion guidance loaded.
+- Parallel: invoked for evidence synthesis.
+- Exa: invoked for complementary source discovery.
+- Figma: connected account observed, but available seat is `View`; no file creation or canvas mutation was attempted. Figma authoring is blocked until an edit-capable seat/permission or suitable target access is available. Do not claim a Figma artifact exists.
+- Browser/Playwright: KERNEL Playwright executor is available as a potential extension; defer until the learner-facing React flow is actually integrated and runnable. Current stage presentation engine alone is not a useful browser E2E target.
+- Context7: not needed for this change because it uses existing React/Node project APIs and no new external library/API.
+- Replit: optional external runtime extension, not native; not invoked because GitHub Actions remains the repository verification environment.
+- Data: no learner-outcome dataset; no efficacy analytics.
+- No new extension installation required.
+
+#### PHASE POSITION / NEXT SAFE ACTION
+- Phase 4 remains IN PROGRESS; the full interdisciplinary transfer pathway and real assessor identity/qualification/independence remain unverified.
+- Phase 5 remains IN PROGRESS. Versioned content contract, in-memory session orchestrator and a learner-stage presentation model now exist as software foundations. The React learner flow, durable persistence, browser E2E, manual accessibility and instructional efficacy are not complete.
+- Phase 6 AI Tutor & Cognitive Intelligence remains NOT STARTED / not unlocked.
+- Next: verify CI 50544066198 for `eee20a8`; if green, integrate the presentation model into the existing React academy experience with focused component-level tests; then use KERNEL Playwright for viewport/keyboard/end-to-end checks. Revisit Figma only when edit permission exists. Do not merge, deploy or modify `main`.
