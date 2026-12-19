@@ -1,0 +1,149 @@
+import { academies as canonicalAcademies } from '../data/academies.js';
+import { knowledgeGraphs as canonicalAcademyGraphs } from '../data/knowledgeGraphs.js';
+import { humanKnowledgeDomains as canonicalHumanKnowledgeDomains, validateHumanKnowledgeTaxonomy } from '../data/humanKnowledgeTaxonomy.js';
+import { validateKnowledgeGraph } from './knowledgeGraph.js';
+import { validateHumanMasteryAcademyLinks } from './humanMasteryAcademyLinks.js';
+import { getCurriculumImportStatus } from './curriculumFrameworkEngine.js';
+
+const isRecord = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function unique(values) {
+  return [...new Set(values)];
+}
+
+/**
+ * Produces a structural validation report for academy graphs, Human Mastery
+ * taxonomy/links and the configured Senegal curriculum framework.
+ *
+ * It deliberately does not infer authored lesson, assessment, simulation,
+ * game, learner-progress or mastery coverage from structural registries.
+ */
+export function buildGlobalKnowledgeValidationReport({
+  academyList = canonicalAcademies,
+  academyGraphs = canonicalAcademyGraphs,
+  domains = canonicalHumanKnowledgeDomains,
+  links
+} = {}) {
+  const errors = [];
+  const coverageGaps = [];
+  const safeAcademies = Array.isArray(academyList) ? academyList : [];
+  const safeGraphs = isRecord(academyGraphs) ? academyGraphs : {};
+  const academyIds = new Set();
+
+  if (!Array.isArray(academyList)) errors.push('academies_must_be_array');
+  if (!isRecord(academyGraphs)) errors.push('academy_graphs_must_be_object');
+
+  for (const academy of safeAcademies) {
+    if (!isRecord(academy) || typeof academy.id !== 'string' || !academy.id.trim()) {
+      errors.push('invalid_academy_definition');
+      continue;
+    }
+    if (academyIds.has(academy.id)) errors.push('duplicate_academy_id:' + academy.id);
+    academyIds.add(academy.id);
+  }
+
+  const graphKeys = Object.keys(safeGraphs);
+  const graphSubjects = new Map();
+  let validGraphs = 0;
+
+  for (const academyId of academyIds) {
+    if (!Object.hasOwn(safeGraphs, academyId)) {
+      errors.push('missing_academy_graph:' + academyId);
+      continue;
+    }
+    const graph = safeGraphs[academyId];
+    if (!isRecord(graph) || graph.subjectId !== academyId) {
+      errors.push('academy_graph_key_subject_mismatch:' + academyId + ':' + (graph?.subjectId ?? 'missing'));
+    }
+    if (typeof graph?.subjectId === 'string') {
+      if (graphSubjects.has(graph.subjectId)) {
+        errors.push('duplicate_academy_graph_subject:' + graph.subjectId);
+      } else {
+        graphSubjects.set(graph.subjectId, academyId);
+      }
+    }
+    const validation = validateKnowledgeGraph(graph);
+    if (validation.valid) {
+      validGraphs += 1;
+    } else {
+      for (const issue of validation.errors) {
+        const code = typeof issue === 'string' ? issue : issue?.code ?? 'unknown_graph_error';
+        errors.push('invalid_academy_graph:' + academyId + ':' + code);
+      }
+    }
+  }
+
+  for (const graphKey of graphKeys) {
+    if (!academyIds.has(graphKey)) errors.push('unknown_academy_graph:' + graphKey);
+  }
+
+  if (!Array.isArray(domains)) errors.push('human_mastery_domains_must_be_array');
+  const taxonomyValidation = validateHumanKnowledgeTaxonomy(domains);
+  const linkValidation = validateHumanMasteryAcademyLinks({
+    academies: safeAcademies,
+    domains: Array.isArray(domains) ? domains : [],
+    ...(links === undefined ? {} : { links })
+  });
+  errors.push(...taxonomyValidation.errors.map((error) => 'invalid_human_mastery_taxonomy:' + error));
+  errors.push(...linkValidation.errors.map((error) => 'invalid_human_mastery_link:' + error));
+
+  const curriculum = getCurriculumImportStatus('SN');
+  if (!curriculum) {
+    errors.push('senegal_curriculum_framework_unavailable');
+  } else {
+    if (curriculum.subjectSyllabi !== 'verified') coverageGaps.push('senegal_subject_syllabi_not_yet_imported');
+    if (curriculum.examSpecifications !== 'verified') coverageGaps.push('senegal_exam_specifications_not_yet_imported');
+    if (curriculum.teacherResources !== 'verified') coverageGaps.push('senegal_teacher_resources_not_yet_imported');
+    if (curriculum.alternativePathways !== 'verified') coverageGaps.push('senegal_alternative_pathways_not_yet_verified');
+  }
+
+  coverageGaps.push('learning_content_catalogs_not_assessed');
+  coverageGaps.push('activity_coverage_not_assessed');
+
+  const uniqueErrors = unique(errors);
+  const structuralStatus = uniqueErrors.length === 0 ? 'valid' : 'invalid';
+  const overallStatus = structuralStatus === 'invalid'
+    ? 'invalid'
+    : coverageGaps.length > 0
+      ? 'structurally_valid_with_coverage_gaps'
+      : 'structurally_valid';
+
+  return {
+    overallStatus,
+    structuralStatus,
+    errors: uniqueErrors,
+    academyCoverage: {
+      expected: academyIds.size,
+      registered: academyIds.size,
+      suppliedGraphs: graphKeys.length,
+      validGraphs
+    },
+    humanMastery: {
+      status: taxonomyValidation.errors.length === 0 && linkValidation.errors.length === 0 ? 'valid' : 'invalid',
+      domainCount: Array.isArray(domains) ? domains.length : 0,
+      linkedAcademyCount: linkValidation.coverage?.linkedAcademyCount ?? 0,
+      fieldLinkCount: linkValidation.coverage?.fieldLinkCount ?? 0
+    },
+    curriculum: {
+      countryCode: curriculum?.countryCode ?? 'SN',
+      status: curriculum?.complete ? 'complete' : 'incomplete',
+      subjectSyllabi: curriculum?.subjectSyllabi ?? 'unavailable',
+      examSpecifications: curriculum?.examSpecifications ?? 'unavailable',
+      teacherResources: curriculum?.teacherResources ?? 'unavailable',
+      alternativePathways: curriculum?.alternativePathways ?? 'unavailable'
+    },
+    learningContent: {
+      status: 'not_assessed',
+      lessonCatalogs: 'not_assessed',
+      activityCoverage: 'not_assessed'
+    },
+    coverageGaps: unique(coverageGaps),
+    limitations: [
+      'structural_validation_does_not_prove_complete_learning_experiences',
+      'structural_validation_does_not_prove_authored_lessons_or_assessments',
+      'structural_validation_does_not_prove_simulation_or_game_runtime_coverage',
+      'structural_validation_does_not_prove_learner_progress_or_mastery'
+    ]
+  };
+}
