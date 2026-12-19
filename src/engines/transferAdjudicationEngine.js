@@ -258,6 +258,13 @@ export function adjudicateTransferEvidence({
   if (ratings.some(item => item.assessorId === adjudicatorRating.assessorId)) {
     adjudicatorErrors.push('adjudicator_must_be_independent');
   }
+  const initialSubmissionTimes = ratings.map(item => parseTime(item.submittedAt));
+  const adjudicatorSubmissionTime = parseTime(adjudicatorRating.submittedAt);
+  if (initialSubmissionTimes.every(time => time !== null) &&
+      adjudicatorSubmissionTime !== null &&
+      adjudicatorSubmissionTime <= Math.max(...initialSubmissionTimes)) {
+    adjudicatorErrors.push('adjudicator_timestamp_must_follow_initial_ratings');
+  }
   if (adjudicatorErrors.length > 0) {
     return {
       status: 'rejected_invalid_ratings',
