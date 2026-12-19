@@ -53,7 +53,7 @@ const isNonEmptyText = (value) =>
   typeof value === 'string' && value.trim().length > 0;
 
 const isVersion = (value) =>
-  typeof value === 'string' && /^\\d+\\.\\d+\\.\\d+$/.test(value);
+  typeof value === 'string' && /^\d+\.\d+\.\d+$/.test(value);
 
 export function validateLearningExperienceContract(experience = {}) {
   const errors = [];
