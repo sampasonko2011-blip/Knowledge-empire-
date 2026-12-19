@@ -108,7 +108,10 @@ export function buildAcademyArbitrationPlan(report) {
         ? claim.selectedConclusion
         : null,
       requiredChecks: requiresSourceValidityAdjudication
-        ? [...sourceAdjudicationChecks]
+        ? [...new Set([
+            ...sourceAdjudicationChecks,
+            ...checksByStatus[claim.status]
+          ])]
         : [...checksByStatus[claim.status]],
       resolutionReasons
     };
