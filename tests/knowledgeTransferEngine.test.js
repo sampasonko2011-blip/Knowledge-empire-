@@ -208,7 +208,7 @@ test('does not infer transfer when source mastery evidence is incomplete', () =>
   bundle.sourceEvidence.concept_exam.scoring.criteria[0].score = 1;
   const result = evaluate(bundle);
   assert.equal(result.transferred, false);
-  assert.ok(result.errors.includes('source_mastery'));
+  assert.ok(result.missing.includes('source_mastery'));
 });
 
 test('requires target transfer to occur after the source mastery evidence', () => {
