@@ -84,7 +84,6 @@ export function buildAcademyArbitrationPlan(report) {
       ? [...claim.resolutionReasons]
       : [];
     const requiresSourceValidityAdjudication =
-      claim.status === 'insufficient_evidence' &&
       resolutionReasons.includes(conflictingSourceValidityReason);
 
     let action;
@@ -109,8 +108,8 @@ export function buildAcademyArbitrationPlan(report) {
         : null,
       requiredChecks: requiresSourceValidityAdjudication
         ? [...new Set([
-            ...sourceAdjudicationChecks,
-            ...checksByStatus[claim.status]
+            ...checksByStatus[claim.status],
+            ...sourceAdjudicationChecks
           ])]
         : [...checksByStatus[claim.status]],
       resolutionReasons
