@@ -99,7 +99,7 @@ test('validates Human Mastery links against the supplied domain fields', () => {
   });
 
   assert.equal(report.humanMastery.status, 'invalid');
-  assert.ok(report.errors.includes('unknown_field:quantitative-intelligence:field-that-does-not-exist'));
+  assert.ok(report.errors.includes('invalid_human_mastery_link:unknown_field:quantitative-intelligence:field-that-does-not-exist'));
   assert.equal(report.structuralStatus, 'invalid');
 });
 
