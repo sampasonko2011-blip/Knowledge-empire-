@@ -218,3 +218,42 @@ test('requires target transfer to occur after the source mastery evidence', () =
   assert.equal(result.transferred, false);
   assert.ok(result.errors.includes('target_precedes_source_mastery'));
 });
+
+
+test('rejects criterion scores that do not reconcile with the reported total', () => {
+  const bundle = createEvidenceBundle();
+  bundle.targetEvidence.applied_challenge.scoring.criteria[0].score = 2;
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('target_evidence_score_reconciliation_failed'));
+});
+
+test('rejects duplicate criterion identifiers within a scoring rubric', () => {
+  const bundle = createEvidenceBundle();
+  bundle.targetEvidence.applied_challenge.scoring.criteria.push({
+    criterionId: 'principle-application',
+    score: 4,
+    maxScore: 4
+  });
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('target_evidence_duplicate_criterion_id'));
+});
+
+test('rejects duplicate evidence identifiers across the transfer evidence bundle', () => {
+  const bundle = createEvidenceBundle();
+  bundle.targetEvidence.delayed_retention.evidenceId =
+    bundle.targetEvidence.applied_challenge.evidenceId;
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('duplicate_evidence_id'));
+});
+
+test('rejects duplicate artifact identifiers across the transfer evidence bundle', () => {
+  const bundle = createEvidenceBundle();
+  bundle.targetEvidence.delayed_retention.artifact.artifactId =
+    bundle.targetEvidence.applied_challenge.artifact.artifactId;
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('duplicate_artifact_id'));
+});
