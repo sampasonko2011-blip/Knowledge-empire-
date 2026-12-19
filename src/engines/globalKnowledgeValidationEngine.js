@@ -4,6 +4,7 @@ import { humanKnowledgeDomains as canonicalHumanKnowledgeDomains, validateHumanK
 import { validateKnowledgeGraph } from './knowledgeGraph.js';
 import { validateHumanMasteryAcademyLinks } from './humanMasteryAcademyLinks.js';
 import { getCurriculumImportStatus } from './curriculumFrameworkEngine.js';
+import { academyGameDesigns as canonicalAcademyGameDesigns, validateGameDesignRegistry } from './gameDesignRegistry.js';
 
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -23,7 +24,8 @@ export function buildGlobalKnowledgeValidationReport({
   academyList = canonicalAcademies,
   academyGraphs = canonicalAcademyGraphs,
   domains = canonicalHumanKnowledgeDomains,
-  links
+  links,
+  gameDesigns = canonicalAcademyGameDesigns
 } = {}) {
   const errors = [];
   const coverageGaps = [];
@@ -94,6 +96,51 @@ export function buildGlobalKnowledgeValidationReport({
   errors.push(...taxonomyValidation.errors.map((error) => 'invalid_human_mastery_taxonomy:' + error));
   errors.push(...linkValidation.errors.map((error) => 'invalid_human_mastery_link:' + error));
 
+
+  const gameDesignValidation = validateGameDesignRegistry(gameDesigns, safeAcademies);
+  const gameDesignErrors = gameDesignValidation.errors.map((error) => 'invalid_game_design_registry:' + error);
+  errors.push(...gameDesignErrors);
+
+  const gameDesignEntries = Array.isArray(gameDesigns) ? gameDesigns : [];
+  const gameDesignCounts = new Map();
+  for (const entry of gameDesignEntries) {
+    if (typeof entry?.academyId !== 'string') continue;
+    gameDesignCounts.set(entry.academyId, (gameDesignCounts.get(entry.academyId) ?? 0) + 1);
+  }
+  const academyGameErrors = new Set(
+    gameDesignValidation.errors
+      .map((error) => error.match(/:(.+)$/)?.[1])
+      .filter(Boolean)
+  );
+  const validGameAcademies = safeAcademies.filter((academy) =>
+    typeof academy?.id === 'string' &&
+    gameDesignCounts.get(academy.id) === 1 &&
+    !academyGameErrors.has(academy.id)
+  ).length;
+  const definedGames = gameDesignEntries.reduce(
+    (count, entry) => count + (Array.isArray(entry?.games) ? entry.games.length : 0),
+    0
+  );
+  const validGames = gameDesignEntries.reduce((count, entry) => {
+    if (!Array.isArray(entry?.games) || gameDesignCounts.get(entry.academyId) !== 1 || academyGameErrors.has(entry.academyId)) return count;
+    return count + entry.games.length;
+  }, 0);
+  const expectedGames = safeAcademies.length * 3;
+  const gameDesign = {
+    status: gameDesignValidation.errors.length === 0 ? 'valid' : 'invalid',
+    expectedAcademies: safeAcademies.length,
+    registeredAcademies: gameDesignCounts.size,
+    validAcademies: validGameAcademies,
+    expectedGames,
+    definedGames,
+    validGames,
+    entryCount: gameDesignEntries.length,
+    blueprintStatus: 'design_blueprint_only',
+    runtimeStatus: 'not_verified',
+    errors: gameDesignValidation.errors
+  };
+  coverageGaps.push('game_runtime_not_verified');
+
   const curriculum = getCurriculumImportStatus('SN');
   if (!curriculum) {
     errors.push('senegal_curriculum_framework_unavailable');
@@ -139,6 +186,7 @@ export function buildGlobalKnowledgeValidationReport({
       teacherResources: curriculum?.teacherResources ?? 'unavailable',
       alternativePathways: curriculum?.alternativePathways ?? 'unavailable'
     },
+    gameDesign,
     learningContent: {
       status: 'not_assessed',
       lessonCatalogs: 'not_assessed',
@@ -149,6 +197,7 @@ export function buildGlobalKnowledgeValidationReport({
       'structural_validation_does_not_prove_complete_learning_experiences',
       'structural_validation_does_not_prove_authored_lessons_or_assessments',
       'structural_validation_does_not_prove_simulation_or_game_runtime_coverage',
+      'game_design_blueprints_do_not_prove_executable_game_runtime',
       'structural_validation_does_not_prove_learner_progress_or_mastery'
     ]
   };
