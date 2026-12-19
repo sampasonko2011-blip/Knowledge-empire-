@@ -783,3 +783,78 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Phase 5 remains IN PROGRESS. Versioned content contract, in-memory session orchestrator and a learner-stage presentation model now exist as software foundations. The React learner flow, durable persistence, browser E2E, manual accessibility and instructional efficacy are not complete.
 - Phase 6 AI Tutor & Cognitive Intelligence remains NOT STARTED / not unlocked.
 - Next: verify CI 50544066198 for `eee20a8`; if green, integrate the presentation model into the existing React academy experience with focused component-level tests; then use KERNEL Playwright for viewport/keyboard/end-to-end checks. Revisit Figma only when edit permission exists. Do not merge, deploy or modify `main`.
+
+
+### 2026-12-19 — resumed project, Phase 5 learner-flow brief and Phase 6 evidence synthesis
+
+#### OBSERVED — canonical repository refresh
+- Repository: `sampasonko2011-blip/Knowledge-empire-`.
+- Working branch: `product/learning-experience-foundation`.
+- Branch HEAD after this documentation-only checkpoint: `7155a3e98b2666f9bea7087717a6e7c5522bc1f3`.
+- Parent code checkpoint: `a6a477903931127528e90c97099557f7f33ee097`.
+- Latest verified CI at the parent checkpoint: run `50544153161`, completed `success`; its `verify` job completed unit-test and production-build steps successfully. Exact test count and detailed build output were not exposed by the job summary in this retrieval.
+- `main` was not modified by this checkpoint; no merge, deployment or deletion occurred.
+- Current React application remains a single-page academy catalogue with an interactive Physics Motion Pilot and academy simulation/game briefs. The game cards still state that they are design-only, not playable.
+- `package.json` scripts: `node --test`, `vite build`; dependencies include React 19, Vite 7 and lucide-react. No React component testing library is declared.
+- Existing relevant engines include adaptive learning, adaptive pathways, concept learning units, curriculum framework, learning pathways, knowledge transfer, mastery orchestration, assessment, and the Phase 5 learning-experience orchestrator/presentation model. Reuse these; do not duplicate their responsibilities.
+- The Phase 5 presentation mapper remains unintegrated into React. No durable learner persistence, authenticated learner account or server-side authorization is demonstrated.
+
+#### IMPLEMENTED — documentation only
+- Added `docs/dream-code-meta-gpt/design/phase-5-learner-experience-phase-6-tutor-brief.md`.
+- Documentation commit: `7155a3e98b2666f9bea7087717a6e7c5522bc1f3`.
+- The brief proposes one subject-neutral learner-experience panel integrated into the existing academy flow, with a Mathematics fractions fixture; existing orchestrator and presentation contracts remain authoritative.
+- Scope explicitly excludes chatbot, backend, accounts, persistence, real learner data, merge and deployment.
+- This is a design proposal, not an implemented UI. Behavior-changing work is waiting for approval of the precise vertical slice.
+
+#### RESEARCH — Parallel + Exa, Phase 6 AI tutor design
+
+Parallel research response: `resp_e52e2622-6d7b-429d-b432-e5b60753cbb3`. Exa search and source fetch were also invoked for complementary primary-source checks.
+
+1. **K–12 intelligent tutoring systems:** a 2025 systematic review of 28 studies and 4,597 students reported generally positive learning/performance effects, with effects attenuated against non-intelligent tutoring comparisons; it called for longer interventions, larger/more diverse samples and stronger ethical investigation. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12078640/
+2. **Generative AI over-reliance risk:** a 2025 high-school mathematics field experiment found GPT access improved assisted practice, but unguarded GPT Base students performed worse on the later unaided exam; a tutor constrained to teacher-designed hints mitigated the observed harm. This is a subject- and study-specific result, not a universal effect estimate. Source: https://www.pnas.org/doi/full/10.1073/pnas.2422633122
+3. **Learner-model validity:** the 2024 systematic review of 25 years of Bayesian Knowledge Tracing reports that many studies validate next-answer prediction, while relatively few validate mastery estimates against post-tests. Predictive accuracy must not be presented as proof of durable mastery. Source: https://link.springer.com/article/10.1007/s11257-023-09389-4
+4. **Far transfer:** specify changes in context, content, representation, task and cueing; measure near and far transfer separately. Source: Barnett & Ceci (2002), https://pdf.retrievalpractice.org/transfer/Barnett_Ceci_2002.pdf
+5. **Additional evidence bases:** feedback, worked examples, retrieval practice and self-regulated learning support useful design principles, but their effect depends on subject, learner prior knowledge, task and implementation. Relevant sources already listed in the Phase 5 research note include IES, AERO, OECD, CAST and W3C.
+
+#### DESIGN CONCLUSIONS — PROPOSED, NOT YET VALIDATED IN PRODUCT
+- The tutor should make itself less necessary over time. Primary success measures should be independent performance after support is removed, delayed retention and genuinely novel transfer — not chat engagement, assisted accuracy or model-generated mastery scores.
+- Model knowledge as provisional and evidence-backed. Keep assisted, hinted, modeled and independent attempts distinct; expose sparse/stale evidence and revise estimates when new evidence arrives.
+- Treat a misconception as a hypothesis. A single wrong answer may be a slip, ambiguity, missing prerequisite, language/accessibility barrier or coherent alternative rule. Confirm with a discriminating follow-up task before adapting.
+- Choose from multiple pedagogical moves: concise explanation, worked example, hint, focused Socratic question, alternate representation, practice, review or human referral. Do not force a Socratic question before every response.
+- Fade scaffolding based on independent performance, not elapsed time or number of completed tasks. When a learner remains stuck, teach/model the prerequisite, then return to a fresh unaided task.
+- Calibrate separately: factual correctness, diagnostic confidence and mastery-estimate validity. Do not expose a model's self-reported confidence as a validated probability.
+- Preserve teacher and learner agency: teacher-reviewed sources and goals, visible evidence behind recommendations, override/challenge options, non-AI path, and no automated high-stakes placement/grading/disciplinary decisions.
+- For minors: age-appropriate AI disclosure, no simulated intimacy or solicitation of secrets, data minimization, defined access/retention/deletion, safety evaluation and a human escalation path. Real learner data remains out of scope until privacy and jurisdictional review, including Senegal, is complete.
+- Ground responses in versioned approved material and deterministic answer checks where possible; evaluate hallucinations, fabricated citations, false corrections, bias, harmful output and privacy leakage before and after model changes.
+
+#### EVALUATION REQUIREMENTS — PROPOSED
+- Separate assisted practice, immediate unaided performance, delayed retention and near/far transfer as different outcomes.
+- Use unseen parallel items for delayed unassisted assessment; keep ordinary accessibility accommodations consistent.
+- Define transfer dimensions in advance and score independent selection/application of the principle, not merely the final answer.
+- Use an active comparison (e.g., teacher-approved static hints or non-generative tutor), pre-specify outcomes, report confidence intervals/attrition and inspect subgroup differences.
+- Track hint use and answer reveals alongside unaided outcomes. If practice scores rise while independent outcomes worsen, do not expand deployment.
+- Evaluate factuality, diagnostic accuracy, calibration, abstention, accessibility, safety, privacy and teacher/learner override behavior.
+
+#### EXTENSION ROUTER — refreshed actual state
+- GitHub — INVOKED: branch, source files, engine/test inventory, CI, design brief and ledger.
+- Superpowers — INVOKED: resumption, evidence-first repo work, brainstorming, TDD and verification guidance loaded. The next behavior-changing step must follow an approved brief and implementation plan.
+- Parallel — INVOKED: AI tutor evidence synthesis.
+- Exa — INVOKED: complementary search and primary-source fetching.
+- Replit — INVOKED read-only: searched editable apps for “Knowledge Empire”; no matching app returned. Do not create a parallel Replit codebase. GitHub remains source of truth; revisit Replit only if a bounded preview/runtime task is needed.
+- Figma — INVOKED read-only: current team seat observed as `View`, tier `starter`; authoring/edit permission is not available in the observed seat. No Figma artifact created.
+- KERNEL/Playwright — AVAILABLE but not invoked: no preview URL for the integrated learner flow exists yet. Activate after a runnable UI preview is available.
+- Context7 — not invoked: no version-sensitive external API/library has yet been selected for this slice. Use before coding against one.
+- No learner dataset or authorized outcome measurements exist; no efficacy analysis performed.
+
+#### CURRENT GATES
+- Phase 4 — IN PROGRESS; full interdisciplinary transfer pathway and assessor identity/qualification/independence remain open.
+- Phase 5 — IN PROGRESS; contracts and in-memory orchestration/presentation model exist, but React learner flow, persistence, browser E2E, manual accessibility and efficacy validation remain open.
+- Phase 6 — NOT STARTED / NOT UNLOCKED; this checkpoint adds research and a design brief only.
+- Phase 7 and Phase 8 — NOT STARTED.
+
+#### NEXT SAFE ACTION
+1. Obtain approval or edits to the narrow vertical-slice proposal in `docs/dream-code-meta-gpt/design/phase-5-learner-experience-phase-6-tutor-brief.md`.
+2. Once approved, write a short implementation plan and implement test-first on `product/learning-experience-foundation`.
+3. Integrate the existing presentation/orchestration into the React academy experience; do not add a free-form chatbot or duplicate learner models.
+4. Verify full `node --test` and `vite build`, then use KERNEL/Playwright when a preview URL exists.
+5. Keep Phase 6 locked until prior phase exit criteria and tutor safety/learning-efficacy gates are met.
