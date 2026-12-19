@@ -77,7 +77,6 @@ test('returns an explicit no-work plan for a valid empty report', () => {
   });
 });
 
-
 test('rejects convergent claims without a selected conclusion', () => {
   assert.throws(() => buildAcademyArbitrationPlan({
     status: 'convergent',
@@ -94,7 +93,6 @@ test('rejects disputed claims that already contain a selected winner', () => {
   }), /non_convergent_claim_must_not_select_conclusion:claim:energy/);
 });
 
-
 test('rejects a report-level status that contradicts its claim statuses', () => {
   assert.throws(() => buildAcademyArbitrationPlan({
     status: 'convergent',
@@ -110,7 +108,6 @@ test('rejects unknown report-level statuses', () => {
     participatingAcademies: 2
   }), /invalid_arbitration_report_status/);
 });
-
 
 test('rejects empty reports that claim convergence or dispute', () => {
   assert.throws(() => buildAcademyArbitrationPlan({
@@ -133,7 +130,6 @@ test('rejects invalid participating academy counts', () => {
   }), /invalid_participating_academies_count/);
 });
 
-
 test('routes conflicting source validity challenges to independent source adjudication', () => {
   const plan = buildAcademyArbitrationPlan({
     status: 'unresolved',
@@ -149,4 +145,23 @@ test('routes conflicting source validity challenges to independent source adjudi
   assert.ok(plan.items[0].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
   assert.ok(plan.items[0].requiredChecks.includes('compare_challenge_provenance_and_methods'));
   assert.ok(plan.items[0].requiredChecks.includes('reassess_dependent_evidence_after_adjudication'));
+});
+
+test('preserves missing-evidence work when source validity also needs independent adjudication', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [claim('insufficient_evidence', {
+      resolutionReasons: [
+        'conflicting_source_challenge_statuses',
+        'evidence_missing_for_one_or_more_positions'
+      ]
+    })],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.items[0].action, 'independent_source_adjudication');
+  assert.ok(plan.items[0].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(plan.items[0].requiredChecks.includes('obtain_evidence_for_each_academy_position'));
+  assert.ok(plan.items[0].requiredChecks.includes('identify_missing_measurements_or_sources'));
+  assert.ok(plan.items[0].requiredChecks.includes('reassess_after_evidence_collection'));
 });
