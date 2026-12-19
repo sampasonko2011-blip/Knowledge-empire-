@@ -43,25 +43,35 @@ export function buildGlobalKnowledgeValidationReport({
     academyIds.add(academy.id);
   }
 
-  const graphKeys = Object.keys(safeGraphs);
+  const graphEntries = Object.entries(safeGraphs);
   const graphSubjects = new Map();
-  let validGraphs = 0;
+  const graphByAcademy = new Map();
 
-  for (const academyId of academyIds) {
-    if (!Object.hasOwn(safeGraphs, academyId)) {
-      errors.push('missing_academy_graph:' + academyId);
+  for (const [graphKey, graph] of graphEntries) {
+    if (!isRecord(graph) || typeof graph.subjectId !== 'string' || !graph.subjectId.trim()) {
+      errors.push('academy_graph_subject_id_required:' + graphKey);
       continue;
     }
-    const graph = safeGraphs[academyId];
-    if (!isRecord(graph) || graph.subjectId !== academyId) {
-      errors.push('academy_graph_key_subject_mismatch:' + academyId + ':' + (graph?.subjectId ?? 'missing'));
+    if (graphSubjects.has(graph.subjectId)) {
+      errors.push('duplicate_academy_graph_subject:' + graph.subjectId);
+    } else {
+      graphSubjects.set(graph.subjectId, graphKey);
+      graphByAcademy.set(graph.subjectId, graph);
     }
-    if (typeof graph?.subjectId === 'string') {
-      if (graphSubjects.has(graph.subjectId)) {
-        errors.push('duplicate_academy_graph_subject:' + graph.subjectId);
-      } else {
-        graphSubjects.set(graph.subjectId, academyId);
-      }
+    if (academyIds.has(graphKey) && graphKey !== graph.subjectId) {
+      errors.push('academy_graph_key_subject_mismatch:' + graphKey + ':' + graph.subjectId);
+    }
+    if (!academyIds.has(graph.subjectId)) {
+      errors.push('unknown_academy_graph:' + graphKey);
+    }
+  }
+
+  let validGraphs = 0;
+  for (const academyId of academyIds) {
+    const graph = graphByAcademy.get(academyId);
+    if (!graph) {
+      errors.push('missing_academy_graph:' + academyId);
+      continue;
     }
     const validation = validateKnowledgeGraph(graph);
     if (validation.valid) {
@@ -72,10 +82,6 @@ export function buildGlobalKnowledgeValidationReport({
         errors.push('invalid_academy_graph:' + academyId + ':' + code);
       }
     }
-  }
-
-  for (const graphKey of graphKeys) {
-    if (!academyIds.has(graphKey)) errors.push('unknown_academy_graph:' + graphKey);
   }
 
   if (!Array.isArray(domains)) errors.push('human_mastery_domains_must_be_array');
