@@ -729,6 +729,22 @@ test('flags unknown dependency disclosure when source identity exists but family
   assert.ok(report.limitations.includes('source_dependency_disclosure_is_incomplete'));
 });
 
+test('keeps an explicit empty dependency declaration declared when source-family ancestry is partial', () => {
+  const partial = evidence('Identified source with explicit empty dependency disclosure');
+  partial.sourceId = 'source:partial-explicit-empty';
+  partial.dependsOnSourceIds = [];
+
+  const report = reconcileAcademyConclusions([
+    result('physique-chimie', 'conserved', [partial]),
+    result('mathematiques', 'conserved', [evidence('Independent derivation')])
+  ]);
+
+  assert.equal(report.claims[0].evidence.items[0].provenanceStatus, 'partial');
+  assert.equal(report.claims[0].evidence.items[0].dependencyDisclosureStatus, 'declared');
+  assert.equal(report.claims[0].evidence.unknownDependencyDisclosureItems, 1);
+  assert.ok(!report.claims[0].resolutionReasons.includes('source_dependency_disclosure_incomplete'));
+});
+
 test('marks an explicitly empty dependency declaration as declared rather than unknown', () => {
   const first = evidence('Evidence with explicit dependency disclosure');
   first.sourceId = 'source:document-a';
