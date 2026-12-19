@@ -123,7 +123,8 @@ test('does not count an academy as simulation-covered when its runtime smoke tes
   assert.equal(report.simulationCoverage.runtimeSmokeTestStatus, 'failed');
   assert.equal(report.simulationCoverage.runnableModels, 0);
   assert.deepEqual(report.simulationCoverage.coveredAcademies, []);
-  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, ['physique-chimie']);
+  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, academies.map((academy) => academy.id));
+  assert.deepEqual(report.simulationCoverage.runtimeFailedAcademies, ['physique-chimie']);
 });
 
 test('keeps per-academy simulation coverage independent when one academy succeeds and another fails', () => {
@@ -154,5 +155,6 @@ test('keeps per-academy simulation coverage independent when one academy succeed
 
   assert.equal(report.simulationCoverage.runnableModels, 1);
   assert.deepEqual(report.simulationCoverage.coveredAcademies, []);
-  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, ['physique-chimie']);
+  assert.deepEqual(report.simulationCoverage.uncoveredAcademies, academies.map((academy) => academy.id));
+  assert.deepEqual(report.simulationCoverage.runtimeFailedAcademies, ['physique-chimie']);
 });
