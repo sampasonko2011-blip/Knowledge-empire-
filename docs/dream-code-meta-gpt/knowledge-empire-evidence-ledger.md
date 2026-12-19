@@ -359,3 +359,62 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - No additional external extension is needed now. Context7 is optional only if an API/runtime documentation uncertainty arises; Parallel/Exa only for external evidence research; Figma only for learner-facing interaction design; Replit only for a later runtime/prototype task; Data Analytics/visualization only after stable coverage metrics exist.
 - All writes remain on `product/learning-experience-foundation`; no main-branch write, merge, deletion or deployment.
 - This ledger remains a traceable decision/evidence corpus for Dream Code Meta GPT retrieval and methodology. It does not train GPT weights or prove autonomous persistent learning.
+
+
+## 2026-12-19 — Phase 3.5 global audit and Phase 4 entry decision
+
+### OBSERVED — repository and CI baseline
+- Branch: `product/learning-experience-foundation`.
+- Audit baseline: `725b0c32c656c9af867ef5cb3fef3beac2260a14`.
+- Git tree inventory: 112 tracked files.
+- GitHub Actions run `50528639516` for the baseline documentation commit completed successfully. The `verify` job passed both `Run unit tests` and `Build production bundle`.
+- The preceding implementation CI run `50528566534` also completed with 450/450 tests and production build passing. No merge, deployment, release, deletion or main-branch write occurred.
+
+### OBSERVED — structural coverage
+- Canonical academy registry: 16 academy IDs.
+- Knowledge graph registry: 16 matching `subjectId` entries and 117 declared concept nodes. Global validator tests assert 16/16 valid academy graphs.
+- Human Mastery taxonomy: 21 domains and 122 fields in the current source. The academy-link registry contains all 16 academy IDs; global validator tests report valid taxonomy and links.
+- Game design registry: tests verify 16 academy blueprints and 3 designs per academy (48 total design entries). These are design blueprints, not playable game runtime. The learner-facing UI explicitly labels the games as not yet playable; no game execution runtime is present in the inspected registry.
+- Simulation registry: one model is registered, for Physique-Chimie (2D constant-acceleration kinematics). Its runtime smoke test passes. Coverage is therefore partial (1/16 academies), not full. Adapter coverage remains not assessed and learner-facing simulation experience remains not verified.
+- Senegal curriculum framework: a structural level/pathway outline exists, but subject syllabi, exam specifications, teacher resources and alternative pathways are not yet verified/imported.
+- Lesson and learning-unit validator engines exist, but the repository tree contains no canonical authored lesson/activity catalogue. The global report correctly leaves learning content and activity coverage as `not_assessed`; this must not be represented as zero authored content or as complete.
+- The current `App.jsx` renders academy cards, module labels and the Physics Motion Pilot; the inspected UI does not yet render an AI Tutor or authored lesson journey. Module labels are not proof of implemented experiences.
+
+### OBSERVED — curriculum-source research
+- Exa search surfaced the Senegal Ministry of Education page for the Direction de l’Enseignement moyen secondaire général (DEMSG), describing the middle and secondary general programmes: https://www.education.sn/organisation/direction-de-lenseignement-moyen-secondaire-general-demsg
+- The Ministry's 15 February 2023 communiqué states that the broader curriculum revision process began in the 2021/2022 school year and is led by IGEF: https://www.education.sn/posts/communique-de-presse-sur-la-la-revision-globale-des-curricula
+- A Ministry-authored French secondary programme surfaced through UNESCO IBE, edition 2009: https://www.ibe.unesco.org/curricula/senegal/sg_us_fre_2009_fre.pdf
+- A secondary SVT programme dated September 2015 surfaced from a non-Ministry host; the document identifies the Ministry/IGEF/Commission nationale des programmes, but hosting/provenance and current validity require further verification before import.
+- Decision: these are candidate curriculum sources, not proof that the current official syllabus set has been fully retrieved. Do not mark curriculum coverage verified from a general Ministry overview or an older PDF without checking current version and scope.
+
+### VALIDATED — Phase 3.5 gate decision (scoped)
+- Structural foundation gate PASSED: the global validation tests assert valid structure for all 16 academy graphs and Human Mastery links; CI passes the full 450-test suite and production build.
+- Phase 3.5 is therefore VALIDATED for the specific purpose of authorizing Phase 4 engineering on the validated structural foundation.
+- The report's `overallStatus` remains `structurally_valid_with_coverage_gaps`. This is intentional and must not be rewritten as complete product validation.
+- Outstanding gaps remain explicit: incomplete official curriculum imports; no authored lesson/activity catalogue assessed; 48 game blueprints without playable runtime; simulation runtime limited to 1/16 academies; adapters not assessed; learner experience not verified; no learner-outcome/usability evidence.
+- Phase 4 may begin as engineering/prototyping of interdisciplinary transfer contracts and pathways. This does NOT authorize claims of demonstrated learner transfer or learning efficacy. Such claims require real authored prerequisite learning, source/target assessment evidence, novel transfer tasks, independent scoring, delayed retention and learner evaluation.
+
+### Phase 4 — initial code audit and next TDD target
+- Existing transfer engine requires source mastery flags (`concept_exam`, `applied_challenge`, `delayed_retention`), independent target application and target delayed retention in a different context.
+- Existing transfer bridge creates a `pending_review` evidence record and deliberately returns `masteryMutation: null`.
+- Current bridge validates that identifiers are non-empty and source/target concept IDs differ, but it does not verify that either concept actually exists in the named academy's canonical knowledge graph. Existing tests use synthetic concept IDs, so this gap is currently untested.
+- Next RED target: reject an unknown source concept, an unknown target concept, or a concept ID that belongs to a different academy; use real canonical graph concepts in positive transfer tests. Preserve the rule that a pending transfer record does not mutate mastery.
+- After identity validation, next design review must strengthen evidence provenance (actual proof records, scores/rubrics, timestamps and source lineage) before any transfer result is treated as learner mastery.
+
+### Research cross-check — Parallel
+- Independent research confirmed that structural registry validity, curriculum alignment, authored lesson coverage, assessment validity, runtime functionality, usability and demonstrated transfer are separate validation claims.
+- Evidence-Centered Design links a proficiency claim, the evidence needed to support it and the tasks that elicit that evidence. Assessment validity concerns the intended inference/use, not merely whether a task executes.
+- Recommended Phase 4 engineering entry is conditional: validated structural registries; explicitly scoped standards/objective map; a versioned inventory of actual prerequisite learning material for the prototype; reliable prototype task execution/logging; and a specified novel transfer task and scoring plan.
+- These are proposed engineering gates, not universal research-mandated numerical thresholds.
+- References: National Academies assessment design/validation https://www.nationalacademies.org/read/18409/chapter/5 ; Mislevy et al. Evidence-Centered Design https://onlinelibrary.wiley.com/doi/10.1002/j.2333-8504.2003.tb01908.x ; National Academies curriculum standards/programmes https://www.nationalacademies.org/read/9658/chapter/3 ; Expanded ECD https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.00853/full ; National Academies transfer https://www.nationalacademies.org/read/13398/chapter/8 ; OECD complex-skills assessment https://www.oecd.org/en/publications/innovating-assessments-to-measure-and-support-complex-skills_e5f3e341-en/full-report/component-12.html
+
+### Capability routing record
+- GitHub: CONNECTED, INVOKED and EXECUTED for source inspection, CI verification and branch-scoped evidence-ledger write.
+- Superpowers: systematic-debugging, test-driven-development and verification-before-completion loaded; evidence-first-repo-work and review-code-changes loaded.
+- Parallel: INVOKED for independent validation-gate research; result received.
+- Exa: INVOKED for Senegal curriculum-source discovery; results received, but older/third-party curriculum documents remain candidates pending provenance/version checks.
+- Context7: AVAILABLE, not invoked; no library/SDK API change was required in this audit.
+- Figma: AVAILABLE, not invoked; no design file/node or learner-facing redesign task was in scope.
+- Data: AVAILABLE, not invoked; no learner dataset or analytics artifact was supplied or connected for this audit.
+- Tool selection lesson: use extensions when their evidence or deliverable is relevant, not merely because they are available. Do not claim unused tools participated.
+- The evidence ledger is a project knowledge corpus for retrieval and method improvement; it does not train GPT model weights or prove persistent autonomous self-learning.
