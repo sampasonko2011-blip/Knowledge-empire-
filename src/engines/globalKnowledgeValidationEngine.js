@@ -208,9 +208,8 @@ export function buildGlobalKnowledgeValidationReport({
   const coveredAcademies = [...modelsByAcademy.entries()]
     .filter(([, modelIds]) => modelIds.length > 0 && modelIds.every((modelId) => runnableModelIds.has(modelId)))
     .map(([academyId]) => academyId);
-  const uncoveredAcademies = [...modelsByAcademy.entries()]
-    .filter(([, modelIds]) => modelIds.some((modelId) => !runnableModelIds.has(modelId)))
-    .map(([academyId]) => academyId);
+  const coveredAcademyIds = new Set(coveredAcademies);
+  const uncoveredAcademies = [...academyIds].filter((academyId) => !coveredAcademyIds.has(academyId));
   const simulationCoverage = {
     status: simulationErrors.some((error) => error.startsWith('unknown_academy:') || error.startsWith('invalid_simulation_model') || error.startsWith('duplicate_simulation_model:'))
       ? 'invalid_registry'
@@ -220,9 +219,7 @@ export function buildGlobalKnowledgeValidationReport({
     expectedAcademies: academyIds.size,
     registeredModels: simulationEntries.length,
     runnableModels,
-    coveredAcademies: runtimeFailures === 0 ? coveredAcademies : coveredAcademies.filter((academyId) =>
-      simulationEntries.some((model) => model?.academyId === academyId)
-    ),
+    coveredAcademies,
     uncoveredAcademies,
     runtimeSmokeTestStatus: simulationEntries.length === 0 ? 'not_run' : runtimeFailures > 0 ? 'failed' : 'passed',
     adapterCoverage: 'not_assessed',
