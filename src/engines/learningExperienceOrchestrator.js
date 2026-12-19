@@ -91,6 +91,9 @@ export function transitionLearningExperienceSession({
       next.stage = 'practice';
       break;
 
+    case 'START_APPLY':
+      return reject('event_not_allowed_from_current_stage');
+
     case 'SUBMIT_ATTEMPT': {
       if (next.stage !== 'practice') return reject('event_not_allowed_from_current_stage');
       if (!isNonEmptyText(payload.response)) return reject('attempt_response_required');
