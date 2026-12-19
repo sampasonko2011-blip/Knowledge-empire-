@@ -257,3 +257,21 @@ test('rejects duplicate artifact identifiers across the transfer evidence bundle
   assert.equal(result.transferred, false);
   assert.ok(result.errors.includes('duplicate_artifact_id'));
 });
+
+
+test('rejects reused task identifiers across source and target evidence', () => {
+  const bundle = createEvidenceBundle();
+  bundle.targetEvidence.applied_challenge.task.taskId =
+    bundle.sourceEvidence.applied_challenge.task.taskId;
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('duplicate_task_id'));
+});
+
+test('rejects source mastery evidence whose exam/application/retention sequence is out of order', () => {
+  const bundle = createEvidenceBundle();
+  bundle.sourceEvidence.concept_exam.occurredAt = '2026-12-08T09:00:00.000Z';
+  const result = evaluate(bundle);
+  assert.equal(result.transferred, false);
+  assert.ok(result.errors.includes('source_evidence_chronology_invalid'));
+});
