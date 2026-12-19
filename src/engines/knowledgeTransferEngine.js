@@ -250,6 +250,11 @@ export function evaluateTransferEvidence({
     .filter(isNonEmptyString);
   if (new Set(artifactIds).size !== artifactIds.length) errors.push('duplicate_artifact_id');
 
+  const taskIds = evidenceRecords
+    .map((item) => item.task?.taskId)
+    .filter(isNonEmptyString);
+  if (new Set(taskIds).size !== taskIds.length) errors.push('duplicate_task_id');
+
   if (sourceKeys.some((key) => !hasPassingScore(sourceRecords[key]))) {
     missing.push('source_mastery');
   }
@@ -259,6 +264,15 @@ export function evaluateTransferEvidence({
   }
 
   if (independent !== true) missing.push('independent_application');
+
+  const sourceExamTime = parseTime(sourceRecords.concept_exam?.occurredAt);
+  const sourceAppliedTime = parseTime(sourceRecords.applied_challenge?.occurredAt);
+  const sourceDelayedTime = parseTime(sourceRecords.delayed_retention?.occurredAt);
+  if (sourceExamTime !== null && sourceAppliedTime !== null &&
+      sourceDelayedTime !== null &&
+      !(sourceExamTime <= sourceAppliedTime && sourceAppliedTime < sourceDelayedTime)) {
+    errors.push('source_evidence_chronology_invalid');
+  }
 
   const sourceApplied = sourceRecords.applied_challenge;
   const sourceDelayed = sourceRecords.delayed_retention;
