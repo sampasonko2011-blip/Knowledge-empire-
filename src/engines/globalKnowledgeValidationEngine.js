@@ -122,7 +122,7 @@ export function buildGlobalKnowledgeValidationReport({
     academyCoverage: {
       expected: academyIds.size,
       registered: academyIds.size,
-      suppliedGraphs: graphKeys.length,
+      suppliedGraphs: graphEntries.length,
       validGraphs
     },
     humanMastery: {
