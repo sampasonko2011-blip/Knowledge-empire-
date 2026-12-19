@@ -220,3 +220,69 @@ Exa surfaced additional practical product-evaluation material, including the IST
 ### Gate status
 
 Phase 5 research and acceptance criteria are prepared. Phase 5 product implementation is **not started**. Phase 4.4 now has a tested code-level bridge from a pending transfer record to the adjudication engine, but assessor identity, qualifications and independence are still untrusted input assertions. The CI passing result is software-contract evidence only, not psychometric validation or proof of a real assessor workflow.
+
+
+## 2026-12-19 — Phase 5 implementation checkpoint: shared contract v2.0.0
+
+### Fresh evidence synthesis (Parallel + Exa)
+
+The shared experience must be a common platform contract, not a rigid one-size-fits-all teaching script. Discipline-specific methods, representations, task types and assessment criteria remain configurable.
+
+- **Learning goals and success criteria:** expose clear, student-readable goals and observable criteria tied to the intended learning, not merely activity completion. Sources: NSW Department of Education guidance; OECD formative-assessment chapter.
+- **Worked examples and scaffold fading:** for unfamiliar or complex tasks, show the reasoning in a worked example, move into supported practice, then reduce scaffolding when independent performance supports doing so. The IES recommendation to interleave worked examples and problem solving is rated moderate evidence in its guide, especially mathematics/science contexts; do not generalize this evidence rating to every subject or every sequence.
+- **Retrieval and spacing:** low-stakes retrieval, including closed-book recall with corrective feedback, is supported by IES as strong evidence; spacing learning over time is moderate evidence. Do not prescribe one universal interval or turn every retrieval check into a high-stakes test.
+- **Feedback loop:** connect feedback to the learning goal and actual learner work; identify a useful next action and provide an opportunity to act, revise or retry. OECD describes formative assessment as an ongoing loop of goals, diagnosis, feedback and instructional adaptation. Feedback quality and timing depend on task and learner.
+- **Interleaving:** selectively mix related/confusable problem types after initial grounding, when choosing the appropriate strategy is part of the learning objective. Avoid random mixing of unrelated material.
+- **Learner agency and metacognition:** support planning, monitoring and reflection with bounded choices; avoid overloading learners with unstructured choice. Use UDL 3.0 as a design framework, not a guarantee of an outcome.
+- **Accessibility:** target WCAG 2.2 AA. Include reflow, keyboard operation, visible focus, meaningful labels/names/roles/states, and manual assistive-technology testing. Do not misstate the AA target-size requirement as a universal 44px rule; 44px is an enhanced AAA criterion.
+- **Privacy for minors:** minimize learner data, collect only what has a defined educational purpose, protect defaults, explain collection plainly, define access/retention/deletion and third-party controls. The UNESCO-UNICEF-ITU 2026 public digital learning platform charter is a relevant governance source; national legal review remains required before accounts or real learner data.
+
+### Primary and authoritative sources
+
+- IES What Works Clearinghouse, Organizing Instruction and Study to Improve Student Learning: https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf
+- Australian Education Research Organisation, Spacing and retrieval practice guide: https://www.edresearch.edu.au/guides-resources/practice-guides/spacing-and-retrieval-practice-guide-full-publication
+- OECD (2025), Using formative assessment and feedback: https://www.oecd.org/en/publications/unlocking-high-quality-teaching_f5b82176-en/full-report/using-formative-assessment-and-feedback_189fb6dc.html
+- CAST, UDL Guidelines 3.0: https://udlguidelines.cast.org/
+- W3C, WCAG 2.2 Recommendation: https://www.w3.org/TR/WCAG22/
+- UNESCO-UNICEF-ITU, Charter for Public Digital Learning Platforms (2026 working document): https://www.unesco.org/sites/default/files/medias/fichiers/2026/01/UNESCO-UNICEF-ITU%20Charter%20Working%20Document%20-%2020Jan2026_0.pdf
+- ICO Children’s Code data minimisation guidance (UK-specific): https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/8-data-minimisation
+- FTC COPPA ed-tech guidance (US-specific; does not determine Senegalese obligations): https://www.ftc.gov/business-guidance/blog/2020/04/coppa-guidance-ed-tech-companies-schools-during-coronavirus
+
+### Implementation started — observed code
+
+- src/engines/lessonEngine.js now exports validateLearningExperienceContract.
+- Supported schema version is explicitly 2.0.0; unknown schema versions are rejected rather than silently interpreted.
+- Contract covers objective IDs/descriptions/success criteria, versioned content blocks, worked examples, versioned activities, success and misconception feedback with next actions, evidence policy, and related concept identifiers.
+- Completion must require an attempt. Supported work cannot be asserted as independent evidence.
+- Legacy validateLesson, createLesson and getLessonProgress remain present; the new contract is additive rather than a breaking migration.
+- Contract tests were added to tests/lessonEngine.test.js, including valid, malformed, feedback/evidence-policy and unknown-schema cases.
+- Implementation commit: 8b41603ce79fa32c6484654db5c75cb63951532d.
+- Semantic-version parser correction: c202afc87e7fa4aa1326a39c6069d5b024e9f5da.
+
+### Verification
+
+- CI run 50539721967, commit c202afc87e7fa4aa1326a39c6069d5b024e9f5da: 493/493 tests passed, 0 failed.
+- Production build passed: Vite 7.3.8, built successfully.
+- This validates the current automated software suite and production compilation. It does not validate the visual learner journey, browser accessibility, persistence, instructional efficacy or real-world learner outcomes.
+
+### Phase 5 next increments
+
+1. Complete the content contract with explicit learner-facing task/attempt state transitions and provenance fields.
+2. Add the common experience orchestration layer: Learn → Practice → Feedback → Apply → Review → Progress, while keeping domain-specific presentation pluggable.
+3. Add honest save lifecycle semantics: draft, saving, saved, retryable failure, submitted and awaiting review; do not display saved before persistence confirms it.
+4. Connect feedback to a concrete retry/revision action and retain the distinction between assisted practice and independent evidence.
+5. Design the first responsive learner flow after the interaction contract is stable; use Figma for the design system and screen review, then browser automation and manual accessibility checks.
+6. Keep learner accounts and real learner data out of scope until data minimization, access control, retention/deletion and jurisdictional review are addressed.
+
+### Extension routing update
+
+- GitHub — invoked for repository inspection, commits, CI and documentation.
+- Superpowers — systematic debugging, TDD, evidence-first repo work and code review skills loaded/applied.
+- Parallel — invoked for a scoped evidence synthesis; response resp_8888567c-258e-45b7-ac8c-b12fabfa0205.
+- Exa — invoked for complementary primary-source discovery.
+- Figma — available, proposed for the visual flow after the interaction contract stabilizes; no Figma file has been created or changed.
+- Context7 — conditional; activate when a current external library/API or version-specific implementation requires documentation.
+- Replit — available as an external extension, not a native permanent skill. Not invoked for this GitHub-owned repo; GitHub Actions already supplies the current build/test environment. Consider only for an authorized isolated runtime/prototype task.
+- Browser/Playwright — proposed for later real interaction, viewport, keyboard and accessibility verification.
+- Data — not invoked; no authorized learner outcome dataset is present.
+- No new plugin installation is required at this checkpoint.
