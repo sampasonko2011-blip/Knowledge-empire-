@@ -44,7 +44,7 @@ const academyDomainFields = {
     'ethics-philosophy': ['philosophy-history']
   },
   informatique: {
-    'computing-ai-cybersecurity': ['programming', 'algorithms', 'data', 'ai-ml', 'systems', 'cybersecurity', 'human-computer'],
+    'computing-ai-cybersecurity': ['computer-hardware', 'systems'],
     'quantitative-intelligence': ['mathematics', 'statistics', 'probability'],
     'engineering-technology': ['systems-engineering'],
     'research-scientific-method': ['research-design', 'measurement', 'research-ethics']
