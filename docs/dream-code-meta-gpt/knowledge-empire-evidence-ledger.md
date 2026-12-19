@@ -112,7 +112,7 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - TDD regression test commit: 06dd881f156d183dd502652cd994a8aa385f9f44. It added required hardware concept assertions and prohibited the out-of-scope programming concepts in the Informatique graph. CI run 50493530374 / run 389 failed at unit tests and skipped the build. This is consistent with the known mismatch; exact failing assertion log was not retrieved, so classify the precise failure message as UNPROVEN.
 - Implementation commit: 3b8c9f71ff95a63086a68013f22ef9625f786aca. Replaced the Informatique graph's programming/software concepts with 10 hardware curriculum nodes: computer architecture; CPU architecture; motherboard/chipset; VRM; memory/storage; GPU; power/cooling; BIOS/UEFI firmware; interfaces/expansion buses; compatibility/diagnostics.
 - Static read-after-write verification: fetched the file from the same branch; exact content matched the intended update, all 10 hardware nodes were present, and the old programming loop concept was absent.
-- CI for the implementation commit: no run was returned by the immediate push-event lookup. Test/build result is UNPROVEN until a run is observed.
+- CI for implementation commit 3b8c9f71ff95a63086a68013f22ef9625f786aca: run 50493615732 / run 390 completed successfully. Job verify reports unit tests and production build both completed with success. This validates the graph correction and regression suite at that commit.
 
 ### VALIDATED — research corpus persisted
 - Consensus research thread completed with 15 cited papers and 5 research steps; 20 papers were read at abstract level, with 110,723 retrieved, 161 eligible and 20 included in the analysis.
@@ -137,3 +137,8 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Superpowers/TDD skill was loaded. A hardware-scope regression test was committed before the implementation change.
 - Consensus was invoked for a broad research synthesis. Its full output was persisted and verified.
 - GitHub actions remain branch-scoped. No merge, delete, main-branch write or deployment was performed.
+
+### VALIDATED — final hardware-scope verification
+- CI run 50493615732 / run 390 for commit 3b8c9f71ff95a63086a68013f22ef9625f786aca completed successfully.
+- The verify job explicitly completed both Run unit tests and Build production bundle with success.
+- The earlier RED run 50493530374 failed as expected before implementation; the GREEN implementation commit then passed the complete CI workflow.
