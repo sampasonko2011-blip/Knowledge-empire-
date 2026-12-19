@@ -132,3 +132,21 @@ test('rejects invalid participating academy counts', () => {
     participatingAcademies: -1
   }), /invalid_participating_academies_count/);
 });
+
+
+test('routes conflicting source validity challenges to independent source adjudication', () => {
+  const plan = buildAcademyArbitrationPlan({
+    status: 'unresolved',
+    claims: [claim('insufficient_evidence', {
+      resolutionReasons: ['conflicting_source_challenge_statuses']
+    })],
+    participatingAcademies: 2
+  });
+
+  assert.equal(plan.status, 'review_required');
+  assert.equal(plan.items[0].action, 'independent_source_adjudication');
+  assert.equal(plan.items[0].selectedConclusion, null);
+  assert.ok(plan.items[0].requiredChecks.includes('identify_conflicting_source_validity_assessments'));
+  assert.ok(plan.items[0].requiredChecks.includes('compare_challenge_provenance_and_methods'));
+  assert.ok(plan.items[0].requiredChecks.includes('reassess_dependent_evidence_after_adjudication'));
+});
