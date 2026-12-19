@@ -610,3 +610,65 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Phase 5: research and acceptance criteria ready; implementation not started.
 - Current branch: product/learning-experience-foundation.
 - No main-branch write, merge, deployment or deletion.
+
+
+### 2026-12-19 — Phase 4.4 chronology correction and Phase 5 contract v2.0.0
+
+#### OBSERVED — Phase 4.4 chronology fix
+- The adjudication chronology check requires a third assessor decision to occur after both independent initial ratings.
+- Initial CI failures were traced to test fixtures that still used the same default timestamp for initial and third-assessor ratings.
+- tests/transferAdjudicationEngine.test.js now gives the third assessor a later timestamp; tests/knowledgeTransferBridge.test.js helper accepts an explicit submittedAt so the bridge fixture can represent the actual chronology.
+- The bridge test fixture correction is commit a00f30e4fa0d25db8191caa3d12b7c9f9ddf332e.
+- CI run 50539094573 passed. This confirms the current test fixture and chronology contract; it does not prove real-world assessor identity or independence.
+
+#### IMPLEMENTED — Phase 5 shared learning experience contract
+- Contract test-first change in tests/lessonEngine.test.js, commit a78fa591a7903fe862b5635fb37dc652145de964.
+- Validator implementation in src/engines/lessonEngine.js, commit 8b41603ce79fa32c6484654db5c75cb63951532d.
+- Semantic-version parser correction, commit c202afc87e7fa4aa1326a39c6069d5b024e9f5da.
+- Public function: validateLearningExperienceContract.
+- Supported schema version: 2.0.0; unknown versions are rejected.
+- Required contract includes stable IDs, objectives with observable success criteria, versioned content blocks, worked-example prompt/solution/reasoning, versioned activities, success and misconception feedback with actionable next steps, evidence policy, and related concept IDs.
+- Completion requires an attempt; assisted work is not considered independent evidence.
+- Existing legacy lesson functions remain intact; migration is additive.
+
+#### VALIDATED
+- CI run 50539721967, head commit c202afc87e7fa4aa1326a39c6069d5b024e9f5da: 493 tests, 493 passed, 0 failed.
+- Production build succeeded (Vite 7.3.8).
+- Main branch remained 369eba49a5fb80787736507275a49bdad7d2c180; work stayed on product/learning-experience-foundation.
+- No merge, deployment or deletion occurred.
+
+#### RESEARCH — Parallel + Exa
+- Parallel response resp_8888567c-258e-45b7-ac8c-b12fabfa0205; Exa invoked for complementary primary-source discovery.
+- IES: retrieval quizzes with corrective feedback = strong evidence in the guide; spacing = moderate; interleaving worked examples and problem-solving = moderate and especially relevant to mathematics/science contexts. Do not overgeneralize.
+- AERO spacing/retrieval guide supports low-stakes recall and delayed re-exposure, with adaptations by subject and learner.
+- OECD 2025 frames formative assessment as a loop of goals, diagnosis, feedback and instructional adaptation, with learner agency.
+- CAST UDL 3.0 informs flexible access and learner agency; it is a framework, not an outcome guarantee.
+- W3C WCAG 2.2 is the technical accessibility baseline; AA target-size requirement must not be confused with enhanced AAA 44px criterion.
+- UNESCO-UNICEF-ITU 2026 public digital learning platform charter and child-privacy guidance support educational-purpose limitation, data minimization, clear notices and accountable data governance. Legal review is still needed for Senegal and any other applicable jurisdiction.
+- Source list and scoped findings are recorded in docs/dream-code-meta-gpt/research/Universal Learning Experience — Phase 5.md.
+
+#### LIMITS / NOT YET VERIFIED
+- New contract is a schema validator only. It is not yet wired into the React learner experience or runtime orchestration.
+- No shared Learn/Practice/Feedback/Apply/Review/Progress UI has been implemented.
+- No authenticated persistence, server-side learner authorization or learner data lifecycle is implemented.
+- No browser/keyboard/screen-reader audit or mobile/tablet interaction test has been run for the new flow.
+- No instructional efficacy or delayed-transfer outcome has been measured.
+- Figma and Browser/Playwright are proposed for later UI design and verification; neither has been invoked for this checkpoint.
+- Replit is available as an external extension, not a native permanent skill. It was not needed because GitHub Actions currently runs CI for this repository.
+- Phase 4 overall remains in progress; a local engine test pass does not satisfy the full interdisciplinary transfer and global validation gates.
+
+#### ROUTER / NEXT ACTION
+- GitHub + Superpowers + Parallel + Exa invoked for this checkpoint.
+- Figma: activate after the interaction contract and first learner-flow brief are stable.
+- Context7: conditional on a specific current library/API requirement.
+- Browser/Playwright: activate when the shared learner flow exists.
+- Data: no learner outcome dataset; do not invent efficacy metrics.
+- Replit: optional external execution/prototype extension only, not native.
+- Next: extend the contract with attempt and lifecycle states, add a shared learner-experience orchestrator with tests, then design and verify the first responsive learner flow.
+
+#### STATE
+- Phase 4.4 chronology contract: software tests green on CI run 50539094573.
+- Phase 4 overall: in progress; global completion not claimed.
+- Phase 5: implementation started; versioned shared contract v2.0.0 validated by CI.
+- Current branch: product/learning-experience-foundation.
+- Main branch unchanged; no merge/deploy/delete.
