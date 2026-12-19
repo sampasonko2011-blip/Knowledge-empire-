@@ -34,6 +34,18 @@ const isValidScore = (scoring) =>
     criterion.score <= criterion.maxScore
   );
 
+const validateScoringConsistency = (scoring) => {
+  if (!isValidScore(scoring)) return { valid: false, duplicateCriterionIds: false };
+  const ids = scoring.criteria.map((criterion) => criterion.criterionId);
+  const duplicateCriterionIds = new Set(ids).size !== ids.length;
+  const criterionScore = scoring.criteria.reduce((sum, criterion) => sum + criterion.score, 0);
+  const criterionMaxScore = scoring.criteria.reduce((sum, criterion) => sum + criterion.maxScore, 0);
+  const valid = !duplicateCriterionIds &&
+    Math.abs(criterionScore - scoring.score) < 1e-9 &&
+    Math.abs(criterionMaxScore - scoring.maxScore) < 1e-9;
+  return { valid, duplicateCriterionIds };
+};
+
 const hasPassingScore = (evidence) =>
   isValidScore(evidence?.scoring) &&
   evidence.scoring.score >= evidence.scoring.threshold;
@@ -106,7 +118,17 @@ const validateEvidenceRecord = (evidence, {
     errors.push('target_evidence_not_independent');
   }
 
-  if (!isValidScore(evidence.scoring)) invalid(key);
+  const scoringConsistency = validateScoringConsistency(evidence.scoring);
+  if (!isValidScore(evidence.scoring)) {
+    invalid(key);
+  } else if (!scoringConsistency.valid) {
+    if (scoringConsistency.duplicateCriterionIds) {
+      errors.push(role + '_evidence_duplicate_criterion_id');
+    }
+    if (!scoringConsistency.duplicateCriterionIds) {
+      errors.push(role + '_evidence_score_reconciliation_failed');
+    }
+  }
 
   const assessor = evidence.assessor;
   const scoredAt = parseTime(assessor?.scoredAt);
@@ -211,13 +233,22 @@ export function evaluateTransferEvidence({
     targetRecords[key] = targetEvidence[key];
   }
 
-  const learnerIds = [
-    ...Object.values(sourceRecords),
-    ...Object.values(targetRecords)
-  ].filter(isRecord).map((item) => item.learnerId).filter(isNonEmptyString);
+  const evidenceRecords = [
+    ...sourceKeys.map((key) => sourceRecords[key]),
+    ...targetKeys.map((key) => targetRecords[key])
+  ].filter(isRecord);
+  const learnerIds = evidenceRecords.map((item) => item.learnerId).filter(isNonEmptyString);
   if (learnerIds.length > 0 && learnerIds.some((id) => id !== learnerIds[0])) {
     errors.push('evidence_learner_mismatch');
   }
+
+  const evidenceIds = evidenceRecords.map((item) => item.evidenceId).filter(isNonEmptyString);
+  if (new Set(evidenceIds).size !== evidenceIds.length) errors.push('duplicate_evidence_id');
+
+  const artifactIds = evidenceRecords
+    .map((item) => item.artifact?.artifactId)
+    .filter(isNonEmptyString);
+  if (new Set(artifactIds).size !== artifactIds.length) errors.push('duplicate_artifact_id');
 
   if (sourceKeys.some((key) => !hasPassingScore(sourceRecords[key]))) {
     missing.push('source_mastery');
