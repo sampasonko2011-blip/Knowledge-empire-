@@ -28,3 +28,26 @@ test('seeded graphs contain meaningful concept nodes', () => {
     assert.ok(graph.concepts.every((node) => node.title && node.domain), graph.subjectId);
   }
 });
+
+
+test('Informatique knowledge graph matches the hardware-focused academy scope', () => {
+  const graph = getKnowledgeGraph('informatique');
+  const titles = graph.concepts.map((node) => node.title.toLocaleLowerCase('fr'));
+  for (const required of [
+    'architecture des ordinateurs',
+    'processeur et architecture cpu',
+    'cartes mères et chipset',
+    'modules de régulation de tension (vrm)',
+    'mémoire et stockage',
+    'architecture gpu',
+    'alimentation et refroidissement',
+    'firmware et bios/uefi',
+    'interfaces et bus d’extension',
+    'compatibilité et diagnostic matériel'
+  ]) {
+    assert.ok(titles.includes(required), `missing hardware concept: ${required}`);
+  }
+  for (const excluded of ['boucles et contrôle du flux', 'fonctions et modularité', 'algorithmique et complexité', 'tests et débogage', 'architecture logicielle']) {
+    assert.ok(!titles.includes(excluded), `out-of-scope programming concept remains: ${excluded}`);
+  }
+});
