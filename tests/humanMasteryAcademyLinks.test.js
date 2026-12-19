@@ -85,3 +85,30 @@ test('connects previously unlinked Human Mastery fields to directly relevant aca
       `missing field ${fieldId} in ${academyId} -> ${domainId}`);
   }
 });
+
+
+test('Informatique academy stays hardware-focused and excludes coding as its learning scope', () => {
+  const links = getHumanMasteryLinksForAcademy('informatique');
+  const computing = humanKnowledgeDomains.find((domain) => domain.id === 'computing-ai-cybersecurity');
+  const hardware = computing?.fields.find((field) => field.id === 'computer-hardware');
+  assert.ok(hardware, 'missing computer hardware field in Human Mastery');
+  const requiredTopics = [
+    'Computer architecture',
+    'CPU and processor architecture',
+    'Motherboards and chipsets',
+    'Voltage regulator modules (VRM)',
+    'Memory and storage systems',
+    'GPU architecture',
+    'Power delivery and cooling',
+    'Firmware and BIOS/UEFI'
+  ];
+  for (const topic of requiredTopics) {
+    assert.ok(hardware.subfields.some((subfield) => subfield.name === topic), `missing hardware subfield: ${topic}`);
+  }
+  const computingLink = links.find((link) => link.domainId === 'computing-ai-cybersecurity');
+  assert.ok(computingLink, 'missing computing domain link');
+  assert.deepEqual(computingLink.fieldIds, ['computer-hardware', 'systems']);
+  const academy = academies.find((item) => item.id === 'informatique');
+  assert.match(academy.description, /matériel|hardware/i);
+  assert.doesNotMatch(academy.description, /programmation|débogage/i);
+});
