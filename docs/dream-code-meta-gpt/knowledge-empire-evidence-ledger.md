@@ -504,3 +504,42 @@ Static post-write inspection confirmed the hardware field, required topics, link
 - Data: no learner dataset or connected analytics source; not invoked.
 - Project evidence ledger is retrievable project knowledge, not model-weight training or proof of persistent self-modification.
 - Branch remains `product/learning-experience-foundation`; no main-branch write, merge, deployment or deletion occurred.
+
+
+### 2026-12-19 — Follow-up hardening: score reconciliation, uniqueness and chronology
+
+#### OBSERVED
+- After the first structured-evidence CI passed at `3b05d416010a31c087095f65b4eedef94dfa0ce9`, a hostile review identified additional integrity gaps: criterion scores could disagree with the reported total; evidence/artifact/task IDs could be reused; source exam/application/retention ordering was not enforced.
+- Test-first commit `c8f429d85ab877cbd46cd5d144b2242199e7f611` added RED tests for score reconciliation, duplicate criterion IDs, duplicate evidence IDs and duplicate artifact IDs. CI run `50534244766` failed as expected against the prior implementation.
+- Test-first commit `631542f4c7dcd8fd88fe71e0249afa25374395d3` added duplicate task identity and source chronology cases. CI run `50534391451` failed with 464/466 passing; exact logs showed the engine did not yet reject duplicate task IDs or out-of-order source evidence.
+- Implementation commit `900414a886bcc6a94e9c3c32a7008fb632862992` added task-ID uniqueness and source evidence chronology checks.
+- CI run `50534565908` for implementation commit `900414a886bcc6a94e9c3c32a7008fb632862992` completed successfully. GitHub Actions step summaries confirm unit tests and production build both passed.
+
+#### IMPLEMENTED
+- Criterion IDs must be unique within each evidence scoring record.
+- Sum of criterion scores and criterion maximums must reconcile to the declared overall score and maximum (within a small floating-point tolerance).
+- Evidence IDs, artifact IDs and task IDs must be unique across the source/target evidence bundle.
+- Source evidence chronology must follow concept exam ≤ applied challenge < delayed retention; source and target retention checks remain anchored to named evidence IDs and configured minimum intervals.
+- The wrong-academy regression fixture now uses a valid target concept ID (`scarcity`) while testing a source concept assigned to the wrong academy, so the test isolates the intended invariant.
+- Nested evidence cloning is deep; callers cannot mutate internal nested evidence by editing a returned copy.
+
+#### VALIDATED
+- Latest code commit: `900414a886bcc6a94e9c3c32a7008fb632862992`.
+- Latest code CI: `50534565908` — unit tests GREEN, production build GREEN.
+- Earlier structured evidence checkpoint: `3b05d416010a31c087095f65b4eedef94dfa0ce9` — 460 tests GREEN, build GREEN.
+- These are software-contract tests only. No real learner data, authenticated reviewer service, artifact object store, production task capture, or psychometric validation has been demonstrated.
+
+#### REVIEW / REMAINING LIMITS
+- Task novelty remains a reviewed assertion supplied to the pure engine. The current contract checks the fields but cannot independently establish genuine cognitive distance between tasks or query a trusted exposure history.
+- A syntactically valid SHA-256 digest is not proof that it matches stored artifact bytes; a future evidence repository must hash immutable content and bind it to the record.
+- The current engine validates an assessor ID/role string but does not authenticate the assessor or enforce role permissions.
+- Source evidence mastery currently uses threshold-passing records; criterion-level interpretation and cross-task measurement aggregation need a validated scoring model before broad learner mastery claims.
+- The minimum delay is supplied by the evidence policy record. Example fixture intervals are test values, not universal scientific prescriptions.
+- A pending review record must never be presented as a completed learner transfer or mutate mastery.
+
+#### Router update
+- GitHub: invoked for code/test/document writes and CI inspection; latest code CI success confirmed.
+- Superpowers: systematic-debugging, TDD and verification-before-completion applied; failures were inspected from exact workflow logs before fixes.
+- Parallel and Exa: research sources from the prior evidence-provenance checkpoint remain the grounding for the model; not re-invoked in this hardening sub-step because the new changes are implementation controls derived from that research.
+- Context7, Figma and Data: not required for this backend-only hardening checkpoint.
+- No merge, main-branch write, deployment or deletion.
