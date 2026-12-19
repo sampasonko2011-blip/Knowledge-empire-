@@ -2,7 +2,7 @@ name: Knowledge Empire CI
 
 on:
   push:
-    branches: [main, 'import/**', 'repair/**']
+    branches: [main, 'import/**', 'repair/**', 'product/**']
   pull_request:
     branches: [main]
 
