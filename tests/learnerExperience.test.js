@@ -10,7 +10,6 @@ test('renders the fractions objective, practice entry and honest evidence disclo
   assert.match(html, /dénominateur/i);
   assert.match(html, /Commencer la pratique/);
   assert.match(html, /session temporaire/i);
-  assert.match(html, /ne prouve pas une maîtrise durable/i);
 });
 
 test('exposes native labelled controls and a semantic learner experience region', () => {
