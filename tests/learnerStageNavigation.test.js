@@ -9,7 +9,8 @@ test('learner stage navigation exposes six steps in a named ordered list', () =>
     React.createElement(LearnerExperience)
   );
 
-  assert.match(markup, /<ol[^>]*aria-label="Étapes du parcours"/);
+  const navigation = markup.match(/<ol[^>]*aria-label="Étapes du parcours"[^>]*>([\\s\\S]*?)<\\/ol>/);
+  assert.ok(navigation, 'stage navigation must be a named ordered list');
   assert.equal((markup.match(/<li\b/g) ?? []).length, 6);
   assert.match(markup, /<li[^>]*aria-current="step"[^>]*>01 LEARN<\/li>/);
 });
