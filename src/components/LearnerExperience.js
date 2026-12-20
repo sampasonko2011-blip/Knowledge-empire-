@@ -116,9 +116,13 @@ export default function LearnerExperience({ onClose = () => {} }) {
       ),
       h('button', { type: 'button', className: 'close-experience', onClick: onClose }, 'Fermer')
     ),
-    h('div', { className: 'learner-stage-track', 'aria-label': 'Étapes du parcours' },
+    h('ol', {
+      className: 'learner-stage-track',
+      'aria-label': 'Étapes du parcours',
+      style: { listStyle: 'none', padding: 0 }
+    },
       ['learn', 'practice', 'feedback', 'apply', 'review', 'progress'].map((item, index) =>
-        h('span', {
+        h('li', {
           key: item,
           className: item === stage ? 'learner-stage active' : 'learner-stage',
           'aria-current': item === stage ? 'step' : undefined
