@@ -7,7 +7,7 @@ import { getLearningStagePresentation } from '../engines/learningExperiencePrese
 
 const h = React.createElement;
 
-const fractionsExperience = {
+export const fractionsExperience = {
   schemaVersion: '2.0.0',
   id: 'fractions-denominator-v1',
   subjectId: 'mathematiques',
