@@ -858,3 +858,25 @@ Parallel research response: `resp_e52e2622-6d7b-429d-b432-e5b60753cbb3`. Exa sea
 3. Integrate the existing presentation/orchestration into the React academy experience; do not add a free-form chatbot or duplicate learner models.
 4. Verify full `node --test` and `vite build`, then use KERNEL/Playwright when a preview URL exists.
 5. Keep Phase 6 locked until prior phase exit criteria and tutor safety/learning-efficacy gates are met.
+
+
+## 2026-12-20 — learner stage navigation accessibility correction
+
+### OBSERVED
+- User approved a narrow correction to the Phase 5 learner panel on a dedicated branch; main and the foundation branch remain untouched.
+- New branch: `product/learner-stage-semantic-navigation`, based on `086684769a411b84645e66f2811d4797549e72f5`.
+- Added `tests/learnerStageNavigation.test.js` in commit `5dd6a7925d42545b5c071ed4940e37226969c651`. It asserts a named ordered list, six list items and `aria-current="step"` on the first step.
+- Replaced the generic stage-track `div` with an ordered list and `li` elements in commit `511154dedb20e867a44d42c6677a43bca1572303`. Existing class names and current-step semantics are preserved.
+- Branch comparison against `product/learning-experience-foundation`: 2 commits ahead, 0 behind; exactly two files changed (one test added, one component modified).
+- Read-after-write inspection confirms the test and semantic list are present. No PR, merge, deployment or main change has been made.
+
+### VALIDATION STATUS
+- Test-first ordering is preserved in commit history: regression test commit precedes implementation commit.
+- UNPROVEN: the test has not yet been executed locally in this session. The GitHub Actions run associated with the test-only commit was observed queued at initial inspection; fresh job output is not yet available. Do not claim RED or GREEN until the test execution output is inspected.
+- UNPROVEN: full suite, Vite build, browser behavior, screen-reader behavior and WCAG conformance for the complete learner panel.
+- The first test assertion is designed to reject the previous generic div markup; a fresh CI run for the final implementation is still required.
+
+### META PROCESS LESSONS
+- Separate the test commit and implementation commit so the intended regression contract is auditable.
+- Do not equate a successful GitHub write with successful test execution.
+- Keep the Phase 6 gate locked: this is a Phase 5 accessibility correction only.
