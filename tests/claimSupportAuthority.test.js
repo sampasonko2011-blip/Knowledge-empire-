@@ -8,7 +8,7 @@ import {
 } from '../src/engines/claimSupportAttestationVerifier.js';
 import { createSourceRegistry } from '../src/engines/sourceRegistry.js';
 import { resolveEvidence } from '../src/engines/evidenceResolver.js';
-import { buildAiTutorIntervention } from '../src/engines/aiTutorPolicyEngine.js';
+import { buildAiTutorIntervention, buildAiTutorInterventionWithRevalidation } from '../src/engines/aiTutorPolicyEngine.js';
 
 const now = new Date('2026-02-02T00:00:00.000Z');
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -278,4 +278,81 @@ test('policy refuses a valid attestation when the exact selector context differs
   });
   assert.equal(result.status, 'grounding_required');
   assert.equal(result.answerPolicy, 'withhold');
+});
+
+
+test('policy revalidates a signed envelope at consumption and withholds after key revocation', async () => {
+  let activeKeys = [{
+    issuer: payload.issuer,
+    keyId: payload.keyId,
+    publicKeyPem
+  }];
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => now,
+    trustedKeyResolver: async () => activeKeys
+  });
+  const envelope = envelopeFor();
+  const firstVerification = await dynamicVerifier.verify(envelope, evidence);
+  assert.equal(firstVerification.status, 'verified');
+
+  activeKeys = [{
+    issuer: payload.issuer,
+    keyId: payload.keyId,
+    publicKeyPem,
+    revokedAt: '2026-02-01T12:00:00.000Z'
+  }];
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelope],
+    attestationVerifier: dynamicVerifier
+  });
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_key_revoked'), true);
+});
+
+test('policy fails closed when attestation revalidation is unavailable', async () => {
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelopeFor()],
+    attestationVerifier: {
+      verify: async () => { throw new Error('trust resolver unavailable'); }
+    }
+  });
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
+});
+
+test('policy revalidation preserves independent assessment safeguards', async () => {
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'assessment',
+      resolvedEvidence: evidence.items
+    },
+    assessmentMode: 'independent',
+    request: 'explain',
+    attestationEnvelopes: [envelopeFor()],
+    attestationVerifier: verifier()
+  });
+  assert.equal(policy.mode, 'metacognitive_coach');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.masteryDecision, 'not_assessed');
 });
