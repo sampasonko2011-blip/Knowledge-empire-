@@ -66,6 +66,7 @@ const payload = {
   academyId: 'mathematiques',
   conceptId: 'linear-equations',
   excerptDigest: evidence.excerptDigest ?? '0'.repeat(64),
+  excerptSelectorDigest: evidence.excerptSelectorDigest ?? '0'.repeat(64),
   issuedAt: '2026-02-01T00:00:00.000Z',
   expiresAt: '2026-03-01T00:00:00.000Z'
 };
@@ -238,4 +239,12 @@ test('uses current time on each verification instead of freezing verifier creati
   assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
   clock = new Date('2026-02-04T00:00:00.000Z');
   assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'attestation_expired');
+});
+
+
+test('binds claim support to the exact excerpt selector and document position', async () => {
+  assert.match(evidence.excerptSelectorDigest, /^[a-f0-9]{64}$/);
+  const alteredEvidence = { ...evidence, excerptSelectorDigest: 'f'.repeat(64) };
+  const result = await verifier().verify(envelopeFor(), alteredEvidence);
+  assert.equal(result.status, 'evidence_mismatch');
 });
