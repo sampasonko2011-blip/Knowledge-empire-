@@ -89,8 +89,22 @@ export function buildAiTutorIntervention({
     };
   }
 
-  // Do not invent factual explanations when the learning source is absent.
-  if (request === 'explain' && base.sourceRefs.length === 0) {
+  // Raw source references are identifiers, not resolved evidence.
+  // Factual explanations require a resolved, claim-linked evidence item whose
+  // semantic support has been assessed. The resolver alone cannot infer support.
+  const hasSupportedEvidence = Array.isArray(context.resolvedEvidence) &&
+    context.resolvedEvidence.some((item) =>
+      isRecord(item) &&
+      item.status === 'resolved' &&
+      item.claimSupport === 'supported' &&
+      isNonEmptyString(item.sourceId) &&
+      isNonEmptyString(item.versionId) &&
+      isNonEmptyString(item.claimId) &&
+      item.academyId === context.academyId &&
+      item.conceptId === context.conceptId
+    );
+
+  if (request === 'explain' && !hasSupportedEvidence) {
     return {
       ...base,
       status: 'grounding_required',
@@ -98,7 +112,7 @@ export function buildAiTutorIntervention({
       supportLevel: 'reflection_only',
       nextAction: 'request_verified_learning_source',
       answerPolicy: 'withhold',
-      rationale: 'A factual explanation needs a traceable learning source.'
+      rationale: 'A factual explanation requires resolved evidence with assessed claim support.'
     };
   }
 
