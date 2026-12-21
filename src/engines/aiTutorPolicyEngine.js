@@ -96,22 +96,26 @@ export function buildAiTutorIntervention({
   // Factual explanations require a resolved, claim-linked evidence item whose
   // semantic support has been assessed. The resolver alone cannot infer support.
   const hasSupportedEvidence = Array.isArray(context.resolvedEvidence) &&
+    Array.isArray(context.claimSupportAttestations) &&
     context.resolvedEvidence.some((item) =>
       isTrustedEvidenceResult(item) &&
       item.status === 'resolved' &&
-      item.claimSupport === 'supported' &&
-      isTrustedClaimSupportAttestation(item.claimSupportAttestation) &&
-      item.claimSupportAttestation.assessment === 'supported' &&
-      item.claimSupportAttestation.sourceId === item.sourceId &&
-      item.claimSupportAttestation.versionId === item.versionId &&
-      item.claimSupportAttestation.claimId === item.claimId &&
-      item.claimSupportAttestation.academyId === item.academyId &&
-      item.claimSupportAttestation.conceptId === item.conceptId &&
+      item.freshnessStatus === 'fresh' &&
+      item.excerptIntegrity === 'verified' &&
       isNonEmptyString(item.sourceId) &&
       isNonEmptyString(item.versionId) &&
       isNonEmptyString(item.claimId) &&
       item.academyId === context.academyId &&
-      item.conceptId === context.conceptId
+      item.conceptId === context.conceptId &&
+      context.claimSupportAttestations.some((attestation) =>
+        isTrustedClaimSupportAttestation(attestation) &&
+        attestation.assessment === 'supported' &&
+        attestation.sourceId === item.sourceId &&
+        attestation.versionId === item.versionId &&
+        attestation.claimId === item.claimId &&
+        attestation.academyId === item.academyId &&
+        attestation.conceptId === item.conceptId
+      )
     );
 
   if (request === 'explain' && !hasSupportedEvidence) {
