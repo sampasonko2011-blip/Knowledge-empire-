@@ -94,3 +94,31 @@ test('rejects unsupported activity types and negative attempt counts', () => {
   assert.equal(invalidActivity.status, 'invalid_context');
   assert.equal(invalidAttempts.status, 'invalid_learner_state');
 });
+
+test('does not authorize factual explanations from unresolved raw source references', () => {
+  const result = buildAiTutorIntervention({
+    context: { ...context, sourceRefs: ['made-up:source:v99'] },
+    request: 'explain'
+  });
+  assert.equal(result.status, 'grounding_required');
+  assert.equal(result.answerPolicy, 'withhold');
+  assert.equal(result.nextAction, 'request_verified_learning_source');
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('does not declare mastery even when resolved evidence is supplied', () => {
+  const result = buildAiTutorIntervention({
+    context: {
+      ...context,
+      resolvedEvidence: [{
+        status: 'resolved',
+        claimSupport: 'unassessed',
+        sourceId: 'maths-linear-equations',
+        versionId: '2026-01',
+        claimId: 'claim-equality'
+      }]
+    },
+    request: 'explain'
+  });
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
