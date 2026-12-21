@@ -109,6 +109,10 @@ export function buildAiTutorIntervention({
       item.conceptId === context.conceptId &&
       context.claimSupportAttestations.some((attestation) =>
         isTrustedClaimSupportAttestation(attestation) &&
+        Number.isFinite(Date.parse(attestation.issuedAt)) &&
+        Date.parse(attestation.issuedAt) <= Date.now() &&
+        Number.isFinite(Date.parse(attestation.expiresAt)) &&
+        Date.parse(attestation.expiresAt) > Date.now() &&
         attestation.assessment === 'supported' &&
         attestation.sourceId === item.sourceId &&
         attestation.versionId === item.versionId &&
