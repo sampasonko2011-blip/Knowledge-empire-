@@ -50,20 +50,18 @@ const pemBytes = (pem) => {
   return decodeBase64(body);
 };
 
-export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = new Date() } = {}) {
-  if (!Array.isArray(trustedKeys)) throw new TypeError('trusted_keys_must_be_array');
-  const currentTime = now instanceof Date ? now.getTime() : Date.parse(now);
-  if (!Number.isFinite(currentTime)) throw new TypeError('invalid_verifier_time');
+export function createClaimSupportAttestationVerifier({ trustedKeys = [], trustedKeyResolver = null, now = () => new Date() } = {}) {
+  if (!Array.isArray(trustedKeys) || (trustedKeyResolver !== null && typeof trustedKeyResolver !== 'function')) throw new TypeError('invalid_trusted_key_configuration');
 
-  const keys = new Map();
+  const staticKeys = new Map();
   for (const key of trustedKeys) {
     if (!isRecord(key) || !isNonEmptyString(key.issuer) ||
         !isNonEmptyString(key.keyId) || !isNonEmptyString(key.publicKeyPem)) {
       throw new TypeError('invalid_trusted_key_record');
     }
     const identity = keyIdentity(key.issuer, key.keyId);
-    if (keys.has(identity)) throw new TypeError('duplicate_trusted_key');
-    keys.set(identity, Object.freeze({
+    if (staticKeys.has(identity)) throw new TypeError('duplicate_trusted_key');
+    staticKeys.set(identity, Object.freeze({
       issuer: key.issuer,
       keyId: key.keyId,
       publicKeyPem: key.publicKeyPem,
@@ -74,11 +72,14 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
 
   return Object.freeze({
     async verify(envelope, evidence) {
+      const currentValue = typeof now === 'function' ? now() : now;
+      const currentTime = currentValue instanceof Date ? currentValue.getTime() : Date.parse(currentValue);
+      if (!Number.isFinite(currentTime)) return { status: 'invalid_verifier_time', attestation: null };
       if (!isRecord(envelope) || !isRecord(envelope.payload) || !isNonEmptyString(envelope.signature)) {
         return { status: 'invalid_envelope', attestation: null };
       }
       const payload = envelope.payload;
-      if (payload.schemaVersion !== 1 || !isNonEmptyString(payload.issuer) ||
+      if (payload.schemaVersion !== 1 || Object.keys(payload).some((field) => !ATTESTATION_PAYLOAD_FIELDS.includes(field)) || !isNonEmptyString(payload.issuer) ||
           !isNonEmptyString(payload.keyId) ||
           !['supported', 'unsupported'].includes(payload.assessment) ||
           !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId', 'excerptDigest'].every((field) => isNonEmptyString(payload[field])) ||
@@ -87,6 +88,23 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
         return { status: 'invalid_payload', attestation: null };
       }
 
+      let currentKeys = [...staticKeys.values()];
+      if (trustedKeyResolver) {
+        try {
+          const resolved = await trustedKeyResolver();
+          if (!Array.isArray(resolved)) return { status: 'trusted_key_set_unavailable', attestation: null };
+          currentKeys = resolved;
+        } catch {
+          return { status: 'trusted_key_set_unavailable', attestation: null };
+        }
+      }
+      const keys = new Map();
+      for (const candidate of currentKeys) {
+        if (!isRecord(candidate) || !isNonEmptyString(candidate.issuer) || !isNonEmptyString(candidate.keyId) || !isNonEmptyString(candidate.publicKeyPem)) return { status: 'trusted_key_set_invalid', attestation: null };
+        const identity = keyIdentity(candidate.issuer, candidate.keyId);
+        if (keys.has(identity)) return { status: 'trusted_key_set_invalid', attestation: null };
+        keys.set(identity, candidate);
+      }
       const key = keys.get(keyIdentity(payload.issuer, payload.keyId));
       if (!key) return { status: 'untrusted_key', attestation: null };
       if (key.revokedAt && (!validTimestamp(key.revokedAt) || Date.parse(key.revokedAt) <= currentTime)) {
