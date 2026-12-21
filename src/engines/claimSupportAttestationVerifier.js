@@ -22,6 +22,7 @@ const ATTESTATION_PAYLOAD_FIELDS = Object.freeze([
   'academyId',
   'conceptId',
   'excerptDigest',
+  'excerptSelectorDigest',
   'issuedAt',
   'expiresAt'
 ]);
@@ -82,8 +83,9 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
       if (payload.schemaVersion !== 1 || Object.keys(payload).some((field) => !ATTESTATION_PAYLOAD_FIELDS.includes(field)) || !isNonEmptyString(payload.issuer) ||
           !isNonEmptyString(payload.keyId) ||
           !['supported', 'unsupported'].includes(payload.assessment) ||
-          !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId', 'excerptDigest'].every((field) => isNonEmptyString(payload[field])) ||
+          !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId', 'excerptDigest', 'excerptSelectorDigest'].every((field) => isNonEmptyString(payload[field])) ||
           !/^[a-f0-9]{64}$/i.test(payload.excerptDigest) ||
+          !/^[a-f0-9]{64}$/i.test(payload.excerptSelectorDigest) ||
           !validTimestamp(payload.issuedAt) || !validTimestamp(payload.expiresAt)) {
         return { status: 'invalid_payload', attestation: null };
       }
@@ -118,7 +120,8 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
 
       if (!isRecord(evidence) ||
           ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].some((field) => payload[field] !== evidence[field]) ||
-          payload.excerptDigest !== evidence.excerptDigest) {
+          payload.excerptDigest !== evidence.excerptDigest ||
+          payload.excerptSelectorDigest !== evidence.excerptSelectorDigest) {
         return { status: 'evidence_mismatch', attestation: null };
       }
       if (evidence.status !== 'resolved' || evidence.freshnessStatus !== 'fresh' ||
@@ -153,6 +156,7 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
         academyId: payload.academyId,
         conceptId: payload.conceptId,
         excerptDigest: payload.excerptDigest,
+        excerptSelectorDigest: payload.excerptSelectorDigest,
         issuedAt: payload.issuedAt,
         expiresAt: payload.expiresAt
       });
