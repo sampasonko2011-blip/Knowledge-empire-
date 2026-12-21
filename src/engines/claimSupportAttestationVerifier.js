@@ -19,7 +19,7 @@ const decodeBase64 = (value) => {
   throw new TypeError('base64_decoder_unavailable');
 };
 const pemBytes = (pem) => {
-  const body = pem.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s/g, '');
+  const body = pem.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\s/g, '');
   return decodeBase64(body);
 };
 
