@@ -185,8 +185,9 @@ test('rejects unsigned extension fields in the signed payload', async () => {
 
 
 test('does not collide distinct issuer and key identifier pairs', () => {
-  const first = { issuer: 'issuer-a\\\\u0000issuer-b', keyId: 'key-c' };
-  const second = { issuer: 'issuer-a', keyId: 'issuer-b\\\\u0000key-c' };
+  const separator = String.fromCharCode(0);
+  const first = { issuer: 'issuer-a' + separator + 'issuer-b', keyId: 'key-c' };
+  const second = { issuer: 'issuer-a', keyId: 'issuer-b' + separator + 'key-c' };
   assert.doesNotThrow(() => createClaimSupportAttestationVerifier({
     now,
     trustedKeys: [
