@@ -65,6 +65,7 @@ const payload = {
   claimId: 'claim-equality',
   academyId: 'mathematiques',
   conceptId: 'linear-equations',
+  excerptDigest: evidence.excerptDigest ?? '0'.repeat(64),
   issuedAt: '2026-02-01T00:00:00.000Z',
   expiresAt: '2026-03-01T00:00:00.000Z'
 };
@@ -165,4 +166,11 @@ test('signature serialization is canonical and independent of object key inserti
     serializeClaimSupportAttestationPayload(payload),
     serializeClaimSupportAttestationPayload(reversedPayload)
   );
+});
+
+
+test('rejects an attestation bound to a different exact excerpt digest', async () => {
+  const wrongDigest = 'f'.repeat(64);
+  const result = await verifier().verify(envelopeFor({ excerptDigest: wrongDigest }), evidence);
+  assert.equal(result.status, 'evidence_mismatch');
 });
