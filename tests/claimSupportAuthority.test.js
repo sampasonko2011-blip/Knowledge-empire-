@@ -356,3 +356,30 @@ test('policy revalidation preserves independent assessment safeguards', async ()
   assert.equal(policy.answerPolicy, 'withhold');
   assert.equal(policy.masteryDecision, 'not_assessed');
 });
+
+
+test('synchronous policy cannot authorize factual explanations from previously verified attestations', async () => {
+  const verificationTime = new Date('2026-12-21T00:00:00.000Z');
+  const futureEnvelope = envelopeFor({
+    issuedAt: '2026-12-20T00:00:00.000Z',
+    expiresAt: '2027-01-01T00:00:00.000Z'
+  });
+  const freshVerifier = verifier({}, verificationTime);
+  const verification = await freshVerifier.verify(futureEnvelope, evidence);
+  assert.equal(verification.status, 'verified');
+
+  const policy = buildAiTutorIntervention({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items,
+      claimSupportAttestations: [verification.attestation]
+    },
+    request: 'explain'
+  });
+
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+});
