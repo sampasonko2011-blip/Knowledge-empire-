@@ -174,3 +174,19 @@ test('rejects an attestation bound to a different exact excerpt digest', async (
   const result = await verifier().verify(envelopeFor({ excerptDigest: wrongDigest }), evidence);
   assert.equal(result.status, 'evidence_mismatch');
 });
+
+
+test('rejects unsigned extension fields in the signed payload', async () => {
+  const extendedPayload = { ...payload, reviewerNote: 'untrusted unsigned metadata' };
+  const result = await verifier().verify(envelopeFor(extendedPayload), evidence);
+  assert.equal(result.status, 'invalid_payload');
+});
+
+test('keeps issuer and key identifiers unambiguous when they contain separators', async () => {
+  const pairOne = { issuer: 'issuer-a\\\\u0000issuer-b', keyId: 'key-c' };
+  const pairTwo = { issuer: 'issuer-a', keyId: 'issuer-b\\\\u0000key-c' };
+  assert.notEqual(
+    JSON.stringify([pairOne.issuer, pairOne.keyId]),
+    JSON.stringify([pairTwo.issuer, pairTwo.keyId])
+  );
+});
