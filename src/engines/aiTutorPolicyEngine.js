@@ -1,5 +1,8 @@
 import { isTrustedEvidenceResult } from './evidenceResolver.js';
-import { isTrustedClaimSupportAttestation } from './claimSupportAttestationVerifier.js';
+import {
+  hasLiveClaimSupportRevocation,
+  isTrustedClaimSupportAttestation
+} from './claimSupportAttestationVerifier.js';
 
 const SUPPORTED_ACTIVITIES = new Set([
   'lesson',
@@ -259,6 +262,9 @@ export async function buildAiTutorInterventionWithRevalidation({
   const revalidationErrors = [];
 
   if (request === 'explain' && attestationEnvelopes.length > 0 &&
+      !hasLiveClaimSupportRevocation(attestationVerifier)) {
+    revalidationErrors.push('claim_support_revalidation_unavailable');
+  } else if (request === 'explain' && attestationEnvelopes.length > 0 &&
       (!attestationVerifier || typeof attestationVerifier.verify !== 'function')) {
     revalidationErrors.push('claim_support_revalidation_unavailable');
   } else {
