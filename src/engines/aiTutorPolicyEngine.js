@@ -1,3 +1,5 @@
+import { isTrustedEvidenceResult } from './evidenceResolver.js';
+
 const SUPPORTED_ACTIVITIES = new Set([
   'lesson',
   'practice',
@@ -94,7 +96,7 @@ export function buildAiTutorIntervention({
   // semantic support has been assessed. The resolver alone cannot infer support.
   const hasSupportedEvidence = Array.isArray(context.resolvedEvidence) &&
     context.resolvedEvidence.some((item) =>
-      isRecord(item) &&
+      isTrustedEvidenceResult(item) &&
       item.status === 'resolved' &&
       item.claimSupport === 'supported' &&
       isNonEmptyString(item.sourceId) &&
