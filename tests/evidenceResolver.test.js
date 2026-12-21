@@ -107,3 +107,11 @@ test('freezes resolver-issued evidence so callers cannot mutate trusted results'
   assert.equal(Object.isFrozen(result.items[0]), true);
   assert.equal(Object.isFrozen(result.items[0].limitations), true);
 });
+
+
+test('does not report unknown freshness as fully resolved evidence', () => {
+  const registry = registryWith({ lastRevalidatedAt: undefined });
+  const result = resolveEvidence(evidence(), registry);
+  assert.equal(result.freshnessStatus, 'unknown');
+  assert.notEqual(result.status, 'resolved');
+});
