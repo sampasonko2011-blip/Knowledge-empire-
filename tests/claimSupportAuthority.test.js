@@ -7,6 +7,7 @@ import {
 } from '../src/engines/claimSupportAttestationVerifier.js';
 import { createSourceRegistry } from '../src/engines/sourceRegistry.js';
 import { resolveEvidence } from '../src/engines/evidenceResolver.js';
+import { buildAiTutorIntervention } from '../src/engines/aiTutorPolicyEngine.js';
 
 const now = new Date('2026-02-02T00:00:00.000Z');
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -75,9 +76,9 @@ function envelopeFor(overrides = {}, signingKey = privateKey) {
   };
 }
 
-function verifier(keyOverrides = {}) {
+function verifier(keyOverrides = {}, verifierNow = now) {
   return createClaimSupportAttestationVerifier({
-    now,
+    now: verifierNow,
     trustedKeys: [{
       issuer: 'knowledge-empire-review-service',
       keyId: 'review-key-2026-01',
@@ -127,4 +128,29 @@ test('rejects evidence whose freshness is unknown or stale', async () => {
 
 test('does not trust caller-forged attestation objects', () => {
   assert.equal(isTrustedClaimSupportAttestation({ assessment: 'supported', sourceId: evidence.sourceId }), false);
+});
+
+
+test('policy refuses a previously verified attestation after its expiry', async () => {
+  const verificationTime = new Date('2026-02-02T00:00:00.000Z');
+  const expiresAt = '2026-02-03T00:00:00.000Z';
+  const result = await verifier({}, verificationTime).verify(envelopeFor({
+    issuedAt: verificationTime.toISOString(),
+    expiresAt
+  }), evidence);
+  assert.equal(result.status, 'verified');
+
+  const policy = buildAiTutorIntervention({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items,
+      claimSupportAttestations: [result.attestation]
+    },
+    request: 'explain'
+  });
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
 });
