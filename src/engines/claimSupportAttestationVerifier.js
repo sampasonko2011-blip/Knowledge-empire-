@@ -10,6 +10,32 @@ const freezeDeep = (value) => {
 export const isTrustedClaimSupportAttestation = (value) =>
   isRecord(value) && trustedAttestations.has(value);
 
+
+const ATTESTATION_PAYLOAD_FIELDS = Object.freeze([
+  'schemaVersion',
+  'issuer',
+  'keyId',
+  'assessment',
+  'sourceId',
+  'versionId',
+  'claimId',
+  'academyId',
+  'conceptId',
+  'issuedAt',
+  'expiresAt'
+]);
+
+// Version 1 signs UTF-8 JSON with this fixed field order; unknown fields are excluded.
+export function serializeClaimSupportAttestationPayload(payload) {
+  if (!isRecord(payload)) throw new TypeError('invalid_attestation_payload');
+  const canonical = {};
+  for (const field of ATTESTATION_PAYLOAD_FIELDS) {
+    if (!Object.hasOwn(payload, field)) throw new TypeError('missing_attestation_field:' + field);
+    canonical[field] = payload[field];
+  }
+  return JSON.stringify(canonical);
+}
+
 const validTimestamp = (value) =>
   typeof value === 'string' && Number.isFinite(Date.parse(value));
 
@@ -88,7 +114,7 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
           { name: 'Ed25519' },
           importedKey,
           decodeBase64(envelope.signature),
-          new TextEncoder().encode(JSON.stringify(payload))
+          new TextEncoder().encode(serializeClaimSupportAttestationPayload(payload))
         );
       } catch {
         signatureValid = false;
