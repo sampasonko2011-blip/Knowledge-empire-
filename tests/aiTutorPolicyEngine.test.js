@@ -122,3 +122,25 @@ test('does not declare mastery even when resolved evidence is supplied', () => {
   });
   assert.equal(result.masteryDecision, 'not_assessed');
 });
+
+
+test('does not trust caller-forged resolved evidence objects for factual explanations', () => {
+  const result = buildAiTutorIntervention({
+    context: {
+      ...context,
+      resolvedEvidence: [{
+        status: 'resolved',
+        claimSupport: 'supported',
+        freshnessStatus: 'fresh',
+        sourceId: 'invented-source',
+        versionId: 'v1',
+        claimId: 'claim-equality',
+        academyId: 'mathematiques',
+        conceptId: 'linear-equations'
+      }]
+    },
+    request: 'explain'
+  });
+  assert.equal(result.status, 'grounding_required');
+  assert.equal(result.answerPolicy, 'withhold');
+});
