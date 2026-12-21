@@ -8,6 +8,13 @@ const trustedEvidenceResults = new WeakSet();
 export const isTrustedEvidenceResult = (value) =>
   isRecord(value) && trustedEvidenceResults.has(value);
 
+const deepFreeze = (value) => {
+  if (value === null || typeof value !== 'object') return value;
+  if (Object.isFrozen(value)) return value;
+  for (const nested of Object.values(value)) deepFreeze(nested);
+  return Object.freeze(value);
+};
+
 const codePoints = (value) => Array.from(value);
 const digestText = (value, expectedDigest) => {
   if (typeof value !== 'string' || !isRecord(expectedDigest) ||
@@ -96,7 +103,7 @@ const resolveOne = (reference, registry, options) => {
 export function resolveEvidence(references, registry, options = {}) {
   const list = Array.isArray(references) ? references : [references];
   if (!Array.isArray(list) || list.length === 0) {
-    return { status: 'evidence_required', items: [], limitations: ['evidence_required'] };
+    return deepFreeze({ status: 'evidence_required', items: [], limitations: ['evidence_required'] });
   }
   const items = list.map((reference) => resolveOne(reference, registry, options));
   const families = new Map();
@@ -107,13 +114,14 @@ export function resolveEvidence(references, registry, options = {}) {
   const shared = [...families.values()].some((count) => count > 1);
   const limitations = [...new Set(items.flatMap((item) => item.limitations))];
   if (shared) limitations.push('shared_source_family_not_independent');
-  for (const item of items) trustedEvidenceResults.add(item);
   const result = {
     status: items.every((item) => item.status === 'resolved') ? 'resolved' : 'unresolved',
     items,
     ...(items.length === 1 ? items[0] : {}),
     limitations: [...new Set(limitations)]
   };
-  trustedEvidenceResults.add(result);
-  return result;
+  const immutableResult = deepFreeze(result);
+  for (const item of immutableResult.items) trustedEvidenceResults.add(item);
+  trustedEvidenceResults.add(immutableResult);
+  return immutableResult;
 }
