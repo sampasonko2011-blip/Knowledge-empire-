@@ -397,7 +397,7 @@ test('async policy authorizes a factual explanation only after fresh consumption
   });
   const envelope = envelopeFor({
     issuedAt: '2026-02-01T00:00:00.000Z',
-    expiresAt: '2026-02-03T00:00:00.000Z'
+    expiresAt: '2027-01-01T00:00:00.000Z'
   });
   assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
 
