@@ -119,7 +119,7 @@ test('rejects an attestation bound to another source version or claim', async ()
 });
 
 test('rejects evidence whose freshness is unknown or stale', async () => {
-  const unknownFreshness = makeEvidence({ sourceOverrides: { lastRevalidatedAt: undefined } });
+  const unknownFreshness = makeEvidence({ sourceOverrides: { lastRevalidatedAt: null } });
   const staleEvidence = makeEvidence({ sourceOverrides: { lastRevalidatedAt: '2020-01-01T00:00:00.000Z' } });
   assert.equal((await verifier().verify(envelopeFor(), unknownFreshness)).status, 'evidence_not_eligible');
   assert.equal((await verifier().verify(envelopeFor(), staleEvidence)).status, 'evidence_not_eligible');
