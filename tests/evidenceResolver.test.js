@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createSourceRegistry } from '../src/engines/sourceRegistry.js';
 import { resolveEvidence } from '../src/engines/evidenceResolver.js';
 
@@ -18,7 +19,7 @@ const source = {
   capturedAt: '2026-01-02T00:00:00.000Z',
   lastRevalidatedAt: '2026-01-03T00:00:00.000Z',
   artifactDigest: { algorithm: 'sha-256', value: 'a'.repeat(64) },
-  normalizedTextDigest: { algorithm: 'sha-256', value: 'b'.repeat(64) },
+  normalizedTextDigest: { algorithm: 'sha-256', value: createHash('sha256').update('An equation states that two expressions are equal.', 'utf8').digest('hex') },
   normalizationVersion: 'plain-text-v1',
   normalizedText: 'An equation states that two expressions are equal.'
 };
