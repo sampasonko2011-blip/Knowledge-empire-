@@ -81,7 +81,7 @@ const resolveOne = (reference, registry, options) => {
   if (excerptIntegrity !== 'verified') limitations.push('excerpt_integrity_not_verified');
 
   return {
-    status: excerptIntegrity !== 'verified' ? 'excerpt_mismatch' : freshnessStatus === 'stale' ? 'source_stale' : 'resolved',
+    status: excerptIntegrity !== 'verified' ? 'excerpt_mismatch' : freshnessStatus === 'stale' ? 'source_stale' : freshnessStatus === 'unknown' ? 'freshness_unknown' : 'resolved',
     sourceId: source.sourceId,
     sourceFamilyId: source.sourceFamilyId,
     versionId: source.versionId,
