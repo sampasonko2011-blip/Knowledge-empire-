@@ -40,7 +40,7 @@ export function serializeClaimSupportAttestationPayload(payload) {
 const validTimestamp = (value) =>
   typeof value === 'string' && Number.isFinite(Date.parse(value));
 
-const keyIdentity = (issuer, keyId) => issuer + '\\u0000' + keyId;
+const keyIdentity = (issuer, keyId) => JSON.stringify([issuer, keyId]);
 const decodeBase64 = (value) => {
   if (typeof atob === 'function') return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
   throw new TypeError('base64_decoder_unavailable');
