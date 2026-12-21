@@ -1,4 +1,5 @@
 const trustedAttestations = new WeakSet();
+const liveRevocationVerifiers = new WeakSet();
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
 const freezeDeep = (value) => {
@@ -9,6 +10,10 @@ const freezeDeep = (value) => {
 
 export const isTrustedClaimSupportAttestation = (value) =>
   isRecord(value) && trustedAttestations.has(value);
+
+// Capability is module-private: callers cannot brand an arbitrary verifier.
+export const hasLiveClaimSupportRevocation = (value) =>
+  value !== null && typeof value === 'object' && liveRevocationVerifiers.has(value);
 
 
 const ATTESTATION_PAYLOAD_FIELDS = Object.freeze([
@@ -71,7 +76,7 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
     }));
   }
 
-  return Object.freeze({
+  const verifier = Object.freeze({
     async verify(envelope, evidence) {
       const currentValue = typeof now === 'function' ? now() : now;
       const currentTime = currentValue instanceof Date ? currentValue.getTime() : Date.parse(currentValue);
@@ -164,4 +169,6 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
       return { status: 'verified', attestation };
     }
   });
+  if (trustedKeyResolver) liveRevocationVerifiers.add(verifier);
+  return verifier;
 }
