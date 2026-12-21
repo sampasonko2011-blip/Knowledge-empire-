@@ -390,7 +390,7 @@ test('async policy authorizes a factual explanation only after fresh consumption
   let clock = new Date('2026-02-02T00:00:00.000Z');
   const dynamicVerifier = createClaimSupportAttestationVerifier({
     now: () => clock,
-    trustedKeys: [{
+    trustedKeyResolver: async () => [{
       issuer: payload.issuer,
       keyId: payload.keyId,
       publicKeyPem
@@ -421,7 +421,7 @@ test('async policy rejects an attestation that expires after initial verificatio
   let clock = new Date('2026-02-02T00:00:00.000Z');
   const dynamicVerifier = createClaimSupportAttestationVerifier({
     now: () => clock,
-    trustedKeys: [{
+    trustedKeyResolver: async () => [{
       issuer: payload.issuer,
       keyId: payload.keyId,
       publicKeyPem
