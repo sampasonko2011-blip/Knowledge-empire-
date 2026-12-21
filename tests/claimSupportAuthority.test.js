@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import {
   createClaimSupportAttestationVerifier,
-  isTrustedClaimSupportAttestation
+  isTrustedClaimSupportAttestation,
+  serializeClaimSupportAttestationPayload
 } from '../src/engines/claimSupportAttestationVerifier.js';
 import { createSourceRegistry } from '../src/engines/sourceRegistry.js';
 import { resolveEvidence } from '../src/engines/evidenceResolver.js';
@@ -72,7 +73,7 @@ function envelopeFor(overrides = {}, signingKey = privateKey) {
   const signedPayload = { ...payload, ...overrides };
   return {
     payload: signedPayload,
-    signature: sign(null, Buffer.from(JSON.stringify(signedPayload)), signingKey).toString('base64')
+    signature: sign(null, Buffer.from(serializeClaimSupportAttestationPayload(signedPayload)), signingKey).toString('base64')
   };
 }
 
@@ -153,4 +154,15 @@ test('policy refuses a previously verified attestation after its expiry', async 
   });
   assert.equal(policy.status, 'grounding_required');
   assert.equal(policy.answerPolicy, 'withhold');
+});
+
+
+test('signature serialization is canonical and independent of object key insertion order', async () => {
+  const reversedPayload = Object.fromEntries(Object.entries(payload).reverse());
+  const result = await verifier().verify(envelopeFor(reversedPayload), evidence);
+  assert.equal(result.status, 'verified');
+  assert.equal(
+    serializeClaimSupportAttestationPayload(payload),
+    serializeClaimSupportAttestationPayload(reversedPayload)
+  );
 });
