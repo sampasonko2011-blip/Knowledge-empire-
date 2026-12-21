@@ -248,3 +248,34 @@ test('binds claim support to the exact excerpt selector and document position', 
   const result = await verifier().verify(envelopeFor(), alteredEvidence);
   assert.equal(result.status, 'evidence_mismatch');
 });
+
+
+test('policy refuses a valid attestation when the exact selector context differs', async () => {
+  const verification = await verifier().verify(envelopeFor(), evidence);
+  assert.equal(verification.status, 'verified');
+
+  const alternateEvidence = makeEvidence({
+    referenceOverrides: {
+      selector: {
+        quote: { exact: 'two expressions are equal.', prefix: '', suffix: '' },
+        position: { start: 24, end: 50 }
+      }
+    }
+  });
+  assert.equal(alternateEvidence.status, 'resolved');
+  assert.notEqual(alternateEvidence.excerptSelectorDigest, evidence.excerptSelectorDigest);
+
+  const result = buildAiTutorIntervention({
+    context: {
+      academyId: alternateEvidence.academyId,
+      conceptId: alternateEvidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: alternateEvidence.items,
+      claimSupportAttestations: [verification.attestation]
+    },
+    request: 'explain'
+  });
+  assert.equal(result.status, 'grounding_required');
+  assert.equal(result.answerPolicy, 'withhold');
+});
