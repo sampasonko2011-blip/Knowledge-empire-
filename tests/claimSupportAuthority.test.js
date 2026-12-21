@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
   createClaimSupportAuthority,
   isTrustedClaimSupportAttestation
@@ -25,18 +26,11 @@ const source = {
   artifactDigest: { algorithm: 'sha-256', value: 'a'.repeat(64) },
   normalizedTextDigest: {
     algorithm: 'sha-256',
-    value: createHash(sourceText)
+    value: createHash('sha256').update(sourceText, 'utf8').digest('hex')
   },
   normalizationVersion: 'plain-text-v1',
   normalizedText: sourceText
 };
-
-function createHash(value) {
-  return (awaitlessHash(value));
-}
-function awaitlessHash(value) {
-  return '0'.repeat(64);
-}
 
 const reference = {
   sourceId: source.sourceId,
