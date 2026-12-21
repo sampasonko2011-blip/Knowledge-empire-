@@ -21,6 +21,7 @@ const ATTESTATION_PAYLOAD_FIELDS = Object.freeze([
   'claimId',
   'academyId',
   'conceptId',
+  'excerptDigest',
   'issuedAt',
   'expiresAt'
 ]);
@@ -80,7 +81,8 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
       if (payload.schemaVersion !== 1 || !isNonEmptyString(payload.issuer) ||
           !isNonEmptyString(payload.keyId) ||
           !['supported', 'unsupported'].includes(payload.assessment) ||
-          !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].every((field) => isNonEmptyString(payload[field])) ||
+          !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId', 'excerptDigest'].every((field) => isNonEmptyString(payload[field])) ||
+          !/^[a-f0-9]{64}$/i.test(payload.excerptDigest) ||
           !validTimestamp(payload.issuedAt) || !validTimestamp(payload.expiresAt)) {
         return { status: 'invalid_payload', attestation: null };
       }
@@ -97,7 +99,8 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
       if (Date.parse(payload.expiresAt) <= currentTime) return { status: 'attestation_expired', attestation: null };
 
       if (!isRecord(evidence) ||
-          ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].some((field) => payload[field] !== evidence[field])) {
+          ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].some((field) => payload[field] !== evidence[field]) ||
+          payload.excerptDigest !== evidence.excerptDigest) {
         return { status: 'evidence_mismatch', attestation: null };
       }
       if (evidence.status !== 'resolved' || evidence.freshnessStatus !== 'fresh' ||
@@ -131,6 +134,7 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = 
         claimId: payload.claimId,
         academyId: payload.academyId,
         conceptId: payload.conceptId,
+        excerptDigest: payload.excerptDigest,
         issuedAt: payload.issuedAt,
         expiresAt: payload.expiresAt
       });
