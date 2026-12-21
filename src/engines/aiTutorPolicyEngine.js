@@ -1,4 +1,5 @@
 import { isTrustedEvidenceResult } from './evidenceResolver.js';
+import { isTrustedClaimSupportAttestation } from './claimSupportAttestationVerifier.js';
 
 const SUPPORTED_ACTIVITIES = new Set([
   'lesson',
@@ -99,6 +100,13 @@ export function buildAiTutorIntervention({
       isTrustedEvidenceResult(item) &&
       item.status === 'resolved' &&
       item.claimSupport === 'supported' &&
+      isTrustedClaimSupportAttestation(item.claimSupportAttestation) &&
+      item.claimSupportAttestation.assessment === 'supported' &&
+      item.claimSupportAttestation.sourceId === item.sourceId &&
+      item.claimSupportAttestation.versionId === item.versionId &&
+      item.claimSupportAttestation.claimId === item.claimId &&
+      item.claimSupportAttestation.academyId === item.academyId &&
+      item.claimSupportAttestation.conceptId === item.conceptId &&
       isNonEmptyString(item.sourceId) &&
       isNonEmptyString(item.versionId) &&
       isNonEmptyString(item.claimId) &&
