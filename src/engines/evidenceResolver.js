@@ -60,6 +60,7 @@ const resolveOne = (reference, registry, options) => {
 
   let excerptIntegrity = 'unassessed';
   let excerptDigest = null;
+  let excerptSelectorDigest = null;
   const text = source.normalizedText;
   const selector = reference.selector;
   if (!digestText(text, source.normalizedTextDigest) || !isRecord(selector) || !isRecord(selector.quote) || !isRecord(selector.position)) {
@@ -77,7 +78,17 @@ const resolveOne = (reference, registry, options) => {
       const prefixMatches = !prefix || chars.slice(Math.max(0, start - codePoints(prefix).length), start).join('') === prefix;
       const suffixMatches = !suffix || chars.slice(end, end + codePoints(suffix).length).join('') === suffix;
       excerptIntegrity = selected === exact && prefixMatches && suffixMatches ? 'verified' : 'mismatch';
-      if (excerptIntegrity === 'verified') excerptDigest = createHash('sha256').update(selected, 'utf8').digest('hex');
+      if (excerptIntegrity === 'verified') {
+        excerptDigest = createHash('sha256').update(selected, 'utf8').digest('hex');
+        const canonicalSelector = JSON.stringify({
+          start,
+          end,
+          exact,
+          prefix,
+          suffix
+        });
+        excerptSelectorDigest = createHash('sha256').update(canonicalSelector, 'utf8').digest('hex');
+      }
     }
   }
   if (excerptIntegrity !== 'verified') limitations.push('excerpt_integrity_not_verified');
@@ -97,6 +108,7 @@ const resolveOne = (reference, registry, options) => {
     textIntegrity: 'unassessed_without_verified_normalized_text_digest',
     excerptIntegrity,
     excerptDigest,
+    excerptSelectorDigest,
     claimSupport: 'unassessed',
     fallbackUsed: false,
     limitations
