@@ -453,7 +453,10 @@ test('async policy rejects an attestation that expires after initial verificatio
 
 test('async policy rejects a static trusted-key verifier without live revocation lookup', async () => {
   const staticVerifier = verifier();
-  const envelope = envelopeFor();
+  const envelope = envelopeFor({
+    issuedAt: '2026-02-01T00:00:00.000Z',
+    expiresAt: '2027-01-01T00:00:00.000Z'
+  });
   const policy = await buildAiTutorInterventionWithRevalidation({
     context: {
       academyId: evidence.academyId,
@@ -474,7 +477,10 @@ test('async policy rejects a static trusted-key verifier without live revocation
 
 test('async policy rejects a verifier that replays a previously branded attestation', async () => {
   const staticVerifier = verifier();
-  const envelope = envelopeFor();
+  const envelope = envelopeFor({
+    issuedAt: '2026-02-01T00:00:00.000Z',
+    expiresAt: '2027-01-01T00:00:00.000Z'
+  });
   const previousVerification = await staticVerifier.verify(envelope, evidence);
   assert.equal(previousVerification.status, 'verified');
 
