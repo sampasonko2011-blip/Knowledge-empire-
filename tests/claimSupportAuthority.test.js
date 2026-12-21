@@ -449,3 +449,52 @@ test('async policy rejects an attestation that expires after initial verificatio
   assert.equal(policy.answerPolicy, 'withhold');
   assert.equal(policy.errors.includes('claim_support_attestation_expired'), true);
 });
+
+
+test('async policy rejects a static trusted-key verifier without live revocation lookup', async () => {
+  const staticVerifier = verifier();
+  const envelope = envelopeFor();
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelope],
+    attestationVerifier: staticVerifier
+  });
+
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
+});
+
+test('async policy rejects a verifier that replays a previously branded attestation', async () => {
+  const staticVerifier = verifier();
+  const envelope = envelopeFor();
+  const previousVerification = await staticVerifier.verify(envelope, evidence);
+  assert.equal(previousVerification.status, 'verified');
+
+  const replayingVerifier = {
+    verify: async () => previousVerification
+  };
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelope],
+    attestationVerifier: replayingVerifier
+  });
+
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
+});
