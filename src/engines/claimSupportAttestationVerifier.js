@@ -1,0 +1,118 @@
+import { verify } from 'node:crypto';
+
+const trustedAttestations = new WeakSet();
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
+const freezeDeep = (value) => {
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  for (const nested of Object.values(value)) freezeDeep(nested);
+  return Object.freeze(value);
+};
+
+export const isTrustedClaimSupportAttestation = (value) =>
+  isRecord(value) && trustedAttestations.has(value);
+
+const validTimestamp = (value) =>
+  typeof value === 'string' && Number.isFinite(Date.parse(value));
+
+export function createClaimSupportAttestationVerifier({
+  trustedKeys = [],
+  now = new Date()
+} = {}) {
+  if (!Array.isArray(trustedKeys)) throw new TypeError('trusted_keys_must_be_array');
+  const currentTime = now instanceof Date ? now.getTime() : Date.parse(now);
+  if (!Number.isFinite(currentTime)) throw new TypeError('invalid_verifier_time');
+
+  const keys = new Map();
+  for (const key of trustedKeys) {
+    if (!isRecord(key) || !isNonEmptyString(key.issuer) ||
+        !isNonEmptyString(key.keyId) || !isNonEmptyString(key.publicKeyPem)) {
+      throw new TypeError('invalid_trusted_key_record');
+    }
+    const identity = keyIdentity(key.issuer, key.keyId);
+    if (keys.has(identity)) throw new TypeError('duplicate_trusted_key');
+    keys.set(identity, Object.freeze({
+      issuer: key.issuer,
+      keyId: key.keyId,
+      publicKeyPem: key.publicKeyPem,
+      revokedAt: key.revokedAt ?? null,
+      notBefore: key.notBefore ?? null
+    }));
+  }
+
+  return Object.freeze({
+    verify(envelope, evidence) {
+      if (!isRecord(envelope) || !isRecord(envelope.payload) ||
+          !isNonEmptyString(envelope.signature)) {
+        return { status: 'invalid_envelope', attestation: null };
+      }
+      const payload = envelope.payload;
+      if (payload.schemaVersion !== 1 || !isNonEmptyString(payload.issuer) ||
+          !isNonEmptyString(payload.keyId) ||
+          !['supported', 'unsupported'].includes(payload.assessment) ||
+          !['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].every((field) => isNonEmptyString(payload[field])) ||
+          !validTimestamp(payload.issuedAt) || !validTimestamp(payload.expiresAt)) {
+        return { status: 'invalid_payload', attestation: null };
+      }
+
+      const key = keys.get(keyIdentity(payload.issuer, payload.keyId));
+      if (!key) return { status: 'untrusted_key', attestation: null };
+      if (key.revokedAt && (!validTimestamp(key.revokedAt) || Date.parse(key.revokedAt) <= currentTime)) {
+        return { status: 'key_revoked', attestation: null };
+      }
+      if (key.notBefore && (!validTimestamp(key.notBefore) || Date.parse(key.notBefore) > currentTime)) {
+        return { status: 'key_not_yet_valid', attestation: null };
+      }
+      if (Date.parse(payload.issuedAt) > currentTime) {
+        return { status: 'attestation_not_yet_valid', attestation: null };
+      }
+      if (Date.parse(payload.expiresAt) <= currentTime) {
+        return { status: 'attestation_expired', attestation: null };
+      }
+
+      let signatureValid = false;
+      try {
+        signatureValid = verify(
+          null,
+          Buffer.from(JSON.stringify(payload), 'utf8'),
+          key.publicKeyPem,
+          Buffer.from(envelope.signature, 'base64')
+        );
+      } catch {
+        signatureValid = false;
+      }
+      if (!signatureValid) return { status: 'invalid_signature', attestation: null };
+
+      if (!isRecord(evidence) ||
+          ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId']
+            .some((field) => payload[field] !== evidence[field])) {
+        return { status: 'evidence_mismatch', attestation: null };
+      }
+      if (evidence.status !== 'resolved' ||
+          evidence.freshnessStatus !== 'fresh' ||
+          evidence.excerptIntegrity !== 'verified') {
+        return { status: 'evidence_not_eligible', attestation: null };
+      }
+
+      const attestation = freezeDeep({
+        status: 'verified',
+        issuer: payload.issuer,
+        keyId: payload.keyId,
+        assessment: payload.assessment,
+        sourceId: payload.sourceId,
+        versionId: payload.versionId,
+        claimId: payload.claimId,
+        academyId: payload.academyId,
+        conceptId: payload.conceptId,
+        issuedAt: payload.issuedAt,
+        expiresAt: payload.expiresAt
+      });
+      trustedAttestations.add(attestation);
+      return { status: 'verified', attestation };
+    }
+  });
+}
+
+function keyIdentity(issuer, keyId) {
+  return issuer + '\u0000' + keyId;
+}
