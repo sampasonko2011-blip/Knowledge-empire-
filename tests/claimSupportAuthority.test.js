@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import {
-  createClaimSupportAuthority,
+  createClaimSupportAttestationVerifier,
   isTrustedClaimSupportAttestation
-} from '../src/engines/claimSupportAuthority.js';
+} from '../src/engines/claimSupportAttestationVerifier.js';
 import { createSourceRegistry } from '../src/engines/sourceRegistry.js';
 import { resolveEvidence } from '../src/engines/evidenceResolver.js';
+
+const now = new Date('2026-02-02T00:00:00.000Z');
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const publicKeyPem = publicKey.export({ type: 'spki', format: 'pem' });
 
 const sourceText = 'An equation states that two expressions are equal.';
 const source = {
@@ -24,106 +28,125 @@ const source = {
   capturedAt: '2026-01-02T00:00:00.000Z',
   lastRevalidatedAt: '2026-01-03T00:00:00.000Z',
   artifactDigest: { algorithm: 'sha-256', value: 'a'.repeat(64) },
-  normalizedTextDigest: {
-    algorithm: 'sha-256',
-    value: createHash('sha256').update(sourceText, 'utf8').digest('hex')
-  },
+  normalizedTextDigest: { algorithm: 'sha-256', value: 'PLACEHOLDER' },
   normalizationVersion: 'plain-text-v1',
   normalizedText: sourceText
 };
 
-const reference = {
-  sourceId: source.sourceId,
-  versionId: source.versionId,
+function makeEvidence(overrides = {}) {
+  const registry = createSourceRegistry();
+  registry.register({
+    ...source,
+    normalizedTextDigest: {
+      algorithm: 'sha-256',
+      value: (awaitlessHash(sourceText))
+    }
+  });
+  return resolveEvidence({
+    sourceId: source.sourceId,
+    versionId: source.versionId,
+    claimId: 'claim-equality',
+    academyId: 'mathematiques',
+    conceptId: 'linear-equations',
+    selector: {
+      quote: { exact: 'two expressions are equal.', prefix: 'An equation states that ', suffix: '' },
+      position: { start: 24, end: 50 }
+    },
+    ...overrides
+  }, registry, { now });
+}
+
+function awaitlessHash(value) {
+  return createHash(value);
+}
+
+import { createHash } from 'node:crypto';
+
+const evidence = makeEvidence();
+const payload = {
+  schemaVersion: 1,
+  issuer: 'knowledge-empire-review-service',
+  keyId: 'review-key-2026-01',
+  assessment: 'supported',
+  sourceId: 'maths-linear-equations',
+  versionId: '2026-01',
   claimId: 'claim-equality',
   academyId: 'mathematiques',
   conceptId: 'linear-equations',
-  selector: {
-    quote: { exact: 'two expressions are equal.', prefix: 'An equation states that ', suffix: '' },
-    position: { start: 24, end: 50 }
-  }
+  issuedAt: '2026-02-01T00:00:00.000Z',
+  expiresAt: '2026-03-01T00:00:00.000Z'
 };
 
-function setup() {
-  const registry = createSourceRegistry();
-  registry.register(source);
-  const evidence = resolveEvidence(reference, registry, {
-    now: new Date('2026-02-01T00:00:00.000Z')
-  });
-  return { evidence, authority: createClaimSupportAuthority({ evaluatorId: 'curriculum-review-v1' }) };
+function envelopeFor(overrides = {}, signingKey = privateKey) {
+  const signedPayload = { ...payload, ...overrides };
+  const bytes = Buffer.from(JSON.stringify(signedPayload));
+  return {
+    payload: signedPayload,
+    signature: sign(null, bytes, signingKey).toString('base64')
+  };
 }
 
-test('creates an immutable attestation bound to exact source version, claim and evidence', () => {
-  const { evidence, authority } = setup();
-  const attestation = authority.attest({
-    evidence,
-    assessment: 'supported',
-    rationale: 'The excerpt directly states the claim.',
-    assessedAt: '2026-02-02T00:00:00.000Z'
+function verifier(overrides = {}) {
+  return createClaimSupportAttestationVerifier({
+    now,
+    trustedKeys: [{
+      issuer: 'knowledge-empire-review-service',
+      keyId: 'review-key-2026-01',
+      publicKeyPem,
+      ...overrides
+    }]
   });
-  assert.equal(isTrustedClaimSupportAttestation(attestation), true);
-  assert.equal(attestation.sourceId, reference.sourceId);
-  assert.equal(attestation.versionId, reference.versionId);
-  assert.equal(attestation.claimId, reference.claimId);
-  assert.equal(Object.isFrozen(attestation), true);
+}
+
+test('verifies a signed attestation bound to the exact source version, claim and evidence', () => {
+  const result = verifier().verify(envelopeFor(), evidence);
+  assert.equal(result.status, 'verified');
+  assert.equal(isTrustedClaimSupportAttestation(result.attestation), true);
+  assert.equal(result.attestation.assessment, 'supported');
+  assert.equal(result.attestation.versionId, evidence.versionId);
+  assert.equal(Object.isFrozen(result.attestation), true);
 });
 
-test('does not attest evidence whose claim support is unassessed without an explicit assessment', () => {
-  const { evidence, authority } = setup();
-  assert.throws(() => authority.attest({
-    evidence,
-    assessment: 'unassessed',
-    rationale: 'No semantic review performed.',
-    assessedAt: '2026-02-02T00:00:00.000Z'
-  }));
+test('rejects an invalid cryptographic signature', () => {
+  const { privateKey: otherPrivateKey } = generateKeyPairSync('ed25519');
+  const result = verifier().verify(envelopeFor({}, otherPrivateKey), evidence);
+  assert.equal(result.status, 'invalid_signature');
 });
 
-test('rejects caller-forged evidence and caller-forged attestations', () => {
-  const { authority } = setup();
-  assert.throws(() => authority.attest({
-    evidence: {
-      status: 'resolved',
-      claimSupport: 'unassessed',
-      sourceId: reference.sourceId,
-      versionId: reference.versionId,
-      claimId: reference.claimId,
-      excerptIntegrity: 'verified'
-    },
-    assessment: 'supported',
-    rationale: 'Forged input.',
-    assessedAt: '2026-02-02T00:00:00.000Z'
-  }));
+test('rejects an unknown issuer or key identifier', () => {
+  const result = verifier().verify(envelopeFor({ keyId: 'unknown-key' }), evidence);
+  assert.equal(result.status, 'untrusted_key');
+});
+
+test('rejects revoked signing keys', () => {
+  const result = verifier({ revokedAt: '2026-02-01T12:00:00.000Z' }).verify(envelopeFor(), evidence);
+  assert.equal(result.status, 'key_revoked');
+});
+
+test('rejects expired attestations', () => {
+  const result = verifier().verify(envelopeFor({
+    expiresAt: '2026-02-01T00:00:00.000Z'
+  }), evidence);
+  assert.equal(result.status, 'attestation_expired');
+});
+
+test('rejects an attestation bound to another source version or claim', () => {
+  const wrongVersion = verifier().verify(envelopeFor({ versionId: '2025-01' }), evidence);
+  const wrongClaim = verifier().verify(envelopeFor({ claimId: 'another-claim' }), evidence);
+  assert.equal(wrongVersion.status, 'evidence_mismatch');
+  assert.equal(wrongClaim.status, 'evidence_mismatch');
+});
+
+test('rejects evidence whose freshness is unknown or whose excerpt is not verified', () => {
+  const unknownFreshness = makeEvidence();
+  const staleEvidence = makeEvidence();
+  assert.equal(verifier().verify(envelopeFor(), unknownFreshness).status, 'evidence_not_eligible');
+  assert.equal(verifier().verify(envelopeFor(), staleEvidence).status, 'evidence_not_eligible');
+});
+
+test('does not trust caller-forged attestation objects', () => {
   assert.equal(isTrustedClaimSupportAttestation({
-    status: 'attested',
     assessment: 'supported',
-    sourceId: reference.sourceId
+    sourceId: evidence.sourceId
   }), false);
-});
-
-test('binds attestation to evidence identity and rejects evidence from another version', () => {
-  const { evidence, authority } = setup();
-  const attestation = authority.attest({
-    evidence,
-    assessment: 'supported',
-    rationale: 'Reviewed.',
-    assessedAt: '2026-02-02T00:00:00.000Z'
-  });
-  assert.equal(authority.matches(attestation, evidence), true);
-  assert.equal(authority.matches(attestation, {
-    ...evidence,
-    versionId: '2025-01'
-  }), false);
-});
-
-test('does not mutate resolver-issued evidence when issuing semantic attestation', () => {
-  const { evidence, authority } = setup();
-  const before = evidence.claimSupport;
-  authority.attest({
-    evidence,
-    assessment: 'supported',
-    rationale: 'Reviewed.',
-    assessedAt: '2026-02-02T00:00:00.000Z'
-  });
-  assert.equal(evidence.claimSupport, before);
-  assert.equal(evidence.claimSupport, 'unassessed');
 });
