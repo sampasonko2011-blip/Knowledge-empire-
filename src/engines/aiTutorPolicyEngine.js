@@ -34,11 +34,12 @@ const invalid = (status, errors) => ({
  * grade a learner, or update mastery. A model/UI layer may render the selected
  * action only after resolving the referenced curriculum material.
  */
-export function buildAiTutorIntervention({
+function buildAiTutorInterventionInternal({
   context,
   learnerState = {},
   assessmentMode = 'supported',
-  request = 'help'
+  request = 'help',
+  allowRevalidatedClaimSupport = false
 } = {}) {
   if (!isRecord(context)) return invalid('invalid_context', ['context_required']);
 
@@ -95,7 +96,8 @@ export function buildAiTutorIntervention({
   // Raw source references are identifiers, not resolved evidence.
   // Factual explanations require a resolved, claim-linked evidence item whose
   // semantic support has been assessed. The resolver alone cannot infer support.
-  const hasSupportedEvidence = Array.isArray(context.resolvedEvidence) &&
+  const hasSupportedEvidence = allowRevalidatedClaimSupport &&
+    Array.isArray(context.resolvedEvidence) &&
     Array.isArray(context.claimSupportAttestations) &&
     context.resolvedEvidence.some((item) =>
       isTrustedEvidenceResult(item) &&
@@ -208,6 +210,18 @@ export function buildAiTutorIntervention({
 
 
 /**
+ * Synchronous policy selection is deliberately unable to authorize factual
+ * explanations. Only the async boundary may pass freshly revalidated
+ * attestations into the private policy implementation.
+ */
+export function buildAiTutorIntervention(options = {}) {
+  return buildAiTutorInterventionInternal({
+    ...options,
+    allowRevalidatedClaimSupport: false
+  });
+}
+
+/**
  * Revalidates signed claim-support envelopes immediately before selecting a
  * factual tutor intervention. The synchronous API remains unchanged for
  * existing non-factual and independent-assessment callers.
@@ -290,7 +304,7 @@ export async function buildAiTutorInterventionWithRevalidation({
     }
   }
 
-  const policy = buildAiTutorIntervention({
+  const policy = buildAiTutorInterventionInternal({
     context: {
       ...context,
       resolvedEvidence,
@@ -298,7 +312,8 @@ export async function buildAiTutorInterventionWithRevalidation({
     },
     learnerState,
     assessmentMode,
-    request
+    request,
+    allowRevalidatedClaimSupport: true
   });
 
   if (request !== 'explain' || policy.status !== 'grounding_required') {
