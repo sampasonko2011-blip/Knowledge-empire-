@@ -118,7 +118,8 @@ export function buildAiTutorIntervention({
         attestation.versionId === item.versionId &&
         attestation.claimId === item.claimId &&
         attestation.academyId === item.academyId &&
-        attestation.conceptId === item.conceptId
+        attestation.conceptId === item.conceptId &&
+        attestation.excerptDigest === item.excerptDigest
       )
     );
 
