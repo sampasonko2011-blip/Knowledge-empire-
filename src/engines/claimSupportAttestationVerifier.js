@@ -1,5 +1,3 @@
-import { verify } from 'node:crypto';
-
 const trustedAttestations = new WeakSet();
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -15,10 +13,17 @@ export const isTrustedClaimSupportAttestation = (value) =>
 const validTimestamp = (value) =>
   typeof value === 'string' && Number.isFinite(Date.parse(value));
 
-export function createClaimSupportAttestationVerifier({
-  trustedKeys = [],
-  now = new Date()
-} = {}) {
+const keyIdentity = (issuer, keyId) => issuer + '\\u0000' + keyId;
+const decodeBase64 = (value) => {
+  if (typeof atob === 'function') return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+  throw new TypeError('base64_decoder_unavailable');
+};
+const pemBytes = (pem) => {
+  const body = pem.replace(/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\s/g, '');
+  return decodeBase64(body);
+};
+
+export function createClaimSupportAttestationVerifier({ trustedKeys = [], now = new Date() } = {}) {
   if (!Array.isArray(trustedKeys)) throw new TypeError('trusted_keys_must_be_array');
   const currentTime = now instanceof Date ? now.getTime() : Date.parse(now);
   if (!Number.isFinite(currentTime)) throw new TypeError('invalid_verifier_time');
@@ -41,9 +46,8 @@ export function createClaimSupportAttestationVerifier({
   }
 
   return Object.freeze({
-    verify(envelope, evidence) {
-      if (!isRecord(envelope) || !isRecord(envelope.payload) ||
-          !isNonEmptyString(envelope.signature)) {
+    async verify(envelope, evidence) {
+      if (!isRecord(envelope) || !isRecord(envelope.payload) || !isNonEmptyString(envelope.signature)) {
         return { status: 'invalid_envelope', attestation: null };
       }
       const payload = envelope.payload;
@@ -63,36 +67,33 @@ export function createClaimSupportAttestationVerifier({
       if (key.notBefore && (!validTimestamp(key.notBefore) || Date.parse(key.notBefore) > currentTime)) {
         return { status: 'key_not_yet_valid', attestation: null };
       }
-      if (Date.parse(payload.issuedAt) > currentTime) {
-        return { status: 'attestation_not_yet_valid', attestation: null };
+      if (Date.parse(payload.issuedAt) > currentTime) return { status: 'attestation_not_yet_valid', attestation: null };
+      if (Date.parse(payload.expiresAt) <= currentTime) return { status: 'attestation_expired', attestation: null };
+
+      if (!isRecord(evidence) ||
+          ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId'].some((field) => payload[field] !== evidence[field])) {
+        return { status: 'evidence_mismatch', attestation: null };
       }
-      if (Date.parse(payload.expiresAt) <= currentTime) {
-        return { status: 'attestation_expired', attestation: null };
+      if (evidence.status !== 'resolved' || evidence.freshnessStatus !== 'fresh' ||
+          evidence.excerptIntegrity !== 'verified') {
+        return { status: 'evidence_not_eligible', attestation: null };
       }
 
       let signatureValid = false;
       try {
-        signatureValid = verify(
-          null,
-          Buffer.from(JSON.stringify(payload), 'utf8'),
-          key.publicKeyPem,
-          Buffer.from(envelope.signature, 'base64')
+        const subtle = globalThis.crypto?.subtle;
+        if (!subtle) return { status: 'crypto_unavailable', attestation: null };
+        const importedKey = await subtle.importKey('spki', pemBytes(key.publicKeyPem), { name: 'Ed25519' }, false, ['verify']);
+        signatureValid = await subtle.verify(
+          { name: 'Ed25519' },
+          importedKey,
+          decodeBase64(envelope.signature),
+          new TextEncoder().encode(JSON.stringify(payload))
         );
       } catch {
         signatureValid = false;
       }
       if (!signatureValid) return { status: 'invalid_signature', attestation: null };
-
-      if (!isRecord(evidence) ||
-          ['sourceId', 'versionId', 'claimId', 'academyId', 'conceptId']
-            .some((field) => payload[field] !== evidence[field])) {
-        return { status: 'evidence_mismatch', attestation: null };
-      }
-      if (evidence.status !== 'resolved' ||
-          evidence.freshnessStatus !== 'fresh' ||
-          evidence.excerptIntegrity !== 'verified') {
-        return { status: 'evidence_not_eligible', attestation: null };
-      }
 
       const attestation = freezeDeep({
         status: 'verified',
@@ -111,8 +112,4 @@ export function createClaimSupportAttestationVerifier({
       return { status: 'verified', attestation };
     }
   });
-}
-
-function keyIdentity(issuer, keyId) {
-  return issuer + '\u0000' + keyId;
 }
