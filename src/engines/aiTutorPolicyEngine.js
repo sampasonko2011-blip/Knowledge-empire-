@@ -205,3 +205,108 @@ export function buildAiTutorIntervention({
   }
   return base;
 }
+
+
+/**
+ * Revalidates signed claim-support envelopes immediately before selecting a
+ * factual tutor intervention. The synchronous API remains unchanged for
+ * existing non-factual and independent-assessment callers.
+ */
+export async function buildAiTutorInterventionWithRevalidation({
+  context,
+  learnerState = {},
+  assessmentMode = 'supported',
+  request = 'help',
+  attestationEnvelopes = [],
+  attestationVerifier
+} = {}) {
+  // Independent assessments must never receive solution help; preserve this
+  // gate without relying on claim-support service availability.
+  if (assessmentMode === 'independent' || context?.activityType === 'assessment') {
+    return buildAiTutorIntervention({
+      context,
+      learnerState,
+      assessmentMode,
+      request
+    });
+  }
+
+  if (!Array.isArray(attestationEnvelopes)) {
+    return {
+      ...invalid('grounding_required', ['invalid_attestation_envelopes']),
+      status: 'grounding_required'
+    };
+  }
+
+  const resolvedEvidence = Array.isArray(context?.resolvedEvidence)
+    ? context.resolvedEvidence
+    : [];
+  const verifiedAttestations = [];
+  const revalidationErrors = [];
+
+  if (request === 'explain' && attestationEnvelopes.length > 0 &&
+      (!attestationVerifier || typeof attestationVerifier.verify !== 'function')) {
+    revalidationErrors.push('claim_support_revalidation_unavailable');
+  } else {
+    for (const envelope of attestationEnvelopes) {
+      const payload = envelope?.payload;
+      const matchingEvidence = resolvedEvidence.find((item) =>
+        item && payload &&
+        item.sourceId === payload.sourceId &&
+        item.versionId === payload.versionId &&
+        item.claimId === payload.claimId &&
+        item.academyId === payload.academyId &&
+        item.conceptId === payload.conceptId &&
+        item.excerptDigest === payload.excerptDigest &&
+        item.excerptSelectorDigest === payload.excerptSelectorDigest
+      );
+
+      if (!matchingEvidence) {
+        revalidationErrors.push('claim_support_evidence_mismatch');
+        continue;
+      }
+      if (!attestationVerifier || typeof attestationVerifier.verify !== 'function') {
+        revalidationErrors.push('claim_support_revalidation_unavailable');
+        continue;
+      }
+
+      try {
+        const result = await attestationVerifier.verify(envelope, matchingEvidence);
+        if (result?.status === 'verified' &&
+            isTrustedClaimSupportAttestation(result.attestation)) {
+          verifiedAttestations.push(result.attestation);
+        } else if (result?.status === 'key_revoked') {
+          revalidationErrors.push('claim_support_key_revoked');
+        } else if (result?.status === 'attestation_expired') {
+          revalidationErrors.push('claim_support_attestation_expired');
+        } else if (result?.status === 'trusted_key_set_unavailable') {
+          revalidationErrors.push('claim_support_revalidation_unavailable');
+        } else {
+          revalidationErrors.push('claim_support_attestation_rejected');
+        }
+      } catch {
+        revalidationErrors.push('claim_support_revalidation_unavailable');
+      }
+    }
+  }
+
+  const policy = buildAiTutorIntervention({
+    context: {
+      ...context,
+      resolvedEvidence,
+      claimSupportAttestations: verifiedAttestations
+    },
+    learnerState,
+    assessmentMode,
+    request
+  });
+
+  if (request !== 'explain' || policy.status !== 'grounding_required') {
+    return policy;
+  }
+
+  return {
+    ...policy,
+    errors: [...new Set([...policy.errors, ...revalidationErrors])]
+  };
+}
