@@ -97,3 +97,13 @@ test('requires a claim association and discloses shared source-family dependence
   ], registry);
   assert.ok(shared.limitations.includes('shared_source_family_not_independent'));
 });
+
+
+test('freezes resolver-issued evidence so callers cannot mutate trusted results', () => {
+  const result = resolveEvidence(evidence(), registryWith());
+  assert.equal(result.status, 'resolved');
+  assert.equal(Object.isFrozen(result), true);
+  assert.equal(Object.isFrozen(result.items), true);
+  assert.equal(Object.isFrozen(result.items[0]), true);
+  assert.equal(Object.isFrozen(result.items[0].limitations), true);
+});
