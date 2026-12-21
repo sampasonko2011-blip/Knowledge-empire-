@@ -87,8 +87,8 @@ function verifier(keyOverrides = {}) {
   });
 }
 
-test('verifies a signed attestation bound to the exact source version, claim and evidence', () => {
-  const result = verifier().verify(envelopeFor(), evidence);
+test('verifies a signed attestation bound to the exact source version, claim and evidence', async () => {
+  const result = await verifier().verify(envelopeFor(), evidence);
   assert.equal(result.status, 'verified');
   assert.equal(isTrustedClaimSupportAttestation(result.attestation), true);
   assert.equal(result.attestation.assessment, 'supported');
@@ -96,33 +96,33 @@ test('verifies a signed attestation bound to the exact source version, claim and
   assert.equal(Object.isFrozen(result.attestation), true);
 });
 
-test('rejects an invalid cryptographic signature', () => {
+test('rejects an invalid cryptographic signature', async () => {
   const { privateKey: otherPrivateKey } = generateKeyPairSync('ed25519');
-  assert.equal(verifier().verify(envelopeFor({}, otherPrivateKey), evidence).status, 'invalid_signature');
+  assert.equal((await verifier().verify(envelopeFor({}, otherPrivateKey), evidence)).status, 'invalid_signature');
 });
 
-test('rejects an unknown issuer or key identifier', () => {
-  assert.equal(verifier().verify(envelopeFor({ keyId: 'unknown-key' }), evidence).status, 'untrusted_key');
+test('rejects an unknown issuer or key identifier', async () => {
+  assert.equal((await verifier().verify(envelopeFor({ keyId: 'unknown-key' }), evidence)).status, 'untrusted_key');
 });
 
-test('rejects revoked signing keys', () => {
-  assert.equal(verifier({ revokedAt: '2026-02-01T12:00:00.000Z' }).verify(envelopeFor(), evidence).status, 'key_revoked');
+test('rejects revoked signing keys', async () => {
+  assert.equal((await verifier({ revokedAt: '2026-02-01T12:00:00.000Z' }).verify(envelopeFor(), evidence)).status, 'key_revoked');
 });
 
-test('rejects expired attestations', () => {
-  assert.equal(verifier().verify(envelopeFor({ expiresAt: '2026-02-01T00:00:00.000Z' }), evidence).status, 'attestation_expired');
+test('rejects expired attestations', async () => {
+  assert.equal((await verifier().verify(envelopeFor({ expiresAt: '2026-02-01T00:00:00.000Z' }), evidence)).status, 'attestation_expired');
 });
 
-test('rejects an attestation bound to another source version or claim', () => {
-  assert.equal(verifier().verify(envelopeFor({ versionId: '2025-01' }), evidence).status, 'evidence_mismatch');
-  assert.equal(verifier().verify(envelopeFor({ claimId: 'another-claim' }), evidence).status, 'evidence_mismatch');
+test('rejects an attestation bound to another source version or claim', async () => {
+  assert.equal((await verifier().verify(envelopeFor({ versionId: '2025-01' }), evidence)).status, 'evidence_mismatch');
+  assert.equal((await verifier().verify(envelopeFor({ claimId: 'another-claim' }), evidence)).status, 'evidence_mismatch');
 });
 
-test('rejects evidence whose freshness is unknown or stale', () => {
+test('rejects evidence whose freshness is unknown or stale', async () => {
   const unknownFreshness = makeEvidence({ sourceOverrides: { lastRevalidatedAt: undefined } });
   const staleEvidence = makeEvidence({ sourceOverrides: { lastRevalidatedAt: '2020-01-01T00:00:00.000Z' } });
-  assert.equal(verifier().verify(envelopeFor(), unknownFreshness).status, 'evidence_not_eligible');
-  assert.equal(verifier().verify(envelopeFor(), staleEvidence).status, 'evidence_not_eligible');
+  assert.equal((await verifier().verify(envelopeFor(), unknownFreshness)).status, 'evidence_not_eligible');
+  assert.equal((await verifier().verify(envelopeFor(), staleEvidence)).status, 'evidence_not_eligible');
 });
 
 test('does not trust caller-forged attestation objects', () => {
