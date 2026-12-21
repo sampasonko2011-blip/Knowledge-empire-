@@ -3,6 +3,11 @@ import { createHash } from 'node:crypto';
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
 
+const trustedEvidenceResults = new WeakSet();
+
+export const isTrustedEvidenceResult = (value) =>
+  isRecord(value) && trustedEvidenceResults.has(value);
+
 const codePoints = (value) => Array.from(value);
 const digestText = (value, expectedDigest) => {
   if (typeof value !== 'string' || !isRecord(expectedDigest) ||
@@ -102,10 +107,13 @@ export function resolveEvidence(references, registry, options = {}) {
   const shared = [...families.values()].some((count) => count > 1);
   const limitations = [...new Set(items.flatMap((item) => item.limitations))];
   if (shared) limitations.push('shared_source_family_not_independent');
-  return {
+  for (const item of items) trustedEvidenceResults.add(item);
+  const result = {
     status: items.every((item) => item.status === 'resolved') ? 'resolved' : 'unresolved',
     items,
     ...(items.length === 1 ? items[0] : {}),
     limitations: [...new Set(limitations)]
   };
+  trustedEvidenceResults.add(result);
+  return result;
 }
