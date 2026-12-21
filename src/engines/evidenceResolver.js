@@ -1,11 +1,15 @@
+import { createHash } from 'node:crypto';
+
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
 
 const codePoints = (value) => Array.from(value);
-const digestText = (value) => {
-  // Digest verification is performed by the registry ingestion boundary.
-  // The resolver only receives the pinned normalized text and its recorded digest.
-  return typeof value === 'string' && value.length > 0;
+const digestText = (value, expectedDigest) => {
+  if (typeof value !== 'string' || !isRecord(expectedDigest) ||
+      expectedDigest.algorithm !== 'sha-256' ||
+      !/^[a-f0-9]{64}$/i.test(expectedDigest.value ?? '')) return false;
+  const actual = createHash('sha256').update(value, 'utf8').digest('hex');
+  return actual === expectedDigest.value.toLowerCase();
 };
 
 const resolveOne = (reference, registry, options) => {
@@ -45,8 +49,8 @@ const resolveOne = (reference, registry, options) => {
   let excerptIntegrity = 'unassessed';
   const text = source.normalizedText;
   const selector = reference.selector;
-  if (!digestText(text) || !isRecord(selector) || !isRecord(selector.quote) || !isRecord(selector.position)) {
-    limitations.push('excerpt_selector_or_text_unavailable');
+  if (!digestText(text, source.normalizedTextDigest) || !isRecord(selector) || !isRecord(selector.quote) || !isRecord(selector.position)) {
+    limitations.push(text ? 'normalized_text_digest_mismatch_or_invalid' : 'excerpt_selector_or_text_unavailable');
   } else {
     const chars = codePoints(text);
     const { start, end } = selector.position;
@@ -65,7 +69,7 @@ const resolveOne = (reference, registry, options) => {
   if (excerptIntegrity !== 'verified') limitations.push('excerpt_integrity_not_verified');
 
   return {
-    status: excerptIntegrity === 'verified' ? 'resolved' : 'excerpt_mismatch',
+    status: excerptIntegrity !== 'verified' ? 'excerpt_mismatch' : freshnessStatus === 'stale' ? 'source_stale' : 'resolved',
     sourceId: source.sourceId,
     sourceFamilyId: source.sourceFamilyId,
     versionId: source.versionId,
