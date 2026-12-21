@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import {
   createClaimSupportAttestationVerifier,
+  hasLiveClaimSupportRevocation,
   isTrustedClaimSupportAttestation,
   serializeClaimSupportAttestationPayload
 } from '../src/engines/claimSupportAttestationVerifier.js';
@@ -503,4 +504,27 @@ test('async policy rejects a verifier that replays a previously branded attestat
   assert.equal(policy.status, 'grounding_required');
   assert.equal(policy.answerPolicy, 'withhold');
   assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
+});
+
+
+test('only verifier instances configured with a dynamic key resolver receive the live-revocation capability', () => {
+  const staticVerifier = createClaimSupportAttestationVerifier({
+    trustedKeys: [{
+      issuer: payload.issuer,
+      keyId: payload.keyId,
+      publicKeyPem
+    }]
+  });
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    trustedKeyResolver: async () => [{
+      issuer: payload.issuer,
+      keyId: payload.keyId,
+      publicKeyPem
+    }]
+  });
+
+  assert.equal(hasLiveClaimSupportRevocation(staticVerifier), false);
+  assert.equal(hasLiveClaimSupportRevocation(dynamicVerifier), true);
+  assert.equal(hasLiveClaimSupportRevocation({ verify: dynamicVerifier.verify }), false);
+  assert.equal(hasLiveClaimSupportRevocation(null), false);
 });
