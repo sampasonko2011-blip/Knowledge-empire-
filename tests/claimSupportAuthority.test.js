@@ -195,3 +195,46 @@ test('does not collide distinct issuer and key identifier pairs', () => {
     ]
   }));
 });
+
+
+test('rechecks trusted-key revocation when an attestation is verified again', async () => {
+  let activeKeys = [{
+    issuer: payload.issuer,
+    keyId: payload.keyId,
+    publicKeyPem
+  }];
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => now,
+    trustedKeyResolver: async () => activeKeys
+  });
+  const envelope = envelopeFor();
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
+
+  activeKeys = [{
+    issuer: payload.issuer,
+    keyId: payload.keyId,
+    publicKeyPem,
+    revokedAt: '2026-02-01T12:00:00.000Z'
+  }];
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'key_revoked');
+});
+
+test('fails closed when the dynamic trusted-key source is unavailable', async () => {
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => now,
+    trustedKeyResolver: async () => { throw new Error('key service unavailable'); }
+  });
+  assert.equal((await dynamicVerifier.verify(envelopeFor(), evidence)).status, 'trusted_key_set_unavailable');
+});
+
+test('uses current time on each verification instead of freezing verifier creation time', async () => {
+  let clock = new Date('2026-02-02T00:00:00.000Z');
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => clock,
+    trustedKeys: [{ issuer: payload.issuer, keyId: payload.keyId, publicKeyPem }]
+  });
+  const envelope = envelopeFor({ expiresAt: '2026-02-03T00:00:00.000Z' });
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
+  clock = new Date('2026-02-04T00:00:00.000Z');
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'attestation_expired');
+});
