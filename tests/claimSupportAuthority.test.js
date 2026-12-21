@@ -383,3 +383,69 @@ test('synchronous policy cannot authorize factual explanations from previously v
   assert.equal(policy.status, 'grounding_required');
   assert.equal(policy.answerPolicy, 'withhold');
 });
+
+
+test('async policy authorizes a factual explanation only after fresh consumption-time verification', async () => {
+  let clock = new Date('2026-02-02T00:00:00.000Z');
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => clock,
+    trustedKeys: [{
+      issuer: payload.issuer,
+      keyId: payload.keyId,
+      publicKeyPem
+    }]
+  });
+  const envelope = envelopeFor({
+    issuedAt: '2026-02-01T00:00:00.000Z',
+    expiresAt: '2026-02-03T00:00:00.000Z'
+  });
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
+
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelope],
+    attestationVerifier: dynamicVerifier
+  });
+  assert.equal(policy.status, 'ready');
+});
+
+test('async policy rejects an attestation that expires after initial verification but before consumption', async () => {
+  let clock = new Date('2026-02-02T00:00:00.000Z');
+  const dynamicVerifier = createClaimSupportAttestationVerifier({
+    now: () => clock,
+    trustedKeys: [{
+      issuer: payload.issuer,
+      keyId: payload.keyId,
+      publicKeyPem
+    }]
+  });
+  const envelope = envelopeFor({
+    issuedAt: '2026-02-01T00:00:00.000Z',
+    expiresAt: '2026-02-03T00:00:00.000Z'
+  });
+  assert.equal((await dynamicVerifier.verify(envelope, evidence)).status, 'verified');
+  clock = new Date('2026-02-04T00:00:00.000Z');
+
+  const policy = await buildAiTutorInterventionWithRevalidation({
+    context: {
+      academyId: evidence.academyId,
+      conceptId: evidence.conceptId,
+      learningObjective: 'Explain equality in a linear equation.',
+      activityType: 'lesson',
+      resolvedEvidence: evidence.items
+    },
+    request: 'explain',
+    attestationEnvelopes: [envelope],
+    attestationVerifier: dynamicVerifier
+  });
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_attestation_expired'), true);
+});
