@@ -92,3 +92,33 @@ test('replays a prepared request from a reused storage adapter after ledger recr
   assert.equal(first.status, 'prepared');
   assert.deepEqual(resumed.request, first.record.request);
 });
+
+test('rejects reuse of the same message identity across different pedagogical contexts', async () => {
+  const ledger = createPreparedTutorTurnLedger({ store: createMemoryStore() });
+  await ledger.prepare({
+    ...identity,
+    context: {
+      academyId: 'academy-a',
+      conceptId: 'fractions',
+      learningObjective: 'compare-fractions',
+      activityType: 'practice',
+      assessmentMode: 'supported'
+    },
+    createRequest: async () => ({ requestId: 'request-context-a' })
+  });
+
+  const conflict = await ledger.prepare({
+    ...identity,
+    context: {
+      academyId: 'academy-b',
+      conceptId: 'decimals',
+      learningObjective: 'convert-decimals',
+      activityType: 'assessment',
+      assessmentMode: 'independent'
+    },
+    createRequest: async () => ({ requestId: 'request-context-b' })
+  });
+
+  assert.equal(conflict.status, 'conflict');
+  assert.equal(conflict.record, undefined);
+});
