@@ -1,4 +1,6 @@
-import { createHash } from 'node:crypto';
+import { sha256 } from '@noble/hashes/sha2.js';
+
+const sha256Hex = (value) => Array.from(sha256(new TextEncoder().encode(value)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -20,7 +22,7 @@ const digestText = (value, expectedDigest) => {
   if (typeof value !== 'string' || !isRecord(expectedDigest) ||
       expectedDigest.algorithm !== 'sha-256' ||
       !/^[a-f0-9]{64}$/i.test(expectedDigest.value ?? '')) return false;
-  const actual = createHash('sha256').update(value, 'utf8').digest('hex');
+  const actual = sha256Hex(value);
   return actual === expectedDigest.value.toLowerCase();
 };
 
@@ -79,7 +81,7 @@ const resolveOne = (reference, registry, options) => {
       const suffixMatches = !suffix || chars.slice(end, end + codePoints(suffix).length).join('') === suffix;
       excerptIntegrity = selected === exact && prefixMatches && suffixMatches ? 'verified' : 'mismatch';
       if (excerptIntegrity === 'verified') {
-        excerptDigest = createHash('sha256').update(selected, 'utf8').digest('hex');
+        excerptDigest = sha256Hex(selected);
         const canonicalSelector = JSON.stringify({
           start,
           end,
@@ -87,7 +89,7 @@ const resolveOne = (reference, registry, options) => {
           prefix,
           suffix
         });
-        excerptSelectorDigest = createHash('sha256').update(canonicalSelector, 'utf8').digest('hex');
+        excerptSelectorDigest = sha256Hex(canonicalSelector);
       }
     }
   }
