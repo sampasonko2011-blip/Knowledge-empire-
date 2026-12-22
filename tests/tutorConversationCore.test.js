@@ -175,3 +175,68 @@ test('returns defensive snapshots that cannot mutate stored conversation state',
   assert.equal(fresh.messages.length, 0);
   assert.equal(fresh.scope.conceptId, 'fractions');
 });
+
+
+test('rejects a conversation whose updatedAt does not match its latest message', () => {
+  const initial = createTutorConversation(conversationInput).conversation;
+  const user = appendTutorMessage({
+    conversation: initial,
+    message: {
+      messageId: 'message-1',
+      turnId: 'turn-1',
+      role: 'user',
+      content: 'Question',
+      createdAt: '2026-12-22T10:00:01.000Z'
+    }
+  }).conversation;
+  const assistant = appendTutorMessage({
+    conversation: user,
+    message: {
+      messageId: 'message-2',
+      turnId: 'turn-1',
+      role: 'assistant',
+      content: 'Réponse',
+      createdAt: '2026-12-22T10:00:02.000Z'
+    }
+  }).conversation;
+
+  const tampered = { ...assistant, updatedAt: '2026-12-22T10:00:01.000Z' };
+  const snapshot = getTutorConversationSnapshot(tampered);
+  assert.equal(snapshot.status, 'rejected');
+  assert.ok(snapshot.errors.includes('invalid_updated_at'));
+});
+
+test('rejects histories with missing, duplicated or non-contiguous message sequences', () => {
+  const initial = createTutorConversation(conversationInput).conversation;
+  const user = appendTutorMessage({
+    conversation: initial,
+    message: {
+      messageId: 'message-1',
+      turnId: 'turn-1',
+      role: 'user',
+      content: 'Question',
+      createdAt: '2026-12-22T10:00:01.000Z'
+    }
+  }).conversation;
+  const assistant = appendTutorMessage({
+    conversation: user,
+    message: {
+      messageId: 'message-2',
+      turnId: 'turn-1',
+      role: 'assistant',
+      content: 'Réponse',
+      createdAt: '2026-12-22T10:00:02.000Z'
+    }
+  }).conversation;
+
+  const tampered = {
+    ...assistant,
+    messages: assistant.messages.map((message, index) => ({
+      ...message,
+      sequence: index === 1 ? 3 : message.sequence
+    }))
+  };
+  const snapshot = getTutorConversationSnapshot(tampered);
+  assert.equal(snapshot.status, 'rejected');
+  assert.ok(snapshot.errors.includes('invalid_message_sequence'));
+});
