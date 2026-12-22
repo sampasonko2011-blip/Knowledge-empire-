@@ -4,6 +4,7 @@ import {
   transitionLearningExperienceSession
 } from '../engines/learningExperienceOrchestrator.js';
 import { getLearningStagePresentation } from '../engines/learningExperiencePresentation.js';
+import { buildAiTutorIntervention } from '../engines/aiTutorPolicyEngine.js';
 
 const h = React.createElement;
 
@@ -104,6 +105,19 @@ export default function LearnerExperience({ onClose = () => {} }) {
   const objective = fractionsExperience.objectives[0];
   const activity = fractionsExperience.activities[0];
   const content = fractionsExperience.contentBlocks;
+  const tutorPolicy = buildAiTutorIntervention({
+    context: {
+      academyId: fractionsExperience.subjectId,
+      conceptId: fractionsExperience.conceptId,
+      learningObjective: objective.description,
+      activityType: 'lesson',
+      sourceRefs: []
+    },
+    assessmentMode: 'supported',
+    request: 'explain'
+  });
+  const canShowFactualExplanation =
+    tutorPolicy.status === 'ready' && tutorPolicy.mode === 'explanatory_tutor';
 
   return h('section', {
     className: 'learner-experience',
@@ -141,13 +155,15 @@ export default function LearnerExperience({ onClose = () => {} }) {
         ),
         h('div', { className: 'learner-content-block' },
           h('h4', null, 'À retenir'),
-          h('p', null, content[0].content)
+          canShowFactualExplanation
+            ? h('p', null, content[0].content)
+            : h('p', { role: 'status' }, "Explication factuelle masquée tant qu'une source vérifiée n'est pas disponible.")
         ),
         h('div', { className: 'learner-content-block' },
           h('h4', null, 'Exemple guidé'),
           h('p', null, content[1].prompt),
-          h('p', null, content[1].solution),
-          h('small', null, content[1].reasoning)
+          canShowFactualExplanation && h('p', null, content[1].solution),
+          canShowFactualExplanation && h('small', null, content[1].reasoning)
         ),
         h('button', {
           type: 'button',
