@@ -386,7 +386,7 @@ test('synchronous policy cannot authorize factual explanations from previously v
 });
 
 
-test('async policy authorizes a factual explanation only after fresh consumption-time verification', async () => {
+test('caller-provided dynamic key resolver cannot authorize factual explanations', async () => {
   let clock = new Date('2026-02-02T00:00:00.000Z');
   const dynamicVerifier = createClaimSupportAttestationVerifier({
     now: () => clock,
@@ -414,7 +414,9 @@ test('async policy authorizes a factual explanation only after fresh consumption
     attestationEnvelopes: [envelope],
     attestationVerifier: dynamicVerifier
   });
-  assert.equal(policy.status, 'ready');
+  assert.equal(policy.status, 'grounding_required');
+  assert.equal(policy.answerPolicy, 'withhold');
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
 });
 
 test('async policy rejects an attestation that expires after initial verification but before consumption', async () => {
@@ -507,7 +509,7 @@ test('async policy rejects a verifier that replays a previously branded attestat
 });
 
 
-test('only verifier instances configured with a dynamic key resolver receive the live-revocation capability', () => {
+test('caller-created verifier instances cannot confer live-revocation authority', () => {
   const staticVerifier = createClaimSupportAttestationVerifier({
     trustedKeys: [{
       issuer: payload.issuer,
@@ -524,7 +526,7 @@ test('only verifier instances configured with a dynamic key resolver receive the
   });
 
   assert.equal(hasLiveClaimSupportRevocation(staticVerifier), false);
-  assert.equal(hasLiveClaimSupportRevocation(dynamicVerifier), true);
+  assert.equal(hasLiveClaimSupportRevocation(dynamicVerifier), false);
   assert.equal(hasLiveClaimSupportRevocation({ verify: dynamicVerifier.verify }), false);
   assert.equal(hasLiveClaimSupportRevocation(null), false);
 });
