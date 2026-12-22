@@ -282,7 +282,7 @@ test('policy refuses a valid attestation when the exact selector context differs
 });
 
 
-test('policy revalidates a signed envelope at consumption and withholds after key revocation', async () => {
+test('caller-controlled key resolver cannot authorize an envelope even when its key is revoked', async () => {
   let activeKeys = [{
     issuer: payload.issuer,
     keyId: payload.keyId,
@@ -316,7 +316,7 @@ test('policy revalidates a signed envelope at consumption and withholds after ke
   });
   assert.equal(policy.status, 'grounding_required');
   assert.equal(policy.answerPolicy, 'withhold');
-  assert.equal(policy.errors.includes('claim_support_key_revoked'), true);
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
 });
 
 test('policy fails closed when attestation revalidation is unavailable', async () => {
@@ -419,7 +419,7 @@ test('caller-provided dynamic key resolver cannot authorize factual explanations
   assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
 });
 
-test('async policy rejects an attestation that expires after initial verification but before consumption', async () => {
+test('caller-controlled key resolver cannot authorize an envelope even when it expires before consumption', async () => {
   let clock = new Date('2026-02-02T00:00:00.000Z');
   const dynamicVerifier = createClaimSupportAttestationVerifier({
     now: () => clock,
@@ -450,7 +450,7 @@ test('async policy rejects an attestation that expires after initial verificatio
   });
   assert.equal(policy.status, 'grounding_required');
   assert.equal(policy.answerPolicy, 'withhold');
-  assert.equal(policy.errors.includes('claim_support_attestation_expired'), true);
+  assert.equal(policy.errors.includes('claim_support_revalidation_unavailable'), true);
 });
 
 
