@@ -18,6 +18,23 @@ const conversationInput = {
   createdAt: '2026-12-22T10:00:00.000Z'
 };
 
+
+function createTestLedger() {
+  const records = new Map();
+  const store = {
+    async get(key) {
+      const value = records.get(key);
+      return value ? structuredClone(value) : null;
+    },
+    async putIfAbsent(key, value) {
+      if (records.has(key)) return { created: false, record: structuredClone(records.get(key)) };
+      records.set(key, structuredClone(value));
+      return { created: true, record: structuredClone(value) };
+    }
+  };
+  return createPreparedTutorTurnLedger({ store });
+}
+
 const userMessage = {
   messageId: 'message-1',
   role: 'user',
@@ -83,12 +100,13 @@ test('rejects unsupported roles, blank content and out-of-order timestamps', () 
   }).status, 'rejected');
 });
 
-test('prepares a provider-neutral turn request without calling or selecting a provider', () => {
+test('prepares a provider-neutral turn request without calling or selecting a provider', async () => {
   const conversation = createConversation(conversationInput).conversation;
-  const result = prepareConversationalTutorTurn({
+  const result = await prepareConversationalTutorTurn({
     conversation,
     userMessage,
-    learnerState: { attemptCount: 1 }
+    learnerState: { attemptCount: 1 },
+    ledger: createTestLedger()
   });
   assert.equal(result.status, 'prepared');
   assert.equal(result.conversation.messages.length, 1);
@@ -99,16 +117,17 @@ test('prepares a provider-neutral turn request without calling or selecting a pr
   assert.equal(result.providerRequest.messages.length, 1);
 });
 
-test('does not create a provider request during independent assessment', () => {
+test('does not create a provider request during independent assessment', async () => {
   const conversation = createConversation({
     ...conversationInput,
     activityType: 'assessment',
     assessmentMode: 'independent'
   }).conversation;
-  const result = prepareConversationalTutorTurn({
+  const result = await prepareConversationalTutorTurn({
     conversation,
     userMessage,
-    learnerState: { attemptCount: 2 }
+    learnerState: { attemptCount: 2 },
+    ledger: createTestLedger()
   });
   assert.equal(result.status, 'reflection_only');
   assert.equal(result.providerRequest, null);
@@ -116,21 +135,22 @@ test('does not create a provider request during independent assessment', () => {
   assert.equal(result.policy.masteryDecision, 'not_assessed');
 });
 
-test('rejects an assistant-authored message as a learner turn', () => {
+test('rejects an assistant-authored message as a learner turn', async () => {
   const conversation = createConversation(conversationInput).conversation;
-  const result = prepareConversationalTutorTurn({
+  const result = await prepareConversationalTutorTurn({
     conversation,
     userMessage: { ...userMessage, role: 'assistant' }
   });
   assert.equal(result.status, 'rejected');
 });
 
-test('accepts provider output only as an unverified candidate, never as learning evidence', () => {
+test('accepts provider output only as an unverified candidate, never as learning evidence', async () => {
   const conversation = createConversation(conversationInput).conversation;
-  const prepared = prepareConversationalTutorTurn({
+  const prepared = await prepareConversationalTutorTurn({
     conversation,
     userMessage,
-    learnerState: { attemptCount: 1 }
+    learnerState: { attemptCount: 1 },
+    ledger: createTestLedger()
   });
   const accepted = acceptTutorProviderResult({
     providerRequest: prepared.providerRequest,
@@ -148,12 +168,13 @@ test('accepts provider output only as an unverified candidate, never as learning
   assert.equal(accepted.masteryDecision, 'not_assessed');
 });
 
-test('rejects mismatched, factual or malformed provider results', () => {
+test('rejects mismatched, factual or malformed provider results', async () => {
   const conversation = createConversation(conversationInput).conversation;
-  const prepared = prepareConversationalTutorTurn({
+  const prepared = await prepareConversationalTutorTurn({
     conversation,
     userMessage,
-    learnerState: { attemptCount: 1 }
+    learnerState: { attemptCount: 1 },
+    ledger: createTestLedger()
   });
   const mismatched = acceptTutorProviderResult({
     providerRequest: prepared.providerRequest,
