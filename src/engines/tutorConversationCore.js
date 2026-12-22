@@ -17,8 +17,14 @@ const clone = value => JSON.parse(JSON.stringify(value));
 
 function validateScope(input) {
   const errors = [];
-  for (const field of ['conversationId', 'academyId', 'conceptId', 'learningObjective']) {
-    if (!isNonEmptyString(input?.[field])) errors.push(field + '_required');
+  const requiredFields = {
+    conversationId: 'conversation_id_required',
+    academyId: 'academy_id_required',
+    conceptId: 'concept_id_required',
+    learningObjective: 'learning_objective_required'
+  };
+  for (const [field, errorCode] of Object.entries(requiredFields)) {
+    if (!isNonEmptyString(input?.[field])) errors.push(errorCode);
   }
   if (!SUPPORTED_ACTIVITIES.has(input?.activityType)) errors.push('unsupported_activity_type');
   if (!SUPPORTED_ASSESSMENT_MODES.has(input?.assessmentMode)) errors.push('invalid_assessment_mode');
