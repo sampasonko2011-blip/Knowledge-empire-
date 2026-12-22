@@ -72,9 +72,18 @@ export async function prepareConversationalTutorTurn({
     'turn-' + (conversation.messages.filter(item => item.role === 'assistant').length + 1);
   const normalizedMessage = { ...userMessage, turnId };
 
+  const pedagogicalContext = {
+    academyId: conversation.academyId,
+    conceptId: conversation.conceptId,
+    learningObjective: conversation.learningObjective,
+    activityType: conversation.activityType,
+    assessmentMode: conversation.assessmentMode
+  };
+
   const ledgerResult = await ledger.prepare({
     conversationId: conversation.conversationId,
     message: normalizedMessage,
+    context: pedagogicalContext,
     createRequest: async () => {
       const appended = appendTutorMessage({
         conversation,
