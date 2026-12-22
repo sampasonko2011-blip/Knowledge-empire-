@@ -100,6 +100,30 @@ test('rejects unsupported roles, blank content and out-of-order timestamps', () 
   }).status, 'rejected');
 });
 
+test('returns a structured rejection when a conversation loses required pedagogical context', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  delete conversation.conceptId;
+  const result = await prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    ledger: createTestLedger()
+  });
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('concept_id_required'));
+});
+
+test('returns a structured rejection when pedagogical context is blank', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  conversation.learningObjective = '   ';
+  const result = await prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    ledger: createTestLedger()
+  });
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('learning_objective_required'));
+});
+
 test('prepares a provider-neutral turn request without calling or selecting a provider', async () => {
   const conversation = createConversation(conversationInput).conversation;
   const result = await prepareConversationalTutorTurn({
