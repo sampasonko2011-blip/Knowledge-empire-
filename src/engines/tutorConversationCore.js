@@ -40,6 +40,12 @@ function validateConversation(conversation) {
     return errors;
   }
   if (!['active', 'closed'].includes(conversation.status)) errors.push('invalid_conversation_status');
+  const expectedUpdatedAt = conversation.messages.length
+    ? conversation.messages.at(-1)?.createdAt
+    : conversation.createdAt;
+  if (!isIsoDate(conversation.updatedAt) || conversation.updatedAt !== expectedUpdatedAt) {
+    errors.push('invalid_updated_at');
+  }
 
   const ids = new Set();
   const completedTurns = new Set();
@@ -58,6 +64,10 @@ function validateConversation(conversation) {
       break;
     }
     ids.add(message.messageId);
+    if (message.sequence !== ids.size) {
+      errors.push('invalid_message_sequence');
+      break;
+    }
     const timestamp = Date.parse(message.createdAt);
     if (timestamp < previousTime) {
       errors.push('message_timestamp_not_monotonic');
