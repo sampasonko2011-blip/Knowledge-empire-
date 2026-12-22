@@ -9,6 +9,6 @@ test('withholds factual lesson copy until the learner-facing policy gate authori
 
   assert.doesNotMatch(html, /Le dénominateur indique en combien de parts égales/);
   assert.doesNotMatch(html, /Le tout est partagé en 5 parts égales/);
-  assert.match(html, /Explication factuelle masquée tant qu'une source vérifiée n'est pas disponible/i);
+  assert.match(html, /Explication factuelle masquée tant qu'une source vérifiée n&#x27;est pas disponible/i);
   assert.match(html, /Commencer la pratique/);
 });
