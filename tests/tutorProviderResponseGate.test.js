@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTutorProviderResponseGate } from '../src/engines/tutorProviderResponseGate.js';
+
+const request = {
+  requestId: 'conversation-1:message-1',
+  conversationId: 'conversation-1',
+  messageId: 'message-1',
+  turnId: 'turn-1',
+  contextFingerprint: 'ctx-v1',
+  assessmentMode: 'supported',
+  answerPolicy: 'withhold'
+};
+const result = {
+  requestId: request.requestId,
+  conversationId: request.conversationId,
+  messageId: request.messageId,
+  turnId: request.turnId,
+  contextFingerprint: request.contextFingerprint,
+  content: 'Quelle différence observes-tu ?',
+  outputKind: 'question',
+  sourceRefs: [],
+  uncertainty: 'not_applicable'
+};
+const active = { ...request, status: 'active' };
+
+function createStore() {
+  const records = new Map();
+  return {
+    async get(key) { return records.has(key) ? structuredClone(records.get(key)) : null; },
+    async putIfAbsent(key, value) {
+      if (records.has(key)) return { created: false, record: structuredClone(records.get(key)) };
+      records.set(key, structuredClone(value));
+      return { created: true, record: structuredClone(value) };
+    }
+  };
+}
+
+test('rejects a response after the pedagogical context changes', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  const accepted = await gate.accept({
+    providerRequest: request,
+    providerResult: result,
+    activeTurn: { ...active, contextFingerprint: 'ctx-v2' }
+  });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_context_mismatch'));
+});
+
+test('rejects a response belonging to a superseded turn', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  const accepted = await gate.accept({
+    providerRequest: request,
+    providerResult: result,
+    activeTurn: { ...active, turnId: 'turn-2', messageId: 'message-2' }
+  });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_stale_turn'));
+});
+
+test('rejects a response after the active identity enters conflict', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  const accepted = await gate.accept({
+    providerRequest: request,
+    providerResult: result,
+    activeTurn: { ...active, status: 'conflict' }
+  });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_identity_conflict'));
+});
+
+test('treats an identical repeated response idempotently', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  const first = await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
+  const retry = await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
+  assert.equal(first.status, 'candidate_unverified');
+  assert.equal(retry.status, 'duplicate');
+  assert.equal(retry.renderable, false);
+  assert.equal(retry.learningEvidence, 'none');
+});
+
+test('rejects a different payload reusing an already received response identity', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
+  const changed = await gate.accept({
+    providerRequest: request,
+    providerResult: { ...result, content: 'Une autre réponse.' },
+    activeTurn: active
+  });
+  assert.equal(changed.status, 'rejected');
+  assert.ok(changed.errors.includes('provider_response_identity_conflict'));
+});
+
+test('uses the store atomic putIfAbsent contract across two gate instances', async () => {
+  const store = createStore();
+  const firstGate = createTutorProviderResponseGate({ store });
+  const secondGate = createTutorProviderResponseGate({ store });
+  const [first, second] = await Promise.all([
+    firstGate.accept({ providerRequest: request, providerResult: result, activeTurn: active }),
+    secondGate.accept({ providerRequest: request, providerResult: result, activeTurn: active })
+  ]);
+  assert.ok(['candidate_unverified', 'duplicate'].includes(first.status));
+  assert.ok(['candidate_unverified', 'duplicate'].includes(second.status));
+  assert.notEqual(first.status, second.status);
+});
+
+test('rejects out-of-order arrival when a newer turn is active', async () => {
+  const gate = createTutorProviderResponseGate({ store: createStore() });
+  const accepted = await gate.accept({
+    providerRequest: request,
+    providerResult: result,
+    activeTurn: { ...active, turnId: 'turn-3', messageId: 'message-3' }
+  });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_stale_turn'));
+});
