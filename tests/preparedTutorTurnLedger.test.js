@@ -89,6 +89,13 @@ test('concurrent preparations persist exactly one winning request', async () => 
   let sequence = 0;
   const prepare = () => ledger.prepare({
     ...identity,
+    context: {
+      academyId: 'academy-a',
+      conceptId: 'fractions',
+      learningObjective: 'compare-fractions',
+      activityType: 'practice',
+      assessmentMode: 'supported'
+    },
     createRequest: async () => {
       const requestId = 'request-' + (++sequence);
       await new Promise(resolve => setTimeout(resolve, 5));
@@ -106,6 +113,13 @@ test('replays a prepared request from a reused storage adapter after ledger recr
   const firstLedger = createPreparedTutorTurnLedger({ store });
   const first = await firstLedger.prepare({
     ...identity,
+    context: {
+      academyId: 'academy-a',
+      conceptId: 'fractions',
+      learningObjective: 'compare-fractions',
+      activityType: 'practice',
+      assessmentMode: 'supported'
+    },
     createRequest: async () => ({ requestId: 'durable-request', learningEvidence: 'none' })
   });
 
@@ -163,6 +177,29 @@ test('rejects reuse across two ledger instances sharing an atomic store', async 
     })
   ]);
   assert.deepEqual([first.status, second.status].sort(), ['conflict', 'prepared']);
+});
+
+test('rejects a missing pedagogical context instead of creating an unscoped prepared turn', async () => {
+  const ledger = createPreparedTutorTurnLedger({ store: createMemoryStore() });
+  await assert.rejects(
+    ledger.prepare({
+      ...identity,
+      createRequest: async () => ({ requestId: 'unscoped-request' })
+    }),
+    /valid_pedagogical_context_required/
+  );
+});
+
+test('rejects a null pedagogical context instead of creating an unscoped prepared turn', async () => {
+  const ledger = createPreparedTutorTurnLedger({ store: createMemoryStore() });
+  await assert.rejects(
+    ledger.prepare({
+      ...identity,
+      context: null,
+      createRequest: async () => ({ requestId: 'null-context-request' })
+    }),
+    /valid_pedagogical_context_required/
+  );
 });
 
 test('rejects incomplete pedagogical context rather than silently omitting identity fields', async () => {
