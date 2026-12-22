@@ -68,6 +68,18 @@ export async function prepareConversationalTutorTurn({
     return rejected('rejected', ['prepared_turn_ledger_required']);
   }
 
+  const contextErrors = [];
+  if (!isText(conversation.academyId)) contextErrors.push('academy_id_required');
+  if (!isText(conversation.conceptId)) contextErrors.push('concept_id_required');
+  if (!isText(conversation.learningObjective)) contextErrors.push('learning_objective_required');
+  if (!['practice', 'assessment', 'revision', 'exploration'].includes(conversation.activityType)) {
+    contextErrors.push('unsupported_activity_type');
+  }
+  if (!['supported', 'independent'].includes(conversation.assessmentMode)) {
+    contextErrors.push('invalid_assessment_mode');
+  }
+  if (contextErrors.length) return rejected('rejected', contextErrors);
+
   const turnId = userMessage.turnId ??
     'turn-' + (conversation.messages.filter(item => item.role === 'assistant').length + 1);
   const normalizedMessage = { ...userMessage, turnId };
