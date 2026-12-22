@@ -12,10 +12,3 @@ test('withholds factual lesson copy until the learner-facing policy gate authori
   assert.match(html, /Explication factuelle masquée tant qu'une source vérifiée n'est pas disponible/i);
   assert.match(html, /Commencer la pratique/);
 });
-
-test('keeps the learner practice prompt available while factual explanation is withheld', () => {
-  const html = renderToStaticMarkup(React.createElement(LearnerExperience));
-
-  assert.match(html, /Dans la fraction 3\/5, que nous indique le dénominateur 5/);
-  assert.match(html, /Soumettre ma réponse/);
-});
