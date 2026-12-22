@@ -177,3 +177,21 @@ test('rejects mismatched, factual or malformed provider results', () => {
   });
   assert.equal(factual.status, 'rejected');
 });
+
+
+test('rejects reuse of a message id when the turn id differs', () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const first = appendConversationMessage({
+    conversation,
+    message: { ...userMessage, turnId: 'turn-1' }
+  });
+  assert.equal(first.status, 'accepted');
+
+  const conflictingReuse = appendConversationMessage({
+    conversation: first.conversation,
+    message: { ...userMessage, turnId: 'turn-2' }
+  });
+
+  assert.equal(conflictingReuse.status, 'rejected');
+  assert.ok(conflictingReuse.errors.includes('message_id_conflict'));
+});
