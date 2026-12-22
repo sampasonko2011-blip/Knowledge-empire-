@@ -195,3 +195,92 @@ test('rejects reuse of a message id when the turn id differs', () => {
   assert.equal(conflictingReuse.status, 'rejected');
   assert.ok(conflictingReuse.errors.includes('message_id_conflict'));
 });
+
+
+test('keeps an omitted-turnId retry idempotent within its auto-derived user turn', () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const first = appendConversationMessage({ conversation, message: userMessage });
+  const retry = appendConversationMessage({ conversation: first.conversation, message: userMessage });
+
+  assert.equal(first.status, 'accepted');
+  assert.equal(retry.status, 'duplicate');
+  assert.equal(retry.conversation.messages.length, 1);
+  assert.equal(retry.conversation.messages[0].turnId, 'turn-1');
+});
+
+test('derives the next turn after an assistant continuation and rejects cross-turn message id reuse', () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const firstUser = appendConversationMessage({ conversation, message: userMessage });
+  const assistant = appendConversationMessage({
+    conversation: firstUser.conversation,
+    message: {
+      messageId: 'assistant-1',
+      role: 'assistant',
+      content: 'Reprenons ensemble.',
+      createdAt: '2026-12-22T10:00:02.000Z'
+    }
+  });
+  assert.equal(assistant.status, 'accepted');
+  assert.equal(assistant.conversation.messages[1].turnId, 'turn-1');
+
+  const nextUser = appendConversationMessage({
+    conversation: assistant.conversation,
+    message: {
+      ...userMessage,
+      messageId: 'message-2',
+      content: 'J’ai une autre question.',
+      createdAt: '2026-12-22T10:00:03.000Z'
+    }
+  });
+  assert.equal(nextUser.status, 'accepted');
+  assert.equal(nextUser.conversation.messages[2].turnId, 'turn-2');
+
+  const reusedId = appendConversationMessage({
+    conversation: nextUser.conversation,
+    message: { ...userMessage, turnId: 'turn-2' }
+  });
+  assert.equal(reusedId.status, 'rejected');
+  assert.ok(reusedId.errors.includes('message_id_conflict'));
+});
+
+test('requires assistant continuation in the same derived turn before accepting another learner turn', () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const firstUser = appendConversationMessage({ conversation, message: userMessage });
+  const wrongAssistant = appendConversationMessage({
+    conversation: firstUser.conversation,
+    message: {
+      messageId: 'assistant-wrong',
+      role: 'assistant',
+      turnId: 'turn-2',
+      content: 'Réponse.',
+      createdAt: '2026-12-22T10:00:02.000Z'
+    }
+  });
+  assert.equal(wrongAssistant.status, 'rejected');
+  assert.ok(wrongAssistant.errors.includes('assistant_turn_mismatch'));
+
+  const correctAssistant = appendConversationMessage({
+    conversation: firstUser.conversation,
+    message: {
+      messageId: 'assistant-correct',
+      role: 'assistant',
+      content: 'Réponse.',
+      createdAt: '2026-12-22T10:00:02.000Z'
+    }
+  });
+  assert.equal(correctAssistant.status, 'accepted');
+  assert.equal(correctAssistant.conversation.messages[1].turnId, 'turn-1');
+
+  const repeatedTurn = appendConversationMessage({
+    conversation: correctAssistant.conversation,
+    message: {
+      messageId: 'message-2',
+      role: 'user',
+      turnId: 'turn-1',
+      content: 'Encore une question.',
+      createdAt: '2026-12-22T10:00:03.000Z'
+    }
+  });
+  assert.equal(repeatedTurn.status, 'rejected');
+  assert.ok(repeatedTurn.errors.includes('turn_already_completed'));
+});
