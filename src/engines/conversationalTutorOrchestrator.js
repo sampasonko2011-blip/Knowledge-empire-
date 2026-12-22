@@ -24,20 +24,20 @@ export function appendConversationMessage({ conversation, message } = {}) {
   if (!isRecord(conversation) || !Array.isArray(conversation.messages)) {
     return rejected('rejected', ['conversation_required']);
   }
-  const existing = conversation.messages.find(item => item.messageId === message?.messageId);
-  if (existing) {
-    const identical = existing.role === message.role &&
-      existing.content === message.content &&
-      existing.createdAt === message.createdAt;
-    return identical
-      ? { status: 'duplicate', conversation: getTutorConversationSnapshot(conversation) }
-      : rejected('rejected', ['message_id_conflict']);
-  }
-
   const turnId = message?.turnId ??
     (message?.role === 'user'
       ? 'turn-' + (conversation.messages.filter(item => item.role === 'assistant').length + 1)
       : conversation.messages.at(-1)?.turnId);
+  const existing = conversation.messages.find(item => item.messageId === message?.messageId);
+  if (existing) {
+    const identical = existing.role === message.role &&
+      existing.content === message.content &&
+      existing.createdAt === message.createdAt &&
+      existing.turnId === turnId;
+    return identical
+      ? { status: 'duplicate', conversation: getTutorConversationSnapshot(conversation) }
+      : rejected('rejected', ['message_id_conflict']);
+  }
   const result = appendTutorMessage({
     conversation,
     message: { ...message, turnId }
