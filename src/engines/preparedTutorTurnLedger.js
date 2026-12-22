@@ -24,6 +24,26 @@ function messageFingerprint(message) {
   });
 }
 
+function pedagogicalContextFingerprint(context) {
+  if (context === undefined || context === null) return null;
+  if (!isRecord(context)) throw new TypeError('valid_pedagogical_context_required');
+  const fields = [
+    'academyId',
+    'conceptId',
+    'learningObjective',
+    'activityType',
+    'assessmentMode'
+  ];
+  const normalized = {};
+  for (const field of fields) {
+    if (typeof context[field] !== 'string' || !context[field].trim()) {
+      throw new TypeError('valid_pedagogical_context_required');
+    }
+    normalized[field] = context[field].trim();
+  }
+  return JSON.stringify({ schemaVersion: 1, ...normalized });
+}
+
 function validateInput({ conversationId, message, createRequest }) {
   if (typeof conversationId !== 'string' || !conversationId.trim()) {
     throw new TypeError('conversation_id_required');
@@ -58,13 +78,15 @@ export function createPreparedTutorTurnLedger({ store } = {}) {
 
   async function prepare(input) {
     validateInput(input);
-    const { conversationId, message, createRequest } = input;
+    const { conversationId, message, createRequest, context } = input;
     const key = identityKey(conversationId, message.messageId);
     const fingerprint = messageFingerprint(message);
+    const contextSignature = pedagogicalContextFingerprint(context);
 
     const existing = await store.get(key);
     if (existing) {
-      if (existing.messageFingerprint !== fingerprint) {
+      if (existing.messageFingerprint !== fingerprint ||
+          (existing.contextFingerprint ?? null) !== contextSignature) {
         return { status: 'conflict' };
       }
       return { status: 'duplicate', record: deepFreeze(clone(existing)) };
@@ -73,7 +95,8 @@ export function createPreparedTutorTurnLedger({ store } = {}) {
     const pending = inFlight.get(key);
     if (pending) {
       const result = await pending;
-      if (result.record?.messageFingerprint !== fingerprint) return { status: 'conflict' };
+      if (result.record?.messageFingerprint !== fingerprint ||
+          (result.record?.contextFingerprint ?? null) !== contextSignature) return { status: 'conflict' };
       return { status: 'duplicate', record: deepFreeze(clone(result.record)) };
     }
 
@@ -83,13 +106,15 @@ export function createPreparedTutorTurnLedger({ store } = {}) {
         conversationId,
         messageId: message.messageId,
         messageFingerprint: fingerprint,
+        contextFingerprint: contextSignature,
         request: clone(request),
         status: 'prepared'
       });
       const result = await store.putIfAbsent(key, record);
       const winner = result?.record;
       if (!winner) throw new Error('prepared_turn_store_putIfAbsent_must_return_record');
-      if (winner.messageFingerprint !== fingerprint) return { status: 'conflict' };
+      if (winner.messageFingerprint !== fingerprint ||
+          (winner.contextFingerprint ?? null) !== contextSignature) return { status: 'conflict' };
       return {
         status: result.created ? 'prepared' : 'duplicate',
         record: deepFreeze(clone(winner))
