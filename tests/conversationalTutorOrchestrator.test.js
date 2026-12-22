@@ -124,6 +124,43 @@ test('returns a structured rejection when pedagogical context is blank', async (
   assert.ok(result.errors.includes('learning_objective_required'));
 });
 
+test('accepts every activity type supported by the canonical conversation core', async () => {
+  for (const activityType of [
+    'lesson', 'practice', 'assessment', 'simulation', 'lab',
+    'project', 'discussion', 'creative', 'transfer'
+  ]) {
+    const conversation = createConversation({ ...conversationInput, activityType }).conversation;
+    const result = await prepareConversationalTutorTurn({
+      conversation,
+      userMessage: { ...userMessage, messageId: 'message-' + activityType },
+      ledger: createTestLedger()
+    });
+    assert.notEqual(result.status, 'rejected', 'activity type rejected: ' + activityType);
+  }
+});
+
+test('rejects unsupported activity type before writing to the prepared-turn ledger', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  conversation.activityType = 'unknown-activity';
+  let prepareCalls = 0;
+  const ledger = { async prepare() { prepareCalls += 1; return { status: 'created' }; } };
+  const result = await prepareConversationalTutorTurn({ conversation, userMessage, ledger });
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('unsupported_activity_type'));
+  assert.equal(prepareCalls, 0);
+});
+
+test('rejects invalid assessment mode before writing to the prepared-turn ledger', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  conversation.assessmentMode = 'unknown-mode';
+  let prepareCalls = 0;
+  const ledger = { async prepare() { prepareCalls += 1; return { status: 'created' }; } };
+  const result = await prepareConversationalTutorTurn({ conversation, userMessage, ledger });
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('invalid_assessment_mode'));
+  assert.equal(prepareCalls, 0);
+});
+
 test('prepares a provider-neutral turn request without calling or selecting a provider', async () => {
   const conversation = createConversation(conversationInput).conversation;
   const result = await prepareConversationalTutorTurn({
