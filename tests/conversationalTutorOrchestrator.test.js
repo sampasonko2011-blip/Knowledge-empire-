@@ -196,6 +196,65 @@ test('does not create a provider request during independent assessment', async (
   assert.equal(result.policy.masteryDecision, 'not_assessed');
 });
 
+test('keeps every activity in independent mode reflection-only with no provider request', async () => {
+  for (const activityType of [
+    'lesson', 'practice', 'assessment', 'simulation', 'lab',
+    'project', 'discussion', 'creative', 'transfer'
+  ]) {
+    const conversation = createConversation({
+      ...conversationInput,
+      conversationId: 'independent-' + activityType,
+      activityType,
+      assessmentMode: 'independent'
+    }).conversation;
+    const result = await prepareConversationalTutorTurn({
+      conversation,
+      userMessage: { ...userMessage, messageId: 'independent-message-' + activityType },
+      ledger: createTestLedger()
+    });
+    assert.equal(result.status, 'reflection_only', 'unexpected status for ' + activityType);
+    assert.equal(result.providerRequest, null, 'provider request created for ' + activityType);
+    assert.equal(result.learningEvidence, 'none');
+    assert.equal(result.policy.masteryDecision, 'not_assessed');
+  }
+});
+
+test('keeps supported assessment activity reflection-only without creating a provider request', async () => {
+  const conversation = createConversation({
+    ...conversationInput,
+    activityType: 'assessment',
+    assessmentMode: 'supported'
+  }).conversation;
+  const result = await prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    ledger: createTestLedger()
+  });
+  assert.equal(result.status, 'reflection_only');
+  assert.equal(result.providerRequest, null);
+  assert.equal(result.learningEvidence, 'none');
+  assert.equal(result.policy.answerPolicy, 'withhold');
+});
+
+test('rejects provider output even if a caller fabricates a request for independent mode', () => {
+  const result = acceptTutorProviderResult({
+    providerRequest: {
+      requestId: 'independent-request',
+      assessmentMode: 'independent',
+      answerPolicy: 'withhold'
+    },
+    providerResult: {
+      requestId: 'independent-request',
+      content: 'Indice de réflexion',
+      outputKind: 'question',
+      sourceRefs: [],
+      uncertainty: 'unknown'
+    }
+  });
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('provider_output_not_allowed_by_policy'));
+});
+
 test('rejects an assistant-authored message as a learner turn', async () => {
   const conversation = createConversation(conversationInput).conversation;
   const result = await prepareConversationalTutorTurn({
