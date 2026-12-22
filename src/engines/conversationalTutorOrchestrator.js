@@ -72,7 +72,7 @@ export async function prepareConversationalTutorTurn({
   if (!isText(conversation.academyId)) contextErrors.push('academy_id_required');
   if (!isText(conversation.conceptId)) contextErrors.push('concept_id_required');
   if (!isText(conversation.learningObjective)) contextErrors.push('learning_objective_required');
-  if (!['practice', 'assessment', 'revision', 'exploration'].includes(conversation.activityType)) {
+  if (!['lesson', 'practice', 'assessment', 'simulation', 'lab', 'project', 'discussion', 'creative', 'transfer'].includes(conversation.activityType)) {
     contextErrors.push('unsupported_activity_type');
   }
   if (!['supported', 'independent'].includes(conversation.assessmentMode)) {
