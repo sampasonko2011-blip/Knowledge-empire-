@@ -286,17 +286,32 @@ test('requires assistant continuation in the same derived turn before accepting 
 });
 
 
-test('preparing the same learner turn twice is idempotent and preserves its request identity', () => {
+test('preparing the same learner turn twice replays the original policy and provider request', async () => {
+  const records = new Map();
+  const store = {
+    async get(key) {
+      const value = records.get(key);
+      return value ? structuredClone(value) : null;
+    },
+    async putIfAbsent(key, value) {
+      if (records.has(key)) return { created: false, record: structuredClone(records.get(key)) };
+      records.set(key, structuredClone(value));
+      return { created: true, record: structuredClone(value) };
+    }
+  };
+  const ledger = createPreparedTutorTurnLedger({ store });
   const conversation = createConversation(conversationInput).conversation;
-  const first = prepareConversationalTutorTurn({
+  const first = await prepareConversationalTutorTurn({
     conversation,
     userMessage,
-    learnerState: { attemptCount: 1 }
+    learnerState: { attemptCount: 1 },
+    ledger
   });
-  const retry = prepareConversationalTutorTurn({
+  const retry = await prepareConversationalTutorTurn({
     conversation: first.conversation,
     userMessage,
-    learnerState: { attemptCount: 1 }
+    learnerState: { attemptCount: 99 },
+    ledger
   });
 
   assert.equal(first.status, 'prepared');
@@ -304,5 +319,6 @@ test('preparing the same learner turn twice is idempotent and preserves its requ
   assert.equal(retry.conversation.messages.length, 1);
   assert.equal(retry.providerRequest.requestId, first.providerRequest.requestId);
   assert.deepEqual(retry.providerRequest, first.providerRequest);
+  assert.deepEqual(retry.policy, first.policy);
   assert.equal(retry.learningEvidence, 'none');
 });
