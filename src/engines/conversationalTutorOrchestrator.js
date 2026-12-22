@@ -48,13 +48,15 @@ export function appendConversationMessage({ conversation, message } = {}) {
 }
 
 /**
- * Creates a provider-neutral request only after the canonical conversation
- * core and tutor policy accept the learner turn. No provider is invoked.
+ * Prepares one immutable tutor decision per conversation/message identity.
+ * The caller supplies a ledger backed by an adapter with atomic putIfAbsent.
+ * No provider is invoked here.
  */
-export function prepareConversationalTutorTurn({
+export async function prepareConversationalTutorTurn({
   conversation,
   userMessage,
-  learnerState = {}
+  learnerState = {},
+  ledger
 } = {}) {
   if (!isRecord(conversation) || !Array.isArray(conversation.messages)) {
     return rejected('rejected', ['conversation_required']);
@@ -62,77 +64,106 @@ export function prepareConversationalTutorTurn({
   if (!isRecord(userMessage) || userMessage.role !== 'user') {
     return rejected('rejected', ['learner_user_message_required']);
   }
+  if (!ledger || typeof ledger.prepare !== 'function') {
+    return rejected('rejected', ['prepared_turn_ledger_required']);
+  }
 
   const turnId = userMessage.turnId ??
     'turn-' + (conversation.messages.filter(item => item.role === 'assistant').length + 1);
-  const appended = appendTutorMessage({
-    conversation,
-    message: { ...userMessage, turnId }
-  });
-  if (appended.status !== 'accepted') return rejected('rejected', appended.errors);
+  const normalizedMessage = { ...userMessage, turnId };
 
-  const assessmentMode = conversation.assessmentMode;
-  const policy = buildAiTutorIntervention({
-    context: {
-      academyId: conversation.academyId,
-      conceptId: conversation.conceptId,
-      learningObjective: conversation.learningObjective,
-      activityType: conversation.activityType,
-      sourceRefs: []
-    },
-    learnerState,
-    assessmentMode,
-    request: 'help'
+  const ledgerResult = await ledger.prepare({
+    conversationId: conversation.conversationId,
+    message: normalizedMessage,
+    createRequest: async () => {
+      const appended = appendTutorMessage({
+        conversation,
+        message: normalizedMessage
+      });
+      if (appended.status !== 'accepted') {
+        throw new Error('conversation_append_failed:' + appended.errors.join(','));
+      }
+
+      const assessmentMode = conversation.assessmentMode;
+      const policy = buildAiTutorIntervention({
+        context: {
+          academyId: conversation.academyId,
+          conceptId: conversation.conceptId,
+          learningObjective: conversation.learningObjective,
+          activityType: conversation.activityType,
+          sourceRefs: []
+        },
+        learnerState,
+        assessmentMode,
+        request: 'help'
+      });
+
+      if (assessmentMode === 'independent' || conversation.activityType === 'assessment') {
+        return {
+          outcomeStatus: 'reflection_only',
+          conversation: appended.conversation,
+          policy,
+          providerRequest: null,
+          learningEvidence: 'none'
+        };
+      }
+
+      if (policy.status !== 'ready') {
+        return {
+          outcomeStatus: 'policy_withheld',
+          conversation: appended.conversation,
+          policy,
+          providerRequest: null,
+          learningEvidence: 'none'
+        };
+      }
+
+      const requestId = conversation.conversationId + ':' + userMessage.messageId;
+      const providerRequest = {
+        requestId,
+        provider: null,
+        academyId: conversation.academyId,
+        conceptId: conversation.conceptId,
+        learningObjective: conversation.learningObjective,
+        activityType: conversation.activityType,
+        assessmentMode,
+        intervention: {
+          mode: policy.mode,
+          supportLevel: policy.supportLevel,
+          nextAction: policy.nextAction,
+          answerPolicy: policy.answerPolicy
+        },
+        answerPolicy: policy.answerPolicy,
+        messages: appended.conversation.messages.map(({ role, content }) => ({ role, content })),
+        sourceRefs: [],
+        masteryDecision: 'not_assessed',
+        learningEvidence: 'none'
+      };
+
+      return {
+        outcomeStatus: 'prepared',
+        conversation: appended.conversation,
+        policy,
+        providerRequest,
+        learningEvidence: 'none'
+      };
+    }
   });
 
-  if (assessmentMode === 'independent' || conversation.activityType === 'assessment') {
-    return {
-      status: 'reflection_only',
-      conversation: appended.conversation,
-      policy,
-      providerRequest: null,
-      learningEvidence: 'none'
-    };
+  if (ledgerResult.status === 'conflict') {
+    return rejected('rejected', ['prepared_turn_identity_conflict']);
+  }
+  if (!ledgerResult.record?.request) {
+    return rejected('rejected', ['prepared_turn_record_unavailable']);
   }
 
-  if (policy.status !== 'ready') {
-    return {
-      status: 'policy_withheld',
-      conversation: appended.conversation,
-      policy,
-      providerRequest: null,
-      learningEvidence: 'none'
-    };
-  }
-
-  const requestId = conversation.conversationId + ':' + userMessage.messageId;
-  const providerRequest = {
-    requestId,
-    provider: null,
-    academyId: conversation.academyId,
-    conceptId: conversation.conceptId,
-    learningObjective: conversation.learningObjective,
-    activityType: conversation.activityType,
-    assessmentMode,
-    intervention: {
-      mode: policy.mode,
-      supportLevel: policy.supportLevel,
-      nextAction: policy.nextAction,
-      answerPolicy: policy.answerPolicy
-    },
-    answerPolicy: policy.answerPolicy,
-    messages: appended.conversation.messages.map(({ role, content }) => ({ role, content })),
-    sourceRefs: [],
-    masteryDecision: 'not_assessed',
-    learningEvidence: 'none'
-  };
-
+  const original = ledgerResult.record.request;
   return {
-    status: 'prepared',
-    conversation: appended.conversation,
-    policy,
-    providerRequest,
-    learningEvidence: 'none'
+    status: ledgerResult.status === 'duplicate' ? 'duplicate' : original.outcomeStatus,
+    conversation: original.conversation,
+    policy: original.policy,
+    providerRequest: original.providerRequest,
+    learningEvidence: original.learningEvidence
   };
 }
 
