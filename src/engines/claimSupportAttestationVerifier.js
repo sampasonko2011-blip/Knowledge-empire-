@@ -169,6 +169,7 @@ export function createClaimSupportAttestationVerifier({ trustedKeys = [], truste
       return { status: 'verified', attestation };
     }
   });
-  if (trustedKeyResolver) liveRevocationVerifiers.add(verifier);
+  // Caller-supplied key sources are not authenticated trust authorities.
+  // No verifier created through this public factory can authorize tutor claims.
   return verifier;
 }
