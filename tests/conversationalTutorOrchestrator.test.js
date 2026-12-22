@@ -284,3 +284,25 @@ test('requires assistant continuation in the same derived turn before accepting 
   assert.equal(repeatedTurn.status, 'rejected');
   assert.ok(repeatedTurn.errors.includes('turn_already_completed'));
 });
+
+
+test('preparing the same learner turn twice is idempotent and preserves its request identity', () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const first = prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    learnerState: { attemptCount: 1 }
+  });
+  const retry = prepareConversationalTutorTurn({
+    conversation: first.conversation,
+    userMessage,
+    learnerState: { attemptCount: 1 }
+  });
+
+  assert.equal(first.status, 'prepared');
+  assert.equal(retry.status, 'duplicate');
+  assert.equal(retry.conversation.messages.length, 1);
+  assert.equal(retry.providerRequest.requestId, first.providerRequest.requestId);
+  assert.deepEqual(retry.providerRequest, first.providerRequest);
+  assert.equal(retry.learningEvidence, 'none');
+});
