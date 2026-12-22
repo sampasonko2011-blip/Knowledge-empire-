@@ -44,7 +44,7 @@ function pedagogicalContextFingerprint(context) {
   return JSON.stringify({ schemaVersion: 1, ...normalized });
 }
 
-function validateInput({ conversationId, message, createRequest }) {
+function validateInput({ conversationId, message, createRequest, context }) {
   if (typeof conversationId !== 'string' || !conversationId.trim()) {
     throw new TypeError('conversation_id_required');
   }
@@ -55,6 +55,7 @@ function validateInput({ conversationId, message, createRequest }) {
       typeof message.createdAt !== 'string') {
     throw new TypeError('valid_message_required');
   }
+  pedagogicalContextFingerprint(context);
   if (typeof createRequest !== 'function') {
     throw new TypeError('create_request_required');
   }
