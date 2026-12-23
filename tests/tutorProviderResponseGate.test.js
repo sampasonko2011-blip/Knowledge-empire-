@@ -104,7 +104,7 @@ test('rejects out-of-order arrival when a newer turn is active', async () => {
 
 test('requires an authoritative active-turn reader instead of caller-supplied state', async () => {
   assert.throws(
-    () => createGate(createStore()),
+    () => createTutorProviderResponseGate({ store: createStore() }),
     /active_turn_authority_required/
   );
 });
