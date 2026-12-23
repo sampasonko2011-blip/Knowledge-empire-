@@ -49,3 +49,23 @@ test('independent assessment requests never launch the client-side practice game
   assert.equal(result.intervention.answerPolicy, 'withhold');
   assert.equal(result.intervention.masteryDecision, 'not_assessed');
 });
+
+test('AI Tutor routes an Arts Plastiques visual hierarchy request into Composition Lab', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'arts-plastiques',
+      conceptId: 'visual-hierarchy',
+      learningObjective: 'Compose a visual hierarchy using focal scale, spatial balance and caption placement.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.intervention.mode, 'socratic_coach');
+  assert.equal(result.mission.gameId, 'arts-plastiques-composition-lab');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.board.items.length, 3);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
