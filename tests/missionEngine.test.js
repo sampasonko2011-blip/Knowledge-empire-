@@ -97,8 +97,8 @@ test('uses the same activity vocabulary as the AI Tutor Policy Engine', () => {
   assert.equal(unsupported.status, 'unavailable');
 });
 
-test('all 48 blueprints remain discoverable without implying all are executable', () => {
+test('all registered blueprints remain discoverable without implying all are executable', () => {
   const blueprintCount = academyGameDesigns.reduce((total, entry) => total + entry.games.length, 0);
   assert.equal(academyGameDesigns.length, 16);
-  assert.equal(blueprintCount, 48);
+  assert.equal(blueprintCount, 49);
 });
