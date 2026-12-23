@@ -112,20 +112,24 @@ export function orchestrateAiTutorMission({
           evidenceBoundary: 'Préparation guidée uniquement ; aucune maîtrise des prérequis n’est présumée.'
         }
       : generated.mission;
+    const missionResult = createLearningMission({
+      academyId: mapping.academyId,
+      gameId: mapping.gameId,
+      objectiveId: mapping.conceptId,
+      adapterRegistry: [mapping.adapterFactory('simulation')]
+    });
+    if (missionResult.status !== 'ready') {
+      return unavailable('mission_unavailable', intervention, 'motion_pilot_mission_engine_rejected_request');
+    }
+    const mission = Object.freeze({
+      ...missionResult.mission,
+      activity: Object.freeze({ ...missionResult.mission.activity, ...simulationMission }),
+      preparationOnly: preparation
+    });
     return Object.freeze({
       status: 'ready',
       intervention,
-      mission: Object.freeze({
-        schemaVersion: '1.0.0',
-        id: simulationMission.id,
-        academyId: simulationMission.academyId,
-        gameId: mapping.gameId,
-        objectiveId: mapping.conceptId,
-        activityType: 'simulation',
-        activity: simulationMission,
-        completionStatus: 'not_started',
-        preparationOnly: preparation
-      }),
+      mission,
       masteryDecision: 'not_assessed',
       learningEvidence: 'none',
       errors: Object.freeze([])
