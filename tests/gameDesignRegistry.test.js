@@ -23,10 +23,11 @@ test('every school academy has one domain-specific simulation blueprint', () => 
 test('each academy has at least three distinct mini-game blueprints with real mechanics', () => {
   for (const academy of academies) {
     const design = getAcademyGameDesign(academy.id);
-    assert.ok(design.games.length >= 3, academy.id);
-    assert.equal(new Set(design.games.map((game) => game.id)).size, 3);
-    assert.equal(new Set(design.games.map((game) => game.coreSkill)).size, 3);
-    assert.equal(new Set(design.games.map((game) => game.mechanic)).size, 3);
+    const gameCount = design.games.length;
+    assert.ok(gameCount >= 3, academy.id);
+    assert.equal(new Set(design.games.map((game) => game.id)).size, gameCount);
+    assert.equal(new Set(design.games.map((game) => game.coreSkill)).size, gameCount);
+    assert.equal(new Set(design.games.map((game) => game.mechanic)).size, gameCount);
     for (const game of design.games) {
       assert.ok(game.title);
       assert.ok(game.mechanic.length >= 35);
@@ -71,6 +72,7 @@ test('registry supports portfolio growth beyond the three initial blueprints', (
     progression: 'Moves from isolated sounds to connected speech, spontaneous turns and varied accents.'
   });
   assert.deepEqual(validateGameDesignRegistry(expanded, academies).errors, []);
+  assert.equal(expanded[0].games.length, academyGameDesigns[0].games.length + 1);
 });
 
 test('every academy portfolio can grow beyond its initial three games', () => {
@@ -87,5 +89,11 @@ test('every academy portfolio can grow beyond its initial three games', () => {
     }]
   }));
   assert.deepEqual(validateGameDesignRegistry(expanded, academies).errors, []);
-  for (const entry of expanded) assert.equal(entry.games.length, 4);
+  for (let index = 0; index < expanded.length; index += 1) {
+    const entry = expanded[index];
+    assert.equal(entry.games.length, academyGameDesigns[index].games.length + 1);
+    assert.equal(new Set(entry.games.map((game) => game.id)).size, entry.games.length);
+    assert.equal(new Set(entry.games.map((game) => game.coreSkill)).size, entry.games.length);
+    assert.equal(new Set(entry.games.map((game) => game.mechanic)).size, entry.games.length);
+  }
 });
