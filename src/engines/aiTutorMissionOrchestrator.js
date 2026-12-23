@@ -87,6 +87,26 @@ export function orchestrateAiTutorMission({
     return unavailable('mission_unavailable', intervention, 'no_discipline_game_mapping');
   }
 
+  if (mapping.adapterFactory === createHardwareDiagnosticMissionAdapter) {
+    const missionResult = createLearningMission({
+      academyId: mapping.academyId,
+      gameId: mapping.gameId,
+      objectiveId: mapping.conceptId,
+      adapterRegistry: [mapping.adapterFactory(context.activityType)]
+    });
+    if (missionResult.status !== 'ready') {
+      return unavailable('mission_unavailable', intervention, 'hardware_diagnostic_mission_engine_rejected_request');
+    }
+    return Object.freeze({
+      status: 'ready',
+      intervention,
+      mission: missionResult.mission,
+      masteryDecision: 'not_assessed',
+      learningEvidence: 'none',
+      errors: Object.freeze([])
+    });
+  }
+
   if (mapping.adapterFactory === createMotionPilotMissionAdapter) {
     const generated = generateSimulationMission({
       academyId: mapping.academyId,
