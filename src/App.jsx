@@ -9,6 +9,7 @@ import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
 import LearnerExperience from './components/LearnerExperience.js';
 import ListeningDetectiveExperience from './components/ListeningDetectiveExperience.jsx';
 import CompositionLabExperience from './components/CompositionLabExperience.jsx';
+import MotionPilotExperience from './components/MotionPilotExperience.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -133,54 +134,7 @@ export default function App() {
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
       {visible.length===0&&<p className="empty">Aucune académie ne correspond à cette recherche.</p>}
-      {activeAcademyId === 'physique-chimie' && <section className="motion-pilot" aria-labelledby="motion-pilot-title">
-        <div className="motion-heading"><div><div className="eyebrow">INTERACTIVE PHYSICS LAB · V1</div><h2 id="motion-pilot-title">Motion Pilot</h2><p>Prédire, simuler, mesurer et expliquer un mouvement 2D à accélération constante.</p></div><span className="motion-model-tag">MODÈLE CINÉMATIQUE</span></div>
-        <div className="motion-layout">
-          <div className="motion-controls">
-            <h3>Conditions initiales</h3>
-            {[
-              ['vx','Vitesse initiale X','m/s',-10,10,0.5],
-              ['vy','Vitesse initiale Y','m/s',-10,10,0.5],
-              ['ax','Accélération X','m/s²',-5,5,0.5],
-              ['ay','Accélération Y','m/s²',-5,5,0.5],
-              ['duration','Durée','s',0.5,10,0.5]
-            ].map(([key,label,unit,min,max,step])=><label className="motion-slider" key={key}><span>{label}<b>{motion[key]} {unit}</b></span><input type="range" min={min} max={max} step={step} value={motion[key]} onChange={e=>{const nextMotion={...motion,[key]:Number(e.target.value)};setMotion(nextMotion);setMotionResultVisible(false);resetMotionPlayback(nextMotion.duration);}} /></label>)}
-            <button className="motion-reset" onClick={()=>{setMotion({vx:4,vy:6,ax:2,ay:-2,duration:3,samples:61});setPrediction({x:'21',y:'9'});setMotionResultVisible(false);resetMotionPlayback(3);}}>Réinitialiser le modèle</button>
-          </div>
-          <div className="motion-visual">
-            <div className="motion-visual-head"><h3>Trajectoire simulée</h3><span>Position (m)</span></div>
-            <svg className="motion-svg" viewBox="0 0 300 200" role="img" aria-label="Trajectoire calculée du mouvement en deux dimensions">
-              <line x1="24" y1="100" x2="276" y2="100" className="motion-axis"/><line x1="150" y1="12" x2="150" y2="188" className="motion-axis"/>
-              <polyline points={trajectoryPoints.map(p=>{const q=plotPoint(p);return q.x+','+q.y;}).join(' ')} className="motion-path"/>
-              {motionResult.status==='success'&&<circle cx={plotPoint(motionResult.final).x} cy={plotPoint(motionResult.final).y} r="5" className="motion-endpoint"/>}
-              {motionCurrent?.status==='success'&&<><line x1={plotPoint(motionCurrent.state).x} y1={plotPoint(motionCurrent.state).y} x2={plotPoint(motionCurrent.state).x+motionCurrent.state.velocity.x*2} y2={plotPoint(motionCurrent.state).y-motionCurrent.state.velocity.y*2} className="motion-velocity-vector"/><circle cx={plotPoint(motionCurrent.state).x} cy={plotPoint(motionCurrent.state).y} r="5" className="motion-playhead"/></>}
-              <text x="280" y="94" className="motion-axis-label">x</text><text x="157" y="12" className="motion-axis-label">y</text>
-            </svg>
-            <div className="motion-graphs">
-              {graphSeries.map((graph) => {
-                const first = buildGraphPolyline(graph.first, { width: 320, height: 112, padding: 12 });
-                const second = buildGraphPolyline(graph.second, { width: 320, height: 112, padding: 12 });
-                return <article className="motion-graph" key={graph.title}>
-                  <div className="motion-graph-heading"><h4>{graph.title}</h4><span><i className="graph-key graph-key-a"/> {graph.firstLabel} <i className="graph-key graph-key-b"/> {graph.secondLabel}</span></div>
-                  <svg viewBox="0 0 320 112" role="img" aria-label={graph.title + ' en fonction du temps'}>
-                    <line x1="12" y1="56" x2="308" y2="56" className="motion-graph-zero"/>
-                    <polyline points={first.map(p => p.x + ',' + p.y).join(' ')} className="motion-graph-line-a"/>
-                    <polyline points={second.map(p => p.x + ',' + p.y).join(' ')} className="motion-graph-line-b"/>
-                    <line x1={graphCursorX} y1="8" x2={graphCursorX} y2="104" className="motion-graph-cursor"/>
-                  </svg>
-                  <div className="motion-graph-time"><span>0 s</span><b>{motionPlayTime.toFixed(2)} s</b><span>{motion.duration.toFixed(2)} s</span></div>
-                </article>;
-              })}
-            </div>
-            <div className="motion-readouts">{motionResult.status==='success'&&<><div><span>Position finale</span><b>({motionResult.final.position.x.toFixed(2)}, {motionResult.final.position.y.toFixed(2)}) m</b></div><div><span>Vitesse finale</span><b>({motionResult.final.velocity.x.toFixed(2)}, {motionResult.final.velocity.y.toFixed(2)}) m/s</b></div></>}</div>
-            <div className="motion-playback"><div><span>Temps simulé</span><b>{motionPlayTime.toFixed(2)} / {motion.duration.toFixed(2)} s</b></div><input aria-label="Position temporelle de la simulation" type="range" min="0" max={motion.duration} step="0.01" value={motionPlayTime} onChange={e=>seekMotionPlayback(Number(e.target.value))}/><div className="motion-playback-actions"><button onClick={()=>{const result=resetSimulationTimeline({timeline:motionTimeline.current});if(result.timeline){motionTimeline.current=result.timeline;setMotionPlayTime(0);}setMotionIsPlaying(false);}}>Retour au début</button><button className="motion-run" onClick={()=>motionIsPlaying?pauseMotionPlayback():startMotionPlayback()}>{motionIsPlaying?'Pause':'Lecture'}</button></div></div>
-            <div className="motion-prediction"><h3>1 · Ta prédiction</h3><p>Où sera l’objet à la fin de la simulation ?</p><div className="prediction-inputs"><label>X final (m)<input type="number" value={prediction.x} onChange={e=>{setPrediction(p=>({...p,x:e.target.value}));setMotionResultVisible(false);}} /></label><label>Y final (m)<input type="number" value={prediction.y} onChange={e=>{setPrediction(p=>({...p,y:e.target.value}));setMotionResultVisible(false);}} /></label></div><button className="motion-run" disabled={prediction.x.trim()===''||prediction.y.trim()===''||!Number.isFinite(Number(prediction.x))||!Number.isFinite(Number(prediction.y))} onClick={()=>setMotionResultVisible(true)}>2 · Lancer et comparer</button>
-              {motionEvaluation&&<div className="motion-feedback" aria-live="polite"><b>{motionEvaluation.withinTolerance?'Prédiction dans la tolérance':'Écart à analyser'}</b><span>Erreur : {motionEvaluation.errorDistance.toFixed(3)} m · Tolérance : 1 m</span><small>Cette comparaison évalue une prédiction, pas une maîtrise durable.</small></div>}
-            </div>
-          </div>
-        </div>
-        <p className="motion-assumption">Hypothèse scientifique : accélération constante, mouvement de translation en 2D. La résistance de l’air, la rotation et les collisions ne sont pas modélisées dans cette version.</p>
-      </section>}
+      {activeAcademyId === 'physique-chimie' && <MotionPilotExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'mathematiques' && <LearnerExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'anglais-a' && <ListeningDetectiveExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
