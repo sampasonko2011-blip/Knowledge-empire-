@@ -8,6 +8,7 @@ import { getMotionPlaybackFrame } from './engines/motionPilotPlayback.js';
 import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
 import LearnerExperience from './components/LearnerExperience.js';
 import ListeningDetectiveExperience from './components/ListeningDetectiveExperience.jsx';
+import CompositionLabExperience from './components/CompositionLabExperience.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -182,6 +183,7 @@ export default function App() {
       </section>}
       {activeAcademyId === 'mathematiques' && <LearnerExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'anglais-a' && <ListeningDetectiveExperience onClose={() => setActiveAcademyId(null)} />}
+      {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
       {activeExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
