@@ -72,6 +72,8 @@ test('session can reset deterministically and completes only after all cases are
     assert.equal(session.submitAnswer(correctChoices[i]).status, 'answered');
     if (i < 2) assert.equal(session.next().status, 'advanced');
   }
+  assert.equal(session.getState().status, 'case_answered');
+  assert.equal(session.next().status, 'completed');
   assert.equal(session.getState().status, 'completed');
   assert.equal(session.next().status, 'completed');
 
