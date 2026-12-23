@@ -3,6 +3,7 @@ import { createLearningMission } from './missionEngine.js';
 import { createListeningDetectiveMissionAdapter } from '../games/listeningDetectiveMissionAdapter.js';
 import { createCompositionLabMissionAdapter } from '../games/compositionLabMissionAdapter.js';
 import { createMarketEquilibriumMissionAdapter } from '../games/marketEquilibriumMissionAdapter.js';
+import { createMotionPilotMissionAdapter } from '../games/motionPilotMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -28,7 +29,7 @@ const GAME_MAPPINGS = Object.freeze([
     academyId: 'physique-chimie',
     conceptId: 'kinematics',
     gameId: 'physique-chimie-motion-pilot',
-    simulation: true
+    adapterFactory: createMotionPilotMissionAdapter
   })
 ]);
 
@@ -79,7 +80,7 @@ export function orchestrateAiTutorMission({
     return unavailable('mission_unavailable', intervention, 'no_discipline_game_mapping');
   }
 
-  if (mapping.simulation) {
+  if (mapping.adapterFactory === createMotionPilotMissionAdapter) {
     const generated = generateSimulationMission({
       academyId: mapping.academyId,
       conceptId: mapping.conceptId,
