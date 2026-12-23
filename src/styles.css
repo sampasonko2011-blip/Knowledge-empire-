@@ -111,3 +111,32 @@
 .composition-lab button:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
 @media(max-width:760px){.composition-lab-layout{grid-template-columns:1fr}.composition-lab-canvas{min-height:340px}.composition-lab{padding:16px}}
 @media(max-width:480px){.composition-lab-heading h2{font-size:25px}.composition-lab-heading{gap:8px}.composition-lab-canvas{min-height:300px}.composition-item small{font-size:8px}}
+
+
+.market-equilibrium{margin-top:28px;padding:24px;border:1px solid #c9a76a66;border-radius:12px;background:#171c27}
+.market-equilibrium-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.market-equilibrium-heading h2{font:700 30px Manrope;margin:10px 0 7px}
+.market-equilibrium-heading p{font-size:13px;line-height:1.65;color:#aab1be;max-width:640px}
+.market-equilibrium-scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.market-equilibrium-scenarios button[aria-pressed=true]{background:#d6b778;color:#171923;border-color:#d6b778}
+.market-equilibrium-board{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.market-equilibrium-brief,.market-equilibrium-model,.market-equilibrium-prediction,.market-equilibrium-feedback{padding:18px;border:1px solid #ffffff20;border-radius:9px;background:#10151f}
+.market-equilibrium-brief h3,.market-equilibrium-prediction h3{font:650 18px Manrope;margin:10px 0}
+.market-equilibrium-brief p,.market-equilibrium-model p,.market-equilibrium-prediction p{font-size:12px;line-height:1.65;color:#aab1be}
+.market-equilibrium-hint{color:#e5d1a5!important}
+.market-equilibrium-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.market-equilibrium-values div{display:grid;gap:7px;padding:13px;border:1px solid #d6b77833;border-radius:8px}
+.market-equilibrium-values span,.market-equilibrium-values small{font:10px 'DM Mono';color:#aab1be}
+.market-equilibrium-values b{font:700 25px Manrope;color:#e5d1a5}
+.market-equilibrium-prediction{margin-top:12px}
+.market-equilibrium-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.market-equilibrium-fields label{display:grid;gap:7px;font-size:12px;color:#e5d1a5}
+.market-equilibrium-fields select{min-height:44px;padding:10px;border:1px solid #d6b77855;border-radius:7px;background:#202a38;color:#f3f2ee}
+.market-equilibrium-prediction button{width:100%}
+.market-equilibrium-feedback{margin-top:12px;border-color:#a7c8a755}
+.market-equilibrium-feedback strong{font:700 18px Manrope;color:#e5d1a5}
+.market-equilibrium-feedback p{font-size:12px;line-height:1.65;color:#d1d7df}
+.market-equilibrium-feedback small{font-size:10px;color:#9da8b7}
+.market-equilibrium button:focus-visible,.market-equilibrium select:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
+@media(max-width:760px){.market-equilibrium-board{grid-template-columns:1fr}.market-equilibrium{padding:16px}}
+@media(max-width:480px){.market-equilibrium-heading h2{font-size:25px}.market-equilibrium-values b{font-size:21px}}
