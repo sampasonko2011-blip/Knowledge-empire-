@@ -117,7 +117,10 @@ export function createListeningDetectiveSession(mission) {
     status: 'ready',
     activityType: mission.activityType,
     getState,
-    getCurrentCase: () => currentCase(),
+    getCurrentCase: () => {
+      const { correctChoiceId, evidenceExplanation, ...publicCase } = currentCase();
+      return structuredClone(publicCase);
+    },
     submitAnswer,
     next,
     reset
