@@ -11,9 +11,11 @@ test('global report validates all academy game blueprints without claiming runti
   assert.equal(report.gameDesign.expectedAcademies, academies.length);
   assert.equal(report.gameDesign.registeredAcademies, academies.length);
   assert.equal(report.gameDesign.validAcademies, academies.length);
-  assert.equal(report.gameDesign.expectedGames, academies.length * 3 + 1);
-  assert.equal(report.gameDesign.definedGames, academies.length * 3 + 1);
-  assert.equal(report.gameDesign.validGames, academies.length * 3 + 1);
+  const registeredBlueprintCount = academyGameDesigns.reduce((total, entry) => total + entry.games.length, 0);
+  assert.equal(report.gameDesign.expectedGames, registeredBlueprintCount);
+  assert.equal(report.gameDesign.minimumExpectedGames, academies.length * 3);
+  assert.equal(report.gameDesign.definedGames, registeredBlueprintCount);
+  assert.equal(report.gameDesign.validGames, registeredBlueprintCount);
   assert.equal(report.gameDesign.blueprintStatus, 'design_blueprint_only');
   assert.equal(report.gameDesign.runtimeStatus, 'not_verified');
   assert.ok(report.coverageGaps.includes('game_runtime_not_verified'));
@@ -75,8 +77,9 @@ test('global report counts an expandable academy game portfolio without a fixed 
   });
   const report = buildGlobalKnowledgeValidationReport({ gameDesigns: designs });
   assert.equal(report.gameDesign.status, 'valid');
-  assert.equal(report.gameDesign.expectedGames, academies.length * 3 + 1);
-  assert.equal(report.gameDesign.definedGames, academies.length * 3 + 1);
-  assert.equal(report.gameDesign.validGames, academies.length * 3 + 1);
+  const baselineBlueprintCount = academyGameDesigns.reduce((total, entry) => total + entry.games.length, 0);
+  assert.equal(report.gameDesign.expectedGames, baselineBlueprintCount + 1);
+  assert.equal(report.gameDesign.definedGames, baselineBlueprintCount + 1);
+  assert.equal(report.gameDesign.validGames, baselineBlueprintCount + 1);
   assert.equal(report.gameDesign.runtimeStatus, 'not_verified');
 });
