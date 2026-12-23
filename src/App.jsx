@@ -12,6 +12,7 @@ import CompositionLabExperience from './components/CompositionLabExperience.jsx'
 import MotionPilotExperience from './components/MotionPilotExperience.jsx';
 import MarketEquilibriumExperience from './components/MarketEquilibriumExperience.jsx';
 import HardwareDiagnosticExperience from './components/HardwareDiagnosticExperience.jsx';
+import InstitutionMapperExperience from './components/InstitutionMapperExperience.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -142,6 +143,7 @@ export default function App() {
       {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'economie' && <MarketEquilibriumExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'informatique' && <HardwareDiagnosticExperience onClose={() => setActiveAcademyId(null)} />}
+      {activeAcademyId === 'civics' && <InstitutionMapperExperience onClose={() => setActiveAcademyId(null)} />}
       {activeExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
