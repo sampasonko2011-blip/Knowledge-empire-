@@ -20,7 +20,7 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
     context,
     learnerState: {
       ...learnerState,
-      masteredPrerequisites: Array.isArray(learnerState.masteredPrerequisites) ? learnerState.masteredPrerequisites : ['vectors', 'speed'],
+      masteredPrerequisites: Array.isArray(learnerState.masteredPrerequisites) ? learnerState.masteredPrerequisites : [],
       hintLevel: Number.isInteger(learnerState.hintLevel) ? learnerState.hintLevel : 0
     },
     assessmentMode: 'supported',
@@ -130,7 +130,8 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
   }, [isPlaying, motion.duration, motion.vx, motion.vy, motion.ax, motion.ay]);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'physique-chimie-motion-pilot') {
-    return <section className="motion-pilot" role="status"><h2>Motion Pilot indisponible</h2><p>Le tuteur n'a pas trouvé de mission compatible. Aucun autre jeu n'a été substitué.</p><button type="button" onClick={onClose}>Fermer</button></section>;
+    const missing = mission.status === 'prerequisites_missing' ? mission.errors[0] : null;
+    return <section className="motion-pilot" role="status"><h2>Motion Pilot — préparation requise</h2><p>{missing ? 'Les prérequis doivent être confirmés avant de lancer cette mission : ' + missing.replaceAll(',', ', ') + '.' : 'Le tuteur n’a pas confirmé de mission compatible. Aucun autre jeu n’a été substitué.'}</p><button type="button" onClick={onClose}>Fermer</button></section>;
   }
 
   const updateMotion = (key, value) => {
