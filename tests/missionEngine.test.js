@@ -9,7 +9,7 @@ import {
 const adapter = {
   id: 'retrieval-practice-v1',
   version: '1.0.0',
-  activityType: 'retrieval',
+  activityType: 'practice',
   supports: ({ academyId, blueprint }) =>
     academyId === 'anglais-a' && blueprint.id === 'anglais-a-listening-detective',
   createActivity: ({ blueprint, objectiveId }) => ({
@@ -75,6 +75,26 @@ test('does not mutate canonical blueprints and returns a valid immutable mission
   assert.deepEqual(blueprint, before);
   assert.equal(validateLearningMission(result.mission).valid, true);
   assert.equal(Object.isFrozen(result.mission), true);
+});
+
+test('uses the same activity vocabulary as the AI Tutor Policy Engine', () => {
+  const supported = ['lesson', 'practice', 'assessment', 'simulation', 'lab', 'project', 'discussion', 'creative', 'transfer'];
+  for (const activityType of supported) {
+    const result = createLearningMission({
+      academyId: 'anglais-a',
+      gameId: 'anglais-a-listening-detective',
+      objectiveId: 'listening-comprehension',
+      adapterRegistry: [{ ...adapter, activityType }]
+    });
+    assert.equal(result.status, 'ready', `expected ${activityType} to be supported`);
+  }
+  const unsupported = createLearningMission({
+    academyId: 'anglais-a',
+    gameId: 'anglais-a-listening-detective',
+    objectiveId: 'listening-comprehension',
+    adapterRegistry: [{ ...adapter, activityType: 'retrieval' }]
+  });
+  assert.equal(unsupported.status, 'unavailable');
 });
 
 test('all 48 blueprints remain discoverable without implying all are executable', () => {
