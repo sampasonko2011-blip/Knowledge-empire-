@@ -10,14 +10,23 @@ function rejected(reason) {
   return { status: 'rejected', errors: [reason] };
 }
 
-export function createListeningDetectivePracticeController() {
-  const missionResult = createLearningMission({
-    academyId: ACADEMY_ID,
-    gameId: GAME_ID,
-    objectiveId: OBJECTIVE_ID,
-    adapterRegistry: [createListeningDetectiveMissionAdapter('practice')]
-  });
-  if (missionResult.status !== 'ready') return rejected('listening_detective_mission_unavailable');
+export function createListeningDetectivePracticeController({ mission: selectedMission } = {}) {
+  const missionResult = selectedMission
+    ? { status: 'ready', mission: selectedMission }
+    : createLearningMission({
+      academyId: ACADEMY_ID,
+      gameId: GAME_ID,
+      objectiveId: OBJECTIVE_ID,
+      adapterRegistry: [createListeningDetectiveMissionAdapter('practice')]
+    });
+
+  if (missionResult.status !== 'ready' ||
+      missionResult.mission?.academyId !== ACADEMY_ID ||
+      missionResult.mission?.gameId !== GAME_ID ||
+      missionResult.mission?.objectiveId !== OBJECTIVE_ID ||
+      missionResult.mission?.activityType !== 'practice') {
+    return rejected('listening_detective_practice_mission_unavailable');
+  }
 
   const session = createListeningDetectiveSession(missionResult.mission);
   if (session.status !== 'ready') return rejected('listening_detective_session_unavailable');
