@@ -21,4 +21,6 @@ test('Listening Detective provides audio fallback and explicitly disclaims maste
   assert.match(componentSource, /Entraînement guidé/);
   assert.match(componentSource, /Aucune preuve de maîtrise/);
   assert.match(componentSource, /role="status"/);
+  assert.match(componentSource, /useEffect/);
+  assert.match(componentSource, /speechSynthesis\.cancel\(\)/);
 });
