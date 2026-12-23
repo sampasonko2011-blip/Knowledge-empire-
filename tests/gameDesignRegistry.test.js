@@ -20,10 +20,10 @@ test('every school academy has one domain-specific simulation blueprint', () => 
   }
 });
 
-test('each academy has exactly three distinct mini-games with real mechanics', () => {
+test('each academy has at least three distinct mini-game blueprints with real mechanics', () => {
   for (const academy of academies) {
     const design = getAcademyGameDesign(academy.id);
-    assert.equal(design.games.length, 3, academy.id);
+    assert.ok(design.games.length >= 3, academy.id);
     assert.equal(new Set(design.games.map((game) => game.id)).size, 3);
     assert.equal(new Set(design.games.map((game) => game.coreSkill)).size, 3);
     assert.equal(new Set(design.games.map((game) => game.mechanic)).size, 3);
@@ -54,7 +54,7 @@ test('academy experience view model joins academy, simulation and games', async 
   const academy = academies[0];
   const experience = getAcademyExperience(academy.id);
   assert.equal(experience.academy.id, academy.id);
-  assert.equal(experience.games.length, 3);
+  assert.ok(experience.games.length >= 3);
   assert.ok(experience.simulation.mission);
   assert.equal(getAcademyExperience('unknown-academy'), null);
 });
@@ -71,4 +71,21 @@ test('registry supports portfolio growth beyond the three initial blueprints', (
     progression: 'Moves from isolated sounds to connected speech, spontaneous turns and varied accents.'
   });
   assert.deepEqual(validateGameDesignRegistry(expanded, academies).errors, []);
+});
+
+test('every academy portfolio can grow beyond its initial three games', () => {
+  const expanded = structuredClone(academyGameDesigns).map((entry) => ({
+    ...entry,
+    games: [...entry.games, {
+      id: `${entry.academyId}-advanced-studio`,
+      title: 'Advanced Studio',
+      coreSkill: 'Advanced disciplinary synthesis',
+      mechanic: 'Combine several discipline-specific representations and constraints to solve an unfamiliar multi-step challenge.',
+      winCondition: 'Complete the challenge with a justified solution that satisfies all stated constraints.',
+      feedback: 'Explains the strongest reasoning path and identifies unsupported steps or missed constraints.',
+      progression: 'Introduces unfamiliar contexts, interacting constraints and more independent problem solving.'
+    }]
+  }));
+  assert.deepEqual(validateGameDesignRegistry(expanded, academies).errors, []);
+  for (const entry of expanded) assert.equal(entry.games.length, 4);
 });
