@@ -111,7 +111,7 @@ test('AI Tutor routes Physics Chemistry kinematics to a generated simulation mis
   assert.equal(result.masteryDecision, 'not_assessed');
 });
 
-test('AI Tutor does not invent Physics Chemistry prerequisite mastery', () => {
+test('AI Tutor routes unconfirmed Physics Chemistry prerequisites to a preparation-only mission', () => {
   const result = orchestrateAiTutorMission({
     context: {
       academyId: 'physique-chimie',
@@ -123,8 +123,12 @@ test('AI Tutor does not invent Physics Chemistry prerequisite mastery', () => {
     request: 'help'
   });
 
-  assert.equal(result.status, 'prerequisites_missing');
-  assert.equal(result.mission, null);
-  assert.deepEqual(result.errors, ['vectors,speed']);
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'physique-chimie-motion-pilot');
+  assert.equal(result.mission.preparationOnly, true);
+  assert.equal(result.mission.activity.preparationOnly, true);
+  assert.deepEqual(result.mission.activity.missingPrerequisites, ['vectors', 'speed']);
+  assert.match(result.mission.activity.evidenceBoundary, /aucune maîtrise/i);
   assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
 });
