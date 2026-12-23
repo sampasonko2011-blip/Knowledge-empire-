@@ -67,8 +67,9 @@ test('session refuses a mission with a mismatched academy, game or objective', (
 
 test('session can reset deterministically and completes only after all cases are answered', () => {
   const session = createListeningDetectiveSession(createMission('practice'));
+  const correctChoices = ['a', 'b', 'c'];
   for (let i = 0; i < 3; i += 1) {
-    assert.equal(session.submitAnswer(session.getCurrentCase().correctChoiceId).status, 'answered');
+    assert.equal(session.submitAnswer(correctChoices[i]).status, 'answered');
     if (i < 2) assert.equal(session.next().status, 'advanced');
   }
   assert.equal(session.getState().status, 'completed');
