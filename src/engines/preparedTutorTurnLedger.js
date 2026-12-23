@@ -55,7 +55,7 @@ function validateInput({ conversationId, message, createRequest, context }) {
       typeof message.createdAt !== 'string') {
     throw new TypeError('valid_message_required');
   }
-  pedagogicalContextFingerprint(context);
+  createPedagogicalContextFingerprint(context);
   if (typeof createRequest !== 'function') {
     throw new TypeError('create_request_required');
   }
@@ -82,7 +82,7 @@ export function createPreparedTutorTurnLedger({ store } = {}) {
     const { conversationId, message, createRequest, context } = input;
     const key = identityKey(conversationId, message.messageId);
     const fingerprint = messageFingerprint(message);
-    const contextSignature = pedagogicalContextFingerprint(context);
+    const contextSignature = createPedagogicalContextFingerprint(context);
 
     const existing = await store.get(key);
     if (existing) {
