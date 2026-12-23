@@ -3,6 +3,8 @@ import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator
 import { diagnoseLearningGaps } from '../engines/adaptiveLearning.js';
 import { createListeningDetectivePracticeController } from '../games/listeningDetectivePracticeController.js';
 
+const EMPTY_LEARNER_STATE = Object.freeze({ attemptCount: 0, errorHistory: Object.freeze([]), cognitiveProfile: Object.freeze({}) });
+
 const MISSION_CONTEXT = Object.freeze({
   academyId: 'anglais-a',
   conceptId: 'listening-comprehension',
@@ -10,7 +12,7 @@ const MISSION_CONTEXT = Object.freeze({
   activityType: 'practice'
 });
 
-export default function ListeningDetectiveExperience({ onClose = () => {}, learnerState = {} }) {
+export default function ListeningDetectiveExperience({ onClose = () => {}, learnerState = EMPTY_LEARNER_STATE }) {
   const missionResult = useMemo(() => orchestrateAiTutorMission({
     context: MISSION_CONTEXT,
     learnerState: {
