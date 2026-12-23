@@ -11,9 +11,9 @@ test('global report validates all academy game blueprints without claiming runti
   assert.equal(report.gameDesign.expectedAcademies, academies.length);
   assert.equal(report.gameDesign.registeredAcademies, academies.length);
   assert.equal(report.gameDesign.validAcademies, academies.length);
-  assert.equal(report.gameDesign.expectedGames, academies.length * 3);
-  assert.equal(report.gameDesign.definedGames, academies.length * 3);
-  assert.equal(report.gameDesign.validGames, academies.length * 3);
+  assert.equal(report.gameDesign.expectedGames, academies.length * 3 + 1);
+  assert.equal(report.gameDesign.definedGames, academies.length * 3 + 1);
+  assert.equal(report.gameDesign.validGames, academies.length * 3 + 1);
   assert.equal(report.gameDesign.blueprintStatus, 'design_blueprint_only');
   assert.equal(report.gameDesign.runtimeStatus, 'not_verified');
   assert.ok(report.coverageGaps.includes('game_runtime_not_verified'));
