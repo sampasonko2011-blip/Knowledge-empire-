@@ -24,7 +24,7 @@ function messageFingerprint(message) {
   });
 }
 
-function pedagogicalContextFingerprint(context) {
+export function createPedagogicalContextFingerprint(context) {
   if (context === undefined || context === null) throw new TypeError('valid_pedagogical_context_required');
   if (!context || typeof context !== 'object' || Array.isArray(context)) throw new TypeError('valid_pedagogical_context_required');
   const fields = [
