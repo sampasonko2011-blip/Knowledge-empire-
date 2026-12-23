@@ -5,8 +5,10 @@ import {
   createConversation,
   appendConversationMessage,
   prepareConversationalTutorTurn,
-  acceptTutorProviderResult
+  acceptTutorProviderResult,
+  acceptTutorProviderResultThroughGate
 } from '../src/engines/conversationalTutorOrchestrator.js';
+import { createTutorProviderResponseGate } from '../src/engines/tutorProviderResponseGate.js';
 
 const conversationInput = {
   conversationId: 'conversation-1',
@@ -490,4 +492,61 @@ test('prepares provider requests with the complete identity required by the stal
       assessmentMode: conversationInput.assessmentMode
     })
   );
+});
+
+
+test('routes an orchestrator-prepared provider response through the active-turn gate', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const prepared = await prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    learnerState: { attemptCount: 1 },
+    ledger: createTestLedger()
+  });
+  const providerResult = {
+    requestId: prepared.providerRequest.requestId,
+    conversationId: prepared.providerRequest.conversationId,
+    messageId: prepared.providerRequest.messageId,
+    turnId: prepared.providerRequest.turnId,
+    contextFingerprint: prepared.providerRequest.contextFingerprint,
+    content: 'Quelle différence observes-tu entre les deux nombres ?',
+    outputKind: 'question',
+    sourceRefs: [],
+    uncertainty: 'not_applicable'
+  };
+  const gate = createTutorProviderResponseGate({
+    store: {
+      async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
+        assert.equal(requestId, prepared.providerRequest.requestId);
+        assert.deepEqual(expectedIdentity, {
+          conversationId: prepared.providerRequest.conversationId,
+          messageId: prepared.providerRequest.messageId,
+          turnId: prepared.providerRequest.turnId,
+          contextFingerprint: prepared.providerRequest.contextFingerprint
+        });
+        return { status: 'created', record: receipt };
+      }
+    },
+    turnAuthority: {
+      async getActiveTurn() {
+        return {
+          conversationId: prepared.providerRequest.conversationId,
+          messageId: prepared.providerRequest.messageId,
+          turnId: prepared.providerRequest.turnId,
+          contextFingerprint: prepared.providerRequest.contextFingerprint,
+          status: 'active'
+        };
+      }
+    }
+  });
+
+  const accepted = await acceptTutorProviderResultThroughGate({
+    providerRequest: prepared.providerRequest,
+    providerResult,
+    responseGate: gate
+  });
+  assert.equal(accepted.status, 'candidate_unverified');
+  assert.equal(accepted.renderable, false);
+  assert.equal(accepted.learningEvidence, 'none');
+  assert.equal(accepted.masteryDecision, 'not_assessed');
 });
