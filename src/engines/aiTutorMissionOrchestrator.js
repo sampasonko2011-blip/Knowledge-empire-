@@ -4,6 +4,7 @@ import { createListeningDetectiveMissionAdapter } from '../games/listeningDetect
 import { createCompositionLabMissionAdapter } from '../games/compositionLabMissionAdapter.js';
 import { createMarketEquilibriumMissionAdapter } from '../games/marketEquilibriumMissionAdapter.js';
 import { createMotionPilotMissionAdapter } from '../games/motionPilotMissionAdapter.js';
+import { createHardwareDiagnosticMissionAdapter } from '../games/hardwareDiagnosticMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -24,6 +25,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'supply-demand-equilibrium',
     gameId: 'economie-market-equilibrium',
     adapterFactory: createMarketEquilibriumMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'informatique',
+    conceptId: 'pc-hardware-diagnostics',
+    gameId: 'informatique-hardware-diagnostic-lab',
+    adapterFactory: createHardwareDiagnosticMissionAdapter
   }),
   Object.freeze({
     academyId: 'physique-chimie',
