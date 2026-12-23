@@ -1,30 +1,63 @@
 import { useEffect, useMemo, useState } from 'react';
+import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
+import { diagnoseLearningGaps } from '../engines/adaptiveLearning.js';
 import { createListeningDetectivePracticeController } from '../games/listeningDetectivePracticeController.js';
 
-export default function ListeningDetectiveExperience({ onClose = () => {} }) {
-  const controller = useMemo(() => createListeningDetectivePracticeController(), []);
-  const [state, setState] = useState(() => controller.getState());
+const MISSION_CONTEXT = Object.freeze({
+  academyId: 'anglais-a',
+  conceptId: 'listening-comprehension',
+  learningObjective: 'Identify details and distinguish stated facts from assumptions in spoken English.',
+  activityType: 'practice'
+});
+
+export default function ListeningDetectiveExperience({ onClose = () => {}, learnerState = {} }) {
+  const missionResult = useMemo(() => orchestrateAiTutorMission({
+    context: MISSION_CONTEXT,
+    learnerState: {
+      attemptCount: Number.isInteger(learnerState.attemptCount) ? learnerState.attemptCount : 0,
+      errorHistory: Array.isArray(learnerState.errorHistory) ? learnerState.errorHistory : [],
+      cognitiveProfile: learnerState.cognitiveProfile ?? {}
+    },
+    assessmentMode: 'supported',
+    request: 'help'
+  }), [learnerState]);
+
+  const controller = useMemo(() => missionResult.status === 'ready'
+    ? createListeningDetectivePracticeController({ mission: missionResult.mission })
+    : { status: 'unavailable', getState: () => ({ status: 'unavailable' }) }, [missionResult]);
+  const [state, setState] = useState(() => controller.status === 'ready' ? controller.getState() : null);
   const [selectedChoice, setSelectedChoice] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [transcriptVisible, setTranscriptVisible] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
 
+  const diagnosis = useMemo(() => diagnoseLearningGaps(
+    Array.isArray(learnerState.errorHistory) ? learnerState.errorHistory : []
+  ), [learnerState.errorHistory]);
+  const cognitiveBottlenecks = Array.isArray(learnerState.cognitiveProfile?.bottlenecks)
+    ? learnerState.cognitiveProfile.bottlenecks
+        .filter(item => item && typeof item.skill === 'string' && Number.isFinite(item.priority))
+        .sort((a, b) => b.priority - a.priority)
+    : [];
+  const prioritySkill = cognitiveBottlenecks[0]?.skill ?? diagnosis.priorities[0]?.type ?? null;
+
   useEffect(() => () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
 
-  if (controller.status !== 'ready') {
+  if (missionResult.status !== 'ready' || controller.status !== 'ready') {
     return <section className="listening-detective" aria-labelledby="listening-detective-title">
       <div className="listening-detective-heading">
         <div><div className="eyebrow">ENGLISH A · PRACTICE MISSION</div><h2 id="listening-detective-title">Listening Detective</h2></div>
         <button className="listening-detective-close" type="button" onClick={onClose}>Fermer</button>
       </div>
-      <p role="status">Cette mission est momentanément indisponible.</p>
+      <p role="status">Cette mission est momentanément indisponible. Le tuteur ne remplace pas silencieusement cette activité par un autre jeu.</p>
     </section>;
   }
 
   const currentCase = state.case;
   const completed = state.status === 'completed';
+  const intervention = missionResult.intervention;
 
   function playAudio() {
     if (!currentCase?.audioText) return;
@@ -35,7 +68,7 @@ export default function ListeningDetectiveExperience({ onClose = () => {} }) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(currentCase.audioText);
     utterance.lang = 'en-GB';
-    utterance.rate = 0.92;
+    utterance.rate = intervention.supportLevel === 'orientation' ? 0.86 : 0.92;
     utterance.onerror = () => setAudioMessage('La lecture audio a échoué. Utilise la transcription pour continuer.');
     utterance.onend = () => setAudioMessage('Lecture terminée.');
     setAudioMessage('Lecture en cours…');
@@ -73,8 +106,13 @@ export default function ListeningDetectiveExperience({ onClose = () => {} }) {
 
   return <section className="listening-detective" aria-labelledby="listening-detective-title">
     <div className="listening-detective-heading">
-      <div><div className="eyebrow">ENGLISH A · MISSION 01</div><h2 id="listening-detective-title">Listening Detective</h2><p>Écoute les indices, distingue les faits des suppositions et résous l’enquête.</p></div>
+      <div><div className="eyebrow">ENGLISH A · MISSION 01 · AI TUTOR ROUTED</div><h2 id="listening-detective-title">Listening Detective</h2><p>Écoute les indices, distingue les faits des suppositions et résous l’enquête.</p></div>
       <button className="listening-detective-close" type="button" onClick={onClose}>Fermer</button>
+    </div>
+    <div className="listening-detective-tutor-context" aria-live="polite">
+      <strong>Choix pédagogique du tuteur :</strong> {intervention.mode} · aide {intervention.supportLevel}.
+      {prioritySkill && <span> Axe de travail prioritaire : {prioritySkill}.</span>}
+      {diagnosis.status === 'insufficient_evidence' && <span> Diagnostic cognitif : données insuffisantes ; aucune faiblesse n’est supposée.</span>}
     </div>
     <div className="listening-detective-progress" aria-label={`Enquête ${Math.min(state.currentIndex + 1, state.totalCases)} sur ${state.totalCases}`}>
       <span>ENQUÊTE {Math.min(state.currentIndex + 1, state.totalCases)} / {state.totalCases}</span>
