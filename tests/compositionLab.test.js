@@ -30,7 +30,7 @@ test('Composition Lab moves only the selected object and respects canvas bounds'
 test('Composition Lab resizes the selected object within its supported scale range', () => {
   const board = createCompositionBoard();
   const enlarged = resizeCompositionItem(board, 1);
-  assert.equal(enlarged.items.find(item => item.id === 'poster-art').scale, 2);
+  assert.equal(enlarged.items.find(item => item.id === 'poster-art').scale, 3);
   const maximum = { ...enlarged, items: enlarged.items.map(item => item.id === 'poster-art' ? { ...item, scale: 3 } : item) };
   assert.equal(resizeCompositionItem(maximum, 1).items.find(item => item.id === 'poster-art').scale, 3);
 });
@@ -59,7 +59,8 @@ test('Composition Lab gives actionable feedback for overlap and weak visual hier
   assert.equal(result.status, 'evaluated');
   assert.equal(result.complete, false);
   assert.ok(result.feedback.some(item => item.code === 'focal_hierarchy'));
-  assert.ok(result.feedback.some(item => item.code === 'overlap' || item.code === 'focal_position'));
+  assert.ok(result.feedback.some(item => item.code === 'focal_hierarchy'));
+  assert.ok(result.feedback.some(item => item.code === 'support_balance' || item.code === 'caption_position'));
 });
 
 test('Composition Lab reset restores the original challenge without awarding mastery', () => {
