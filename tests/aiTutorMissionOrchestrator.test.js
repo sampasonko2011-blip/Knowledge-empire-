@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { orchestrateAiTutorMission } from '../src/engines/aiTutorMissionOrchestrator.js';
+
+const request = {
+  context: {
+    academyId: 'anglais-a',
+    conceptId: 'listening-comprehension',
+    learningObjective: 'Identify details and distinguish stated facts from assumptions in spoken English.',
+    activityType: 'practice'
+  },
+  learnerState: { attemptCount: 0 },
+  request: 'help'
+};
+
+test('AI Tutor routes an English listening practice request into the matching Mission Engine game', () => {
+  const result = orchestrateAiTutorMission(request);
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.intervention.mode, 'socratic_coach');
+  assert.equal(result.mission.gameId, 'anglais-a-listening-detective');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'guided_practice');
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('AI Tutor does not silently substitute a different game when no discipline mapping exists', () => {
+  const result = orchestrateAiTutorMission({
+    ...request,
+    context: { ...request.context, conceptId: 'unmapped-concept' }
+  });
+
+  assert.equal(result.status, 'mission_unavailable');
+  assert.equal(result.mission, null);
+  assert.equal(result.intervention.status, 'ready');
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('independent assessment requests never launch the client-side practice game', () => {
+  const result = orchestrateAiTutorMission({
+    ...request,
+    context: { ...request.context, activityType: 'assessment' },
+    assessmentMode: 'independent',
+    request: 'explain'
+  });
+
+  assert.equal(result.status, 'assessment_boundary_required');
+  assert.equal(result.mission, null);
+  assert.equal(result.intervention.answerPolicy, 'withhold');
+  assert.equal(result.intervention.masteryDecision, 'not_assessed');
+});
