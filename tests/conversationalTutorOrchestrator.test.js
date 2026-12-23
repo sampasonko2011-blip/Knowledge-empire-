@@ -464,3 +464,30 @@ test('preparing the same learner turn twice replays the original policy and prov
   assert.deepEqual(retry.policy, first.policy);
   assert.equal(retry.learningEvidence, 'none');
 });
+
+
+test('prepares provider requests with the complete identity required by the stale-response gate', async () => {
+  const conversation = createConversation(conversationInput).conversation;
+  const prepared = await prepareConversationalTutorTurn({
+    conversation,
+    userMessage,
+    learnerState: { attemptCount: 1 },
+    ledger: createTestLedger()
+  });
+
+  assert.equal(prepared.status, 'prepared');
+  assert.equal(prepared.providerRequest.conversationId, conversation.conversationId);
+  assert.equal(prepared.providerRequest.messageId, userMessage.messageId);
+  assert.equal(prepared.providerRequest.turnId, 'turn-1');
+  assert.equal(
+    prepared.providerRequest.contextFingerprint,
+    JSON.stringify({
+      schemaVersion: 1,
+      academyId: conversationInput.academyId,
+      conceptId: conversationInput.conceptId,
+      learningObjective: conversationInput.learningObjective,
+      activityType: conversationInput.activityType,
+      assessmentMode: conversationInput.assessmentMode
+    })
+  );
+});
