@@ -1,6 +1,7 @@
 import { buildAiTutorIntervention } from './aiTutorPolicyEngine.js';
 import { createLearningMission } from './missionEngine.js';
 import { createListeningDetectiveMissionAdapter } from '../games/listeningDetectiveMissionAdapter.js';
+import { createCompositionLabMissionAdapter } from '../games/compositionLabMissionAdapter.js';
 
 const GAME_MAPPINGS = Object.freeze([
   Object.freeze({
@@ -8,6 +9,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'listening-comprehension',
     gameId: 'anglais-a-listening-detective',
     adapterFactory: createListeningDetectiveMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'arts-plastiques',
+    conceptId: 'visual-hierarchy',
+    gameId: 'arts-plastiques-composition-lab',
+    adapterFactory: createCompositionLabMissionAdapter
   })
 ]);
 
@@ -24,7 +31,7 @@ function unavailable(status, intervention, reason) {
 
 /**
  * Routes a pedagogical AI Tutor decision into a discipline-specific mission.
- * It does not generate lesson content, grade answers, or award mastery.
+ * It does not generate lesson content, grade learners, or award mastery.
  */
 export function orchestrateAiTutorMission({
   context,
