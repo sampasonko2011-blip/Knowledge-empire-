@@ -140,3 +140,30 @@
 .market-equilibrium button:focus-visible,.market-equilibrium select:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
 @media(max-width:760px){.market-equilibrium-board{grid-template-columns:1fr}.market-equilibrium{padding:16px}}
 @media(max-width:480px){.market-equilibrium-heading h2{font-size:25px}.market-equilibrium-values b{font-size:21px}}
+
+.hardware-diagnostic{margin-top:28px;padding:24px;border:1px solid #86a8a466;border-radius:12px;background:#151d28;color:#edf2f7}
+.hardware-diagnostic-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hardware-diagnostic-heading h2{font:700 30px Manrope;margin:10px 0 7px}
+.hardware-diagnostic-heading p,.hardware-diagnostic-brief p,.hardware-diagnostic-evidence>p,.hardware-diagnostic-decision>p{font-size:12px;line-height:1.65;color:#aebbc9}
+.hardware-diagnostic-cases{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.hardware-diagnostic-cases button[aria-pressed=true]{background:#9bc5c1;color:#101c20;border-color:#9bc5c1}
+.hardware-diagnostic-brief,.hardware-diagnostic-evidence,.hardware-diagnostic-decision,.hardware-diagnostic-feedback,.hardware-diagnostic-safety{padding:18px;border:1px solid #ffffff20;border-radius:9px;background:#101720}
+.hardware-diagnostic-brief{margin-bottom:12px}
+.hardware-diagnostic-brief h3,.hardware-diagnostic-evidence h3,.hardware-diagnostic-decision h3{font:650 18px Manrope;margin:10px 0}
+.hardware-diagnostic-columns{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+.hardware-evidence-item{display:flex;align-items:flex-start;gap:11px;padding:12px;margin-top:9px;border:1px solid #ffffff20;border-radius:8px;background:#1a2532;cursor:pointer}
+.hardware-evidence-item input{width:18px;height:18px;margin-top:2px;accent-color:#9bc5c1;flex:none}
+.hardware-evidence-item span{display:grid;gap:5px}
+.hardware-evidence-item b{font-size:12px;color:#e3eceb}
+.hardware-evidence-item small{font-size:11px;line-height:1.5;color:#aebbc9}
+.hardware-diagnosis-select{display:grid;gap:8px;font-size:12px;color:#c5d8d5;margin:18px 0}
+.hardware-diagnosis-select select{min-height:44px;padding:10px;border:1px solid #9bc5c155;border-radius:7px;background:#202b38;color:#f3f2ee}
+.hardware-diagnostic-decision button{width:100%}
+.hardware-diagnostic-feedback,.hardware-diagnostic-safety{margin-top:12px}
+.hardware-diagnostic-feedback{border-color:#9bc5c155}
+.hardware-diagnostic-feedback strong,.hardware-diagnostic-safety b{font:700 15px Manrope;color:#b8ded8}
+.hardware-diagnostic-feedback p,.hardware-diagnostic-safety p{font-size:12px;line-height:1.65;color:#c4ced8}
+.hardware-diagnostic-feedback small{font-size:10px;color:#9eacbb}
+.hardware-diagnostic button:focus-visible,.hardware-diagnostic select:focus-visible,.hardware-diagnostic input:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
+@media(max-width:760px){.hardware-diagnostic-columns{grid-template-columns:1fr}.hardware-diagnostic{padding:16px}}
+@media(max-width:480px){.hardware-diagnostic-heading h2{font-size:25px}.hardware-diagnostic-heading{gap:8px}}
