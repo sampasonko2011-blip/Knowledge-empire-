@@ -15,7 +15,7 @@ test('Hardware Diagnostic Lab contains distinct, hardware-native investigations'
     'thermal-throttling'
   ]);
   assert.equal(new Set(cases.map(item => item.mechanic)).size, 3);
-  assert.ok(cases.every(item => item.evidence.length >= 3));
+  assert.ok(cases.every(item => getHardwareDiagnosticCase(item.id).evidence.length >= 3));
 });
 
 test('Hardware Diagnostic Lab exposes a bounded safe diagnostic case', () => {
@@ -29,7 +29,7 @@ test('Hardware Diagnostic Lab exposes a bounded safe diagnostic case', () => {
 test('Hardware Diagnostic Lab diagnoses from collected evidence and explains the reasoning', () => {
   const result = evaluateHardwareDiagnosis({
     caseId: 'no-display-after-build',
-    selectedEvidenceIds: ['monitor-input', 'display-cable', 'gpu-power-status'],
+    selectedEvidenceIds: ['gpu-power-status'],
     diagnosisId: 'gpu-power-connection'
   });
   assert.equal(result.status, 'evaluated');
