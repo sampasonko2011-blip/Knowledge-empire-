@@ -129,13 +129,15 @@ export function buildGlobalKnowledgeValidationReport({
     if (!Array.isArray(entry?.games) || gameDesignCounts.get(entry.academyId) !== 1 || academyGameErrors.has(entry.academyId)) return count;
     return count + entry.games.length;
   }, 0);
-  const expectedGames = safeAcademies.length * 3;
+  const minimumExpectedGames = safeAcademies.length * 3;
+  const expectedGames = definedGames;
   const gameDesign = {
     status: gameDesignValidation.errors.length === 0 ? 'valid' : 'invalid',
     expectedAcademies: safeAcademies.length,
     registeredAcademies: gameDesignCounts.size,
     validAcademies: validGameAcademies,
     expectedGames,
+    minimumExpectedGames,
     definedGames,
     validGames,
     entryCount: gameDesignEntries.length,
