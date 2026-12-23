@@ -147,6 +147,7 @@ export async function prepareConversationalTutorTurn({
         messageId: normalizedMessage.messageId,
         turnId: normalizedMessage.turnId,
         contextFingerprint: createPedagogicalContextFingerprint(pedagogicalContext),
+        context: { ...pedagogicalContext },
         provider: null,
         academyId: conversation.academyId,
         conceptId: conversation.conceptId,
