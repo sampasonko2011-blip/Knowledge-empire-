@@ -236,18 +236,34 @@ export async function acceptTutorProviderResultThroughGate({
   providerResult,
   responseGate
 } = {}) {
+  const failClosed = (errors) => ({
+    status: 'rejected',
+    errors,
+    renderable: false,
+    learningEvidence: 'none',
+    masteryDecision: 'not_assessed'
+  });
+
   if (!responseGate || typeof responseGate.accept !== 'function') {
-    return rejected('rejected', ['provider_response_gate_required']);
+    return failClosed(['provider_response_gate_required']);
   }
 
   try {
     const result = await responseGate.accept({ providerRequest, providerResult });
     if (!isRecord(result) ||
         !['candidate_unverified', 'duplicate', 'rejected'].includes(result.status)) {
-      return rejected('rejected', ['provider_response_gate_contract_invalid']);
+      return failClosed(['provider_response_gate_contract_invalid']);
+    }
+    if (result.status === 'rejected') {
+      return failClosed(Array.isArray(result.errors) && result.errors.length
+        ? result.errors
+        : ['provider_response_gate_rejected']);
+    }
+    if (result.renderable !== false || result.learningEvidence !== 'none') {
+      return failClosed(['provider_response_gate_safety_contract_invalid']);
     }
     return result;
   } catch {
-    return rejected('rejected', ['provider_response_gate_unavailable']);
+    return failClosed(['provider_response_gate_unavailable']);
   }
 }
