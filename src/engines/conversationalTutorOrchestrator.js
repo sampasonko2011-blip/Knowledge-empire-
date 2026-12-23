@@ -224,3 +224,30 @@ export function acceptTutorProviderResult({ providerRequest, providerResult } = 
     uncertainty: providerResult.uncertainty
   };
 }
+
+
+/**
+ * Accepts provider output only after the dedicated response gate has checked
+ * the request identity, active turn and receipt store. This wrapper deliberately
+ * fails closed; it never falls back to local-only validation.
+ */
+export async function acceptTutorProviderResultThroughGate({
+  providerRequest,
+  providerResult,
+  responseGate
+} = {}) {
+  if (!responseGate || typeof responseGate.accept !== 'function') {
+    return rejected('rejected', ['provider_response_gate_required']);
+  }
+
+  try {
+    const result = await responseGate.accept({ providerRequest, providerResult });
+    if (!isRecord(result) ||
+        !['candidate_unverified', 'duplicate', 'rejected'].includes(result.status)) {
+      return rejected('rejected', ['provider_response_gate_contract_invalid']);
+    }
+    return result;
+  } catch {
+    return rejected('rejected', ['provider_response_gate_unavailable']);
+  }
+}
