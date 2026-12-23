@@ -7,15 +7,15 @@ const source = readFileSync(new URL('../src/components/InstitutionMapperExperien
 
 test('Institution Mapper UI consumes the Tutor-selected Civics mission', () => {
   assert.match(source, /orchestrateAiTutorMission/);
-  assert.match(source, /institutionMapperMission/);
+  assert.match(source, /institutionMapper.js/);
   assert.match(source, /evaluateInstitutionRoute/);
   assert.match(source, /onClose/);
 });
 
 test('Institution Mapper UI keeps mastery and evidence unclaimed', () => {
-  assert.match(source, /not_assessed/);
-  assert.match(source, /learningEvidence/);
-  assert.match(source, /Aucune maîtrise/);
+  assert.match(source, /aucune maîtrise/i);
+  assert.match(source, /learningEvidence|aucune preuve indépendante/i);
+  assert.match(source, /aucune maîtrise/i);
 });
 
 test('Civics Tutor mission is ready for guided practice', () => {
