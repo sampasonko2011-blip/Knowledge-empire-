@@ -114,3 +114,29 @@ test('rejects out-of-order arrival when a newer turn is active', async () => {
   assert.equal(accepted.status, 'rejected');
   assert.ok(accepted.errors.includes('provider_response_stale_turn'));
 });
+
+test('requires an authoritative active-turn reader instead of caller-supplied state', async () => {
+  assert.throws(
+    () => createTutorProviderResponseGate({ store: createStore() }),
+    /active_turn_authority_required/
+  );
+});
+
+test('rejects a forged caller activeTurn when authority reports a newer turn', async () => {
+  const gate = createTutorProviderResponseGate({
+    store: createStore(),
+    turnAuthority: {
+      async getActiveTurn(conversationId) {
+        assert.equal(conversationId, request.conversationId);
+        return { ...active, turnId: 'turn-2', messageId: 'message-2' };
+      }
+    }
+  });
+  const accepted = await gate.accept({
+    providerRequest: request,
+    providerResult: result,
+    activeTurn: active
+  });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_stale_turn'));
+});
