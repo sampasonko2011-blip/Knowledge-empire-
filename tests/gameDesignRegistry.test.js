@@ -58,3 +58,17 @@ test('academy experience view model joins academy, simulation and games', async 
   assert.ok(experience.simulation.mission);
   assert.equal(getAcademyExperience('unknown-academy'), null);
 });
+
+test('registry supports portfolio growth beyond the three initial blueprints', () => {
+  const expanded = structuredClone(academyGameDesigns);
+  expanded[0].games.push({
+    id: 'anglais-a-pronunciation-studio',
+    title: 'Pronunciation Studio',
+    coreSkill: 'Pronunciation and prosody',
+    mechanic: 'Record and compare short utterances while manipulating stress, rhythm, connected speech and intonation contours.',
+    winCondition: 'Produce an intelligible utterance matching the requested communicative intent.',
+    feedback: 'Highlights stress placement, rhythm and intelligibility with actionable replay guidance.',
+    progression: 'Moves from isolated sounds to connected speech, spontaneous turns and varied accents.'
+  });
+  assert.deepEqual(validateGameDesignRegistry(expanded, academies).errors, []);
+});
