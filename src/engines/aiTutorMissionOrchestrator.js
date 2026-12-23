@@ -2,6 +2,7 @@ import { buildAiTutorIntervention } from './aiTutorPolicyEngine.js';
 import { createLearningMission } from './missionEngine.js';
 import { createListeningDetectiveMissionAdapter } from '../games/listeningDetectiveMissionAdapter.js';
 import { createCompositionLabMissionAdapter } from '../games/compositionLabMissionAdapter.js';
+import { createMarketEquilibriumMissionAdapter } from '../games/marketEquilibriumMissionAdapter.js';
 
 const GAME_MAPPINGS = Object.freeze([
   Object.freeze({
@@ -15,6 +16,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'visual-hierarchy',
     gameId: 'arts-plastiques-composition-lab',
     adapterFactory: createCompositionLabMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'economie',
+    conceptId: 'supply-demand-equilibrium',
+    gameId: 'economie-market-equilibrium',
+    adapterFactory: createMarketEquilibriumMissionAdapter
   })
 ]);
 
