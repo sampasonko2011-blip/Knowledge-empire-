@@ -1,0 +1,80 @@
+import { buildAiTutorIntervention } from './aiTutorPolicyEngine.js';
+import { createLearningMission } from './missionEngine.js';
+import { createListeningDetectiveMissionAdapter } from '../games/listeningDetectiveMissionAdapter.js';
+
+const GAME_MAPPINGS = Object.freeze([
+  Object.freeze({
+    academyId: 'anglais-a',
+    conceptId: 'listening-comprehension',
+    gameId: 'anglais-a-listening-detective',
+    adapterFactory: createListeningDetectiveMissionAdapter
+  })
+]);
+
+function unavailable(status, intervention, reason) {
+  return Object.freeze({
+    status,
+    intervention,
+    mission: null,
+    masteryDecision: 'not_assessed',
+    learningEvidence: 'none',
+    errors: Object.freeze([reason])
+  });
+}
+
+/**
+ * Routes a pedagogical AI Tutor decision into a discipline-specific mission.
+ * It does not generate lesson content, grade answers, or award mastery.
+ */
+export function orchestrateAiTutorMission({
+  context,
+  learnerState = {},
+  assessmentMode = 'supported',
+  request = 'help'
+} = {}) {
+  const intervention = buildAiTutorIntervention({
+    context,
+    learnerState,
+    assessmentMode,
+    request
+  });
+
+  if (intervention.status !== 'ready') {
+    return unavailable('intervention_unavailable', intervention, 'ai_tutor_intervention_not_ready');
+  }
+
+  // Client-side case data contains answer keys. Independent assessment must
+  // remain outside this browser runtime until a trusted evaluator exists.
+  if (assessmentMode === 'independent' || context?.activityType === 'assessment') {
+    return unavailable('assessment_boundary_required', intervention, 'trusted_assessment_evaluator_required');
+  }
+
+  const mapping = GAME_MAPPINGS.find((entry) =>
+    entry.academyId === context.academyId &&
+    entry.conceptId === context.conceptId
+  );
+
+  if (!mapping) {
+    return unavailable('mission_unavailable', intervention, 'no_discipline_game_mapping');
+  }
+
+  const missionResult = createLearningMission({
+    academyId: mapping.academyId,
+    gameId: mapping.gameId,
+    objectiveId: mapping.conceptId,
+    adapterRegistry: [mapping.adapterFactory(context.activityType)]
+  });
+
+  if (missionResult.status !== 'ready') {
+    return unavailable('mission_unavailable', intervention, 'mission_engine_rejected_request');
+  }
+
+  return Object.freeze({
+    status: 'ready',
+    intervention,
+    mission: missionResult.mission,
+    masteryDecision: 'not_assessed',
+    learningEvidence: 'none',
+    errors: Object.freeze([])
+  });
+}
