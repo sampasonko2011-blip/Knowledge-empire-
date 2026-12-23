@@ -89,21 +89,41 @@ export function orchestrateAiTutorMission({
         hintLevel: Number.isInteger(learnerState.hintLevel) ? learnerState.hintLevel : 0
       }
     });
-    if (generated.status !== 'generated') {
-      return unavailable(generated.status === 'prerequisites_missing' ? 'prerequisites_missing' : 'mission_unavailable', intervention, generated.errors?.[0] ?? generated.missingPrerequisites?.join(',') ?? 'simulation_mission_unavailable');
+    if (!['generated', 'prerequisites_missing'].includes(generated.status)) {
+      return unavailable('mission_unavailable', intervention, generated.errors?.[0] ?? 'simulation_mission_unavailable');
     }
+    const preparation = generated.status === 'prerequisites_missing';
+    const simulationMission = preparation
+      ? {
+          id: `physics-preparation:${mapping.conceptId}:v1`,
+          title: 'Préparer les prérequis du modèle',
+          academyId: mapping.academyId,
+          conceptId: mapping.conceptId,
+          missionType: 'guided_exploration',
+          preparationOnly: true,
+          missingPrerequisites: [...generated.missingPrerequisites],
+          tasks: [
+            'Identifier ce que représentent une grandeur vectorielle et ses composantes.',
+            'Relier vitesse, déplacement et durée dans une situation simple.',
+            'Comparer les prérequis avec le modèle de mouvement avant d’interpréter les résultats.'
+          ],
+          learnerSupport: { autonomyTarget: 'guided', hintLevel: 0 },
+          evidenceBoundary: 'Préparation guidée uniquement ; aucune maîtrise des prérequis n’est présumée.'
+        }
+      : generated.mission;
     return Object.freeze({
       status: 'ready',
       intervention,
       mission: Object.freeze({
         schemaVersion: '1.0.0',
-        id: generated.mission.id,
-        academyId: generated.mission.academyId,
+        id: simulationMission.id,
+        academyId: simulationMission.academyId,
         gameId: mapping.gameId,
         objectiveId: mapping.conceptId,
         activityType: 'simulation',
-        activity: generated.mission,
-        completionStatus: 'not_started'
+        activity: simulationMission,
+        completionStatus: 'not_started',
+        preparationOnly: preparation
       }),
       masteryDecision: 'not_assessed',
       learningEvidence: 'none',
