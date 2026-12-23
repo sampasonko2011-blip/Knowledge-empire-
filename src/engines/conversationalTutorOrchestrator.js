@@ -1,4 +1,5 @@
 import { buildAiTutorIntervention } from './aiTutorPolicyEngine.js';
+import { createPedagogicalContextFingerprint } from './preparedTutorTurnLedger.js';
 import {
   createTutorConversation,
   appendTutorMessage,
@@ -142,6 +143,10 @@ export async function prepareConversationalTutorTurn({
       const requestId = conversation.conversationId + ':' + userMessage.messageId;
       const providerRequest = {
         requestId,
+        conversationId: conversation.conversationId,
+        messageId: normalizedMessage.messageId,
+        turnId: normalizedMessage.turnId,
+        contextFingerprint: createPedagogicalContextFingerprint(pedagogicalContext),
         provider: null,
         academyId: conversation.academyId,
         conceptId: conversation.conceptId,
