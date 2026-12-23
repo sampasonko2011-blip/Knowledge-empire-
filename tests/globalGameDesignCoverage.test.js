@@ -61,3 +61,22 @@ test('global report handles a non-array game design registry without throwing', 
   assert.ok(report.errors.includes('invalid_game_design_registry:registry_must_be_array'));
   assert.equal(report.structuralStatus, 'invalid');
 });
+
+test('global report counts an expandable academy game portfolio without a fixed three-game ceiling', () => {
+  const designs = structuredClone(academyGameDesigns);
+  designs[0].games.push({
+    id: 'anglais-a-pronunciation-studio',
+    title: 'Pronunciation Studio',
+    coreSkill: 'Pronunciation and prosody',
+    mechanic: 'Record and compare short utterances while manipulating stress, rhythm, connected speech and intonation contours.',
+    winCondition: 'Produce an intelligible utterance matching the requested communicative intent.',
+    feedback: 'Highlights stress placement, rhythm and intelligibility with actionable replay guidance.',
+    progression: 'Moves from isolated sounds to connected speech, spontaneous turns and varied accents.'
+  });
+  const report = buildGlobalKnowledgeValidationReport({ gameDesigns: designs });
+  assert.equal(report.gameDesign.status, 'valid');
+  assert.equal(report.gameDesign.expectedGames, academies.length * 3 + 1);
+  assert.equal(report.gameDesign.definedGames, academies.length * 3 + 1);
+  assert.equal(report.gameDesign.validGames, academies.length * 3 + 1);
+  assert.equal(report.gameDesign.runtimeStatus, 'not_verified');
+});
