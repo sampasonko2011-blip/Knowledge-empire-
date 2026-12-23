@@ -3,6 +3,7 @@ import { createLearningMission } from './missionEngine.js';
 import { createListeningDetectiveMissionAdapter } from '../games/listeningDetectiveMissionAdapter.js';
 import { createCompositionLabMissionAdapter } from '../games/compositionLabMissionAdapter.js';
 import { createMarketEquilibriumMissionAdapter } from '../games/marketEquilibriumMissionAdapter.js';
+import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
   Object.freeze({
@@ -22,6 +23,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'supply-demand-equilibrium',
     gameId: 'economie-market-equilibrium',
     adapterFactory: createMarketEquilibriumMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'physique-chimie',
+    conceptId: 'kinematics',
+    gameId: 'physique-chimie-motion-pilot',
+    simulation: true
   })
 ]);
 
@@ -70,6 +77,38 @@ export function orchestrateAiTutorMission({
 
   if (!mapping) {
     return unavailable('mission_unavailable', intervention, 'no_discipline_game_mapping');
+  }
+
+  if (mapping.simulation) {
+    const generated = generateSimulationMission({
+      academyId: mapping.academyId,
+      conceptId: mapping.conceptId,
+      missionType: context.missionType ?? 'guided_exploration',
+      learnerProfile: {
+        masteredPrerequisites: Array.isArray(learnerState.masteredPrerequisites) ? learnerState.masteredPrerequisites : [],
+        hintLevel: Number.isInteger(learnerState.hintLevel) ? learnerState.hintLevel : 0
+      }
+    });
+    if (generated.status !== 'generated') {
+      return unavailable(generated.status === 'prerequisites_missing' ? 'prerequisites_missing' : 'mission_unavailable', intervention, generated.errors?.[0] ?? generated.missingPrerequisites?.join(',') ?? 'simulation_mission_unavailable');
+    }
+    return Object.freeze({
+      status: 'ready',
+      intervention,
+      mission: Object.freeze({
+        schemaVersion: '1.0.0',
+        id: generated.mission.id,
+        academyId: generated.mission.academyId,
+        gameId: mapping.gameId,
+        objectiveId: mapping.conceptId,
+        activityType: 'simulation',
+        activity: generated.mission,
+        completionStatus: 'not_started'
+      }),
+      masteryDecision: 'not_assessed',
+      learningEvidence: 'none',
+      errors: Object.freeze([])
+    });
   }
 
   const missionResult = createLearningMission({
