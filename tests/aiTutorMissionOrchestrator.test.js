@@ -69,3 +69,24 @@ test('AI Tutor routes an Arts Plastiques visual hierarchy request into Compositi
   assert.equal(result.mission.activity.board.items.length, 3);
   assert.equal(result.masteryDecision, 'not_assessed');
 });
+
+test('AI Tutor routes an Economics equilibrium practice request into Market Equilibrium', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'economie',
+      conceptId: 'supply-demand-equilibrium',
+      learningObjective: 'Predict how demand and supply shifts change equilibrium price and quantity.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.intervention.mode, 'socratic_coach');
+  assert.equal(result.mission.gameId, 'economie-market-equilibrium');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'guided_prediction_then_model_comparison');
+  assert.equal(result.mission.activity.scenarioIds.length, 3);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
