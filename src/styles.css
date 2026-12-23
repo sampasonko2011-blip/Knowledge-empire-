@@ -167,3 +167,30 @@
 .hardware-diagnostic button:focus-visible,.hardware-diagnostic select:focus-visible,.hardware-diagnostic input:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
 @media(max-width:760px){.hardware-diagnostic-columns{grid-template-columns:1fr}.hardware-diagnostic{padding:16px}}
 @media(max-width:480px){.hardware-diagnostic-heading h2{font-size:25px}.hardware-diagnostic-heading{gap:8px}}
+
+/* Phase 7 — Institution Mapper: responsive, keyboard-accessible civic case experience. */
+.institution-mapper{margin-top:28px;padding:24px;border:1px solid #c9a76a66;border-radius:12px;background:#171c27}
+.institution-mapper-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.institution-mapper-heading h2{font:700 clamp(25px,4vw,34px) Manrope;margin:10px 0}
+.institution-mapper-heading p,.institution-mapper-brief p,.institution-mapper-feedback p{color:#aab1be;font-size:13px;line-height:1.7}
+.institution-mapper-tutor{margin:18px 0;padding:13px 15px;border:1px solid #c9a76a44;border-radius:8px;color:#d8c9a6;font-size:12px;line-height:1.6}
+.institution-mapper-progress{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0;color:#c9a76a;font:10px 'DM Mono';letter-spacing:.1em}
+.institution-mapper-progress>div{display:flex;gap:7px}
+.institution-mapper-progress button{width:25px;height:5px;border:0;border-radius:8px;background:#ffffff35;cursor:pointer}
+.institution-mapper-progress button[aria-pressed=true]{background:#d9bd83}
+.institution-mapper-brief{padding:20px;border:1px solid #ffffff20;border-radius:9px;background:#10151f}
+.institution-mapper-brief h3{font:650 21px Manrope;margin:13px 0 7px}
+.institution-mapper-mechanic{color:#d8bd86!important;font-size:12px!important}
+.institution-mapper-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.institution-mapper-options label{display:grid;gap:9px;color:#e7e2d7;font-size:12px}
+.institution-mapper-options select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ffffff35;border-radius:7px;background:#10151f;color:#f3f2ee;font:13px 'DM Sans'}
+.institution-mapper-options select:focus-visible,.institution-mapper button:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
+.institution-mapper-actions{display:flex;flex-wrap:wrap;gap:10px}
+.institution-mapper-actions button:disabled{opacity:.45;cursor:not-allowed}
+.institution-mapper-feedback{margin-top:18px;padding:18px;border:1px solid #c9a76a55;border-radius:9px;background:#10151f}
+.institution-mapper-feedback.is-correct{border-color:#8eb6a477}
+.institution-mapper-feedback strong{color:#e7d4a8}
+.institution-mapper-feedback p{margin:9px 0}
+.institution-mapper-feedback small,.institution-mapper-disclosure{color:#8f98a6;font-size:11px;line-height:1.65}
+.institution-mapper-disclosure{margin-top:18px}
+@media(max-width:560px){.institution-mapper{padding:15px}.institution-mapper-heading{flex-direction:column}.institution-mapper-options{grid-template-columns:1fr}.institution-mapper-actions{flex-direction:column}.institution-mapper-actions button{width:100%}}
