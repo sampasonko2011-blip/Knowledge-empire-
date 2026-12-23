@@ -139,7 +139,6 @@ test('uses one atomic active-turn compare-and-receipt operation instead of a sep
   let activeTurn = structuredClone(active);
   const store = {
     async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
-    async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
       const matches = ['conversationId', 'messageId', 'turnId', 'contextFingerprint']
         .every(field => activeTurn[field] === expectedIdentity[field]) && activeTurn.status === 'active';
       if (!matches) return { status: 'stale_turn' };
@@ -166,7 +165,6 @@ test('uses one atomic active-turn compare-and-receipt operation instead of a sep
 
 test('fails closed when atomic active-turn receipt transaction reports an unknown outcome', async () => {
   const store = {
-    async putIfAbsentForActiveTurn() { return { status: 'unknown' }; },
     async putIfAbsentForActiveTurn() { return { status: 'unknown' }; }
   };
   const gate = createTutorProviderResponseGate({
