@@ -31,6 +31,7 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
   const [resultVisible, setResultVisible] = useState(false);
   const [playTime, setPlayTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [preparationCompleted, setPreparationCompleted] = useState(false);
   const timeline = useRef(createSimulationTimeline({ duration: DEFAULT_MOTION.duration }));
   const generatedMission = useMemo(() => generateSimulationMission({
     academyId: 'physique-chimie',
@@ -130,8 +131,16 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
   }, [isPlaying, motion.duration, motion.vx, motion.vy, motion.ax, motion.ay]);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'physique-chimie-motion-pilot') {
-    const missing = mission.status === 'prerequisites_missing' ? mission.errors[0] : null;
-    return <section className="motion-pilot" role="status"><h2>Motion Pilot — préparation requise</h2><p>{missing ? 'Les prérequis doivent être confirmés avant de lancer cette mission : ' + missing.replaceAll(',', ', ') + '.' : 'Le tuteur n’a pas confirmé de mission compatible. Aucun autre jeu n’a été substitué.'}</p><button type="button" onClick={onClose}>Fermer</button></section>;
+    return <section className="motion-pilot" role="status"><h2>Motion Pilot indisponible</h2><p>Le tuteur n’a pas confirmé de mission compatible. Aucun autre jeu n’a été substitué.</p><button type="button" onClick={onClose}>Fermer</button></section>;
+  }
+  if (mission.mission.preparationOnly && !preparationCompleted) {
+    const tasks = mission.mission.activity.tasks ?? [];
+    return <section className="motion-pilot motion-preparation" aria-labelledby="motion-prep-title">
+      <div className="motion-heading"><div><div className="eyebrow">PHYSIQUE-CHIMIE · MISSION DE PRÉPARATION</div><h2 id="motion-prep-title">Avant le décollage</h2><p>Le tuteur n'a pas reçu de preuve que les prérequis vecteurs et vitesse sont acquis. Cette étape prépare la simulation sans les déclarer maîtrisés.</p></div><button type="button" className="close-experience" onClick={onClose}>Fermer</button></div>
+      <div className="motion-preparation-list">{tasks.map((task,index)=><article key={index}><span>0{index+1}</span><p>{task}</p></article>)}</div>
+      <div className="motion-preparation-note"><b>Frontière pédagogique</b><p>Terminer cette préparation autorise uniquement une exploration accompagnée. Cela ne valide ni la maîtrise des vecteurs, ni celle de la vitesse, et ne produit aucune preuve indépendante.</p></div>
+      <button type="button" className="motion-run" onClick={()=>setPreparationCompleted(true)}>Commencer l'exploration accompagnée</button>
+    </section>;
   }
 
   const updateMotion = (key, value) => {
