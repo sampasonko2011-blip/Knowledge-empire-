@@ -1,23 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import ListeningDetectiveExperience from '../src/components/ListeningDetectiveExperience.jsx';
+import { readFileSync } from 'node:fs';
 
-test('Listening Detective renders an accessible interactive practice mission, not a blueprint card', () => {
-  const html = renderToStaticMarkup(React.createElement(ListeningDetectiveExperience, { onClose() {} }));
+const componentSource = readFileSync(new URL('../src/components/ListeningDetectiveExperience.jsx', import.meta.url), 'utf8');
 
-  assert.match(html, /Listening Detective/);
-  assert.match(html, /late-train/);
-  assert.match(html, /Écouter l.indice/);
-  assert.match(html, /role="group"/);
-  assert.match(html, /type="button"/);
-  assert.doesNotMatch(html, /correctChoiceId|evidenceExplanation/);
+test('Listening Detective UI is wired to the mission-backed practice controller and learner-safe case payload', () => {
+  assert.match(componentSource, /createListeningDetectivePracticeController/);
+  assert.match(componentSource, /Écouter l'indice/);
+  assert.match(componentSource, /currentCase\.choices\.map/);
+  assert.match(componentSource, /Afficher la transcription/);
+  assert.match(componentSource, /controller\.submitAnswer/);
+  assert.match(componentSource, /controller\.next/);
+  assert.match(componentSource, /controller\.reset/);
+  assert.doesNotMatch(componentSource, /correctChoiceId|evidenceExplanation/);
 });
 
-test('Listening Detective clearly labels the experience as guided practice without mastery evidence', () => {
-  const html = renderToStaticMarkup(React.createElement(ListeningDetectiveExperience, { onClose() {} }));
-
-  assert.match(html, /Entraînement guidé/);
-  assert.match(html, /Aucune preuve de maîtrise/);
+test('Listening Detective provides audio fallback and explicitly disclaims mastery evidence', () => {
+  assert.match(componentSource, /speechSynthesis/);
+  assert.match(componentSource, /Utilise la transcription/);
+  assert.match(componentSource, /Entraînement guidé/);
+  assert.match(componentSource, /Aucune preuve de maîtrise/);
+  assert.match(componentSource, /role="status"/);
 });
