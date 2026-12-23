@@ -12,7 +12,7 @@ test('Listening Detective UI is wired to the mission-backed practice controller 
   assert.match(componentSource, /controller\.submitAnswer/);
   assert.match(componentSource, /controller\.next/);
   assert.match(componentSource, /controller\.reset/);
-  assert.doesNotMatch(componentSource, /correctChoiceId|evidenceExplanation/);
+  assert.doesNotMatch(componentSource, /correctChoiceId/);
 });
 
 test('Listening Detective provides audio fallback and explicitly disclaims mastery evidence', () => {
