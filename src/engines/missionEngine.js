@@ -1,14 +1,15 @@
 import { academyGameDesigns } from './gameDesignRegistry.js';
 
-const MISSION_STATUSES = new Set(['ready']);
 const ACTIVITY_TYPES = new Set([
-  'retrieval',
+  'lesson',
+  'practice',
+  'assessment',
   'simulation',
+  'lab',
   'project',
   'discussion',
   'creative',
-  'transfer',
-  'lesson'
+  'transfer'
 ]);
 
 function deepFreeze(value) {
