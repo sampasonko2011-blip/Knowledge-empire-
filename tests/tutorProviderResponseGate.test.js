@@ -36,13 +36,16 @@ function createStore() {
   };
 }
 
-test('rejects a response after the pedagogical context changes', async () => {
-  const gate = createTutorProviderResponseGate({ store: createStore() });
-  const accepted = await gate.accept({
-    providerRequest: request,
-    providerResult: result,
-    activeTurn: { ...active, contextFingerprint: 'ctx-v2' }
+function createGate(store, authoritativeTurn = active) {
+  return createTutorProviderResponseGate({
+    store,
+    turnAuthority: { async getActiveTurn() { return structuredClone(authoritativeTurn); } }
   });
+}
+
+test('rejects a response after the pedagogical context changes', async () => {
+  const gate = createGate(createStore(), { ...active, contextFingerprint: 'ctx-v2' });
+  const accepted = await gate.accept({ providerRequest: request, providerResult: result });
   assert.equal(accepted.status, 'rejected');
   assert.ok(accepted.errors.includes('provider_response_context_mismatch'));
 });
@@ -71,7 +74,7 @@ test('rejects a response after the active identity enters conflict', async () =>
 
 test('treats an identical repeated response idempotently', async () => {
   const gate = createTutorProviderResponseGate({ store: createStore() });
-  const first = await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
+  const first = await gate.accept({ providerRequest: request, providerResult: result });
   const retry = await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
   assert.equal(first.status, 'candidate_unverified');
   assert.equal(retry.status, 'duplicate');
@@ -82,22 +85,18 @@ test('treats an identical repeated response idempotently', async () => {
 test('rejects a different payload reusing an already received response identity', async () => {
   const gate = createTutorProviderResponseGate({ store: createStore() });
   await gate.accept({ providerRequest: request, providerResult: result, activeTurn: active });
-  const changed = await gate.accept({
-    providerRequest: request,
-    providerResult: { ...result, content: 'Une autre réponse.' },
-    activeTurn: active
-  });
+  const changed = await gate.accept({ providerRequest: request, providerResult: { ...result, content: 'Une autre réponse.' } });
   assert.equal(changed.status, 'rejected');
   assert.ok(changed.errors.includes('provider_response_identity_conflict'));
 });
 
 test('uses the store atomic putIfAbsent contract across two gate instances', async () => {
   const store = createStore();
-  const firstGate = createTutorProviderResponseGate({ store });
+  const firstGate = createGate(store);
   const secondGate = createTutorProviderResponseGate({ store });
   const [first, second] = await Promise.all([
-    firstGate.accept({ providerRequest: request, providerResult: result, activeTurn: active }),
-    secondGate.accept({ providerRequest: request, providerResult: result, activeTurn: active })
+    firstGate.accept({ providerRequest: request, providerResult: result }),
+    secondGate.accept({ providerRequest: request, providerResult: result })
   ]);
   assert.ok(['candidate_unverified', 'duplicate'].includes(first.status));
   assert.ok(['candidate_unverified', 'duplicate'].includes(second.status));
@@ -134,8 +133,7 @@ test('rejects a forged caller activeTurn when authority reports a newer turn', a
   });
   const accepted = await gate.accept({
     providerRequest: request,
-    providerResult: result,
-    activeTurn: active
+    providerResult: result
   });
   assert.equal(accepted.status, 'rejected');
   assert.ok(accepted.errors.includes('provider_response_stale_turn'));
