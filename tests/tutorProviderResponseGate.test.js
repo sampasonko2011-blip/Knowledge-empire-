@@ -26,13 +26,19 @@ const active = { ...request, status: 'active' };
 
 function createStore() {
   const records = new Map();
+  let activeTurn = structuredClone({ ...request, status: 'active' });
   return {
     async get(key) { return records.has(key) ? structuredClone(records.get(key)) : null; },
-    async putIfAbsent(key, value) {
-      if (records.has(key)) return { created: false, record: structuredClone(records.get(key)) };
-      records.set(key, structuredClone(value));
-      return { created: true, record: structuredClone(value) };
-    }
+    async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
+      const matches = ['conversationId', 'messageId', 'turnId', 'contextFingerprint']
+        .every(field => activeTurn[field] === expectedIdentity[field]) &&
+        activeTurn.status === 'active';
+      if (!matches) return { status: activeTurn.status === 'conflict' ? 'conflict' : 'stale_turn' };
+      if (records.has(requestId)) return { status: 'duplicate', record: structuredClone(records.get(requestId)) };
+      records.set(requestId, structuredClone(receipt));
+      return { status: 'created', record: structuredClone(receipt) };
+    },
+    setActiveTurn(value) { activeTurn = structuredClone(value); }
   };
 }
 
@@ -132,13 +138,10 @@ test('uses one atomic active-turn compare-and-receipt operation instead of a sep
   const records = new Map();
   let activeTurn = structuredClone(active);
   const store = {
-    async putIfAbsent() {
-      throw new Error('non_atomic_receipt_write_must_not_be_used');
-    },
+    async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
     async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
       const matches = ['conversationId', 'messageId', 'turnId', 'contextFingerprint']
-        .every(field => activeTurn[field] === expectedIdentity[field]) &&
-        activeTurn.status === 'active';
+        .every(field => activeTurn[field] === expectedIdentity[field]) && activeTurn.status === 'active';
       if (!matches) return { status: 'stale_turn' };
       if (records.has(requestId)) return { status: 'duplicate', record: records.get(requestId) };
       records.set(requestId, receipt);
@@ -163,7 +166,7 @@ test('uses one atomic active-turn compare-and-receipt operation instead of a sep
 
 test('fails closed when atomic active-turn receipt transaction reports an unknown outcome', async () => {
   const store = {
-    async putIfAbsent() { throw new Error('legacy_write_must_not_be_used'); },
+    async putIfAbsentForActiveTurn() { return { status: 'unknown' }; },
     async putIfAbsentForActiveTurn() { return { status: 'unknown' }; }
   };
   const gate = createTutorProviderResponseGate({
