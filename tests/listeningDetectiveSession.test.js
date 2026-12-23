@@ -44,6 +44,9 @@ test('practice session rejects duplicate answers and invalid choices without adv
 
 test('independent assessment records an attempt but never reveals correctness or answer feedback', () => {
   const session = createListeningDetectiveSession(createMission('assessment'));
+  const visibleCase = session.getCurrentCase();
+  assert.equal('correctChoiceId' in visibleCase, false);
+  assert.equal('evidenceExplanation' in visibleCase, false);
   const result = session.submitAnswer('a');
 
   assert.equal(result.status, 'recorded');
