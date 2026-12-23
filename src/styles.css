@@ -67,3 +67,47 @@
 .listening-detective-disclosure{margin:17px 0 0;color:#8791a0;font-size:10px;line-height:1.6}
 .listening-detective button:focus-visible,.listening-detective input:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
 @media(max-width:560px){.listening-detective{padding:15px}.listening-detective-heading{align-items:flex-start}.listening-detective-heading h2{font-size:24px}.listening-detective-progress{font-size:8px}.listening-detective-case-meta{flex-direction:column}.listening-detective-choice{align-items:flex-start}}
+
+
+.composition-lab{margin-top:28px;padding:24px;border:1px solid #c9a76a66;border-radius:12px;background:#171c27}
+.composition-lab-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.composition-lab-heading h2{font:700 30px Manrope;margin:10px 0 7px}
+.composition-lab-heading p{font-size:13px;line-height:1.65;color:#aab1be;max-width:620px}
+.composition-lab-tutor{margin:18px 0;padding:12px 14px;border-left:2px solid #c9a76a;background:#10151f;color:#aab1be;font-size:11px;line-height:1.6}
+.composition-lab-tutor b{color:#e5d1a5}
+.composition-lab-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:14px}
+.composition-lab-canvas{position:relative;min-height:380px;overflow:hidden;border:1px solid #ffffff24;border-radius:10px;background:linear-gradient(135deg,#28364a,#182331 65%,#101b25)}
+.composition-lab-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:20% 25%}
+.composition-item{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #ffffff55;border-radius:7px;cursor:pointer;transition:left .15s,top .15s,width .15s,height .15s,outline .15s;min-width:54px;min-height:48px;overflow:hidden}
+.composition-item small{font:9px 'DM Mono';text-align:center;line-height:1.3}
+.composition-item.is-selected{outline:2px solid #f1d8a5;outline-offset:3px;z-index:2}
+.composition-focal{background:linear-gradient(145deg,#c9a76a,#8d6249);color:#171923;box-shadow:0 12px 35px #080c1466}
+.composition-art-mark{font-size:clamp(25px,5vw,56px);line-height:1}
+.composition-support{background:linear-gradient(145deg,#8eb3b0,#385f6b);color:#101923}
+.composition-support-mark{font-size:clamp(18px,3vw,36px)}
+.composition-caption{background:#e9e1d2;color:#26303c;justify-content:center}
+.composition-caption-mark{font:700 9px 'DM Mono';text-align:center}
+.composition-lab-controls{padding:18px;border:1px solid #ffffff20;border-radius:9px;background:#10151f}
+.composition-lab-controls h3{font:650 18px Manrope;margin:10px 0}
+.composition-lab-controls p{color:#9da8b7;font-size:11px;line-height:1.6}
+.composition-control-group{padding-top:16px;margin-top:15px;border-top:1px solid #ffffff1c;display:grid;gap:10px}
+.composition-control-group>b{font:11px 'DM Mono';color:#e5d1a5}
+.composition-arrows{display:grid;grid-template-columns:repeat(3,42px);justify-content:center;gap:6px}
+.composition-arrows button,.composition-scale button{height:38px;border:1px solid #c9a76a66;background:#1b2431;color:#f1d8a5;border-radius:6px;font-size:16px;cursor:pointer;touch-action:manipulation}
+.composition-arrows button:first-child{grid-column:2}
+.composition-arrows button:nth-child(2){grid-column:1;grid-row:2}
+.composition-arrows button:nth-child(3){grid-column:2;grid-row:2}
+.composition-arrows button:nth-child(4){grid-column:3;grid-row:2}
+.composition-scale{display:flex;align-items:center;justify-content:center;gap:15px}
+.composition-scale span{font:11px 'DM Mono';color:#e5d1a5}
+.composition-scale button{width:42px}
+.composition-control-actions{display:grid;gap:8px;margin-top:18px}
+.composition-control-actions button{width:100%}
+.composition-lab-feedback{display:flex;align-items:flex-start;gap:18px;margin-top:16px;padding:17px;border:1px solid #a7c8a755;border-radius:9px;background:#202a32}
+.composition-result-score{font:700 29px Manrope;color:#e5d1a5;min-width:68px}
+.composition-result-score small{font:10px 'DM Mono';color:#9da8b7}
+.composition-lab-feedback h3{margin:0 0 7px;font:650 15px Manrope;color:#e5d1a5}
+.composition-lab-feedback p{font-size:11px;line-height:1.6;color:#c3cad4;margin:5px 0}
+.composition-lab button:focus-visible{outline:2px solid #f1d8a5;outline-offset:3px}
+@media(max-width:760px){.composition-lab-layout{grid-template-columns:1fr}.composition-lab-canvas{min-height:340px}.composition-lab{padding:16px}}
+@media(max-width:480px){.composition-lab-heading h2{font-size:25px}.composition-lab-heading{gap:8px}.composition-lab-canvas{min-height:300px}.composition-item small{font-size:8px}}
