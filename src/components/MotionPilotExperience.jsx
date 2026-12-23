@@ -18,7 +18,11 @@ const DEFAULT_MOTION = Object.freeze({ vx: 4, vy: 6, ax: 2, ay: -2, duration: 3,
 export default function MotionPilotExperience({ onClose = () => {}, learnerState = {} }) {
   const mission = useMemo(() => orchestrateAiTutorMission({
     context,
-    learnerState,
+    learnerState: {
+      ...learnerState,
+      masteredPrerequisites: Array.isArray(learnerState.masteredPrerequisites) ? learnerState.masteredPrerequisites : ['vectors', 'speed'],
+      hintLevel: Number.isInteger(learnerState.hintLevel) ? learnerState.hintLevel : 0
+    },
     assessmentMode: 'supported',
     request: 'help'
   }), [learnerState]);
