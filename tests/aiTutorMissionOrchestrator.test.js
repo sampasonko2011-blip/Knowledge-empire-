@@ -90,3 +90,41 @@ test('AI Tutor routes an Economics equilibrium practice request into Market Equi
   assert.equal(result.mission.activity.scenarioIds.length, 3);
   assert.equal(result.masteryDecision, 'not_assessed');
 });
+
+test('AI Tutor routes Physics Chemistry kinematics to a generated simulation mission', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'physique-chimie',
+      conceptId: 'kinematics',
+      learningObjective: 'Predict and explain two-dimensional motion under constant acceleration.',
+      activityType: 'simulation'
+    },
+    learnerState: { attemptCount: 0, masteredPrerequisites: ['vectors', 'speed'] },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.intervention.mode, 'simulation_coach');
+  assert.equal(result.mission.gameId, 'physique-chimie-motion-pilot');
+  assert.equal(result.mission.activityType, 'simulation');
+  assert.equal(result.mission.activity.domainModelId, 'kinematics-constant-acceleration-2d');
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('AI Tutor does not invent Physics Chemistry prerequisite mastery', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'physique-chimie',
+      conceptId: 'kinematics',
+      learningObjective: 'Predict and explain two-dimensional motion under constant acceleration.',
+      activityType: 'simulation'
+    },
+    learnerState: { attemptCount: 0, masteredPrerequisites: [] },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'prerequisites_missing');
+  assert.equal(result.mission, null);
+  assert.deepEqual(result.errors, ['vectors,speed']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
