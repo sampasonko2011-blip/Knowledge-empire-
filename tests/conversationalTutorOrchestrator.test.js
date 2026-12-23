@@ -550,3 +550,72 @@ test('routes an orchestrator-prepared provider response through the active-turn 
   assert.equal(accepted.learningEvidence, 'none');
   assert.equal(accepted.masteryDecision, 'not_assessed');
 });
+
+
+test('fails closed when the response gate is missing or unavailable', async () => {
+  const missing = await acceptTutorProviderResultThroughGate({
+    providerRequest: {},
+    providerResult: {}
+  });
+  assert.equal(missing.status, 'rejected');
+  assert.ok(missing.errors.includes('provider_response_gate_required'));
+  assert.equal(missing.renderable, false);
+  assert.equal(missing.learningEvidence, 'none');
+
+  const unavailable = await acceptTutorProviderResultThroughGate({
+    providerRequest: {},
+    providerResult: {},
+    responseGate: {
+      async accept() {
+        throw new Error('store unavailable');
+      }
+    }
+  });
+  assert.equal(unavailable.status, 'rejected');
+  assert.ok(unavailable.errors.includes('provider_response_gate_unavailable'));
+  assert.equal(unavailable.renderable, false);
+  assert.equal(unavailable.learningEvidence, 'none');
+});
+
+test('preserves stale-turn rejection from the response gate without local fallback', async () => {
+  let gateCalls = 0;
+  const stale = await acceptTutorProviderResultThroughGate({
+    providerRequest: { requestId: 'request-old' },
+    providerResult: { requestId: 'request-old' },
+    responseGate: {
+      async accept() {
+        gateCalls += 1;
+        return {
+          status: 'rejected',
+          errors: ['provider_response_stale_turn'],
+          renderable: false,
+          learningEvidence: 'none',
+          masteryDecision: 'not_assessed'
+        };
+      }
+    }
+  });
+
+  assert.equal(gateCalls, 1);
+  assert.equal(stale.status, 'rejected');
+  assert.ok(stale.errors.includes('provider_response_stale_turn'));
+  assert.equal(stale.renderable, false);
+  assert.equal(stale.learningEvidence, 'none');
+});
+
+test('rejects unknown response-gate outcomes', async () => {
+  const invalid = await acceptTutorProviderResultThroughGate({
+    providerRequest: {},
+    providerResult: {},
+    responseGate: {
+      async accept() {
+        return { status: 'accepted', renderable: true };
+      }
+    }
+  });
+
+  assert.equal(invalid.status, 'rejected');
+  assert.ok(invalid.errors.includes('provider_response_gate_contract_invalid'));
+  assert.equal(invalid.renderable, false);
+  assert.equal(invalid.learningEvidence, 'none');
+});
