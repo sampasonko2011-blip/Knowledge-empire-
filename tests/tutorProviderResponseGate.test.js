@@ -126,3 +126,51 @@ test('rejects a forged caller activeTurn when authority reports a newer turn', a
   assert.equal(accepted.status, 'rejected');
   assert.ok(accepted.errors.includes('provider_response_stale_turn'));
 });
+
+
+test('uses one atomic active-turn compare-and-receipt operation instead of a separate read and write', async () => {
+  const records = new Map();
+  let activeTurn = structuredClone(active);
+  const store = {
+    async putIfAbsent() {
+      throw new Error('non_atomic_receipt_write_must_not_be_used');
+    },
+    async putIfAbsentForActiveTurn({ requestId, expectedIdentity, receipt }) {
+      const matches = ['conversationId', 'messageId', 'turnId', 'contextFingerprint']
+        .every(field => activeTurn[field] === expectedIdentity[field]) &&
+        activeTurn.status === 'active';
+      if (!matches) return { status: 'stale_turn' };
+      if (records.has(requestId)) return { status: 'duplicate', record: records.get(requestId) };
+      records.set(requestId, receipt);
+      return { status: 'created', record: receipt };
+    },
+    setActiveTurn(value) { activeTurn = structuredClone(value); }
+  };
+  const gate = createTutorProviderResponseGate({
+    store,
+    turnAuthority: {
+      async getActiveTurn() {
+        const snapshot = structuredClone(activeTurn);
+        store.setActiveTurn({ ...activeTurn, turnId: 'turn-new', messageId: 'message-new' });
+        return snapshot;
+      }
+    }
+  });
+  const accepted = await gate.accept({ providerRequest: request, providerResult: result });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_stale_turn'));
+});
+
+test('fails closed when atomic active-turn receipt transaction reports an unknown outcome', async () => {
+  const store = {
+    async putIfAbsent() { throw new Error('legacy_write_must_not_be_used'); },
+    async putIfAbsentForActiveTurn() { return { status: 'unknown' }; }
+  };
+  const gate = createTutorProviderResponseGate({
+    store,
+    turnAuthority: { async getActiveTurn() { return structuredClone(active); } }
+  });
+  const accepted = await gate.accept({ providerRequest: request, providerResult: result });
+  assert.equal(accepted.status, 'rejected');
+  assert.ok(accepted.errors.includes('provider_response_store_contract_invalid'));
+});
