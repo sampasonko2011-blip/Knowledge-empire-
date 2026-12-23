@@ -26,8 +26,8 @@ function responsePayload(providerResult) {
 }
 
 export function createTutorProviderResponseGate({ store, turnAuthority } = {}) {
-  if (!store || typeof store.putIfAbsent !== 'function') {
-    throw new TypeError('atomic_provider_response_store_required');
+  if (!store || typeof store.putIfAbsentForActiveTurn !== 'function') {
+    throw new TypeError('atomic_active_turn_receipt_store_required');
   }
   if (!turnAuthority || typeof turnAuthority.getActiveTurn !== 'function') {
     throw new TypeError('active_turn_authority_required');
@@ -77,16 +77,31 @@ export function createTutorProviderResponseGate({ store, turnAuthority } = {}) {
       }
 
       const payload = responsePayload(providerResult);
-      const receipt = await store.putIfAbsent(providerRequest.requestId, {
-        requestId: providerRequest.requestId,
-        payload,
-        identity: Object.fromEntries(identityFields.map(field => [field, providerRequest[field]]))
-      });
+      let receipt;
+      try {
+        receipt = await store.putIfAbsentForActiveTurn({
+          requestId: providerRequest.requestId,
+          expectedIdentity: Object.fromEntries(identityFields.map(field => [field, providerRequest[field]])),
+          receipt: {
+            requestId: providerRequest.requestId,
+            payload,
+            identity: Object.fromEntries(identityFields.map(field => [field, providerRequest[field]]))
+          }
+        });
+      } catch {
+        return rejected('provider_response_store_unavailable');
+      }
 
-      if (!receipt || typeof receipt.created !== 'boolean') {
+      if (!isRecord(receipt) || !['created', 'duplicate', 'stale_turn', 'conflict'].includes(receipt.status)) {
         return rejected('provider_response_store_contract_invalid');
       }
-      if (!receipt.created) {
+      if (receipt.status === 'stale_turn') {
+        return rejected('provider_response_stale_turn');
+      }
+      if (receipt.status === 'conflict') {
+        return rejected('provider_response_identity_conflict');
+      }
+      if (receipt.status === 'duplicate') {
         if (receipt.record?.payload !== payload) {
           return rejected('provider_response_identity_conflict');
         }
