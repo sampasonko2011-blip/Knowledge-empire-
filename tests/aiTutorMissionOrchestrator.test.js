@@ -153,3 +153,24 @@ test('AI Tutor routes Informatique hardware diagnosis into the hardware-native M
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+test('AI Tutor routes Civics institutional literacy into Institution Mapper', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'civics',
+      conceptId: 'institutions',
+      learningObjective: 'Identify which institution has authority in a fictional public decision and explain its limits.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'civics-institution-mapper');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'institution_jurisdiction_routing');
+  assert.deepEqual(result.mission.activity.caseIds, ['local-waste-service', 'national-budget-law', 'rights-review']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
