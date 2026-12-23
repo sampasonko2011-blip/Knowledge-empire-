@@ -132,3 +132,24 @@ test('AI Tutor routes unconfirmed Physics Chemistry prerequisites to a preparati
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+test('AI Tutor routes Informatique hardware diagnosis into the hardware-native Mission Engine game', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'informatique',
+      conceptId: 'pc-hardware-diagnostics',
+      learningObjective: 'Diagnose a fictional PC hardware symptom from safe telemetry and documented observations.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'informatique-hardware-diagnostic-lab');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.deepEqual(result.mission.activity.caseIds, ['no-display-after-build', 'memory-training-loop', 'thermal-throttling']);
+  assert.equal(result.mission.activity.safetyBoundary, 'diagnostic_only_no_live_hardware_intervention');
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
