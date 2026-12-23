@@ -25,14 +25,17 @@ function responsePayload(providerResult) {
   });
 }
 
-export function createTutorProviderResponseGate({ store } = {}) {
+export function createTutorProviderResponseGate({ store, turnAuthority } = {}) {
   if (!store || typeof store.putIfAbsent !== 'function') {
     throw new TypeError('atomic_provider_response_store_required');
   }
+  if (!turnAuthority || typeof turnAuthority.getActiveTurn !== 'function') {
+    throw new TypeError('active_turn_authority_required');
+  }
 
   return {
-    async accept({ providerRequest, providerResult, activeTurn } = {}) {
-      if (!isRecord(providerRequest) || !isRecord(providerResult) || !isRecord(activeTurn)) {
+    async accept({ providerRequest, providerResult } = {}) {
+      if (!isRecord(providerRequest) || !isRecord(providerResult)) {
         return rejected('invalid_provider_response_context');
       }
 
@@ -49,6 +52,16 @@ export function createTutorProviderResponseGate({ store } = {}) {
       }
       if (providerRequest.assessmentMode !== 'supported' || providerRequest.answerPolicy !== 'withhold') {
         return rejected('provider_output_not_allowed_by_policy');
+      }
+
+      let activeTurn;
+      try {
+        activeTurn = await turnAuthority.getActiveTurn(providerRequest.conversationId);
+      } catch {
+        return rejected('provider_response_turn_authority_unavailable');
+      }
+      if (!isRecord(activeTurn)) {
+        return rejected('provider_response_turn_authority_unavailable');
       }
       if (activeTurn.status === 'conflict') {
         return rejected('provider_response_identity_conflict');
