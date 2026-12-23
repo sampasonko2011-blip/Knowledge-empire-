@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createListeningDetectivePracticeController } from '../games/listeningDetectivePracticeController.js';
 
 export default function ListeningDetectiveExperience({ onClose = () => {} }) {
@@ -8,6 +8,10 @@ export default function ListeningDetectiveExperience({ onClose = () => {} }) {
   const [feedback, setFeedback] = useState(null);
   const [transcriptVisible, setTranscriptVisible] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
+
+  useEffect(() => () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  }, []);
 
   if (controller.status !== 'ready') {
     return <section className="listening-detective" aria-labelledby="listening-detective-title">
