@@ -96,7 +96,7 @@ export default function SourceIntelligenceExperience({ onClose = () => {}, learn
       </aside>
     </div>
     {result && <div className="source-intelligence-feedback" role="status" aria-live="polite">
-      <div><span className="academy-index">CONCLUSION PÉDAGOGIQUE</span><h3>{result.verdict === 'supported' ? 'Étayée par les éléments' : result.verdict === 'unverified' ? 'Non vérifiée' : 'Non étayée'}</h3></div>
+      <div><span className="academy-index">CONCLUSION PÉDAGOGIQUE</span><h3>{result.verdict === 'supported' ? 'Étayée par les éléments' : result.verdict === 'provisional' ? 'Conclusion provisoire' : result.verdict === 'unverified' ? 'Non vérifiée' : 'Non étayée'}</h3></div>
       <div className="source-intelligence-dimensions">
         <span>Corroboration <b>{result.dimensions.corroboration}</b></span>
         <span>Provenance <b>{result.dimensions.provenance}</b></span>
