@@ -97,3 +97,12 @@ test('every academy portfolio can grow beyond its initial three games', () => {
     assert.equal(new Set(entry.games.map((game) => game.mechanic)).size, entry.games.length);
   }
 });
+
+
+test('playable academy experiences do not also present blueprint-only cards', async () => {
+  const { hasPlayableAcademyExperience } = await import('../src/engines/gameDesignRegistry.js');
+  assert.equal(hasPlayableAcademyExperience('civics'), true);
+  assert.equal(hasPlayableAcademyExperience('anglais-a'), true);
+  assert.equal(hasPlayableAcademyExperience('espagnol'), false);
+  assert.equal(hasPlayableAcademyExperience('unknown-academy'), false);
+});
