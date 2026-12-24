@@ -69,3 +69,35 @@ test('Source Intelligence Lab does not convert a practice result into mastery', 
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'practice_only');
 });
+
+test('Source Intelligence verdict is derived from the learner selected evidence, not leaked from the answer key', () => {
+  const result = evaluateSourceIntelligenceSubmission({
+    dossierId: 'delta-water-compact',
+    claimId: 'monitoring-data-shared',
+    selectedSourceIds: ['frontier-watch'],
+    confidence: 'high'
+  });
+  assert.equal(result.verdict, 'unverified');
+  assert.equal(result.expectedVerdict, 'supported');
+  assert.equal(result.dimensions.corroboration, 'insufficient');
+  assert.equal(result.dimensions.answerAlignment, 'needs_review');
+});
+
+test('Source Intelligence distinguishes provisional evidence from independent corroboration', () => {
+  const single = evaluateSourceIntelligenceSubmission({
+    dossierId: 'delta-water-compact',
+    claimId: 'monitoring-data-shared',
+    selectedSourceIds: ['joint-communique'],
+    confidence: 'medium'
+  });
+  const triangulated = evaluateSourceIntelligenceSubmission({
+    dossierId: 'delta-water-compact',
+    claimId: 'monitoring-data-shared',
+    selectedSourceIds: ['joint-communique', 'independent-monitor'],
+    confidence: 'high'
+  });
+  assert.equal(single.verdict, 'provisional');
+  assert.equal(single.dimensions.corroboration, 'limited');
+  assert.equal(triangulated.verdict, 'supported');
+  assert.equal(triangulated.dimensions.corroboration, 'strong');
+});
