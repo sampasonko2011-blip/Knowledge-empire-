@@ -14,7 +14,7 @@ test('Institution Mapper UI consumes the Tutor-selected Civics mission', () => {
 
 test('Institution Mapper UI keeps mastery and evidence unclaimed', () => {
   assert.match(source, /aucune maîtrise/i);
-  assert.match(source, /learningEvidence|aucune preuve indépendante/i);
+  assert.match(source, /aucune maîtrise ni preuve d’apprentissage indépendante/i);
   assert.match(source, /aucune maîtrise/i);
 });
 
