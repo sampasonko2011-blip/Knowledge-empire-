@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createFunctionLabState,
+  deriveFunctionRepresentations,
+  evaluateFunctionPrediction
+} from '../src/games/mathFunctionLab.js';
+
+test('Function Lab links the same linear function across equation, table and graph data', () => {
+  const state = createFunctionLabState({ slope: 2, intercept: -1, targetX: 3 });
+  const view = deriveFunctionRepresentations(state);
+  assert.equal(view.equation, 'y = 2x - 1');
+  assert.equal(view.targetY, 5);
+  assert.deepEqual(view.table.find(row => row.x === 3), { x: 3, y: 5 });
+  assert.deepEqual(view.graphPoints.find(point => point.x === 3), { x: 3, y: 5 });
+});
+
+test('Function Lab accepts a correct prediction and records whether support was used', () => {
+  const state = createFunctionLabState({ slope: -3, intercept: 4, targetX: 2 });
+  const result = evaluateFunctionPrediction({ state, prediction: -2, hintUsed: false });
+  assert.equal(result.status, 'correct');
+  assert.equal(result.evidence.independent, true);
+  assert.equal(result.feedback.kind, 'explain');
+});
+
+test('Function Lab gives a targeted misconception hint for an incorrect prediction', () => {
+  const state = createFunctionLabState({ slope: 3, intercept: 2, targetX: 4 });
+  const result = evaluateFunctionPrediction({ state, prediction: 12, hintUsed: true });
+  assert.equal(result.status, 'incorrect');
+  assert.equal(result.evidence.independent, false);
+  assert.match(result.feedback.message, /coefficient directeur|ordonnée à l’origine/i);
+});
+
+test('Function Lab rejects invalid parameters and non-finite predictions', () => {
+  assert.throws(() => createFunctionLabState({ slope: Infinity, intercept: 0, targetX: 1 }), /invalid_function_parameters/);
+  const state = createFunctionLabState({ slope: 1, intercept: 0, targetX: 2 });
+  assert.throws(() => evaluateFunctionPrediction({ state, prediction: NaN }), /invalid_prediction/);
+});
