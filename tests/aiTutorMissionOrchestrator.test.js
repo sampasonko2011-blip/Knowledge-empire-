@@ -174,3 +174,25 @@ test('AI Tutor routes Civics institutional literacy into Institution Mapper', ()
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+
+test('AI Tutor routes Spanish conversational practice into Conversation Route', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'espagnol',
+      conceptId: 'conversational-interaction',
+      learningObjective: 'Complete a contextual Spanish exchange with clear meaning and appropriate register.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'espagnol-conversation-route');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'branching_dialogue_with_communicative_feedback');
+  assert.deepEqual(result.mission.activity.scenarioIds, ['station-directions', 'cafe-order', 'school-project']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
