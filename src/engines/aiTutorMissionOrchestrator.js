@@ -6,6 +6,7 @@ import { createMarketEquilibriumMissionAdapter } from '../games/marketEquilibriu
 import { createMotionPilotMissionAdapter } from '../games/motionPilotMissionAdapter.js';
 import { createHardwareDiagnosticMissionAdapter } from '../games/hardwareDiagnosticMissionAdapter.js';
 import { createInstitutionMapperMissionAdapter } from '../games/institutionMapperMissionAdapter.js';
+import { createConversationRouteMissionAdapter } from '../games/conversationRouteMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -44,6 +45,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'kinematics',
     gameId: 'physique-chimie-motion-pilot',
     adapterFactory: createMotionPilotMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'espagnol',
+    conceptId: 'conversational-interaction',
+    gameId: 'espagnol-conversation-route',
+    adapterFactory: createConversationRouteMissionAdapter
   })
 ]);
 
