@@ -82,15 +82,21 @@ export function evaluateSourceIntelligenceSubmission({
   const selected = selectedSourceIds.map(id => dossier.sources.find(source => source.id === id));
   const relevant = selected.filter(source => source.supports.includes(claimId));
   const independent = new Set(relevant.map(source => source.origin)).size;
-  const corroboration = independent >= 2 ? 'strong' : 'insufficient';
+  const corroboration = independent >= 2 ? 'strong' : independent === 1 ? 'limited' : 'insufficient';
   const provenance = selected.every(source =>
     isNonEmptyString(source.origin) &&
     isNonEmptyString(source.publishedAt) &&
     isNonEmptyString(source.sourceType) &&
     isNonEmptyString(source.limitations)
   ) ? 'strong' : 'weak';
-  const verdict = claim.expected;
-  const expectedConfidence = verdict === 'supported' ? 'high' : 'low';
+  // The learner-facing verdict is derived from the selected evidence, never copied from the answer key.
+  const verdict = corroboration === 'strong'
+    ? 'supported'
+    : corroboration === 'limited'
+      ? 'provisional'
+      : 'unverified';
+  const answerAlignment = verdict === claim.expected ? 'aligned' : 'needs_review';
+  const expectedConfidence = verdict === 'supported' ? 'high' : verdict === 'unverified' ? 'low' : 'medium';
   const calibration = confidence === expectedConfidence
     ? 'well_calibrated'
     : confidence === 'high' && verdict !== 'supported'
@@ -110,9 +116,11 @@ export function evaluateSourceIntelligenceSubmission({
       : calibration === 'underconfident'
         ? 'Les éléments convergents autorisent une confiance plus élevée.'
         : 'Le niveau de confiance est cohérent avec le verdict pédagogique du dossier.',
-    verdict === 'unverified' || verdict === 'unsupported'
-      ? 'Une affirmation non vérifiée ou non étayée doit rester distincte d’un fait établi.'
-      : 'Conserve les limites de chaque document lorsque tu formules ta conclusion.'
+    verdict === 'unverified'
+      ? 'Les documents choisis ne suffisent pas à établir cette affirmation : le bon réflexe est de suspendre ton jugement.'
+      : verdict === 'provisional'
+        ? 'Une source pertinente constitue un indice, pas une corroboration indépendante.'
+        : 'Conserve les limites de chaque document lorsque tu formules ta conclusion.'
   ].join(' ');
 
   return Object.freeze({
@@ -123,6 +131,7 @@ export function evaluateSourceIntelligenceSubmission({
     dimensions: Object.freeze({
       corroboration,
       provenance,
+      answerAlignment,
       calibration,
       selectedSources: selected.length,
       relevantSources: relevant.length
