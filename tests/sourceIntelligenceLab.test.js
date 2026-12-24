@@ -46,10 +46,10 @@ test('Source Intelligence Lab flags a confident claim based on a lone interested
     confidence: 'high'
   });
   assert.equal(result.status, 'evaluated');
-  assert.equal(result.verdict, 'unverified');
-  assert.equal(result.dimensions.corroboration, 'insufficient');
+  assert.equal(result.verdict, 'provisional');
+  assert.equal(result.dimensions.corroboration, 'limited');
   assert.equal(result.dimensions.calibration, 'overconfident');
-  assert.match(result.feedback, /unknown|unverified|insufficient/i);
+  assert.match(result.feedback, /non vérifiée|ne suffisent|indice/i);
 });
 
 test('Source Intelligence Lab rejects invalid dossier, claim, source and confidence values', () => {
@@ -78,7 +78,7 @@ test('Source Intelligence verdict is derived from the learner selected evidence,
     confidence: 'high'
   });
   assert.equal(result.verdict, 'unverified');
-  assert.equal(result.expectedVerdict, 'supported');
+  assert.equal(Object.hasOwn(result, 'expectedVerdict'), false);
   assert.equal(result.dimensions.corroboration, 'insufficient');
   assert.equal(result.dimensions.answerAlignment, 'needs_review');
 });
