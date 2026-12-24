@@ -7,6 +7,7 @@ import { createMotionPilotMissionAdapter } from '../games/motionPilotMissionAdap
 import { createHardwareDiagnosticMissionAdapter } from '../games/hardwareDiagnosticMissionAdapter.js';
 import { createInstitutionMapperMissionAdapter } from '../games/institutionMapperMissionAdapter.js';
 import { createConversationRouteMissionAdapter } from '../games/conversationRouteMissionAdapter.js';
+import { createSourceIntelligenceMissionAdapter } from '../games/sourceIntelligenceMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -51,6 +52,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'conversational-interaction',
     gameId: 'espagnol-conversation-route',
     adapterFactory: createConversationRouteMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'geopolitics-ir',
+    conceptId: 'source-evaluation',
+    gameId: 'geopolitics-source-intelligence',
+    adapterFactory: createSourceIntelligenceMissionAdapter
   })
 ]);
 
