@@ -104,6 +104,6 @@ test('playable academy experiences do not also present blueprint-only cards', as
   assert.equal(hasPlayableAcademyExperience('civics'), true);
   assert.equal(hasPlayableAcademyExperience('anglais-a'), true);
   assert.equal(hasPlayableAcademyExperience('espagnol'), true);
-  assert.equal(hasPlayableAcademyExperience('geopolitics-ir'), false);
+  assert.equal(hasPlayableAcademyExperience('geopolitics-ir'), true);
   assert.equal(hasPlayableAcademyExperience('unknown-academy'), false);
 });
