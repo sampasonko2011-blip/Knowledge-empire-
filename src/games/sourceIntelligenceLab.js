@@ -82,7 +82,7 @@ export function evaluateSourceIntelligenceSubmission({
   const selected = selectedSourceIds.map(id => dossier.sources.find(source => source.id === id));
   const relevant = selected.filter(source => source.supports.includes(claimId));
   const independent = new Set(relevant.map(source => source.origin)).size;
-  const corroboration = independent >= 2 ? 'strong' : independent === 1 ? 'limited' : 'insufficient';
+  const corroboration = independent >= 2 ? 'strong' : 'insufficient';
   const provenance = selected.every(source =>
     isNonEmptyString(source.origin) &&
     isNonEmptyString(source.publishedAt) &&
