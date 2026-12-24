@@ -174,6 +174,19 @@ export function getAcademyGameDesign(academyId) {
   return academyGameDesigns.find((entry) => entry.academyId === academyId) ?? null;
 }
 
+const PLAYABLE_ACADEMY_EXPERIENCES = new Set([
+  'anglais-a',
+  'arts-plastiques',
+  'civics',
+  'economie',
+  'informatique',
+  'physique-chimie'
+]);
+
+export function hasPlayableAcademyExperience(academyId) {
+  return PLAYABLE_ACADEMY_EXPERIENCES.has(academyId);
+}
+
 export function getAcademyExperience(academyId, academyList = academies) {
   const academy = academyList.find((entry) => entry.id === academyId) ?? null;
   if (!academy) return null;
