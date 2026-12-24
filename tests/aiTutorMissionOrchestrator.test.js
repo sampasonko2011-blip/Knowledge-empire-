@@ -196,3 +196,24 @@ test('AI Tutor routes Spanish conversational practice into Conversation Route', 
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+test('AI Tutor routes Geopolitics source evaluation practice into Source Intelligence Lab', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'geopolitics-ir',
+      conceptId: 'source-evaluation',
+      learningObjective: 'Evaluate provenance, corroboration and uncertainty before judging a geopolitical claim.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'geopolitics-source-intelligence');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'claim_source_triangulation_and_confidence_calibration');
+  assert.deepEqual(result.mission.activity.dossierIds, ['delta-water-compact', 'north-arc-ferry', 'meridian-grid']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
