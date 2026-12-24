@@ -13,3 +13,8 @@ test('Geopolitics Source Intelligence has responsive component styling', async (
   assert.match(styles, /\.source-intelligence\s*\{/);
   assert.match(styles, /@media\s*\(max-width:\s*760px\)[\s\S]*\.source-intelligence/);
 });
+
+test('Geopolitics labels provisional evidence as provisional, not unsupported', async () => {
+  const component = await readFile(new URL('../src/components/SourceIntelligenceExperience.jsx', import.meta.url), 'utf8');
+  assert.match(component, /result\.verdict === 'provisional'\s*\?\s*'Conclusion provisoire'/);
+});
