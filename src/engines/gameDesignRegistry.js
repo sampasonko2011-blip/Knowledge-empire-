@@ -180,7 +180,8 @@ const PLAYABLE_ACADEMY_EXPERIENCES = new Set([
   'civics',
   'economie',
   'informatique',
-  'physique-chimie'
+  'physique-chimie',
+  'espagnol'
 ]);
 
 export function hasPlayableAcademyExperience(academyId) {
