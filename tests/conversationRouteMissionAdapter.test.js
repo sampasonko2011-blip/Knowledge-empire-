@@ -23,3 +23,7 @@ test('Conversation Route adapter supports only Spanish conversational practice',
   assert.equal(activity.masteryDecision, 'not_assessed');
   assert.throws(() => createConversationRouteMissionAdapter('assessment'));
 });
+
+test('Conversation Route adapter rejects assessment activity types', () => {
+  assert.throws(() => createConversationRouteMissionAdapter('assessment'), /practice_only/);
+});
