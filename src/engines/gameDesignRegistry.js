@@ -181,7 +181,8 @@ const PLAYABLE_ACADEMY_EXPERIENCES = new Set([
   'economie',
   'informatique',
   'physique-chimie',
-  'espagnol'
+  'espagnol',
+  'geopolitics-ir'
 ]);
 
 export function hasPlayableAcademyExperience(academyId) {
