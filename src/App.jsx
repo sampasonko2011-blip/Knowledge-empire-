@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, BrainCircuit, FlaskConical, Gamepad2, GraduationCap, Search, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { academies } from './data/academies.js';
-import { getAcademyExperience } from './engines/gameDesignRegistry.js';
+import { getAcademyExperience, hasPlayableAcademyExperience } from './engines/gameDesignRegistry.js';
 import { simulateMotion, evaluateMotionPrediction } from './engines/motionPilotEngine.js';
 import { createSimulationTimeline, playSimulationTimeline, advanceSimulationTimeline, pauseSimulationTimeline, seekSimulationTimeline, resetSimulationTimeline } from './engines/simulationTimeline.js';
 import { getMotionPlaybackFrame } from './engines/motionPilotPlayback.js';
@@ -124,6 +124,7 @@ export default function App() {
   ), [query, selected]);
   const families = ['all', ...new Set(academies.map((a) => a.family))];
   const activeExperience = activeAcademyId ? getAcademyExperience(activeAcademyId) : null;
+  const activeAcademyHasPlayableExperience = activeAcademyId ? hasPlayableAcademyExperience(activeAcademyId) : false;
 
   return <main className="shell">
     <header className="topbar"><div className="brand"><span className="brand-mark"><Sparkles size={19}/></span><span>KNOWLEDGE <b>EMPIRE</b></span></div><span className="status"><i/> FOUNDATION BUILD</span></header>
@@ -144,7 +145,7 @@ export default function App() {
       {activeAcademyId === 'economie' && <MarketEquilibriumExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'informatique' && <HardwareDiagnosticExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'civics' && <InstitutionMapperExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeExperience&&<section className="academy-experience" aria-live="polite">
+      {activeExperience&&!activeAcademyHasPlayableExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
         <div className="game-experience-grid">{activeExperience.games.map((game,index)=><article className="game-experience" key={game.id}><span className="academy-index">MINI-JEU 0{index+1}</span><h3>{game.title}</h3><p className="game-skill">{game.coreSkill}</p><p>{game.mechanic}</p><p><b>Objectif :</b> {game.winCondition}</p><p><b>Retour :</b> {game.feedback}</p><p><b>Progression :</b> {game.progression}</p><span className="design-status">CONCEPTION — PAS ENCORE JOUABLE</span></article>)}</div>
