@@ -6,7 +6,7 @@ import { simulateMotion, evaluateMotionPrediction } from './engines/motionPilotE
 import { createSimulationTimeline, playSimulationTimeline, advanceSimulationTimeline, pauseSimulationTimeline, seekSimulationTimeline, resetSimulationTimeline } from './engines/simulationTimeline.js';
 import { getMotionPlaybackFrame } from './engines/motionPilotPlayback.js';
 import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
-import LearnerExperience from './components/LearnerExperience.js';
+import MathFunctionLabExperience from './components/MathFunctionLabExperience.jsx';
 import ListeningDetectiveExperience from './components/ListeningDetectiveExperience.jsx';
 import CompositionLabExperience from './components/CompositionLabExperience.jsx';
 import MotionPilotExperience from './components/MotionPilotExperience.jsx';
@@ -141,7 +141,7 @@ export default function App() {
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
       {visible.length===0&&<p className="empty">Aucune académie ne correspond à cette recherche.</p>}
       {activeAcademyId === 'physique-chimie' && <MotionPilotExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'mathematiques' && <LearnerExperience onClose={() => setActiveAcademyId(null)} />}
+      {activeAcademyId === 'mathematiques' && <MathFunctionLabExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'anglais-a' && <ListeningDetectiveExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'economie' && <MarketEquilibriumExperience onClose={() => setActiveAcademyId(null)} />}
