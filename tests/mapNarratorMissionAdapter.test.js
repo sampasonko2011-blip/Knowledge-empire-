@@ -24,7 +24,7 @@ test('Map Narrator creates a practice-only Mission Engine activity with explicit
   assert.equal(result.status, 'ready');
   assert.equal(result.mission.activity.interactionMode, 'map-layer-comparison_and_spatial_evidence_explanation');
   assert.equal(result.mission.activity.evidenceBoundary, 'fictional_map_practice_only');
-  assert.equal(result.mission.masteryDecision, 'not_assessed');
+  assert.equal(result.mission.activity.masteryDecision, 'not_assessed');
 });
 
 test('Map Narrator adapter rejects non-practice activity types', () => {
