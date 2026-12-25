@@ -17,19 +17,6 @@ function freezeState(activeChallengeId, attempts) {
   });
 }
 
-function isValidAttempt(attempt) {
-  return Boolean(attempt
-    && CHALLENGE_ID_SET.has(attempt.challengeId)
-    && Number.isInteger(attempt.score)
-    && attempt.score >= 0
-    && attempt.score <= 100
-    && Array.isArray(attempt.missingSteps)
-    && Array.isArray(attempt.extraSteps)
-    && attempt.missingSteps.every(Number.isInteger)
-    && attempt.extraSteps.every(Number.isInteger)
-    && typeof attempt.assisted === 'boolean');
-}
-
 function hasIndependentUnlockEvidence(state, challengeId) {
   const relevant = state.attempts.filter(attempt => attempt.challengeId === challengeId);
   let consecutive = 0;
@@ -77,10 +64,6 @@ export function requestRhythmChallenge(state, requestedChallengeId) {
       status: 'allowed',
       state: freezeState(requestedChallengeId, state.attempts)
     });
-  }
-  if (requestedIndex === activeIndex && activeIndex === CHALLENGE_IDS.length - 1
-    && hasIndependentUnlockEvidence(state, requestedChallengeId)) {
-    return Object.freeze({ status: 'complete', state });
   }
   if (requestedIndex === activeIndex) {
     if (activeIndex === CHALLENGE_IDS.length - 1 && hasIndependentUnlockEvidence(state, requestedChallengeId)) {
