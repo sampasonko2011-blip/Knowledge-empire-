@@ -90,14 +90,17 @@ test('Map Narrator explains which reasoning step needs revision', () => {
 });
 
 test('Map Narrator distinguishes hint-supported practice from practice without hints', () => {
-  const assisted = recordMapNarratorHint(start());
+  let validSession = selectMapNarratorCell(start(), 'A1').session;
+  validSession = selectMapNarratorCell(validSession, 'B1').session;
+  validSession = setMapNarratorRelation(validSession, 'east_of').session;
+  const assisted = recordMapNarratorHint(validSession);
   const assistedResult = evaluateMapNarratorAttempt({
     session: assisted.session,
-    explanation: 'A practice response.'
+    explanation: 'Cell B1 is east of cell A1. Both areas have a heat index of 5; tree cover is 6% in B1 and 8% in A1.'
   });
   const independentResult = evaluateMapNarratorAttempt({
-    session: start(),
-    explanation: 'A practice response.'
+    session: validSession,
+    explanation: 'Cell B1 is east of cell A1. Both areas have a heat index of 5; tree cover is 6% in B1 and 8% in A1.'
   });
   assert.equal(assistedResult.attemptMode, 'assisted_practice');
   assert.equal(independentResult.attemptMode, 'unassisted_practice');
