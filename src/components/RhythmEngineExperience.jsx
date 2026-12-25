@@ -58,7 +58,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   const submit = () => {
     const evaluated = evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected});
     setResult(evaluated);
-    if (evaluated.status === 'evaluated') setProgression(old => recordRhythmAttempt(old, { challengeId:challenge.id, score:evaluated.score, missingSteps:evaluated.missingSteps, extraSteps:evaluated.extraSteps, assisted }));
+    if (evaluated.status === 'evaluated') setProgression(old => recordRhythmAttempt(old, { challengeId:challenge.id, selectedSteps:[...selected], assisted }));
     setAssisted(false);
   };
   const next = () => {
