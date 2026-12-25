@@ -41,7 +41,8 @@ export function getMapNarratorScenario(scenarioId) {
 export function createMapNarratorSession({ scenarioId } = {}) {
   const scenario = SCENARIOS.find(item => item.id === scenarioId);
   if (!scenario) return result('unavailable', null, ['map_narrator_scenario_unavailable']);
-  return result('ready', {
+  return freezeDeep({
+    status:'ready',
     scenarioId,
     activeLayer:'heat',
     selectedCells:[],
