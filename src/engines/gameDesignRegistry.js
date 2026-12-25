@@ -125,7 +125,7 @@ export const academyGameDesigns = [
     observationMechanic: 'Hear and edit rhythm, pitch, harmony, timbre, dynamics and arrangement in real time.',
     solutionEvidence: 'A coherent composition and an explanation of musical decisions.'
   }, [
-    game('musique-rhythm-engine','Rhythm Engine','Temporal precision','Place and perform rhythmic patterns against changing meters, subdivisions and syncopation.','Reproduce and construct patterns with stable timing.','Visualizes onset timing and identifies subdivision errors.','Adds polyrhythm, rests and tempo variation.'),
+    game('musique-rhythm-engine','Rhythm Engine','Rhythmic perception and subdivision','Reconstruct 16-step patterns by distinguishing quarter-note pulse, offbeat subdivisions and syncopated accents.','Reconstruct a reference pattern while preserving pulse, attacks and rests.','Separates missed attacks from extra attacks and explains where the subdivision was misread.','Progresses from steady pulse to offbeats, syncopation, rests and changing tempo.'),
     game('musique-harmony-lab','Harmony Lab','Harmonic reasoning','Build chord progressions and hear voice-leading changes while constraints update in real time.','Create a progression that meets harmonic and expressive goals.','Shows chord function, voice-leading and tension-resolution effects.','Introduces modulation, non-diatonic chords and richer textures.'),
     game('musique-arrangement-director','Arrangement Director','Arrangement','Assign musical roles across tracks while balancing register, density, dynamics and timbre.','Produce a balanced arrangement where each part has a clear function.','Reports masking, register clashes and dynamic imbalance.','Moves from small ensembles to complex layered arrangements.')
   ]),
