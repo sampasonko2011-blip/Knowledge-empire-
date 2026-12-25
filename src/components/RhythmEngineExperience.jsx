@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from '../games/rhythmEngine.js';
+import { buildRhythmPracticePlan, evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from '../games/rhythmEngine.js';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 const CONTEXT = Object.freeze({ academyId:'musique', conceptId:'rhythm-pattern-and-subdivision', learningObjective:'Recognize, reconstruct and explain rhythmic patterns, pulse and subdivisions.', activityType:'practice' });
 const CHALLENGES = listRhythmChallenges();
@@ -41,23 +41,39 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   const [result,setResult] = useState(null);
   const [playing,setPlaying] = useState(false);
   const [message,setMessage] = useState('');
+  const [attempts,setAttempts] = useState([]);
+  const [assisted,setAssisted] = useState(false);
   const { play,audioReady } = useRhythmAudio();
   const challenge = getRhythmChallenge(CHALLENGES[challengeIndex]?.id);
+  const practicePlan = buildRhythmPracticePlan({ challengeId:challenge.id, attempts });
   const toggle = step => { setSelected(old => old.includes(step)?old.filter(item=>item!==step):[...old,step].sort((a,b)=>a-b)); setResult(null); setMessage(''); };
   const playSteps = async steps => {
     setPlaying(true);
-    const ok = await play(steps,challenge.bpm);
+    const ok = await play(steps,practicePlan.tempoBpm ?? challenge.bpm);
     if (!ok) setMessage('Audio unavailable in this browser. The visual sequencer remains usable.');
     window.setTimeout(()=>setPlaying(false),(STEP_COUNT*60/challenge.bpm/4+0.2)*1000);
   };
-  const submit = () => setResult(evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected}));
-  const next = () => { setChallengeIndex(index=>(index+1)%CHALLENGES.length); setSelected([]); setResult(null); setMessage(''); };
+  const submit = () => {
+    const evaluated = evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected});
+    setResult(evaluated);
+    if (evaluated.status === 'evaluated') setAttempts(old => [...old.slice(-2), { score:evaluated.score, missingSteps:evaluated.missingSteps, extraSteps:evaluated.extraSteps, assisted }]);
+    setAssisted(false);
+  };
+  const next = () => {
+    const nextChallengeId = practicePlan.challengeId;
+    const nextIndex = CHALLENGES.findIndex(item => item.id === nextChallengeId);
+    if (nextIndex >= 0) setChallengeIndex(nextIndex);
+    setSelected([]); setResult(null); setMessage('');
+  };
+  const revealHint = () => { setAssisted(true); setMessage('Guided support enabled: count each subdivision aloud and replay the reference before placing attacks. This attempt will be recorded as assisted.'); };
   if (mission.status!=='ready'||mission.mission?.gameId!=='musique-rhythm-engine') return <section className="rhythm-engine" role="status"><h2>Rhythm Engine unavailable</h2><p>No compatible music mission was found.</p><button type="button" onClick={onClose}>Close</button></section>;
   return <section className="rhythm-engine" aria-labelledby="rhythm-engine-title">
     <header className="rhythm-heading"><div><span className="eyebrow">MUSIC · RHYTHM & EAR TRAINING</span><h2 id="rhythm-engine-title">Rhythm Engine</h2><p>Listen. Count. Rebuild the pattern. Feel the groove.</p></div><button className="close-experience" type="button" onClick={onClose}>Close</button></header>
     <div className="rhythm-brief"><b>MISSION · RHYTHM LAB</b><p>{challenge.description}</p><small>4/4 · 16 subdivisions · {challenge.bpm} BPM · practice only, mastery not assessed.</small></div>
     <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=><button key={item.id} type="button" aria-pressed={challengeIndex===index} onClick={()=>{setChallengeIndex(index);setSelected([]);setResult(null);setMessage('');}}>0{index+1} · {item.title}</button>)}</div>
     <div className="rhythm-controls"><button type="button" disabled={playing} onClick={()=>playSteps(challenge.pattern)}>▶ Listen to reference</button><button type="button" disabled={playing||selected.length===0} onClick={()=>playSteps(selected)}>▶ Listen to my pattern</button><span>{selected.length} / {challenge.pattern.length} attacks selected</span></div>
+    <div className="rhythm-adaptive" aria-live="polite"><b>Adaptive coach:</b> {practicePlan.supportMode==='guided_counting'?'Guided counting':practicePlan.supportMode==='faded'?'Reduced prompts':'Visual counting'} · practice tempo {practicePlan.tempoBpm ?? challenge.bpm} BPM. {practicePlan.reason==='recent_error_evidence'?'Recent errors will be revisited at a slower tempo.':practicePlan.reason==='two_independent_successes'?'Two independent successes: the next challenge is ready.':'Build independent evidence to unlock progression.'}</div>
+    <button type="button" onClick={revealHint} disabled={assisted||result!==null}>Show counting hint (assisted)</button>
     <p className="rhythm-count" aria-live="polite">Count: 1 e &amp; a · 2 e &amp; a · 3 e &amp; a · 4 e &amp; a</p>
     <div className="rhythm-grid" role="group" aria-label="Sixteen-step rhythm sequencer">{Array.from({length:STEP_COUNT},(_,step)=><button key={step} type="button" aria-pressed={selected.includes(step)} aria-label={'Step '+(step+1)+(step%4===0?' · main beat':'')} className={'rhythm-step '+(step%4===0?'rhythm-beat ':'')+(selected.includes(step)?'is-active':'')} onClick={()=>toggle(step)}><small>{step+1}</small><span>{selected.includes(step)?'●':'·'}</span></button>)}</div>
     <div className="rhythm-legend"><span>● Selected attack</span><span>Outlined step = main beat</span><span>Empty step = rest</span></div>
@@ -66,7 +82,8 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     {result&&<div className="rhythm-result" aria-live="polite"><div className="rhythm-score"><div><small>Pattern similarity</small><h3>{result.score}/100</h3></div><span>{result.hits}/{result.expectedCount} expected attacks matched</span></div>
       {result.feedback.map((item,index)=><p key={index}><b>{item.type==='exact_pattern'?'Exact reconstruction':item.type==='missed_attacks'?'Missing attacks':'Extra attacks'}:</b> {item.message} {item.steps.length?'Steps: '+item.steps.map(step=>step+1).join(', ')+'.':''}</p>)}
       <p className="rhythm-hint"><b>Music concept:</b> {challenge.hint}</p><small>Practice feedback only · no independent assessment or mastery awarded.</small>
-      <button type="button" className="rhythm-primary" onClick={next}>Next challenge →</button>
+      <p className="rhythm-adaptive">Next step: {practicePlan.repeatCurrent?'repeat this challenge with targeted support.': 'move to '+(getRhythmChallenge(practicePlan.challengeId)?.title ?? challenge.title)+' with fewer prompts.'}</p>
+      <button type="button" className="rhythm-primary" onClick={next}>Continue adaptive plan →</button>
     </div>}
     <footer className="rhythm-footer"><span>{audioReady?'AUDIO READY':'Audio starts after your first tap'}</span><span>Rhythm perception · pulse · subdivision</span></footer>
   </section>;
