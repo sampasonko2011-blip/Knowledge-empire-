@@ -131,3 +131,17 @@ test('Map Narrator only advances its scaffold after an unassisted complete respo
   assert.equal(assisted.attemptMode, 'assisted_practice');
   assert.equal(assisted.nextSession.independentSuccesses, 0);
 });
+
+test('Map Narrator lets a later unassisted success count after an earlier hint-supported attempt', () => {
+  let session = selectMapNarratorCell(start(), 'A1').session;
+  session = selectMapNarratorCell(session, 'B1').session;
+  session = setMapNarratorRelation(session, 'east_of').session;
+  const explanation = 'Cell B1 is east of cell A1. Both areas have a heat index of 5; tree cover is 6% in B1 and 8% in A1.';
+  const assistedSession = recordMapNarratorHint(session).session;
+  const assisted = evaluateMapNarratorAttempt({ session:assistedSession, explanation });
+  assert.equal(assisted.attemptMode, 'assisted_practice');
+  assert.equal(assisted.nextSession.independentSuccesses, 0);
+  const independent = evaluateMapNarratorAttempt({ session:assisted.nextSession, explanation });
+  assert.equal(independent.attemptMode, 'unassisted_practice');
+  assert.equal(independent.nextSession.independentSuccesses, 1);
+});
