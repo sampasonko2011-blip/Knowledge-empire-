@@ -113,3 +113,17 @@ test('Map Narrator fades scaffolding after observed unassisted successes', () =>
   assert.equal(getMapNarratorScaffold({ independentSuccesses: 3 }).hintVisible, false);
   assert.equal(getMapNarratorScaffold({ independentSuccesses: 3 }).masteryDecision, 'not_assessed');
 });
+
+test('Map Narrator only advances its scaffold after an unassisted complete response', () => {
+  const selected = selectMapNarratorCell(selectMapNarratorCell(start(), 'A1').session, 'B1').session;
+  const related = setMapNarratorRelation(selected, 'east_of').session;
+  const explanation = 'Cell B1 is east of cell A1. Both areas have a heat index of 5; tree cover is 6% in B1 and 8% in A1.';
+  const independent = evaluateMapNarratorAttempt({ session:related, explanation });
+  assert.equal(independent.status, 'complete');
+  assert.equal(independent.nextSession.independentSuccesses, 1);
+  const assistedSession = recordMapNarratorHint(related).session;
+  const assisted = evaluateMapNarratorAttempt({ session:assistedSession, explanation });
+  assert.equal(assisted.status, 'complete');
+  assert.equal(assisted.attemptMode, 'assisted_practice');
+  assert.equal(assisted.nextSession.independentSuccesses, 0);
+});
