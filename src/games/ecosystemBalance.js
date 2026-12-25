@@ -88,7 +88,11 @@ export function evaluateEcosystemPrediction({scenarioId,predicted,causalLink}={}
   expected:simulation.trends,predicted:Object.freeze({...predicted}),feedback:Object.freeze(feedback),
   causalReasoning:Object.freeze({status:causalCorrect?'supported':'needs_review',feedback:causalCorrect
    ?'Your causal chain matches the relationships represented in this simplified model. Real ecosystems may contain additional pathways and feedback loops.'
-   :'Trace the interaction step by step: identify the disturbance, the directly affected population, then the indirect effect on the next trophic level.'}),
+   :scenario.disturbance==='predator_pressure'
+    ?'Start with the fox population: fewer predators reduce pressure on rabbits, which can increase grazing on grass.'
+    :scenario.disturbance==='habitat_capacity'
+     ?'Start with the habitat limit: lower plant-supporting capacity constrains grass resources and can put pressure on rabbits.'
+     :'Start with plant growth: slower grass recovery reduces the food resource available to rabbits.'}),
   explanation:scenario.explanation,dataNotice:scenario.dataNotice,
   masteryDecision:'not_assessed',learningEvidence:'practice_only'
  });
