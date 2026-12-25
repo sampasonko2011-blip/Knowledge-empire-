@@ -11,7 +11,6 @@ import { createSourceIntelligenceMissionAdapter } from '../games/sourceIntellige
 import { createFunctionLabMissionAdapter } from '../games/functionLabMissionAdapter.js';
 import { createTimeArchitectMissionAdapter } from '../games/timeArchitectMissionAdapter.js';
 import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
-import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
