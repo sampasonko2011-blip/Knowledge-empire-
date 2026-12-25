@@ -17,6 +17,7 @@ import ConversationRouteExperience from './components/ConversationRouteExperienc
 import SourceIntelligenceExperience from './components/SourceIntelligenceExperience.jsx';
 import TimeArchitectExperience from './components/TimeArchitectExperience.jsx';
 import MapNarratorExperience from './components/MapNarratorExperience.jsx';
+import EcosystemBalanceExperience from './components/EcosystemBalanceExperience.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
