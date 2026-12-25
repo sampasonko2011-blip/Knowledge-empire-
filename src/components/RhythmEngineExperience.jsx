@@ -43,10 +43,10 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   const [result,setResult] = useState(null);
   const [playing,setPlaying] = useState(false);
   const [message,setMessage] = useState('');
-  const attempts = progression.attempts.filter(item=>item.challengeId===challenge.id);
   const [assisted,setAssisted] = useState(false);
   const { play,audioReady } = useRhythmAudio();
   const challenge = getRhythmChallenge(CHALLENGES[challengeIndex]?.id);
+  const attempts = progression.attempts.filter(item=>item.challengeId===challenge.id);
   const practicePlan = buildRhythmPracticePlan({ challengeId:challenge.id, attempts });
   const toggle = step => { setSelected(old => old.includes(step)?old.filter(item=>item!==step):[...old,step].sort((a,b)=>a-b)); setResult(null); setMessage(''); };
   const playSteps = async steps => {
@@ -56,6 +56,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     window.setTimeout(()=>setPlaying(false),(STEP_COUNT*60/(practicePlan.tempoBpm ?? challenge.bpm)/4+0.2)*1000);
   };
   const submit = () => {
+    if (result !== null) return;
     const evaluated = evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected});
     setResult(evaluated);
     if (evaluated.status === 'evaluated') setProgression(old => recordRhythmAttempt(old, { challengeId:challenge.id, selectedSteps:[...selected], assisted }));
@@ -81,7 +82,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     <p className="rhythm-count" aria-live="polite">Count: 1 e &amp; a · 2 e &amp; a · 3 e &amp; a · 4 e &amp; a</p>
     <div className="rhythm-grid" role="group" aria-label="Sixteen-step rhythm sequencer">{Array.from({length:STEP_COUNT},(_,step)=><button key={step} type="button" aria-pressed={selected.includes(step)} aria-label={'Step '+(step+1)+(step%4===0?' · main beat':'')} className={'rhythm-step '+(step%4===0?'rhythm-beat ':'')+(practicePlan.focusSteps.includes(step)?'is-focus ':'')+(selected.includes(step)?'is-active':'')} onClick={()=>toggle(step)}><small>{step+1}</small><span>{selected.includes(step)?'●':'·'}</span></button>)}</div>
     <div className="rhythm-legend"><span>● Selected attack</span><span>Outlined step = main beat</span><span>Empty step = rest</span></div>
-    <div className="rhythm-actions"><button type="button" className="rhythm-primary" disabled={selected.length===0} onClick={submit}>Check my rhythm</button><button type="button" onClick={()=>{setSelected([]);setResult(null);setMessage('');}}>Reset pattern</button></div>
+    <div className="rhythm-actions"><button type="button" className="rhythm-primary" disabled={selected.length===0||result!==null} onClick={submit}>Check my rhythm</button><button type="button" onClick={()=>{setSelected([]);setResult(null);setMessage('');}}>Reset pattern</button></div>
     {message&&<p role="status" className="rhythm-message">{message}</p>}
     {result&&<div className="rhythm-result" aria-live="polite"><div className="rhythm-score"><div><small>Pattern similarity</small><h3>{result.score}/100</h3></div><span>{result.hits}/{result.expectedCount} expected attacks matched</span></div>
       {result.feedback.map((item,index)=><p key={index}><b>{item.type==='exact_pattern'?'Exact reconstruction':item.type==='missed_attacks'?'Missing attacks':'Extra attacks'}:</b> {item.message} {item.steps.length?'Steps: '+item.steps.map(step=>step+1).join(', ')+'.':''}</p>)}
