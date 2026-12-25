@@ -132,7 +132,7 @@ export function evaluateMapNarratorAttempt({ session, explanation = '' } = {}) {
   if (!hasSpatialLanguage || !relationCorrect) feedback.push('Use a precise spatial phrase such as “east of” and make sure it matches the map.');
   if (feedback.length === 0) feedback.push('Your spatial claim is supported by both map layers. Next, explain one limitation of this fictional dataset.');
   const assisted = (session.hintCount ?? 0) > 0;
-  const nextSession = { ...session, attempts:(session.attempts ?? 0) + 1 };
+  const nextSession = { ...session, attempts:(session.attempts ?? 0) + 1, hintCount:0 };
   if (!assisted && met === 4) nextSession.independentSuccesses = (session.independentSuccesses ?? 0) + 1;
   return freezeDeep({
     status:met === 4 ? 'complete' : 'needs_revision',
