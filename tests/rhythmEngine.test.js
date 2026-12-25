@@ -53,3 +53,11 @@ test('Rhythm Engine returns no assessment evidence for an unknown challenge', ()
   assert.equal(result.status, 'challenge_unavailable');
   assert.equal(result.masteryDecision, 'not_assessed');
 });
+
+test('Rhythm Engine adapts challenge tempo and density across levels', () => {
+  const [steady,offbeat,syncopated] = listRhythmChallenges();
+  assert.ok(steady.bpm < offbeat.bpm);
+  assert.ok(offbeat.bpm < syncopated.bpm);
+  assert.ok(steady.pattern.length < offbeat.pattern.length);
+  assert.ok(offbeat.pattern.length < syncopated.pattern.length);
+});
