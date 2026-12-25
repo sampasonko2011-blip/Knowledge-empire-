@@ -11,7 +11,7 @@ import {
   getMapNarratorScaffold
 } from '../src/games/mapNarrator.js';
 
-const start = () => createMapNarratorSession({ scenarioId: 'northport-heat-island' });
+const start = () => createMapNarratorSession({ scenarioId: 'northport-heat-island' }).session;
 
 test('Map Narrator provides a fictional, evidence-bearing map with two readable layers', () => {
   const scenario = getMapNarratorScenario('northport-heat-island');
