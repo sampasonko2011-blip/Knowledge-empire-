@@ -62,12 +62,7 @@ const GAME_MAPPINGS = Object.freeze([
     gameId: 'histoire-geographie-time-architect',
     adapterFactory: createTimeArchitectMissionAdapter
   }),
-  Object.freeze({
-    academyId: 'hg-anglais',
-    conceptId: 'map-literacy-and-spatial-explanation',
-    gameId: 'hg-anglais-map-narrator',
-    adapterFactory: createMapNarratorMissionAdapter
-  }),
+
   Object.freeze({
     academyId: 'mathematiques',
     conceptId: 'linear-functions',
