@@ -12,6 +12,7 @@ import { createFunctionLabMissionAdapter } from '../games/functionLabMissionAdap
 import { createTimeArchitectMissionAdapter } from '../games/timeArchitectMissionAdapter.js';
 import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
 import { createEcosystemBalanceMissionAdapter } from '../games/ecosystemBalanceMissionAdapter.js';
+import { createRhythmEngineMissionAdapter } from '../games/rhythmEngineMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -74,6 +75,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'ecological-systems',
     gameId: 'svt-ecosystem-balance',
     adapterFactory: createEcosystemBalanceMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'musique',
+    conceptId: 'rhythm-pattern-and-subdivision',
+    gameId: 'musique-rhythm-engine',
+    adapterFactory: createRhythmEngineMissionAdapter
   }),
 
   Object.freeze({
