@@ -27,8 +27,9 @@ test('Map Narrator provides a fictional, evidence-bearing map with two readable 
 });
 
 test('Map Narrator creates a clean practice session and changes map layers immutably', () => {
-  const session = start();
-  assert.equal(session.status, 'ready');
+  const created = createMapNarratorSession({ scenarioId: 'northport-heat-island' });
+  assert.equal(created.status, 'ready');
+  const session = created.session;
   assert.equal(session.activeLayer, 'heat');
   assert.deepEqual(session.selectedCells, []);
   const next = setMapNarratorLayer(session, 'canopy');
