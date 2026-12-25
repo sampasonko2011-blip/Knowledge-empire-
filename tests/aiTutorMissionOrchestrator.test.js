@@ -343,3 +343,38 @@ test('AI Tutor refuses independent SVT Ecosystem Balance assessment in the clien
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+test('AI Tutor routes music rhythm practice into Rhythm Engine', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'musique',
+      conceptId: 'rhythm-pattern-and-subdivision',
+      learningObjective: 'Recognize, reconstruct and explain rhythmic patterns, pulse and subdivisions.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'musique-rhythm-engine');
+  assert.equal(result.mission.activity.interactionMode, 'step_sequencing_and_auditory_pattern_comparison');
+  assert.deepEqual(result.mission.activity.challengeIds, ['steady-pulse', 'offbeat-builder', 'syncopation-shift']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
+
+test('AI Tutor refuses independent assessment through the client-side Rhythm Engine', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'musique',
+      conceptId: 'rhythm-pattern-and-subdivision',
+      learningObjective: 'Independently reconstruct a rhythm pattern.',
+      activityType: 'assessment'
+    },
+    assessmentMode: 'independent',
+    request: 'assess'
+  });
+  assert.equal(result.status, 'assessment_boundary_required');
+  assert.equal(result.mission, null);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
