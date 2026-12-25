@@ -58,6 +58,6 @@ test('Rhythm Engine adapts challenge tempo and density across levels', () => {
   const [steady,offbeat,syncopated] = listRhythmChallenges();
   assert.ok(steady.bpm < offbeat.bpm);
   assert.ok(offbeat.bpm < syncopated.bpm);
-  assert.ok(steady.pattern.length < offbeat.pattern.length);
-  assert.ok(offbeat.pattern.length < syncopated.pattern.length);
+  assert.ok(getRhythmChallenge(steady.id).pattern.length < getRhythmChallenge(offbeat.id).pattern.length);
+  assert.ok(getRhythmChallenge(offbeat.id).pattern.length < getRhythmChallenge(syncopated.id).pattern.length);
 });
