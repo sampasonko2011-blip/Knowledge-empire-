@@ -1,4 +1,4 @@
-import { listRhythmChallenges } from './rhythmEngine.js';
+import { evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from './rhythmEngine.js';
 
 const CHALLENGES = listRhythmChallenges();
 const CHALLENGE_IDS = Object.freeze(CHALLENGES.map(challenge => challenge.id));
@@ -44,17 +44,26 @@ function hasIndependentUnlockEvidence(state, challengeId) {
   return false;
 }
 
-export function createRhythmProgressionState() {
-  return freezeState(CHALLENGE_IDS[0], []);
+export function createRhythmProgressionState({ activeChallengeId = CHALLENGE_IDS[0], attempts = [] } = {}) {
+  if (!CHALLENGE_ID_SET.has(activeChallengeId) || !Array.isArray(attempts)) return freezeState(CHALLENGE_IDS[0], []);
+  const validAttempts = attempts.filter(isValidAttempt);
+  return freezeState(activeChallengeId, validAttempts);
 }
 
 export function recordRhythmAttempt(state, attempt) {
   if (!state || !CHALLENGE_ID_SET.has(state.activeChallengeId) || !Array.isArray(state.attempts)) {
     return state;
   }
-  if (!isValidAttempt(attempt) || attempt.challengeId !== state.activeChallengeId) {
-    return state;
-  }
+  if (!isValidAttempt(attempt) || attempt.challengeId !== state.activeChallengeId) return state;
+  const challenge = getRhythmChallenge(attempt.challengeId);
+  const missing = new Set(attempt.missingSteps);
+  const extra = new Set(attempt.extraSteps);
+  if ([...missing, ...extra].some(step => step < 0 || step >= challenge.steps)
+    || attempt.missingSteps.some(step => extra.has(step))) return state;
+  const reconstructedSelection = challenge.pattern.filter(step => !missing.has(step)).concat(attempt.extraSteps);
+  const verified = evaluateRhythmPattern({ challengeId: attempt.challengeId, selectedSteps: reconstructedSelection });
+  if (verified.status !== 'evaluated' || verified.score !== attempt.score
+    || verified.missingSteps.length !== missing.size || verified.extraSteps.length !== extra.size) return state;
   return freezeState(state.activeChallengeId, [...state.attempts, attempt]);
 }
 
