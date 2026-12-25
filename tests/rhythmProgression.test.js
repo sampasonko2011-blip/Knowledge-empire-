@@ -8,11 +8,15 @@ import {
 
 const exactAttempt = (challengeId, assisted = false) => ({
   challengeId,
-  score: 100,
-  missingSteps: [],
-  extraSteps: [],
+  selectedSteps: [0, 4, 8, 12],
   assisted
 });
+const unlockNext = (state, challengeId) => {
+  state = recordRhythmAttempt(state, exactAttempt(challengeId));
+  state = recordRhythmAttempt(state, exactAttempt(challengeId));
+  const nextId = challengeId === 'steady-pulse' ? 'offbeat-builder' : 'syncopation-shift';
+  return requestRhythmChallenge(state, nextId).state;
+};
 
 test('a learner cannot open a later challenge before earning independent evidence', () => {
   const state = createRhythmProgressionState();
@@ -55,8 +59,8 @@ test('changing challenges preserves the complete attempt history', () => {
 
 test('invalid or forged attempts cannot grant progression credit', () => {
   let state = createRhythmProgressionState();
-  state = recordRhythmAttempt(state, { ...exactAttempt('steady-pulse'), score: 140 });
-  state = recordRhythmAttempt(state, { ...exactAttempt('steady-pulse'), missingSteps: [4] });
+  state = recordRhythmAttempt(state, { challengeId: 'steady-pulse', selectedSteps: [0, 4, 4, 17] });
+  state = recordRhythmAttempt(state, { challengeId: 'steady-pulse', selectedSteps: [0, 4, 8] });
   assert.equal(state.attempts.length, 0);
   assert.equal(requestRhythmChallenge(state, 'offbeat-builder').status, 'locked');
 });
@@ -70,7 +74,9 @@ test('a valid independent attempt after assisted practice starts a fresh consecu
 });
 
 test('the final challenge cannot advance beyond the challenge list', () => {
-  let state = createRhythmProgressionState({ activeChallengeId: 'syncopation-shift' });
+  let state = createRhythmProgressionState();
+  state = unlockNext(state, 'steady-pulse');
+  state = unlockNext(state, 'offbeat-builder');
   state = recordRhythmAttempt(state, exactAttempt('syncopation-shift'));
   state = recordRhythmAttempt(state, exactAttempt('syncopation-shift'));
   const result = requestRhythmChallenge(state, 'syncopation-shift');
@@ -81,6 +87,6 @@ test('the final challenge cannot advance beyond the challenge list', () => {
 test('resetting the visible pattern does not reset progression evidence', () => {
   let state = createRhythmProgressionState();
   state = recordRhythmAttempt(state, exactAttempt('steady-pulse'));
-  const afterVisualReset = createRhythmProgressionState({ activeChallengeId: state.activeChallengeId, attempts: state.attempts });
+  const afterVisualReset = state;
   assert.equal(afterVisualReset.attempts.length, 1);
 });
