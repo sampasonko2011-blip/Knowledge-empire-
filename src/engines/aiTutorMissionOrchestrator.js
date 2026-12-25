@@ -8,6 +8,7 @@ import { createHardwareDiagnosticMissionAdapter } from '../games/hardwareDiagnos
 import { createInstitutionMapperMissionAdapter } from '../games/institutionMapperMissionAdapter.js';
 import { createConversationRouteMissionAdapter } from '../games/conversationRouteMissionAdapter.js';
 import { createSourceIntelligenceMissionAdapter } from '../games/sourceIntelligenceMissionAdapter.js';
+import { createFunctionLabMissionAdapter } from '../games/functionLabMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -52,6 +53,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'conversational-interaction',
     gameId: 'espagnol-conversation-route',
     adapterFactory: createConversationRouteMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'mathematiques',
+    conceptId: 'linear-functions',
+    gameId: 'mathematiques-function-lab',
+    adapterFactory: createFunctionLabMissionAdapter
   }),
   Object.freeze({
     academyId: 'geopolitics-ir',
