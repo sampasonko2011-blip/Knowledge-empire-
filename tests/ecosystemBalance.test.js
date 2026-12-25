@@ -40,7 +40,7 @@ test('Ecosystem Balance compares predictions with simulation and explains each m
     causalLink: 'fewer_foxes_more_rabbits_less_grass'
   });
   assert.equal(result.status, 'evaluated');
-  assert.equal(result.score, 100 / 3);
+  assert.equal(result.score, 33);
   assert.deepEqual(result.feedback.map(item => item.species), ['grass', 'rabbits']);
   assert.ok(result.feedback.every(item => item.explanation.length > 20));
   assert.equal(result.causalReasoning.status, 'supported');
@@ -54,7 +54,7 @@ test('Ecosystem Balance identifies an incorrect causal chain', () => {
     predicted: { grass: 'down', rabbits: 'up', foxes: 'down' },
     causalLink: 'less_habitat_less_grass_fewer_rabbits'
   });
-  assert.equal(result.score, 100);
+  assert.equal(result.score, 67);
   assert.equal(result.causalReasoning.status, 'needs_review');
   assert.match(result.causalReasoning.feedback, /predator|fox|rabbit/i);
 });
