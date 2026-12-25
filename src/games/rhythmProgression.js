@@ -83,6 +83,9 @@ export function requestRhythmChallenge(state, requestedChallengeId) {
     return Object.freeze({ status: 'complete', state });
   }
   if (requestedIndex === activeIndex) {
+    if (activeIndex === CHALLENGE_IDS.length - 1 && hasIndependentUnlockEvidence(state, requestedChallengeId)) {
+      return Object.freeze({ status: 'complete', state });
+    }
     return Object.freeze({ status: 'allowed', state });
   }
   let highestUnlockedIndex = 0;
