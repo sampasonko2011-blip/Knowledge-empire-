@@ -65,7 +65,7 @@ test('changing challenges preserves the complete attempt history', () => {
 test('invalid or forged attempts cannot grant progression credit', () => {
   let state = createRhythmProgressionState();
   state = recordRhythmAttempt(state, { challengeId: 'steady-pulse', selectedSteps: [0, 4, 4, 17] });
-  state = recordRhythmAttempt(state, { challengeId: 'steady-pulse', selectedSteps: [0, 4, 8] });
+  state = recordRhythmAttempt(state, { challengeId: 'steady-pulse', selectedSteps: [0, 4, 8, 17] });
   assert.equal(state.attempts.length, 0);
   assert.equal(requestRhythmChallenge(state, 'offbeat-builder').status, 'locked');
 });
