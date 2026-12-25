@@ -116,8 +116,8 @@ export function evaluateMapNarratorAttempt({ session, explanation = '' } = {}) {
   const relationCorrect = expectedRelation === session.relation;
   const hotspotSelection = [first, second].every(cell => cell.heatIndex >= 4 && cell.canopyPercent <= 12);
   const values = [first.heatIndex, second.heatIndex, first.canopyPercent, second.canopyPercent];
-  const hasEvidence = values.every(value => new RegExp('\\\\b' + value + '\\\\b').test(explanation));
-  const hasSpatialLanguage = /\\b(north|south|east|west) of\\b/i.test(explanation);
+  const hasEvidence = values.every(value => new RegExp('\\b' + value + '\\b').test(explanation));
+  const hasSpatialLanguage = /\b(north|south|east|west) of\b/i.test(explanation);
   const criteria = {
     hotspotSelection:hotspotSelection ? 'met' : 'not_met',
     spatialRelation:relationCorrect ? 'met' : 'not_met',
