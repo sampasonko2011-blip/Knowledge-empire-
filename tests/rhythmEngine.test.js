@@ -11,7 +11,8 @@ test('Rhythm Engine exposes three progressive, distinct 16-step rhythm challenge
   assert.equal(challenges.length, 3);
   assert.equal(new Set(challenges.map(item => item.id)).size, 3);
   assert.ok(challenges.every(item => item.steps === 16));
-  assert.ok(new Set(challenges.map(item => item.pattern.join(','))).size === 3);
+  const patterns = challenges.map(item => getRhythmChallenge(item.id).pattern.join(','));
+  assert.equal(new Set(patterns).size, 3);
 });
 
 test('Rhythm Engine gives full credit for an exact pattern reconstruction', () => {
