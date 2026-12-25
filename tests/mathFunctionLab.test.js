@@ -55,3 +55,12 @@ test('Function Lab graph mapping keeps extreme positive and negative values insi
     assert.ok(point.y >= 18 && point.y <= 132);
   }
 });
+
+test('Function Lab graph origin uses the same scale as plotted points', async () => {
+  const { mapFunctionGraph } = await import('../src/games/mathFunctionLab.js');
+  const positive = mapFunctionGraph([{ x: -4, y: 2 }, { x: 0, y: 10 }, { x: 4, y: 18 }]);
+  assert.equal(positive.origin.y, 132);
+  const negative = mapFunctionGraph([{ x: -4, y: -18 }, { x: 0, y: -10 }, { x: 4, y: -2 }]);
+  assert.equal(negative.origin.y, 18);
+  assert.equal(positive.points.length, 3);
+});
