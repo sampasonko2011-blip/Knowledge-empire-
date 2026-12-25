@@ -100,3 +100,75 @@ export function evaluateRhythmPattern({ challengeId, selectedSteps } = {}) {
     learningEvidence: 'practice_only'
   });
 }
+
+const RHYTHM_ORDER = CHALLENGES.map(challenge => challenge.id);
+
+export function buildRhythmPracticePlan({ challengeId, attempts = [] } = {}) {
+  const current = CHALLENGE_MAP.get(challengeId);
+  if (!current) {
+    return Object.freeze({
+      status: 'challenge_unavailable',
+      challengeId: null,
+      repeatCurrent: true,
+      tempoBpm: null,
+      supportMode: 'unavailable',
+      focusSteps: Object.freeze([]),
+      masteryDecision: 'not_assessed'
+    });
+  }
+
+  const recent = Array.isArray(attempts)
+    ? attempts.slice(-3).filter(attempt => attempt
+      && Number.isFinite(attempt.score)
+      && attempt.score >= 0
+      && attempt.score <= 100
+      && Array.isArray(attempt.missingSteps)
+      && Array.isArray(attempt.extraSteps)
+      && typeof attempt.assisted === 'boolean')
+    : [];
+  const last = recent.at(-1);
+  const twoIndependentSuccesses = recent.length >= 2
+    && recent.slice(-2).every(attempt => !attempt.assisted
+      && attempt.score >= 90
+      && attempt.missingSteps.length === 0
+      && attempt.extraSteps.length === 0);
+
+  if (twoIndependentSuccesses) {
+    const nextIndex = RHYTHM_ORDER.indexOf(challengeId) + 1;
+    const next = CHALLENGE_MAP.get(RHYTHM_ORDER[nextIndex]) ?? current;
+    return Object.freeze({
+      status: 'ready',
+      challengeId: next.id,
+      repeatCurrent: false,
+      tempoBpm: next.bpm,
+      supportMode: 'faded',
+      focusSteps: Object.freeze([]),
+      masteryDecision: 'not_assessed',
+      learningEvidence: 'practice_only',
+      reason: 'two_independent_successes'
+    });
+  }
+
+  const hasWeakEvidence = last && (last.score < 75
+    || last.missingSteps.length > 0
+    || last.extraSteps.length > 0);
+  const focusSteps = hasWeakEvidence
+    ? [...new Set([...last.missingSteps, ...last.extraSteps])]
+      .filter(step => Number.isInteger(step) && step >= 0 && step < current.steps)
+      .sort((a, b) => a - b)
+    : [];
+
+  return Object.freeze({
+    status: 'ready',
+    challengeId: current.id,
+    repeatCurrent: true,
+    tempoBpm: hasWeakEvidence ? Math.max(60, current.bpm - 12) : current.bpm,
+    supportMode: hasWeakEvidence || recent.some(attempt => attempt.assisted)
+      ? 'guided_counting'
+      : 'visual_counting',
+    focusSteps: Object.freeze(focusSteps),
+    masteryDecision: 'not_assessed',
+    learningEvidence: 'practice_only',
+    reason: hasWeakEvidence ? 'recent_error_evidence' : 'independent_practice'
+  });
+}
