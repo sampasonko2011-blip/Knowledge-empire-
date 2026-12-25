@@ -11,6 +11,7 @@ import { createSourceIntelligenceMissionAdapter } from '../games/sourceIntellige
 import { createFunctionLabMissionAdapter } from '../games/functionLabMissionAdapter.js';
 import { createTimeArchitectMissionAdapter } from '../games/timeArchitectMissionAdapter.js';
 import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
+import { createEcosystemBalanceMissionAdapter } from '../games/ecosystemBalanceMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -67,6 +68,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'map-literacy-and-spatial-explanation',
     gameId: 'hg-anglais-map-narrator',
     adapterFactory: createMapNarratorMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'svt',
+    conceptId: 'ecological-systems',
+    gameId: 'svt-ecosystem-balance',
+    adapterFactory: createEcosystemBalanceMissionAdapter
   }),
 
   Object.freeze({
