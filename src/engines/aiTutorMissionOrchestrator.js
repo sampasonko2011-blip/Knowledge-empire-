@@ -10,6 +10,7 @@ import { createConversationRouteMissionAdapter } from '../games/conversationRout
 import { createSourceIntelligenceMissionAdapter } from '../games/sourceIntelligenceMissionAdapter.js';
 import { createFunctionLabMissionAdapter } from '../games/functionLabMissionAdapter.js';
 import { createTimeArchitectMissionAdapter } from '../games/timeArchitectMissionAdapter.js';
+import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -60,6 +61,12 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'chronology-and-causation',
     gameId: 'histoire-geographie-time-architect',
     adapterFactory: createTimeArchitectMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'hg-anglais',
+    conceptId: 'map-literacy-and-spatial-explanation',
+    gameId: 'hg-anglais-map-narrator',
+    adapterFactory: createMapNarratorMissionAdapter
   }),
   Object.freeze({
     academyId: 'mathematiques',
