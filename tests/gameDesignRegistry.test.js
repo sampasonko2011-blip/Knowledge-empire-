@@ -108,3 +108,11 @@ test('playable academy experiences do not also present blueprint-only cards', as
   assert.equal(hasPlayableAcademyExperience('histoire-geographie'), true);
   assert.equal(hasPlayableAcademyExperience('unknown-academy'), false);
 });
+
+test('HG English is registered as a playable academy when Map Narrator is integrated', async () => {
+  const { hasPlayableAcademyExperience } = await import('../src/engines/gameDesignRegistry.js');
+  assert.equal(hasPlayableAcademyExperience('hg-anglais'), true);
+  const { getAcademyGameDesign } = await import('../src/engines/gameDesignRegistry.js');
+  const design = getAcademyGameDesign('hg-anglais');
+  assert.ok(design.games.some(game => game.id === 'hg-anglais-map-narrator'));
+});
