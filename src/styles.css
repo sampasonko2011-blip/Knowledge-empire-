@@ -337,3 +337,16 @@
 .ecosystem-balance button:focus-visible,.ecosystem-balance select:focus-visible{outline:3px solid #f1d8a5;outline-offset:3px}
 @media(max-width:650px){.ecosystem-heading{flex-direction:column}.ecosystem-fields{grid-template-columns:1fr}.ecosystem-deltas{grid-template-columns:1fr}.ecosystem-balance{padding:14px}}
 @media(prefers-reduced-motion:reduce){.ecosystem-balance *{transition:none!important;animation:none!important}}
+
+
+.rhythm-engine{margin:26px 0;padding:clamp(16px,3vw,28px);border:1px solid #8d77bd66;border-radius:14px;background:linear-gradient(145deg,#211b31,#14121e);color:#f1edf8}
+.rhythm-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.rhythm-heading h2{font:700 clamp(26px,4vw,36px) Manrope;margin:8px 0}.rhythm-heading p,.rhythm-brief p{color:#c3b8d2;font-size:13px;line-height:1.6}
+.rhythm-brief,.rhythm-result{margin-top:14px;padding:15px;border:1px solid #8d77bd44;border-radius:10px;background:#191526}.rhythm-brief>b{color:#d7b9ff}.rhythm-brief small,.rhythm-result small{color:#a99bb9;font-size:10px}
+.rhythm-levels{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.rhythm-levels button,.rhythm-controls button,.rhythm-actions button,.rhythm-result button{min-height:42px;padding:9px 12px;border:1px solid #806b9e88;border-radius:7px;background:#211b31;color:#f1edf8;font-size:11px}.rhythm-levels button[aria-pressed=true]{background:#d7b9ff;color:#241b31;font-weight:700}
+.rhythm-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.rhythm-controls span{color:#b7a9c9;font-size:11px}
+.rhythm-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin:18px 0 9px}.rhythm-step{display:grid;place-items:center;gap:5px;min-width:0;min-height:75px;padding:5px 1px;border:1px solid #6e5d87;border-radius:7px;background:#211b31;color:#c7b7da}.rhythm-step small{font-size:9px}.rhythm-step span{font-size:17px}.rhythm-step.rhythm-beat{border:2px solid #bda3e5}.rhythm-step.is-active{background:#d7b9ff;color:#21172e;border-color:#d7b9ff}.rhythm-legend{display:flex;gap:14px;flex-wrap:wrap;color:#b7a9c9;font-size:10px}
+.rhythm-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.rhythm-actions .rhythm-primary,.rhythm-result .rhythm-primary{background:#d7b9ff;color:#241b31;border-color:#d7b9ff;font-weight:700}.rhythm-actions button:disabled,.rhythm-controls button:disabled{opacity:.4}
+.rhythm-result{border-color:#a78bd0}.rhythm-score{display:flex;justify-content:space-between;align-items:center;gap:12px}.rhythm-score h3{margin:5px 0;font:700 30px Manrope}.rhythm-score span{color:#c5b8d4;font-size:11px}.rhythm-result p{font-size:12px;line-height:1.65;color:#d1c5dd}.rhythm-hint{padding:11px;border-radius:7px;background:#241d34}.rhythm-result .rhythm-primary{margin-top:10px;width:100%}.rhythm-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px;color:#a99bb9;font:9px 'DM Mono'}
+.rhythm-engine button:focus-visible{outline:3px solid #f4d9a2;outline-offset:3px}
+@media(max-width:650px){.rhythm-engine{padding:14px}.rhythm-heading{flex-direction:column}.rhythm-grid{gap:3px}.rhythm-step{min-height:59px}.rhythm-step small{font-size:8px}.rhythm-step span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.rhythm-engine *{animation:none!important;transition:none!important}}
