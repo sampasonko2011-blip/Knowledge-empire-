@@ -44,7 +44,7 @@ function runModel(initial,years){
 }
 const trend=(baseline,outcome,key)=>{
  const delta=outcome[outcome.length-1][key]-baseline[baseline.length-1][key];
- const tolerance=Math.max(1,Math.abs(baseline[baseline.length-1][key])*.03);
+ const tolerance=.1;
  return delta>tolerance?'up':delta< -tolerance?'down':'unchanged';
 };
 export function listEcosystemScenarios(){
