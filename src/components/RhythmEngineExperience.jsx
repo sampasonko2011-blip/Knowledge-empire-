@@ -51,7 +51,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     setPlaying(true);
     const ok = await play(steps,practicePlan.tempoBpm ?? challenge.bpm);
     if (!ok) setMessage('Audio unavailable in this browser. The visual sequencer remains usable.');
-    window.setTimeout(()=>setPlaying(false),(STEP_COUNT*60/challenge.bpm/4+0.2)*1000);
+    window.setTimeout(()=>setPlaying(false),(STEP_COUNT*60/(practicePlan.tempoBpm ?? challenge.bpm)/4+0.2)*1000);
   };
   const submit = () => {
     const evaluated = evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected});
@@ -70,8 +70,8 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   if (mission.status!=='ready'||mission.mission?.gameId!=='musique-rhythm-engine') return <section className="rhythm-engine" role="status"><h2>Rhythm Engine unavailable</h2><p>No compatible music mission was found.</p><button type="button" onClick={onClose}>Close</button></section>;
   return <section className="rhythm-engine" aria-labelledby="rhythm-engine-title">
     <header className="rhythm-heading"><div><span className="eyebrow">MUSIC · RHYTHM & EAR TRAINING</span><h2 id="rhythm-engine-title">Rhythm Engine</h2><p>Listen. Count. Rebuild the pattern. Feel the groove.</p></div><button className="close-experience" type="button" onClick={onClose}>Close</button></header>
-    <div className="rhythm-brief"><b>MISSION · RHYTHM LAB</b><p>{challenge.description}</p><small>4/4 · 16 subdivisions · {challenge.bpm} BPM · practice only, mastery not assessed.</small></div>
-    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=><button key={item.id} type="button" aria-pressed={challengeIndex===index} onClick={()=>{setChallengeIndex(index);setSelected([]);setResult(null);setMessage('');}}>0{index+1} · {item.title}</button>)}</div>
+    <div className="rhythm-brief"><b>MISSION · RHYTHM LAB</b><p>{challenge.description}</p><small>4/4 · 16 subdivisions · {practicePlan.tempoBpm ?? challenge.bpm} BPM · practice only, mastery not assessed.</small></div>
+    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=><button key={item.id} type="button" aria-pressed={challengeIndex===index} onClick={()=>{setChallengeIndex(index);setSelected([]);setResult(null);setMessage('');setAttempts([]);setAssisted(false);}}>0{index+1} · {item.title}</button>)}</div>
     <div className="rhythm-controls"><button type="button" disabled={playing} onClick={()=>playSteps(challenge.pattern)}>▶ Listen to reference</button><button type="button" disabled={playing||selected.length===0} onClick={()=>playSteps(selected)}>▶ Listen to my pattern</button><span>{selected.length} / {challenge.pattern.length} attacks selected</span></div>
     <div className="rhythm-adaptive" aria-live="polite"><b>Adaptive coach:</b> {practicePlan.supportMode==='guided_counting'?'Guided counting':practicePlan.supportMode==='faded'?'Reduced prompts':'Visual counting'} · practice tempo {practicePlan.tempoBpm ?? challenge.bpm} BPM. {practicePlan.reason==='recent_error_evidence'?'Recent errors will be revisited at a slower tempo.':practicePlan.reason==='two_independent_successes'?'Two independent successes: the next challenge is ready.':'Build independent evidence to unlock progression.'}</div>
     {practicePlan.supportMode!=='faded'&&<button type="button" onClick={revealHint} disabled={assisted||result!==null}>{practicePlan.supportMode==='guided_counting'?'Replay guided counting hint (assisted)':'Show counting hint (assisted)'}</button>}
