@@ -44,26 +44,22 @@ function hasIndependentUnlockEvidence(state, challengeId) {
   return false;
 }
 
-export function createRhythmProgressionState({ activeChallengeId = CHALLENGE_IDS[0], attempts = [] } = {}) {
-  if (!CHALLENGE_ID_SET.has(activeChallengeId) || !Array.isArray(attempts)) return freezeState(CHALLENGE_IDS[0], []);
-  const validAttempts = attempts.filter(isValidAttempt);
-  return freezeState(activeChallengeId, validAttempts);
+export function createRhythmProgressionState() {
+  return freezeState(CHALLENGE_IDS[0], []);
 }
 
-export function recordRhythmAttempt(state, attempt) {
-  if (!state || !CHALLENGE_ID_SET.has(state.activeChallengeId) || !Array.isArray(state.attempts)) {
-    return state;
-  }
-  if (!isValidAttempt(attempt) || attempt.challengeId !== state.activeChallengeId) return state;
-  const challenge = getRhythmChallenge(attempt.challengeId);
-  const missing = new Set(attempt.missingSteps);
-  const extra = new Set(attempt.extraSteps);
-  if ([...missing, ...extra].some(step => step < 0 || step >= challenge.steps)
-    || attempt.missingSteps.some(step => extra.has(step))) return state;
-  const reconstructedSelection = challenge.pattern.filter(step => !missing.has(step)).concat(attempt.extraSteps);
-  const verified = evaluateRhythmPattern({ challengeId: attempt.challengeId, selectedSteps: reconstructedSelection });
-  if (verified.status !== 'evaluated' || verified.score !== attempt.score
-    || verified.missingSteps.length !== missing.size || verified.extraSteps.length !== extra.size) return state;
+export function recordRhythmAttempt(state, { challengeId, selectedSteps, assisted = false } = {}) {
+  if (!state || !CHALLENGE_ID_SET.has(state.activeChallengeId) || !Array.isArray(state.attempts)) return state;
+  if (challengeId !== state.activeChallengeId || typeof assisted !== 'boolean') return state;
+  const evaluation = evaluateRhythmPattern({ challengeId, selectedSteps });
+  if (evaluation.status !== 'evaluated') return state;
+  const attempt = {
+    challengeId,
+    score: evaluation.score,
+    missingSteps: [...evaluation.missingSteps],
+    extraSteps: [...evaluation.extraSteps],
+    assisted
+  };
   return freezeState(state.activeChallengeId, [...state.attempts, attempt]);
 }
 
