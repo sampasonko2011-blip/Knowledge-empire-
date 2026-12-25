@@ -36,3 +36,22 @@ test('Function Lab rejects invalid parameters and non-finite predictions', () =>
   const state = createFunctionLabState({ slope: 1, intercept: 0, targetX: 2 });
   assert.throws(() => evaluateFunctionPrediction({ state, prediction: NaN }), /invalid_prediction/);
 });
+
+test('Function Lab table includes the full target range, including x = -4 and x = 4', () => {
+  const state = createFunctionLabState({ slope: -2, intercept: 3, targetX: 4 });
+  const view = deriveFunctionRepresentations(state);
+  assert.deepEqual(view.table.find(row => row.x === 4), { x: 4, y: -5 });
+});
+
+test('Function Lab graph mapping keeps extreme positive and negative values inside the viewport', async () => {
+  const { mapFunctionGraphPoints } = await import('../src/games/mathFunctionLab.js');
+  const points = mapFunctionGraphPoints([
+    { x: -4, y: -28 },
+    { x: 0, y: 8 },
+    { x: 4, y: 28 }
+  ], { width: 390, height: 150, padding: 18 });
+  for (const point of points) {
+    assert.ok(point.x >= 18 && point.x <= 372);
+    assert.ok(point.y >= 18 && point.y <= 132);
+  }
+});
