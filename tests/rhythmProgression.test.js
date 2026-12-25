@@ -6,9 +6,14 @@ import {
   requestRhythmChallenge
 } from '../src/games/rhythmProgression.js';
 
+const PATTERNS = {
+  'steady-pulse': [0, 4, 8, 12],
+  'offbeat-builder': [0, 3, 4, 8, 11, 12],
+  'syncopation-shift': [0, 2, 5, 7, 8, 11, 14]
+};
 const exactAttempt = (challengeId, assisted = false) => ({
   challengeId,
-  selectedSteps: [0, 4, 8, 12],
+  selectedSteps: PATTERNS[challengeId],
   assisted
 });
 const unlockNext = (state, challengeId) => {
