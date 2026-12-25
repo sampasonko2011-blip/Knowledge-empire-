@@ -67,11 +67,18 @@ export function requestRhythmChallenge(state, requestedChallengeId) {
   if (requestedIndex < 0) {
     return Object.freeze({ status: 'unavailable', state });
   }
-  if (requestedIndex <= activeIndex) {
+  if (requestedIndex < activeIndex) {
     return Object.freeze({
       status: 'allowed',
       state: freezeState(requestedChallengeId, state.attempts)
     });
+  }
+  if (requestedIndex === activeIndex && activeIndex === CHALLENGE_IDS.length - 1
+    && hasIndependentUnlockEvidence(state, requestedChallengeId)) {
+    return Object.freeze({ status: 'complete', state });
+  }
+  if (requestedIndex === activeIndex) {
+    return Object.freeze({ status: 'allowed', state });
   }
   let highestUnlockedIndex = 0;
   for (let index = 0; index < CHALLENGE_IDS.length - 1; index += 1) {
