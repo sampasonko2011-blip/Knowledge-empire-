@@ -41,7 +41,7 @@ test('Time Architect identifies simultaneous and overlapping historical developm
   const result = evaluateTimeArchitectTimeline({
     challengeId: 'harbor-transformation',
     orderedEventIds: ['port-opened', 'railway-planned', 'railway-opened', 'traffic-increased'],
-    temporalComparisons: [{ firstId: 'port-expansion', secondId: 'railway-planned', relation: 'overlaps' }]
+    temporalComparisons: [{ firstId: 'port-opened', secondId: 'railway-planned', relation: 'overlaps' }]
   });
   assert.equal(result.temporalRelations[0].status, 'correct');
 });
