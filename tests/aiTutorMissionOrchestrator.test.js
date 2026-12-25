@@ -278,3 +278,39 @@ test('Function Lab adapter binds only linear-function practice to its own academ
   assert.equal(activity.masteryDecision, 'not_assessed');
   assert.throws(() => createFunctionLabMissionAdapter('assessment'), /practice_only/);
 });
+
+test('AI Tutor routes HG English map literacy practice into Map Narrator', async () => {
+  const { orchestrateAiTutorMission } = await import('../src/engines/aiTutorMissionOrchestrator.js');
+  const result = orchestrateAiTutorMission({
+    context:{
+      academyId:'hg-anglais',
+      conceptId:'map-literacy-and-spatial-explanation',
+      learningObjective:'Interpret thematic map layers, compare spatial relationships and explain findings in precise geographical English.',
+      activityType:'practice'
+    },
+    learnerState:{attemptCount:0},
+    request:'help'
+  });
+  assert.equal(result.status,'ready');
+  assert.equal(result.mission.gameId,'hg-anglais-map-narrator');
+  assert.equal(result.mission.activity.interactionMode,'map-layer-comparison_and_spatial_evidence_explanation');
+  assert.equal(result.mission.masteryDecision,'not_assessed');
+  assert.equal(result.learningEvidence,'none');
+});
+
+test('AI Tutor refuses independent assessment through client-side Map Narrator', async () => {
+  const { orchestrateAiTutorMission } = await import('../src/engines/aiTutorMissionOrchestrator.js');
+  const result = orchestrateAiTutorMission({
+    context:{
+      academyId:'hg-anglais',
+      conceptId:'map-literacy-and-spatial-explanation',
+      learningObjective:'Independently explain a thematic map.',
+      activityType:'assessment'
+    },
+    assessmentMode:'independent',
+    request:'explain'
+  });
+  assert.equal(result.status,'assessment_boundary_required');
+  assert.equal(result.mission,null);
+  assert.equal(result.masteryDecision,'not_assessed');
+});
