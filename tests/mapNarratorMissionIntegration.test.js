@@ -16,7 +16,7 @@ test('AI Tutor routes bilingual geography map-literacy practice into Map Narrato
   assert.equal(result.status,'ready');
   assert.equal(result.mission.gameId,'hg-anglais-map-narrator');
   assert.equal(result.mission.activity.interactionMode,'map-layer-comparison_and_spatial_evidence_explanation');
-  assert.equal(result.mission.masteryDecision,'not_assessed');
+  assert.equal(result.masteryDecision,'not_assessed');
   assert.equal(result.learningEvidence,'none');
 });
 
