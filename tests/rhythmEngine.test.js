@@ -116,3 +116,31 @@ test('adaptive practice falls back to the current challenge after a weak attempt
   assert.equal(plan.repeatCurrent, true);
   assert.equal(plan.supportMode, 'guided_counting');
 });
+
+test('adaptive practice ignores malformed attempt records', async () => {
+  const { buildRhythmPracticePlan } = await import('../src/games/rhythmEngine.js');
+  const plan = buildRhythmPracticePlan({
+    challengeId: 'steady-pulse',
+    attempts: [
+      { score: 100, missingSteps: [], extraSteps: [], assisted: false },
+      { score: 140, missingSteps: [], extraSteps: [], assisted: false }
+    ]
+  });
+  assert.equal(plan.challengeId, 'steady-pulse');
+  assert.equal(plan.supportMode, 'visual_counting');
+  assert.equal(plan.repeatCurrent, true);
+});
+
+test('adaptive practice does not advance beyond the final challenge', async () => {
+  const { buildRhythmPracticePlan } = await import('../src/games/rhythmEngine.js');
+  const plan = buildRhythmPracticePlan({
+    challengeId: 'syncopation-shift',
+    attempts: [
+      { score: 95, missingSteps: [], extraSteps: [], assisted: false },
+      { score: 100, missingSteps: [], extraSteps: [], assisted: false }
+    ]
+  });
+  assert.equal(plan.challengeId, 'syncopation-shift');
+  assert.equal(plan.repeatCurrent, false);
+  assert.equal(plan.supportMode, 'faded');
+});
