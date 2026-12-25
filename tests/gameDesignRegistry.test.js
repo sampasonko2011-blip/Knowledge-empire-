@@ -107,6 +107,10 @@ test('playable academy experiences do not also present blueprint-only cards', as
   assert.equal(hasPlayableAcademyExperience('geopolitics-ir'), true);
   assert.equal(hasPlayableAcademyExperience('histoire-geographie'), true);
   assert.equal(hasPlayableAcademyExperience('unknown-academy'), false);
+  assert.equal(hasPlayableAcademyExperience('musique'), true);
+  const musicDesign = getAcademyGameDesign('musique');
+  assert.ok(musicDesign.games.some(game => game.id === 'musique-rhythm-engine'));
+
 });
 
 test('HG English is registered as a playable academy when Map Narrator is integrated', async () => {
