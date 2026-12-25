@@ -63,6 +63,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     const nextChallengeId = practicePlan.challengeId;
     const nextIndex = CHALLENGES.findIndex(item => item.id === nextChallengeId);
     if (nextIndex >= 0) setChallengeIndex(nextIndex);
+    if (nextChallengeId !== challenge.id || practicePlan.supportMode === 'faded') setAttempts([]);
     setSelected([]); setResult(null); setMessage('');
   };
   const revealHint = () => { setAssisted(true); setMessage('Guided support enabled: count each subdivision aloud and replay the reference before placing attacks. This attempt will be recorded as assisted.'); };
