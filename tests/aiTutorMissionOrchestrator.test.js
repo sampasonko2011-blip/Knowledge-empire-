@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orchestrateAiTutorMission } from '../src/engines/aiTutorMissionOrchestrator.js';
+import { createFunctionLabMissionAdapter } from '../src/games/functionLabMissionAdapter.js';
 
 const request = {
   context: {
@@ -252,4 +253,28 @@ test('Function Lab tutor route refuses assessment mode at the independent-eviden
   assert.equal(result.status, 'assessment_boundary_required');
   assert.equal(result.mission, null);
   assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+
+test('Function Lab adapter binds only linear-function practice to its own academy blueprint', () => {
+  const adapter = createFunctionLabMissionAdapter();
+  assert.equal(adapter.supports({
+    academyId: 'mathematiques',
+    blueprint: { id: 'mathematiques-function-lab' },
+    objectiveId: 'linear-functions'
+  }), true);
+  assert.equal(adapter.supports({
+    academyId: 'maths-anglais',
+    blueprint: { id: 'mathematiques-function-lab' },
+    objectiveId: 'linear-functions'
+  }), false);
+  const activity = adapter.createActivity({
+    blueprint: { id: 'mathematiques-function-lab' },
+    objectiveId: 'linear-functions'
+  });
+  assert.equal(activity.activityId, 'function-lab-session');
+  assert.equal(activity.demonstrationEquation, 'y = 2x - 1');
+  assert.equal(activity.demonstrationTarget, 5);
+  assert.equal(activity.masteryDecision, 'not_assessed');
+  assert.throws(() => createFunctionLabMissionAdapter('assessment'), /practice_only/);
 });
