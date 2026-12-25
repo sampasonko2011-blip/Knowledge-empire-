@@ -217,3 +217,39 @@ test('AI Tutor routes Geopolitics source evaluation practice into Source Intelli
   assert.equal(result.masteryDecision, 'not_assessed');
   assert.equal(result.learningEvidence, 'none');
 });
+
+
+test('AI Tutor routes linear-function practice into Function Lab', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'mathematiques',
+      conceptId: 'linear-functions',
+      learningObjective: 'Connect slope and intercept to the equation, table and graph of a linear function, then predict an unseen value.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'mathematiques-function-lab');
+  assert.equal(result.mission.activity.interactionMode, 'parameter_manipulation_prediction_and_representation_linking');
+  assert.equal(result.mission.activity.masteryDecision, 'not_assessed');
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('Function Lab tutor route refuses assessment mode at the independent-evidence boundary', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'mathematiques',
+      conceptId: 'linear-functions',
+      learningObjective: 'Demonstrate independent understanding of linear functions.',
+      activityType: 'assessment'
+    },
+    assessmentMode: 'independent',
+    request: 'explain'
+  });
+  assert.equal(result.status, 'assessment_boundary_required');
+  assert.equal(result.mission, null);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
