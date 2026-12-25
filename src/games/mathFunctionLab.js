@@ -17,8 +17,8 @@ export function deriveFunctionRepresentations(state) {
   const signedIntercept = intercept < 0 ? ` - ${Math.abs(intercept)}` : intercept > 0 ? ` + ${intercept}` : '';
   const coefficient = slope === 1 ? '' : slope === -1 ? '-' : String(slope);
   const equation = `y = ${coefficient}x${signedIntercept}`;
-  const table = Array.from({ length: 7 }, (_, index) => {
-    const x = index - 3;
+  const table = Array.from({ length: 9 }, (_, index) => {
+    const x = index - 4;
     return { x, y: slope * x + intercept };
   });
   const graphPoints = Array.from({ length: 9 }, (_, index) => {
@@ -57,4 +57,24 @@ export function evaluateFunctionPrediction({ state, prediction, hintUsed = false
       expectedValue: view.targetY
     })
   });
+}
+
+export function mapFunctionGraphPoints(points, { width = 390, height = 150, padding = 18 } = {}) {
+  if (!Array.isArray(points) || points.length === 0 ||
+      ![width, height, padding].every(isFiniteNumber) ||
+      width <= padding * 2 || height <= padding * 2 ||
+      points.some(point => !point || !isFiniteNumber(point.x) || !isFiniteNumber(point.y))) {
+    throw new TypeError('invalid_graph_geometry');
+  }
+  const xs = points.map(point => point.x);
+  const ys = points.map(point => point.y);
+  const minX = Math.min(0, ...xs);
+  const maxX = Math.max(0, ...xs);
+  const minY = Math.min(0, ...ys);
+  const maxY = Math.max(0, ...ys);
+  const xSpan = Math.max(1, maxX - minX);
+  const ySpan = Math.max(1, maxY - minY);
+  const x = value => padding + ((value - minX) / xSpan) * (width - 2 * padding);
+  const y = value => height - padding - ((value - minY) / ySpan) * (height - 2 * padding);
+  return Object.freeze(points.map(point => Object.freeze({ x: x(point.x), y: y(point.y) })));
 }
