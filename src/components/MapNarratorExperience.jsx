@@ -30,7 +30,7 @@ export default function MapNarratorExperience({ onClose = () => {} }) {
     if(dx>0&&dy===0)return 'east_of';if(dx<0&&dy===0)return 'west_of';if(dy<0&&dx===0)return 'north_of';if(dy>0&&dx===0)return 'south_of';return 'diagonal_from';
   };
   const updateRelation=relation=>{const next=setMapNarratorRelation(session,relation);if(next.status==='ready'){setSession(next.session);setResult(null)}};
-  const submit=()=>setResult(evaluateMapNarratorAttempt({session,explanation}));
+  const submit=()=>{const evaluated=evaluateMapNarratorAttempt({session,explanation});if(evaluated.nextSession)setSession(evaluated.nextSession);setResult(evaluated)};
   const reset=()=>{setSession(createMapNarratorSession({scenarioId:scenario.id}).session);setExplanation('');setResult(null)};
   const first=scenario.cells.find(cell=>cell.id===session.selectedCells[0]);
   const second=scenario.cells.find(cell=>cell.id===session.selectedCells[1]);
