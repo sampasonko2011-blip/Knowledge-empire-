@@ -314,3 +314,32 @@ test('AI Tutor refuses independent assessment through client-side Map Narrator',
   assert.equal(result.mission,null);
   assert.equal(result.masteryDecision,'not_assessed');
 });
+
+test('AI Tutor routes SVT ecological systems practice into Ecosystem Balance', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'svt',
+      conceptId: 'ecological-systems',
+      learningObjective: 'Explain how changes in one population affect other populations in a food web.',
+      activityType: 'practice'
+    },
+    assessmentMode: 'supported',
+    request: 'help'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'svt-ecosystem-balance');
+  assert.deepEqual(result.mission.activity.scenarioIds, ['predator-decline','habitat-fragmentation','drought-cycle']);
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
+
+test('AI Tutor refuses independent SVT Ecosystem Balance assessment in the client runtime', () => {
+  const result = orchestrateAiTutorMission({
+    context: {academyId:'svt',conceptId:'ecological-systems',learningObjective:'Explain ecological population changes.',activityType:'practice'},
+    assessmentMode: 'independent',
+    request: 'assess'
+  });
+  assert.equal(result.status, 'assessment_boundary_required');
+  assert.equal(result.masteryDecision, 'not_assessed');
+  assert.equal(result.learningEvidence, 'none');
+});
