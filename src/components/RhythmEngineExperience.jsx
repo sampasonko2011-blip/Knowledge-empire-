@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildRhythmPracticePlan, evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from '../games/rhythmEngine.js';
+import { createRhythmProgressionState, recordRhythmAttempt, requestRhythmChallenge } from '../games/rhythmProgression.js';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 const CONTEXT = Object.freeze({ academyId:'musique', conceptId:'rhythm-pattern-and-subdivision', learningObjective:'Recognize, reconstruct and explain rhythmic patterns, pulse and subdivisions.', activityType:'practice' });
 const CHALLENGES = listRhythmChallenges();
@@ -36,12 +37,13 @@ function useRhythmAudio() {
 }
 export default function RhythmEngineExperience({ onClose = () => {}, learnerState = {} }) {
   const mission = orchestrateAiTutorMission({ context:CONTEXT, learnerState, assessmentMode:'supported', request:'help' });
-  const [challengeIndex,setChallengeIndex] = useState(0);
+  const [progression,setProgression] = useState(()=>createRhythmProgressionState());
+  const challengeIndex = Math.max(0, CHALLENGES.findIndex(item=>item.id===progression.activeChallengeId));
   const [selected,setSelected] = useState([]);
   const [result,setResult] = useState(null);
   const [playing,setPlaying] = useState(false);
   const [message,setMessage] = useState('');
-  const [attempts,setAttempts] = useState([]);
+  const attempts = progression.attempts.filter(item=>item.challengeId===challenge.id);
   const [assisted,setAssisted] = useState(false);
   const { play,audioReady } = useRhythmAudio();
   const challenge = getRhythmChallenge(CHALLENGES[challengeIndex]?.id);
@@ -56,14 +58,15 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   const submit = () => {
     const evaluated = evaluateRhythmPattern({challengeId:challenge.id,selectedSteps:selected});
     setResult(evaluated);
-    if (evaluated.status === 'evaluated') setAttempts(old => [...old.slice(-2), { score:evaluated.score, missingSteps:evaluated.missingSteps, extraSteps:evaluated.extraSteps, assisted }]);
+    if (evaluated.status === 'evaluated') setProgression(old => recordRhythmAttempt(old, { challengeId:challenge.id, score:evaluated.score, missingSteps:evaluated.missingSteps, extraSteps:evaluated.extraSteps, assisted }));
     setAssisted(false);
   };
   const next = () => {
     const nextChallengeId = practicePlan.challengeId;
-    const nextIndex = CHALLENGES.findIndex(item => item.id === nextChallengeId);
-    if (nextIndex >= 0) setChallengeIndex(nextIndex);
-    if (nextChallengeId !== challenge.id || practicePlan.supportMode === 'faded') setAttempts([]);
+    const access = requestRhythmChallenge(progression, nextChallengeId);
+    if (access.status === 'locked') { setMessage('Challenge locked: complete two exact independent attempts on this level first.'); return; }
+    if (access.status === 'complete') { setMessage('All rhythm challenges completed independently.'); return; }
+    if (access.status === 'unlocked' || access.status === 'allowed') setProgression(access.state);
     setSelected([]); setResult(null); setMessage('');
   };
   const revealHint = () => { setAssisted(true); setMessage('Guided support enabled: count each subdivision aloud and replay the reference before placing attacks. This attempt will be recorded as assisted.'); };
@@ -71,7 +74,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   return <section className="rhythm-engine" aria-labelledby="rhythm-engine-title">
     <header className="rhythm-heading"><div><span className="eyebrow">MUSIC · RHYTHM & EAR TRAINING</span><h2 id="rhythm-engine-title">Rhythm Engine</h2><p>Listen. Count. Rebuild the pattern. Feel the groove.</p></div><button className="close-experience" type="button" onClick={onClose}>Close</button></header>
     <div className="rhythm-brief"><b>MISSION · RHYTHM LAB</b><p>{challenge.description}</p><small>4/4 · 16 subdivisions · {practicePlan.tempoBpm ?? challenge.bpm} BPM · practice only, mastery not assessed.</small></div>
-    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=><button key={item.id} type="button" aria-pressed={challengeIndex===index} onClick={()=>{setChallengeIndex(index);setSelected([]);setResult(null);setMessage('');setAttempts([]);setAssisted(false);}}>0{index+1} · {item.title}</button>)}</div>
+    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=>{const access=requestRhythmChallenge(progression,item.id);const locked=access.status==='locked';return <button key={item.id} type="button" aria-pressed={challengeIndex===index} aria-disabled={locked} disabled={locked} onClick={()=>{const next=requestRhythmChallenge(progression,item.id);if(next.status==='locked'){setMessage('Challenge locked: two exact independent attempts are required.');return;}setProgression(next.state);setSelected([]);setResult(null);setMessage('');setAssisted(false);}}>{locked?'🔒 ':''}0{index+1} · {item.title}</button>;})}</div>
     <div className="rhythm-controls"><button type="button" disabled={playing} onClick={()=>playSteps(challenge.pattern)}>▶ Listen to reference</button><button type="button" disabled={playing||selected.length===0} onClick={()=>playSteps(selected)}>▶ Listen to my pattern</button><span>{selected.length} / {challenge.pattern.length} attacks selected</span></div>
     <div className="rhythm-adaptive" aria-live="polite"><b>Adaptive coach:</b> {practicePlan.supportMode==='guided_counting'?'Guided counting':practicePlan.supportMode==='faded'?'Reduced prompts':'Visual counting'} · practice tempo {practicePlan.tempoBpm ?? challenge.bpm} BPM. {practicePlan.reason==='recent_error_evidence'?'Recent errors will be revisited at a slower tempo.':practicePlan.reason==='two_independent_successes'?'Two independent successes: the next challenge is ready.':'Build independent evidence to unlock progression.'}</div>
     {practicePlan.supportMode!=='faded'&&<button type="button" onClick={revealHint} disabled={assisted||result!==null}>{practicePlan.supportMode==='guided_counting'?'Replay guided counting hint (assisted)':'Show counting hint (assisted)'}</button>}
