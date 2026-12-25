@@ -78,3 +78,19 @@ export function mapFunctionGraphPoints(points, { width = 390, height = 150, padd
   const y = value => height - padding - ((value - minY) / ySpan) * (height - 2 * padding);
   return Object.freeze(points.map(point => Object.freeze({ x: x(point.x), y: y(point.y) })));
 }
+
+export function mapFunctionGraph(points, options = {}) {
+  const coordinates = mapFunctionGraphPoints(points, options);
+  const { width = 390, height = 150, padding = 18 } = options;
+  const xs = points.map(point => point.x);
+  const ys = points.map(point => point.y);
+  const minX = Math.min(0, ...xs), maxX = Math.max(0, ...xs);
+  const minY = Math.min(0, ...ys), maxY = Math.max(0, ...ys);
+  const xSpan = Math.max(1, maxX - minX), ySpan = Math.max(1, maxY - minY);
+  const mapX = value => padding + ((value - minX) / xSpan) * (width - 2 * padding);
+  const mapY = value => height - padding - ((value - minY) / ySpan) * (height - 2 * padding);
+  return Object.freeze({
+    points: Object.freeze(coordinates),
+    origin: Object.freeze({ x: mapX(0), y: mapY(0) })
+  });
+}
