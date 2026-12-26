@@ -57,13 +57,14 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   const [assisted,setAssisted] = useState(false);
   const { play,audioReady } = useRhythmAudio();
 
-  const refreshServerProgress = async () => {
-    const { data, error } = await supabase
-      .from('rhythm_progress')
-      .select('unlocked_level, consecutive_exact')
-      .maybeSingle();
+  const callProgressApi = async (payload) => {
+    const { data, error } = await supabase.functions.invoke('rhythm-progress', { body:payload });
     if (error) throw error;
-    const snapshot = data ?? { unlocked_level:1, consecutive_exact:0 };
+    return data;
+  };
+
+  const refreshServerProgress = async () => {
+    const snapshot = await callProgressApi({ action:'progress' });
     setProgression(old => hydrateRhythmProgressionState(old, snapshot));
     return snapshot;
   };
@@ -142,15 +143,12 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     }
     try {
       const idempotencyKey = crypto.randomUUID();
-      const { data, error } = await supabase.functions.invoke('rhythm-progress', {
-        body:{
-          action:'attempt',
-          idempotency_key:idempotencyKey,
-          challenge_id:challenge.id,
-          selected_steps:selected
-        }
+      const data = await callProgressApi({
+        action:'attempt',
+        idempotency_key:idempotencyKey,
+        challenge_id:challenge.id,
+        selected_steps:selected
       });
-      if (error) throw error;
       await refreshServerProgress();
       setBackendMessage('Attempt recorded by server · ' + (data?.status ?? 'confirmed') + '.');
       setMessage(data?.status === 'duplicate'
@@ -160,7 +158,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
           : data?.assisted
             ? 'Assisted practice recorded. It does not count toward unlocking.'
             : data?.exact
-              ? 'Exact attempt validated by the server.'
+              ? 'Exact attempt recorded by the server; this does not prove human independence.'
               : 'Attempt validated and saved. An exact result is needed for progression.');
     } catch (failure) {
       setBackendMessage('Server validation failed: ' + failure.message);
@@ -182,10 +180,9 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
       setMessage('Sign in before requesting guided support so the server can mark this attempt as assisted.');
       return;
     }
-    const { error } = await supabase.functions.invoke('rhythm-progress', {
-      body:{ action:'assistance', challenge_id:challenge.id }
-    });
-    if (error) {
+    try {
+      await callProgressApi({ action:'assistance', challenge_id:challenge.id });
+    } catch (error) {
       setMessage('Could not register assisted support: ' + error.message);
       return;
     }
@@ -204,7 +201,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
       <small role="status">{backendMessage}</small>
     </form>
     <div className="rhythm-brief"><b>MISSION · RHYTHM LAB</b><p>{challenge.description}</p><small>4/4 · 16 subdivisions · {practicePlan.tempoBpm ?? challenge.bpm} BPM · practice only, mastery not assessed.</small></div>
-    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=>{const access=requestRhythmChallenge(progression,item.id);const locked=access.status==='locked';return <button key={item.id} type="button" aria-pressed={challengeIndex===index} aria-disabled={locked} disabled={locked} onClick={()=>{const nextState=requestRhythmChallenge(progression,item.id);if(nextState.status==='locked'){setMessage('Challenge locked: two exact independent server validations are required.');return;}setProgression(nextState.state);setSelected([]);setResult(null);setMessage('');setAssisted(false);}}>{locked?'🔒 ':''}0{index+1} · {item.title}</button>;})}</div>
+    <div className="rhythm-levels" aria-label="Rhythm challenges">{CHALLENGES.map((item,index)=>{const access=requestRhythmChallenge(progression,item.id);const locked=access.status==='locked';return <button key={item.id} type="button" aria-pressed={challengeIndex===index} aria-disabled={locked} disabled={locked} onClick={()=>{const nextState=requestRhythmChallenge(progression,item.id);if(nextState.status==='locked'){setMessage('Challenge locked: two exact server-recorded attempts without a registered assistance marker are required.');return;}setProgression(nextState.state);setSelected([]);setResult(null);setMessage('');setAssisted(false);}}>{locked?'🔒 ':''}0{index+1} · {item.title}</button>;})}</div>
     <div className="rhythm-controls"><button type="button" disabled={playing} onClick={()=>playSteps(challenge.pattern)}>▶ Listen to reference</button><button type="button" disabled={playing||selected.length===0} onClick={()=>playSteps(selected)}>▶ Listen to my pattern</button><span>{selected.length} / {challenge.pattern.length} attacks selected</span></div>
     <div className="rhythm-adaptive" aria-live="polite"><b>Adaptive coach:</b> {practicePlan.supportMode==='guided_counting'?'Guided counting':practicePlan.supportMode==='faded'?'Reduced prompts':'Visual counting'} · practice tempo {practicePlan.tempoBpm ?? challenge.bpm} BPM. {practicePlan.reason==='recent_error_evidence'?'Recent errors will be revisited at a slower tempo.':practicePlan.reason==='two_independent_successes'?'Two exact local practice attempts: awaiting server validation.':'Build independent evidence to unlock progression.'}</div>
     {practicePlan.supportMode!=='faded'&&<button type="button" onClick={revealHint} disabled={assisted||result!==null}>{practicePlan.supportMode==='guided_counting'?'Replay guided counting hint (assisted)':'Show counting hint (assisted)'}</button>}
