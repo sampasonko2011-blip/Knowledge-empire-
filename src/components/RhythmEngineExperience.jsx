@@ -66,9 +66,7 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   };
 
   const refreshServerProgress = async () => {
-    const snapshot = await callProgressApi({ action:'progress' });
-    setProgression(old => hydrateRhythmProgressionState(old, snapshot));
-    return snapshot;
+    return callProgressApi({ action:'progress' });
   };
 
   useEffect(() => startRhythmAuthLifecycle({
@@ -140,7 +138,8 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
         challenge_id:challenge.id,
         selected_steps:selected
       });
-      await refreshServerProgress();
+      const snapshot = await refreshServerProgress();
+      setProgression(old => hydrateRhythmProgressionState(old, snapshot));
       setBackendMessage('Attempt recorded by server · ' + (data?.status ?? 'confirmed') + '.');
       setMessage(data?.status === 'duplicate'
         ? 'This submission was already recorded. No duplicate credit was granted.'
