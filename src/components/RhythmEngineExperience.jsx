@@ -4,6 +4,7 @@ import { buildRhythmPracticePlan, evaluateRhythmPattern, getRhythmChallenge, lis
 import { createRhythmProgressionState, hydrateRhythmProgressionState, recordRhythmAttempt, requestRhythmChallenge } from '../games/rhythmProgression.js';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { sendRhythmMagicLink } from '../utils/rhythmAuth.js';
+import { startRhythmAuthLifecycle } from '../utils/rhythmAuthLifecycle.js';
 
 const CONTEXT = Object.freeze({ academyId:'musique', conceptId:'rhythm-pattern-and-subdivision', learningObjective:'Recognize, reconstruct and explain rhythmic patterns, pulse and subdivisions.', activityType:'practice' });
 const CHALLENGES = listRhythmChallenges();
@@ -70,31 +71,13 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     return snapshot;
   };
 
-  useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(async ({ data, error }) => {
-      if (!alive) return;
-      if (error) setBackendMessage('Secure session unavailable. Sign in to save progress.');
-      setSession(data?.session ?? null);
-      if (data?.session) {
-        try { await refreshServerProgress(); if (alive) setBackendMessage('Authenticated · progress loaded from server.'); }
-        catch (failure) { if (alive) setBackendMessage('Progress could not be loaded: ' + failure.message); }
-      } else if (alive) setBackendMessage('Practice mode · sign in to save verified progression.');
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      if (!nextSession) {
-        setProgression(createRhythmProgressionState());
-        setBackendMessage('Signed out · local practice only.');
-        return;
-      }
-      // Defer network work out of the auth callback to avoid blocking auth events.
-      setTimeout(() => refreshServerProgress()
-        .then(() => setBackendMessage('Authenticated · progress loaded from server.'))
-        .catch(error => setBackendMessage('Progress could not be loaded: ' + error.message)), 0);
-    });
-    return () => { alive = false; listener.subscription.unsubscribe(); };
-  }, []);
+  useEffect(() => startRhythmAuthLifecycle({
+    auth: supabase.auth,
+    loadProgress: refreshServerProgress,
+    onSession: setSession,
+    onProgress: snapshot => setProgression(old => hydrateRhythmProgressionState(old, snapshot)),
+    onStatus: setBackendMessage
+  }), []);
 
   const signIn = async event => {
     event.preventDefault();
