@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { validateRhythmRequest } from "./validation.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +42,10 @@ Deno.serve(async (req: Request) => {
     body = await req.json();
   } catch {
     return json({ error: "invalid_json" }, 400);
+  }
+
+  if (!validateRhythmRequest(body).valid) {
+    return json({ error: "invalid_request" }, 400);
   }
 
   if (body.action === "progress") {
