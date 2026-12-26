@@ -155,6 +155,7 @@ export default function App() {
       {activeAcademyId === 'geopolitics-ir' && <SourceIntelligenceExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'histoire-geographie' && <TimeArchitectExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'hg-anglais' && <MapNarratorExperience onClose={() => setActiveAcademyId(null)} />}
+      {activeAcademyId === 'svt' && <EcosystemBalanceExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'musique' && <RhythmEngineExperience onClose={() => setActiveAcademyId(null)} />}
       {activeExperience&&!activeAcademyHasPlayableExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
