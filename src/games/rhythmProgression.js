@@ -1,10 +1,10 @@
-import { evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from './rhythmEngine.js';
+import { evaluateRhythmPattern, listRhythmChallenges } from './rhythmEngine.js';
 
 const CHALLENGES = listRhythmChallenges();
 const CHALLENGE_IDS = Object.freeze(CHALLENGES.map(challenge => challenge.id));
-const CHALLENGE_ID_SET = new Set(CHALLENGE_IDS);
+const CHALLENGE_INDEX = new Map(CHALLENGE_IDS.map((id, index) => [id, index]));
 
-function freezeState(activeChallengeId, attempts) {
+function freezeState(activeChallengeId, attempts, unlockedLevel, consecutiveExact) {
   return Object.freeze({
     activeChallengeId,
     attempts: Object.freeze(attempts.map(attempt => Object.freeze({
@@ -12,31 +12,37 @@ function freezeState(activeChallengeId, attempts) {
       score: attempt.score,
       missingSteps: Object.freeze([...attempt.missingSteps]),
       extraSteps: Object.freeze([...attempt.extraSteps]),
-      assisted: attempt.assisted
-    })))
+      assisted: attempt.assisted,
+      serverValidated: false
+    }))),
+    unlockedLevel,
+    consecutiveExact
   });
 }
 
-function hasIndependentUnlockEvidence(state, challengeId) {
-  const relevant = state.attempts.filter(attempt => attempt.challengeId === challengeId);
-  let consecutive = 0;
-  for (const attempt of relevant) {
-    const exactIndependent = !attempt.assisted
-      && attempt.score === 100
-      && attempt.missingSteps.length === 0
-      && attempt.extraSteps.length === 0;
-    consecutive = exactIndependent ? consecutive + 1 : 0;
-    if (consecutive >= 2) return true;
-  }
-  return false;
+export function createRhythmProgressionState() {
+  return freezeState(CHALLENGE_IDS[0], [], 1, 0);
 }
 
-export function createRhythmProgressionState() {
-  return freezeState(CHALLENGE_IDS[0], []);
+/**
+ * Applies a progress snapshot returned by the authenticated server endpoint.
+ * This only controls the UI; the server must still enforce access on every write.
+ */
+export function hydrateRhythmProgressionState(state, snapshot) {
+  if (!state || !CHALLENGE_INDEX.has(state.activeChallengeId) || !Array.isArray(state.attempts)) return state;
+  const unlockedLevel = snapshot?.unlocked_level;
+  const consecutiveExact = snapshot?.consecutive_exact;
+  if (!Number.isInteger(unlockedLevel) || unlockedLevel < 1 || unlockedLevel > CHALLENGE_IDS.length
+    || !Number.isInteger(consecutiveExact) || consecutiveExact < 0 || consecutiveExact > 2) {
+    return state;
+  }
+  const activeIndex = CHALLENGE_INDEX.get(state.activeChallengeId);
+  const nextActiveId = activeIndex < unlockedLevel ? state.activeChallengeId : CHALLENGE_IDS[unlockedLevel - 1];
+  return freezeState(nextActiveId, state.attempts, unlockedLevel, consecutiveExact);
 }
 
 export function recordRhythmAttempt(state, { challengeId, selectedSteps, assisted = false } = {}) {
-  if (!state || !CHALLENGE_ID_SET.has(state.activeChallengeId) || !Array.isArray(state.attempts)) return state;
+  if (!state || !CHALLENGE_INDEX.has(state.activeChallengeId) || !Array.isArray(state.attempts)) return state;
   if (challengeId !== state.activeChallengeId || typeof assisted !== 'boolean') return state;
   const evaluation = evaluateRhythmPattern({ challengeId, selectedSteps });
   if (evaluation.status !== 'evaluated') return state;
@@ -47,47 +53,26 @@ export function recordRhythmAttempt(state, { challengeId, selectedSteps, assiste
     extraSteps: [...evaluation.extraSteps],
     assisted
   };
-  return freezeState(state.activeChallengeId, [...state.attempts, attempt]);
+  // Client-side practice is useful for coaching, but it is never progression evidence.
+  return freezeState(state.activeChallengeId, [...state.attempts, attempt], state.unlockedLevel, state.consecutiveExact);
 }
 
 export function requestRhythmChallenge(state, requestedChallengeId) {
-  if (!state || !CHALLENGE_ID_SET.has(state.activeChallengeId) || !Array.isArray(state.attempts)) {
+  if (!state || !CHALLENGE_INDEX.has(state.activeChallengeId) || !Array.isArray(state.attempts)
+    || !Number.isInteger(state.unlockedLevel) || state.unlockedLevel < 1 || state.unlockedLevel > CHALLENGE_IDS.length) {
     return Object.freeze({ status: 'invalid_state', state });
   }
-  const requestedIndex = CHALLENGE_IDS.indexOf(requestedChallengeId);
-  const activeIndex = CHALLENGE_IDS.indexOf(state.activeChallengeId);
-  if (requestedIndex < 0) {
-    return Object.freeze({ status: 'unavailable', state });
-  }
-  if (requestedIndex < activeIndex) {
-    return Object.freeze({
-      status: 'allowed',
-      state: freezeState(requestedChallengeId, state.attempts)
-    });
-  }
-  if (requestedIndex === activeIndex) {
-    if (activeIndex === CHALLENGE_IDS.length - 1 && hasIndependentUnlockEvidence(state, requestedChallengeId)) {
-      return Object.freeze({ status: 'complete', state });
-    }
-    return Object.freeze({ status: 'allowed', state });
-  }
-  let highestUnlockedIndex = 0;
-  for (let index = 0; index < CHALLENGE_IDS.length - 1; index += 1) {
-    if (!hasIndependentUnlockEvidence(state, CHALLENGE_IDS[index])) break;
-    highestUnlockedIndex = index + 1;
-  }
-  if (requestedIndex > highestUnlockedIndex) {
+  const requestedIndex = CHALLENGE_INDEX.get(requestedChallengeId);
+  if (requestedIndex === undefined) return Object.freeze({ status: 'unavailable', state });
+  const activeIndex = CHALLENGE_INDEX.get(state.activeChallengeId);
+  if (requestedIndex >= state.unlockedLevel) {
     return Object.freeze({ status: 'locked', state });
   }
-  if (requestedIndex === CHALLENGE_IDS.length - 1
-    && highestUnlockedIndex === requestedIndex) {
-    return Object.freeze({
-      status: 'unlocked',
-      state: freezeState(requestedChallengeId, state.attempts)
-    });
+  if (requestedIndex === CHALLENGE_IDS.length - 1 && state.consecutiveExact >= 2) {
+    return Object.freeze({ status: 'complete', state });
   }
   return Object.freeze({
-    status: 'unlocked',
-    state: freezeState(requestedChallengeId, state.attempts)
+    status: requestedIndex > activeIndex ? 'unlocked' : 'allowed',
+    state: freezeState(requestedChallengeId, state.attempts, state.unlockedLevel, state.consecutiveExact)
   });
 }
