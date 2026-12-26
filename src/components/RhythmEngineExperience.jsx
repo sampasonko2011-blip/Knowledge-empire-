@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { buildRhythmPracticePlan, evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from '../games/rhythmEngine.js';
 import { createRhythmProgressionState, hydrateRhythmProgressionState, recordRhythmAttempt, requestRhythmChallenge } from '../games/rhythmProgression.js';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
-import { buildAuthRedirectUrl } from '../utils/authRedirect.js';
+import { sendRhythmMagicLink } from '../utils/rhythmAuth.js';
 
 const CONTEXT = Object.freeze({ academyId:'musique', conceptId:'rhythm-pattern-and-subdivision', learningObjective:'Recognize, reconstruct and explain rhythmic patterns, pulse and subdivisions.', activityType:'practice' });
 const CHALLENGES = listRhythmChallenges();
@@ -101,12 +101,19 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     if (!email.trim()) return;
     setAuthBusy(true);
     setBackendMessage('Sending secure sign-in link…');
-    const { error } = await supabase.auth.signInWithOtp({
-      email:email.trim(),
-      options:{ emailRedirectTo:buildAuthRedirectUrl(window.location) }
-    });
-    setBackendMessage(error ? 'Sign-in failed: ' + error.message : 'Check your email for the secure sign-in link.');
-    setAuthBusy(false);
+    try {
+      const { error } = await sendRhythmMagicLink({
+        auth: supabase.auth,
+        email,
+        location: window.location
+      });
+      setBackendMessage(error ? 'Sign-in failed: ' + error.message : 'Check your email for the secure sign-in link.');
+    } catch (error) {
+      setBackendMessage('Sign-in failed: ' + error.message);
+    } finally {
+      setAuthBusy(false);
+    }
+    return;
   };
 
   const signOut = async () => {
