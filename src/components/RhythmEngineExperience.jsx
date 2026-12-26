@@ -142,10 +142,13 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
     }
     try {
       const idempotencyKey = crypto.randomUUID();
-      const { data, error } = await supabase.rpc('record_rhythm_attempt', {
-        p_idempotency_key:idempotencyKey,
-        p_challenge_id:challenge.id,
-        p_selected_steps:selected
+      const { data, error } = await supabase.functions.invoke('rhythm-progress', {
+        body:{
+          action:'attempt',
+          idempotency_key:idempotencyKey,
+          challenge_id:challenge.id,
+          selected_steps:selected
+        }
       });
       if (error) throw error;
       await refreshServerProgress();
@@ -179,7 +182,9 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
       setMessage('Sign in before requesting guided support so the server can mark this attempt as assisted.');
       return;
     }
-    const { error } = await supabase.rpc('mark_rhythm_assistance', { p_challenge_id:challenge.id });
+    const { error } = await supabase.functions.invoke('rhythm-progress', {
+      body:{ action:'assistance', challenge_id:challenge.id }
+    });
     if (error) {
       setMessage('Could not register assisted support: ' + error.message);
       return;
