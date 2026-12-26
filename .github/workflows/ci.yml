@@ -1,4 +1,5 @@
 name: Knowledge Empire CI
+# Runs on every isolated fix branch update as well as pull requests.
 
 on:
   push:
