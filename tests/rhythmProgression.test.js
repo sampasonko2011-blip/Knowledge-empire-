@@ -95,3 +95,15 @@ test('resetting the visible pattern does not reset progression evidence', () => 
   const afterVisualReset = state;
   assert.equal(afterVisualReset.attempts.length, 1);
 });
+
+test('client-asserted independent attempts are not trusted as progression evidence', () => {
+  const initial = createRhythmProgressionState();
+  const afterClientClaim = recordRhythmAttempt(initial, {
+    challengeId: 'steady-pulse',
+    selectedSteps: PATTERNS['steady-pulse'],
+    assisted: false,
+    evidenceSource: 'client'
+  });
+  assert.equal(afterClientClaim.attempts.length, 0,
+    'client-controlled attempt data must not create independent progression evidence');
+});
