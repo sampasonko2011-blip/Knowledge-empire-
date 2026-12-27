@@ -98,6 +98,19 @@ export function inspectAssembly(assembly) {
 
 export function runAssemblyTest(assembly) {
   const inspection = inspectAssembly(assembly);
+  if (inspection.error) {
+    return {
+      status: 'invalid_design',
+      score: 0,
+      passedCount: 0,
+      evidence: [],
+      invalidSlots: inspection.invalidSlots,
+      invalidStations: inspection.invalidStations,
+      missingSlots: inspection.missingSlots,
+      explanation: inspection.error
+    };
+  }
+
   if (inspection.invalidSlots.length || inspection.invalidStations.length) {
     return {
       status: 'invalid_design',
