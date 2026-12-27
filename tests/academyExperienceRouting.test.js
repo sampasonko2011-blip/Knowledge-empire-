@@ -45,7 +45,11 @@ test('all sixteen academies have exactly one dedicated primary experience route'
   assert.equal(new Set(routes.map(([id]) => id)).size, 16);
   assert.deepEqual(new Set(academies.map(academy => academy.id)), new Set(routes.map(([id]) => id)));
   for (const [id, component] of routes) {
-    assert.match(app, new RegExp(`activeAcademyId === ['"]${id}['"]\\s*&&\\s*<${component}`), id);
+    if (id === 'maths-anglais' || id === 'voltaire') {
+      assert.match(app, new RegExp(`\\['maths-anglais', 'voltaire'\\]\\.includes\\(activeAcademyId\\) && <${component}`), id);
+    } else {
+      assert.match(app, new RegExp(`activeAcademyId === ['"]${id}['"]\\s*&&\\s*<${component}`), id);
+    }
     assert.match(app, new RegExp(`import ${component} from`), component);
   }
 });
