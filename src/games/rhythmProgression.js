@@ -20,6 +20,20 @@ function freezeState(activeChallengeId, attempts, unlockedLevel, consecutiveExac
   });
 }
 
+export function getNextRhythmChallengeId(state) {
+  if (!state || !CHALLENGE_INDEX.has(state.activeChallengeId)
+    || !Number.isInteger(state.unlockedLevel)
+    || state.unlockedLevel < 1
+    || state.unlockedLevel > CHALLENGE_IDS.length) return null;
+
+  const activeIndex = CHALLENGE_INDEX.get(state.activeChallengeId);
+  const nextIndex = activeIndex + 1;
+
+  if (nextIndex < state.unlockedLevel) return CHALLENGE_IDS[nextIndex];
+  if (activeIndex === CHALLENGE_IDS.length - 1 && state.consecutiveExact >= 2) return null;
+  return state.activeChallengeId;
+}
+
 export function createRhythmProgressionState() {
   return freezeState(CHALLENGE_IDS[0], [], 1, 0);
 }
