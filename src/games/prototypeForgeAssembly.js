@@ -37,7 +37,7 @@ export function placeComponent(assembly, slot, componentId) {
   }
 
   const inspection = inspectAssembly(assembly);
-  if (inspection.invalidSlots.length) {
+  if (inspection.invalidSlots.length || inspection.invalidStations.length) {
     return invalidAction(assembly, 'Repair invalid station selections before changing this assembly.');
   }
 
@@ -58,7 +58,10 @@ export function removeComponent(assembly, slot) {
   return {
     ...assembly,
     status: 'building',
-    slots: { ...assembly.slots, [slot]: null },
+    slots: {
+      ...Object.fromEntries(slotIds.map(id => [id, assembly.slots[id] ?? null])),
+      [slot]: null
+    },
     lastTest: null,
     error: null
   };
@@ -75,6 +78,7 @@ export function inspectAssembly(assembly) {
     };
   }
 
+  const invalidStations = Object.keys(assembly.slots).filter(slot => !slotIds.includes(slot));
   const missingSlots = slotIds.filter(slot => assembly.slots[slot] === null);
   const invalidSlots = slotIds.filter(slot =>
     assembly.slots[slot] !== null &&
@@ -82,9 +86,10 @@ export function inspectAssembly(assembly) {
   );
 
   return {
-    ready: missingSlots.length === 0 && invalidSlots.length === 0,
+    ready: missingSlots.length === 0 && invalidSlots.length === 0 && invalidStations.length === 0,
     missingSlots,
     invalidSlots,
+    invalidStations,
     tradeOffs: tradeOffs.map(item => ({ ...item })),
     selectedCount: slotIds.length - missingSlots.length - invalidSlots.length
   };
@@ -99,6 +104,7 @@ export function runAssemblyTest(assembly) {
       passedCount: 0,
       evidence: [],
       invalidSlots: inspection.invalidSlots,
+      invalidStations: inspection.invalidStations,
       explanation: 'One or more stations contain unknown or malformed components. Repair the assembly before testing.'
     };
   }
