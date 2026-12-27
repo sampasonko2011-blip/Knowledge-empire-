@@ -406,3 +406,58 @@
 .prototype-forge-check p,.prototype-forge-next p{margin-bottom:0}
 .prototype-forge-disclosure{display:block;margin-top:14px;color:#8994a4;font-size:10px;line-height:1.6}
 @media(max-width:620px){.prototype-forge{padding:15px}.prototype-forge-groups{grid-template-columns:1fr}.prototype-forge-heading h2{font-size:24px}.prototype-forge-summary>div{display:grid}}
+
+/* Flagship game worlds — immersive, responsive and subject-led. */
+.game-world{--game-accent:#9a82ff;--game-glow:#42d9f5;position:relative;isolation:isolate;overflow:hidden;margin-top:30px;padding:clamp(16px,3vw,32px);border:1px solid #8273c755;border-radius:22px;background:radial-gradient(ellipse at 82% 4%,#4e3b8a66,transparent 35%),radial-gradient(ellipse at 5% 90%,#11607855,transparent 38%),linear-gradient(145deg,#10182b 0%,#15162b 55%,#101d2d 100%);color:#f4f4ff;box-shadow:0 24px 70px #05081499}
+.game-world:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#0008,transparent 70%)}
+.game-world-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.game-world-backdrop span{position:absolute;width:240px;height:240px;border:1px solid #7f7bff22;border-radius:50%;box-shadow:0 0 70px #5d6eff18,inset 0 0 60px #6e6bff12;animation:game-orbit 18s linear infinite}
+.game-world-backdrop span:nth-child(1){top:-150px;right:-55px}.game-world-backdrop span:nth-child(2){top:-115px;right:-20px;animation-duration:26s}.game-world-backdrop span:nth-child(3){top:-80px;right:15px;animation-duration:34s}
+.game-world-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;position:relative}
+.game-world-kicker{font:700 9px 'DM Mono',monospace;letter-spacing:.18em;color:var(--game-glow)}
+.game-world-header h2{font:800 clamp(28px,4vw,42px) Manrope,sans-serif;letter-spacing:-.04em;margin:9px 0;background:linear-gradient(100deg,#fff,#cfc5ff 48%,#8cecff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.game-world-header p{max-width:680px;color:#b8c4dc;font-size:12px;line-height:1.7}
+.game-world-exit{border:1px solid #a6a8ce55;border-radius:999px;padding:9px 14px;background:#11182bbb;color:#e7e9ff;cursor:pointer}
+.game-world-hud{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0;padding:10px;border:1px solid #9f9be833;border-radius:12px;background:#0a1022a8}
+.game-world-hud span{flex:1 1 100px;display:flex;justify-content:space-between;gap:8px;padding:6px 10px;color:#94a5c7;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.game-world-hud b{color:#f0eaff}
+.game-world-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 20px}
+.game-world-map>button,.game-world-map>div{min-width:0;display:grid;gap:5px;text-align:left;padding:12px;border:1px solid #747da455;border-radius:12px;background:linear-gradient(140deg,#1d2943dd,#151a31dd);color:#e8eaff}
+.game-world-map .current{border-color:var(--game-glow);box-shadow:0 0 0 1px #43d9f544,0 0 28px #43d9f51b;background:linear-gradient(140deg,#243e59,#24254a)}
+.game-world-map .visited{border-color:#8a7aff88}.game-world-map .locked{opacity:.55}
+.game-world-map span{color:var(--game-glow);font:10px 'DM Mono',monospace}.game-world-map b{font-size:11px}.game-world-map small{color:#aebbd7;font-size:9px;line-height:1.4}
+.game-mission-panel{position:relative;padding:clamp(15px,2.5vw,26px);border:1px solid #9e9be044;border-radius:16px;background:linear-gradient(145deg,#121c30f5,#14172bf5);box-shadow:inset 0 1px #ffffff0b}
+.game-mission-top{display:flex;justify-content:space-between;gap:12px;color:var(--game-glow);font:9px 'DM Mono',monospace;letter-spacing:.12em}
+.game-mission-panel h3{margin:12px 0;font:750 clamp(21px,3vw,29px) Manrope}
+.game-story{padding:14px;border-left:3px solid var(--game-accent);border-radius:0 9px 9px 0;background:#8172ff12;color:#c7d0e5;font-size:12px;line-height:1.75}
+.game-objective{margin:16px 0;padding:15px;border:1px solid #42d9f533;border-radius:12px;background:linear-gradient(100deg,#17344777,#1c234277)}
+.game-objective>span,.game-stage-heading>span,.editorial-manuscript-bar{color:var(--game-glow);font:700 9px 'DM Mono',monospace;letter-spacing:.14em}
+.game-objective p{margin:8px 0 0;color:#f3f4ff;font-size:14px;line-height:1.6}
+.game-stage{margin-top:15px;padding:15px;border:1px solid #a4a6d522;border-radius:12px;background:#0c1427a8}
+.game-stage-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.game-stage-heading small{color:#98a6c4;font-size:10px}
+.game-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px}
+.game-choice-grid button{min-height:44px;padding:12px;border:1px solid #8b91b344;border-radius:10px;background:linear-gradient(145deg,#1a2740,#161b31);color:#e6eaff;text-align:left;font-size:12px;line-height:1.5;cursor:pointer;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+.game-choice-grid button:hover{transform:translateY(-2px);border-color:#6adcf0aa}
+.game-choice-grid button.chosen{border-color:var(--game-glow);background:linear-gradient(120deg,#1d5263aa,#39305caa);box-shadow:0 0 0 1px #42d9f544,0 8px 22px #03081766}
+.game-answer-label{display:grid;gap:8px;color:#b6c3df;font-size:11px}
+.game-answer-label input{width:100%;max-width:260px;min-height:46px;padding:10px 13px;border:1px solid #62cfe177;border-radius:10px;background:#0b1326;color:#fff;font-size:18px}
+.game-mission-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.game-primary,.game-secondary{min-height:44px;padding:11px 16px;border-radius:10px;font-weight:700;font-size:11px;cursor:pointer}
+.game-primary{border:1px solid #a79aff;background:linear-gradient(105deg,#7463dc,#2b9ab2);color:white;box-shadow:0 8px 24px #5a5bce33}
+.game-secondary{border:1px solid #8c94b955;background:#1b2339;color:#dce5ff}
+.game-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.game-clue,.game-result,.game-unlock{margin-top:15px;padding:14px;border:1px solid #a58cff55;border-radius:12px;background:#242342aa;color:#e8eaff;font-size:11px;line-height:1.7}
+.game-result.success{border-color:#5de0bb88;background:#143c3a99}.game-result.retry{border-color:#ffca7788;background:#3c302699}
+.game-result-score{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;color:#d6d7ff;font:700 10px 'DM Mono',monospace}
+.game-result-score strong{color:#8debdc;font-size:17px}
+.game-result p{margin:8px 0}.game-unlock{background:#182e3c99;border-color:#68d9d077}.game-campaign-finish{color:#94f2da;font-weight:800;letter-spacing:.08em}
+.game-world-footer{margin-top:14px;color:#8290b1;font-size:9px;line-height:1.6}
+.editorial-panel{border-color:#c49a6d44}.editorial-manuscript{margin-top:16px;padding:16px;border:1px solid #c49a6d55;border-radius:13px;background:linear-gradient(145deg,#33291f66,#171b2c)}
+.editorial-manuscript-bar{display:flex;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #c49a6d44;color:#e6c28e}
+.editorial-edit{margin:14px 0 0;padding:12px;border:1px solid #c49a6d33;border-radius:10px}.editorial-edit legend{padding:0 8px;color:#f1d7b2;font-size:12px}.editorial-edit legend span{color:#e0ad72;font:10px 'DM Mono'}
+.editorial-feedback{margin:8px 0;padding:10px;border-radius:8px;background:#101c2b99}
+.game-world button:focus-visible,.game-world input:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
+@keyframes game-orbit{to{transform:rotate(360deg)}}
+@media(max-width:640px){.game-world{border-radius:15px}.game-world-header{flex-direction:column}.game-world-exit{align-self:flex-end}.game-world-map{grid-template-columns:1fr}.game-world-map>button,.game-world-map>div{grid-template-columns:auto 1fr;align-items:center}.game-world-map small{grid-column:2}.game-stage-heading{align-items:flex-start;flex-direction:column}.game-result-score{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.game-world *{animation:none!important;transition:none!important}.game-choice-grid button:hover{transform:none}}
