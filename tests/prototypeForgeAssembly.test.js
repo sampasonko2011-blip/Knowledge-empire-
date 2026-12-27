@@ -99,3 +99,36 @@ test('inspection rejects malformed slot values instead of treating them as insta
   assert.equal(inspection.ready, false);
   assert.deepEqual(inspection.invalidSlots, ['battery']);
 });
+
+test('inspection rejects unexpected station keys in a forged assembly object', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: null,
+      housing: null,
+      light: null,
+      switch: null,
+      hiddenStation: 'unknown-module'
+    }
+  };
+  const inspection = inspectAssembly(assembly);
+  assert.equal(inspection.ready, false);
+  assert.match(inspection.error, /station/i);
+});
+
+test('removing a corrupted station component restores a valid editable assembly', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: 'unknown-cell',
+      housing: 'reinforced-polymer',
+      light: 'efficient-led',
+      switch: 'sealed-switch'
+    }
+  };
+  const repaired = removeComponent(assembly, 'battery');
+  const inspection = inspectAssembly(repaired);
+  assert.equal(inspection.invalidSlots.length, 0);
+  assert.deepEqual(inspection.missingSlots, ['battery']);
+  assert.equal(inspection.ready, false);
+});
