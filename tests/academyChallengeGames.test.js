@@ -26,6 +26,7 @@ test('challenge evaluator gives formative feedback and rejects unknown or malfor
   const challenge = getAcademyChallenge('maths-anglais', 'terminology-sort', 0);
   assert.ok(challenge);
   assert.equal(evaluateAcademyChallenge(challenge, 'gradient').correct, true);
+  assert.equal(evaluateAcademyChallenge(challenge, '  GRADIENT  ').correct, true);
   assert.equal(evaluateAcademyChallenge(challenge, 'derivative').correct, false);
   assert.equal(evaluateAcademyChallenge(challenge, '').status, 'invalid_answer');
   assert.equal(evaluateAcademyChallenge(null, 'gradient').status, 'invalid_challenge');
