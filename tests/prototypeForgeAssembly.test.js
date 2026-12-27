@@ -132,3 +132,37 @@ test('removing a corrupted station component restores a valid editable assembly'
   assert.deepEqual(inspection.missingSlots, ['battery']);
   assert.equal(inspection.ready, false);
 });
+
+test('inspection rejects unexpected station keys in a forged assembly object', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: null,
+      housing: null,
+      light: null,
+      switch: null,
+      hiddenStation: 'unknown-module'
+    }
+  };
+  const inspection = inspectAssembly(assembly);
+  assert.equal(inspection.ready, false);
+  assert.deepEqual(inspection.invalidStations, ['hiddenStation']);
+});
+
+test('removing a known station repairs an assembly with an unexpected station key', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: 'unknown-cell',
+      housing: 'reinforced-polymer',
+      light: 'efficient-led',
+      switch: 'sealed-switch',
+      hiddenStation: 'unknown-module'
+    }
+  };
+  const repaired = removeComponent(assembly, 'battery');
+  const inspection = inspectAssembly(repaired);
+  assert.deepEqual(inspection.invalidStations, []);
+  assert.deepEqual(inspection.invalidSlots, []);
+  assert.deepEqual(inspection.missingSlots, ['battery']);
+});
