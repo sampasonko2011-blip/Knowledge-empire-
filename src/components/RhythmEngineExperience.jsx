@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { buildRhythmPracticePlan, evaluateRhythmPattern, getRhythmChallenge, listRhythmChallenges } from '../games/rhythmEngine.js';
-import { createRhythmProgressionState, hydrateRhythmProgressionState, recordRhythmAttempt, requestRhythmChallenge } from '../games/rhythmProgression.js';
+import { createRhythmProgressionState, getNextRhythmChallengeId, hydrateRhythmProgressionState, recordRhythmAttempt, requestRhythmChallenge } from '../games/rhythmProgression.js';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { sendRhythmMagicLink } from '../utils/rhythmAuth.js';
 import { startRhythmAuthLifecycle } from '../utils/rhythmAuthLifecycle.js';
@@ -158,11 +158,21 @@ export default function RhythmEngineExperience({ onClose = () => {}, learnerStat
   };
 
   const next = () => {
-    const access = requestRhythmChallenge(progression, practicePlan.challengeId);
-    if (access.status === 'locked') { setMessage('Challenge locked by server progression. Complete two exact independent attempts first.'); return; }
-    if (access.status === 'complete') { setMessage('All rhythm challenges completed independently.'); return; }
-    if (access.status === 'unlocked' || access.status === 'allowed') setProgression(access.state);
-    setSelected([]); setResult(null); setMessage(''); setAssisted(false);
+    const nextChallengeId = getNextRhythmChallengeId(progression);
+    if (nextChallengeId === null) {
+      setMessage('All rhythm challenges completed independently.');
+      return;
+    }
+    const access = requestRhythmChallenge(progression, nextChallengeId);
+    if (access.status === 'locked' || access.status === 'unavailable' || access.status === 'invalid_state') {
+      setMessage('The next challenge is not yet unlocked by the server.');
+      return;
+    }
+    setProgression(access.state);
+    setSelected([]);
+    setResult(null);
+    setMessage('');
+    setAssisted(false);
   };
 
   const revealHint = async () => {
