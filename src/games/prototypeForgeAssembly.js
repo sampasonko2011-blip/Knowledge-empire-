@@ -134,11 +134,32 @@ export function runAssemblyTest(assembly) {
   }
 
   const mission = getLampMission();
+  const stationByRequirement = Object.freeze({
+    portable: 'battery',
+    runtime: 'battery',
+    durability: 'housing',
+    efficiency: 'light',
+    control: 'switch'
+  });
+  const repairHints = Object.freeze({
+    portable: 'Replace the mains-only power source with a portable rechargeable option.',
+    runtime: 'Choose a power source with a longer useful runtime.',
+    durability: 'Select a more protective housing material.',
+    efficiency: 'Balance illumination output with energy efficiency.',
+    control: 'Install a protected, clearly operable on/off control.'
+  });
   const evidence = result.requirements.map(check => ({
     id: check.id,
     label: check.label,
     passed: check.passed,
     explanation: check.explanation
+  }));
+  const diagnosis = evidence.filter(check => !check.passed).map(check => ({
+    requirementId: check.id,
+    station: stationByRequirement[check.id],
+    title: check.label,
+    explanation: check.explanation,
+    repairHint: repairHints[check.id]
   }));
 
   return {
@@ -147,6 +168,7 @@ export function runAssemblyTest(assembly) {
     passedCount: result.passedCount,
     totalCount: mission.requirements.length,
     evidence,
+    diagnosis,
     tradeOffs: inspection.tradeOffs,
     outcome: result.outcome,
     nextStep: result.nextStep
