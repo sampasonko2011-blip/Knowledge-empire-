@@ -4,5 +4,6 @@ import { readFile } from 'node:fs/promises';
 
 test('Vite configures the React automatic JSX runtime for all academy routes', async () => {
   const config = await readFile(new URL('../vite.config.js', import.meta.url), 'utf8');
-  assert.match(config, /react\s*\(\s*\{\s*jsxRuntime:\s*['"]automatic['"]/);
+  assert.match(config, /from ['"]@vitejs\/plugin-react['"]/);
+  assert.match(config, /plugins\s*:\s*\[\s*react\(\)\s*\]/);
 });
