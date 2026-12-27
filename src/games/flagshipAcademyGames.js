@@ -6,7 +6,7 @@ const campaigns = {
     world: 'A research campus with three linked mission zones.',
     missions: [
       {
-        id: 'poster-budget', title: 'Mission 01 · The Launch Poster', zone: 'Campus print studio',
+        id: 'poster-budget', correctModelId: 'four-packs-plus-delivery', title: 'Mission 01 · The Launch Poster', zone: 'Campus print studio',
         story: 'Your team has to print four identical poster packs. Each pack costs £6. A single delivery charge costs £5. The event budget is £30.',
         prompt: 'Build the correct expression, then calculate the total cost.',
         modelOptions: [
@@ -24,7 +24,7 @@ const campaigns = {
         reward: 'Budget Analyst badge'
       },
       {
-        id: 'sensor-calibration', title: 'Mission 02 · Sensor Calibration', zone: 'Measurement lab',
+        id: 'sensor-calibration', correctModelId: 'rate-times-time', title: 'Mission 02 · Sensor Calibration', zone: 'Measurement lab',
         story: 'A sensor records 18 units in 3 seconds at a constant rate. The research team needs the reading after 7 seconds.',
         prompt: 'Choose a model for the constant rate and calculate the reading after 7 seconds.',
         modelOptions: [
@@ -42,7 +42,7 @@ const campaigns = {
         reward: 'Rate Tracker badge'
       },
       {
-        id: 'bridge-design', title: 'Mission 03 · The Bridge Brief', zone: 'Structural design room',
+        id: 'bridge-design', correctModelId: 'twelve-plus-two-x', title: 'Mission 03 · The Bridge Brief', zone: 'Structural design room',
         story: 'A model bridge has a fixed platform of 12 cm. Two identical side supports each add x cm. The total length must be 30 cm.',
         prompt: 'Build the equation and find the length of one support.',
         modelOptions: [
@@ -128,6 +128,7 @@ export function getFlagshipExperience(academyId) {
       prompt: mission.prompt,
       hint: mission.hint,
       reward: mission.reward,
+      correctModelId: mission.correctModelId,
       modelOptions: mission.modelOptions?.map(({id,label})=>({id,label})),
       explanationOptions: mission.explanationOptions?.map(({id,label})=>({id,label})),
       edits: mission.edits?.map(edit=>({id:edit.id,label:edit.label,options:[...edit.options]}))
@@ -143,9 +144,7 @@ export function evaluateMathsEnglishMission({missionId,modelId,answer,explanatio
   const model = mission.modelOptions.find(item=>item.id===modelId);
   const explanation = mission.explanationOptions.find(item=>item.id===explanationId);
   if (!model || !explanation) return {status:'invalid_attempt',correct:false,modelCorrect:false,answerCorrect:false,explanationCorrect:false,stars:0,feedback:['Choose valid options from this mission.']};
-  const modelCorrect = model.id===mission.modelOptions.find(item=>item.id===mission.modelOptions.find(option=>option.id===mission.modelOptions.find(option=>option.id===model.id)?.id)?.id)?.id;
-  const correctModel = mission.modelOptions.find(item=>item.id===mission.modelOptions.find(option=>option.id===mission.modelOptions.find(candidate=>candidate.id===model.id)?.id)?.id);
-  const modelPass = model.id===mission.modelOptions.find(item=>item.id===mission.modelOptions.find(option=>option.id===mission.modelOptions.find(candidate=>candidate.id===model.id)?.id)?.id)?.id;
+  const modelPass = model.id === mission.correctModelId;
   const answerCorrect = normalize(answer)===normalize(mission.answer);
   const explanationCorrect = explanation.correct;
   const feedback = [
