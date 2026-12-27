@@ -524,3 +524,15 @@
 @media(max-width:760px){.prototype-forge-workbench{grid-template-columns:1fr}.prototype-forge-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.prototype-forge-parts>.prototype-forge-board-head{grid-column:1/-1}.prototype-forge-parts-group{min-width:0}}
 @media(max-width:520px){.prototype-forge-brief{grid-template-columns:1fr}.prototype-forge-criteria{grid-column:auto}.prototype-forge-stations,.prototype-forge-evidence,.prototype-forge-summary{grid-template-columns:1fr}.prototype-forge-parts{grid-template-columns:1fr}.prototype-forge-board-head{flex-direction:column}.prototype-forge-board-state{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.prototype-forge *{transition:none!important}}
+
+
+.prototype-forge-diagnosis{margin-top:1.25rem;padding:1.1rem;border:1px solid rgba(245,177,91,.35);border-radius:16px;background:rgba(22,31,48,.72)}
+.prototype-forge-diagnosis h4{margin:.35rem 0 1rem;font-size:1.1rem}
+.prototype-forge-diagnosis-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem 1rem;padding:.9rem 0;border-top:1px solid rgba(148,163,184,.18)}
+.prototype-forge-diagnosis-item>div{display:flex;flex-direction:column;gap:.2rem}
+.prototype-forge-diagnosis-item>div span,.prototype-forge-diagnosis-item p,.prototype-forge-diagnosis-item small{color:#a9b8ce;font-size:.88rem}
+.prototype-forge-diagnosis-item p{grid-column:1/-1;margin:0}
+.prototype-forge-diagnosis-item small{grid-column:1/-1;color:#f2c77e}
+.prototype-forge-diagnosis-item button{grid-column:2;grid-row:1;align-self:center}
+@media(max-width:640px){.prototype-forge-diagnosis-item{grid-template-columns:1fr}.prototype-forge-diagnosis-item button{grid-column:1;grid-row:auto;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.prototype-forge-diagnosis,.prototype-forge-diagnosis-item{scroll-behavior:auto;transition:none!important;animation:none!important}}
