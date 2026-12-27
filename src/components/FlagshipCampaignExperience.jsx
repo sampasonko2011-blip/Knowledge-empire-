@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getFlagshipExperience } from '../games/flagshipAcademyGames.js';
-import { createFlagshipCampaignState, submitFlagshipMission } from '../games/flagshipCampaignState.js';
+import { createFlagshipCampaignState, submitFlagshipMission, advanceFlagshipMission } from '../games/flagshipCampaignState.js';
 
 const normalize=value=>typeof value==='string'?value.normalize('NFKC').trim().toLocaleLowerCase('fr'):'';
 
@@ -22,7 +22,7 @@ export default function FlagshipCampaignExperience({academyId,onClose=()=>{}}){
  };
  const choose=(key,value)=>{setAnswers(old=>({...old,[key]:value}));setResult(null);};
  const reset=()=>{setAnswers({});setResult(null);setHint(false);};
- const next=()=>{reset();};
+ const next=()=>{setState(old=>advanceFlagshipMission(old));reset();};
  return <section className={`game-world flagship-campaign ${isFrench?'atelier-des-mots':'equation-expedition'}`} aria-labelledby="flagship-title">
   <div className="game-world-backdrop" aria-hidden="true"><span/><span/><span/></div>
   <header className="game-world-header"><div><span className="game-world-kicker">KNOWLEDGE EMPIRE · {isFrench?'VOLTAIRE':'MATHS ENGLISH'}</span><h2 id="flagship-title">{game.title}</h2><p>{game.subtitle}</p></div><button type="button" className="game-world-exit" onClick={onClose}>Quitter</button></header>
@@ -35,7 +35,7 @@ export default function FlagshipCampaignExperience({academyId,onClose=()=>{}}){
    <div className="game-mission-actions"><button type="button" className="game-primary" disabled={!ready} onClick={submit}>{isFrench?'Évaluer le manuscrit':'Analyser la mission'} ↗</button><button type="button" className="game-secondary" onClick={()=>setHint(v=>!v)}>{hint?'Masquer l’indice':'Indice'}</button></div>
    {hint&&<div className="game-clue" role="status"><b>{isFrench?'INDICE':'FIELD CLUE'}</b><p>{mission.hint}</p></div>}
    {result&&<div className={`game-result ${result.status==='mission_complete'?'success':'retry'}`} role="status" aria-live="polite"><div className="game-result-score"><span>{result.status==='mission_complete'?'MISSION VALIDÉE':'À REVOIR'}</span><strong>{isFrench?result.result.score+'%':result.result.stars+'/3 étoiles'}</strong></div>{result.result.feedback.map((item,index)=><p key={index}>{typeof item==='string'?item:item.explanation}</p>)}{result.status==='mission_complete'&&<div className="game-unlock"><b>{mission.reward}</b><p>{mission.success}</p></div>}{result.status==='retry'&&<button type="button" className="game-secondary" onClick={reset}>Revoir mes choix</button>}{result.status==='mission_complete'&&result.campaignComplete&&<p className="game-campaign-finish">CAMPAGNE TERMINÉE · Tous les chapitres sont validés.</p>}</div>}
-   {result?.status==='mission_complete'&&!result.campaignComplete&&<button type="button" className="game-primary" onClick={()=>{reset();}}>Chapitre suivant →</button>}
+   {result?.status==='mission_complete'&&!result.campaignComplete&&<button type="button" className="game-primary" onClick={next}>Chapitre suivant →</button>}
   </article>
   <footer className="game-world-footer">Campagne formative · aucun crédit de maîtrise académique · progression locale à cette session.</footer>
  </section>;
