@@ -536,3 +536,9 @@
 .prototype-forge-diagnosis-item button{grid-column:2;grid-row:1;align-self:center}
 @media(max-width:640px){.prototype-forge-diagnosis-item{grid-template-columns:1fr}.prototype-forge-diagnosis-item button{grid-column:1;grid-row:auto;justify-self:start}}
 @media(prefers-reduced-motion:reduce){.prototype-forge-diagnosis,.prototype-forge-diagnosis-item{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+
+.prototype-forge-station.incompatible{opacity:.38;cursor:not-allowed;border-style:dashed;filter:saturate(.35)}
+.prototype-forge-station.incompatible:focus-visible{outline-color:#f0a0a0}
+.prototype-forge-station:disabled{pointer-events:none}
+.prototype-forge-selection-hint{padding:.7rem .85rem;border:1px solid rgba(126,216,192,.32);border-radius:10px;background:rgba(30,75,73,.24);color:#c5f3e8;font-size:.9rem}
