@@ -188,7 +188,10 @@ const PLAYABLE_ACADEMY_EXPERIENCES = new Set([
   'histoire-geographie',
   'hg-anglais',
   'svt',
-  'musique'
+  'musique',
+  'maths-anglais',
+  'technologie',
+  'voltaire'
 ]);
 
 export function hasPlayableAcademyExperience(academyId) {
