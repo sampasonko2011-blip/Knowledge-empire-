@@ -23,3 +23,12 @@ export function submitFlagshipMission(state,attempt){
  };
  return {status:completed?'mission_complete':'retry',state:nextState,result,campaignComplete:nextState.completedMissionIds.length===game.missions.length};
 }
+
+export function advanceFlagshipMission(state){
+ if(!state||!getFlagshipExperience(state.academyId))return state;
+ const game=getFlagshipExperience(state.academyId);
+ if(state.missionIndex>=game.missions.length)return state;
+ const current=game.missions[state.missionIndex];
+ if(!state.completedMissionIds.includes(current.id))return state;
+ return {...state,missionIndex:Math.min(state.missionIndex+1,game.missions.length)};
+}
