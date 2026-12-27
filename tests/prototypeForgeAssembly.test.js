@@ -166,3 +166,33 @@ test('test bench refuses forged station keys without assigning a score', () => {
   assert.equal(result.score, 0);
   assert.deepEqual(result.invalidStations, ['hiddenStation']);
 });
+
+test('test bench maps failed requirements to the station that can repair them', () => {
+  let assembly = createAssembly();
+  assembly = placeComponent(assembly, 'battery', 'basic-cell');
+  assembly = placeComponent(assembly, 'housing', 'light-shell');
+  assembly = placeComponent(assembly, 'light', 'bright-led');
+  assembly = placeComponent(assembly, 'switch', 'open-switch');
+
+  const result = runAssemblyTest(assembly);
+  assert.equal(result.status, 'tested');
+  assert.deepEqual(result.diagnosis.map(item => item.station), [
+    'battery', 'housing', 'light', 'switch'
+  ]);
+  assert.deepEqual(result.diagnosis.map(item => item.requirementId), [
+    'runtime', 'durability', 'efficiency', 'control'
+  ]);
+  assert.ok(result.diagnosis.every(item => item.repairHint.length > 0));
+});
+
+test('test bench returns no repair diagnosis when the prototype meets every requirement', () => {
+  let assembly = createAssembly();
+  assembly = placeComponent(assembly, 'battery', 'compact-cell');
+  assembly = placeComponent(assembly, 'housing', 'reinforced-polymer');
+  assembly = placeComponent(assembly, 'light', 'efficient-led');
+  assembly = placeComponent(assembly, 'switch', 'sealed-switch');
+
+  const result = runAssemblyTest(assembly);
+  assert.equal(result.outcome, 'meets_brief');
+  assert.deepEqual(result.diagnosis, []);
+});
