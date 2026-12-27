@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createFlagshipCampaignState,
-  submitFlagshipMission
+  submitFlagshipMission,
+  advanceFlagshipMission
 } from '../src/games/flagshipCampaignState.js';
 
 test('flagship campaigns unlock the next chapter only after a correct mission', () => {
@@ -12,7 +13,9 @@ test('flagship campaigns unlock the next chapter only after a correct mission', 
  assert.equal(wrong.state.missionIndex,0);
  const correct=submitFlagshipMission(initial,{missionId:'poster-budget',modelId:'four-packs-plus-delivery',answer:'29',explanationId:'multiply-then-add'});
  assert.equal(correct.status,'mission_complete');
- assert.equal(correct.state.missionIndex,1);
+ assert.equal(correct.state.missionIndex,0);
+ const advanced=advanceFlagshipMission(correct.state);
+ assert.equal(advanced.missionIndex,1);
  assert.equal(correct.state.completedMissionIds.length,1);
 });
 
@@ -26,7 +29,7 @@ test('flagship campaigns award stars once per chapter and complete after three c
  for(const attempt of attempts){
   const outcome=submitFlagshipMission(state,attempt);
   assert.equal(outcome.status,'mission_complete');
-  state=outcome.state;
+  state=advanceFlagshipMission(outcome.state);
  }
  assert.equal(state.missionIndex,3);
  assert.equal(state.completedMissionIds.length,3);
@@ -40,10 +43,16 @@ test('Voltaire campaign checks contextual edits before unlocking a chapter', () 
  assert.equal(wrong.status,'retry');
  const correct=submitFlagshipMission(initial,{missionId:'accords-en-scene',edits:{verb:'sont',participle:'arrivées'}});
  assert.equal(correct.status,'mission_complete');
- assert.equal(correct.state.missionIndex,1);
+ assert.equal(correct.state.missionIndex,0);
+ assert.equal(advanceFlagshipMission(correct.state).missionIndex,1);
 });
 
 test('campaign state fails closed for unsupported academies', () => {
  assert.equal(createFlagshipCampaignState('unknown'),null);
  assert.equal(submitFlagshipMission(null,{}).status,'invalid_state');
+});
+
+test('flagship campaign cannot skip a chapter before it is completed', () => {
+ const state=createFlagshipCampaignState('voltaire');
+ assert.equal(advanceFlagshipMission(state).missionIndex,0);
 });
