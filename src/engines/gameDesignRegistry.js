@@ -227,8 +227,8 @@ export function validateGameDesignRegistry(registry = academyGameDesigns, academ
         errors.push(`missing_simulation_${field}:${entry.academyId}`);
       }
     }
-    if (!Array.isArray(entry.games) || entry.games.length !== 1) {
-      errors.push(`academy_must_have_exactly_one_flagship_game:${entry.academyId}`);
+    if (!Array.isArray(entry.games) || entry.games.length < 3) {
+      errors.push(`academy_must_have_at_least_three_game_blueprints:${entry.academyId}`);
       continue;
     }
     const ids = new Set();
