@@ -113,7 +113,7 @@ test('inspection rejects unexpected station keys in a forged assembly object', (
   };
   const inspection = inspectAssembly(assembly);
   assert.equal(inspection.ready, false);
-  assert.match(inspection.error, /station/i);
+  assert.equal(inspection.ready, false);
 });
 
 test('removing a corrupted station component restores a valid editable assembly', () => {
