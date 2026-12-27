@@ -461,3 +461,66 @@
 @keyframes game-orbit{to{transform:rotate(360deg)}}
 @media(max-width:640px){.game-world{border-radius:15px}.game-world-header{flex-direction:column}.game-world-exit{align-self:flex-end}.game-world-map{grid-template-columns:1fr}.game-world-map>button,.game-world-map>div{grid-template-columns:auto 1fr;align-items:center}.game-world-map small{grid-column:2}.game-stage-heading{align-items:flex-start;flex-direction:column}.game-result-score{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.game-world *{animation:none!important;transition:none!important}.game-choice-grid button:hover{transform:none}}
+
+
+/* Prototype Forge — interactive engineering workbench */
+.prototype-forge{--forge-cyan:#7fe4ef;--forge-gold:#f0d18d;border-color:#8b83c766}
+.prototype-forge-brief{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(260px,1.25fr);gap:12px 24px;margin:18px 0;padding:18px;border:1px solid #8d91c044;border-radius:14px;background:linear-gradient(110deg,#192842e8,#182036e8)}
+.prototype-forge-kicker{color:var(--forge-cyan);font:700 9px 'DM Mono',monospace;letter-spacing:.16em}
+.prototype-forge-brief h3,.prototype-forge-board-head h3{margin:8px 0;font:750 21px Manrope,sans-serif;color:#f1f3ff}
+.prototype-forge-brief>p,.prototype-forge-testbench>p{margin:0;color:#b8c4dc;font-size:12px;line-height:1.7}
+.prototype-forge-criteria{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.prototype-forge-criteria span{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #8c9db433;border-radius:999px;background:#0d1628aa;color:#cbd5e8;font-size:10px}
+.prototype-forge-criteria b{color:var(--forge-cyan);font:10px 'DM Mono'}
+.prototype-forge-workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.75fr);gap:14px;align-items:start}
+.prototype-forge-board,.prototype-forge-parts{min-width:0;padding:16px;border:1px solid #8191b044;border-radius:15px;background:linear-gradient(145deg,#111d32f2,#121a2df2)}
+.prototype-forge-board-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.prototype-forge-board-state{padding:7px 9px;border:1px solid #79dbe555;border-radius:999px;color:var(--forge-cyan);font:9px 'DM Mono';letter-spacing:.1em;white-space:nowrap}
+.prototype-forge-lamp{margin:14px 0;padding:8px 12px;border:1px solid #8392b333;border-radius:12px;background:radial-gradient(ellipse at 50% 50%,#32426066,#10182a)}
+.prototype-forge-lamp svg{display:block;width:100%;max-height:220px}
+.prototype-forge-lamp-status{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.prototype-forge-lamp-status span{padding:6px 8px;border:1px solid #6f809a55;border-radius:999px;color:#8292ae;font:8px 'DM Mono';letter-spacing:.06em}
+.prototype-forge-lamp-status span.installed{border-color:#7ed8c088;color:#a9f6df;background:#7ed8c012}
+.prototype-forge-stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.prototype-forge-station-wrap{min-width:0}
+.prototype-forge-station{display:grid;width:100%;min-height:115px;gap:6px;padding:12px;text-align:left;border:1px dashed #8294b866;border-radius:11px;background:#0e1729;color:#e8efff;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.prototype-forge-station.targetable{border-color:var(--forge-cyan);background:#19374a88;box-shadow:inset 0 0 20px #55d4ec12}
+.prototype-forge-station.installed{border-style:solid;border-color:#7ed8c0aa;background:linear-gradient(140deg,#173d42,#182b3a)}
+.prototype-forge-station-index{color:var(--forge-cyan);font:9px 'DM Mono';letter-spacing:.1em}
+.prototype-forge-station strong{font:650 13px Manrope}
+.prototype-forge-station small{color:#aabbd4;font-size:10px;line-height:1.4}
+.prototype-forge-station em,.prototype-forge-parts-group button em{color:#8c9cb8;font:8px 'DM Mono';letter-spacing:.1em;font-style:normal}
+.prototype-forge-station.installed em{color:#91e4c7}
+.prototype-forge-remove{margin-top:5px;padding:5px 8px;border:1px solid #9b9db444;border-radius:7px;background:#192238;color:#aebbd2;font-size:9px;cursor:pointer}
+.prototype-forge-selection-hint{padding:9px 11px;border-radius:8px;background:#183e4c;color:#a8eff6;font-size:10px}
+.prototype-forge-parts-group{margin-top:13px;padding-top:12px;border-top:1px solid #ffffff18}
+.prototype-forge-parts-group h4{margin:0 0 8px;color:#b8c6df;font:650 11px Manrope}
+.prototype-forge-parts-group button{display:grid;width:100%;gap:5px;margin-top:6px;padding:10px;text-align:left;border:1px solid #7e8ca044;border-radius:9px;background:#0d1628;color:#e7edfc;cursor:grab}
+.prototype-forge-parts-group button.active{border-color:var(--forge-cyan);background:#16404c88;box-shadow:0 0 0 1px #7fe4ef33}
+.prototype-forge-parts-group button.equipped{border-color:#7ed8c088}
+.prototype-forge-parts-group button span{font-size:10px;font-weight:700;line-height:1.4}
+.prototype-forge-parts-group button small{color:#aab7cd;font-size:9px;line-height:1.5}
+.prototype-forge-parts-group button.active em{color:var(--forge-cyan)}
+.prototype-forge-testbench{border-color:#6fcbd344;background:linear-gradient(145deg,#101b2d,#141c30)}
+.prototype-forge-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prototype-forge-summary>div{display:grid;gap:5px;padding:10px;border:1px solid #8091aa2e;border-radius:8px;background:#0d1628}
+.prototype-forge-summary span{color:#92a3bd;font-size:9px}
+.prototype-forge-summary b{color:#e5ecfb;font-size:10px;line-height:1.4}
+.prototype-forge-test-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.prototype-forge-results{display:grid;gap:10px;margin-top:16px}
+.prototype-forge-score{display:grid;gap:5px;padding:15px;border:1px solid #7fe4ef55;border-radius:10px;background:#102c3a}
+.prototype-forge-score>span{color:var(--forge-cyan);font:700 9px 'DM Mono';letter-spacing:.13em}
+.prototype-forge-score strong{font:800 35px Manrope;color:#f2f6ff}
+.prototype-forge-score small{color:#afc1d7;font-size:10px}
+.prototype-forge-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prototype-forge-evidence article{padding:11px;border:1px solid #a1a7bc33;border-radius:9px;background:#0c1729}
+.prototype-forge-evidence article.passed{border-color:#7ed8c066}
+.prototype-forge-evidence article.failed{border-color:#e3ad7966}
+.prototype-forge-evidence b{color:#e9f0ff;font-size:10px}
+.prototype-forge-evidence p{margin:6px 0 0;color:#aebbd1;font-size:10px;line-height:1.5}
+.prototype-forge-next{padding:12px;border:1px solid #8c83cf55;border-radius:9px;background:#211e3d;color:#dcd9ff;font-size:10px;line-height:1.6}
+.prototype-forge-next p{margin:5px 0 0}
+.prototype-forge button:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
+@media(max-width:760px){.prototype-forge-workbench{grid-template-columns:1fr}.prototype-forge-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.prototype-forge-parts>.prototype-forge-board-head{grid-column:1/-1}.prototype-forge-parts-group{min-width:0}}
+@media(max-width:520px){.prototype-forge-brief{grid-template-columns:1fr}.prototype-forge-criteria{grid-column:auto}.prototype-forge-stations,.prototype-forge-evidence,.prototype-forge-summary{grid-template-columns:1fr}.prototype-forge-parts{grid-template-columns:1fr}.prototype-forge-board-head{flex-direction:column}.prototype-forge-board-state{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.prototype-forge *{transition:none!important}}
