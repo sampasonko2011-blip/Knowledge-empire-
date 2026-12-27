@@ -212,3 +212,12 @@ test('test bench rejects malformed assembly shapes instead of classifying them a
   assert.equal(result.score, 0);
   assert.match(result.explanation, /invalid/i);
 });
+
+test('placing a component in the wrong station is rejected without mutating the assembly', () => {
+  const assembly = createAssembly();
+  const result = placeComponent(assembly, 'housing', 'compact-cell');
+  assert.equal(result.status, 'invalid_action');
+  assert.match(result.error, /unknown station or incompatible component/i);
+  assert.deepEqual(assembly, createAssembly());
+  assert.deepEqual(result.slots, assembly.slots);
+});
