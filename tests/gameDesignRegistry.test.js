@@ -121,13 +121,9 @@ test('HG English is registered as a playable academy when Map Narrator is integr
   assert.ok(design.games.some(game => game.id === 'hg-anglais-map-narrator'));
 });
 
-test('Maths English, Technology and Voltaire are routed to playable challenge experiences', async () => {
-  const { hasPlayableAcademyExperience } = await import('../src/engines/gameDesignRegistry.js');
-  for (const academyId of ['maths-anglais', 'technologie', 'voltaire']) {
-    assert.equal(hasPlayableAcademyExperience(academyId), true);
-  }
-  const { listAcademyChallengeGames } = await import('../src/games/academyChallengeGames.js');
-  for (const academyId of ['maths-anglais', 'technologie', 'voltaire']) {
-    assert.equal(listAcademyChallengeGames(academyId).length, 3);
-  }
+test('Maths English and Voltaire use dedicated flagship campaigns', async () => {
+  const { getFlagshipExperience } = await import('../src/games/flagshipAcademyGames.js');
+  assert.equal(getFlagshipExperience('maths-anglais').id, 'equation-expedition');
+  assert.equal(getFlagshipExperience('voltaire').id, 'atelier-des-mots');
+  assert.equal(getFlagshipExperience('technologie'), null);
 });
