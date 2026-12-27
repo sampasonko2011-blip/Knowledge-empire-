@@ -9,8 +9,8 @@ export function submitFlagshipMission(state,attempt){
  const game=getFlagshipExperience(state.academyId),mission=game.missions[state.missionIndex];
  if(!mission)return {status:'campaign_complete',state};
  const result=state.academyId==='maths-anglais'
-  ?evaluateMathsEnglishMission({missionId:mission.id,...attempt})
-  :evaluateVoltaireMission({missionId:mission.id,...attempt});
+  ?evaluateMathsEnglishMission({...(attempt??{}),missionId:mission.id})
+  :evaluateVoltaireMission({...(attempt??{}),missionId:mission.id});
  if(result.status!=='evaluated')return {status:'invalid_attempt',state,result};
  const completed=result.correct;
  const already=state.completedMissionIds.includes(mission.id);
