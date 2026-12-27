@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createAssembly,
+  placeComponent,
+  removeComponent,
+  inspectAssembly,
+  runAssemblyTest
+} from '../src/games/prototypeForgeAssembly.js';
+
+test('creates an empty assembly with four named engineering stations', () => {
+  const assembly = createAssembly();
+  assert.deepEqual(Object.keys(assembly.slots), ['battery', 'housing', 'light', 'switch']);
+  assert.equal(assembly.status, 'building');
+});
+
+test('places only known components into their matching station', () => {
+  const assembly = createAssembly();
+  const next = placeComponent(assembly, 'battery', 'compact-cell');
+  assert.equal(next.slots.battery, 'compact-cell');
+  assert.equal(assembly.slots.battery, null);
+  assert.equal(placeComponent(next, 'battery', 'not-a-part').status, 'invalid_action');
+  assert.equal(placeComponent(next, 'housing', 'compact-cell').status, 'invalid_action');
+});
+
+test('supports replacing and removing a component without mutating prior assembly state', () => {
+  const first = placeComponent(createAssembly(), 'battery', 'compact-cell');
+  const second = placeComponent(first, 'battery', 'basic-cell');
+  const third = removeComponent(second, 'battery');
+  assert.equal(first.slots.battery, 'compact-cell');
+  assert.equal(second.slots.battery, 'basic-cell');
+  assert.equal(third.slots.battery, null);
+});
+
+test('inspection exposes unresolved stations and design trade-offs before testing', () => {
+  const assembly = placeComponent(createAssembly(), 'battery', 'basic-cell');
+  const inspection = inspectAssembly(assembly);
+  assert.equal(inspection.ready, false);
+  assert.deepEqual(inspection.missingSlots, ['housing', 'light', 'switch']);
+  assert.ok(inspection.tradeOffs.some(item => item.id === 'runtime'));
+});
+
+test('test bench refuses incomplete assemblies and reports requirement evidence for complete ones', () => {
+  const incomplete = runAssemblyTest(createAssembly());
+  assert.equal(incomplete.status, 'incomplete');
+  let assembly = createAssembly();
+  assembly = placeComponent(assembly, 'battery', 'compact-cell');
+  assembly = placeComponent(assembly, 'housing', 'reinforced-polymer');
+  assembly = placeComponent(assembly, 'light', 'efficient-led');
+  assembly = placeComponent(assembly, 'switch', 'sealed-switch');
+  const result = runAssemblyTest(assembly);
+  assert.equal(result.status, 'tested');
+  assert.equal(result.passedCount, 5);
+  assert.equal(result.score, 100);
+  assert.ok(result.evidence.every(item => typeof item.explanation === 'string' && item.explanation.length > 0));
+});
