@@ -196,3 +196,19 @@ test('test bench returns no repair diagnosis when the prototype meets every requ
   assert.equal(result.outcome, 'meets_brief');
   assert.deepEqual(result.diagnosis, []);
 });
+
+test('test bench rejects malformed assembly shapes instead of classifying them as incomplete', () => {
+  const malformed = {
+    status: 'building',
+    slots: {
+      battery: 'compact-cell',
+      housing: 'reinforced-polymer',
+      light: 'efficient-led'
+    },
+    lastTest: null
+  };
+  const result = runAssemblyTest(malformed);
+  assert.equal(result.status, 'invalid_design');
+  assert.equal(result.score, 0);
+  assert.match(result.explanation, /invalid/i);
+});
