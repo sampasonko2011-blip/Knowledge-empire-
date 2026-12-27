@@ -56,3 +56,15 @@ test('flagship campaign cannot skip a chapter before it is completed', () => {
  const state=createFlagshipCampaignState('voltaire');
  assert.equal(advanceFlagshipMission(state).missionIndex,0);
 });
+
+test('attempt payload cannot override the active campaign chapter identity', () => {
+ const state=createFlagshipCampaignState('maths-anglais');
+ const outcome=submitFlagshipMission(state,{
+  missionId:'bridge-design',
+  modelId:'four-packs-plus-delivery',
+  answer:'29',
+  explanationId:'multiply-then-add'
+ });
+ assert.equal(outcome.status,'mission_complete');
+ assert.deepEqual(outcome.state.completedMissionIds,['poster-budget']);
+});
