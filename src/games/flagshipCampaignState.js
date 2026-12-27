@@ -19,7 +19,7 @@ export function submitFlagshipMission(state,attempt){
   attempts:state.attempts+1,
   stars:state.stars+(completed&&!already?(result.stars??Math.round(result.score/100*3)):0),
   completedMissionIds:completed&&!already?[...state.completedMissionIds,mission.id]:state.completedMissionIds,
-  missionIndex:completed?Math.min(state.missionIndex+1,game.missions.length):state.missionIndex
+  missionIndex:state.missionIndex
  };
  return {status:completed?'mission_complete':'retry',state:nextState,result,campaignComplete:nextState.completedMissionIds.length===game.missions.length};
 }
