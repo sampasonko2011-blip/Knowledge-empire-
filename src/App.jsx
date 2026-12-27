@@ -20,6 +20,7 @@ import MapNarratorExperience from './components/MapNarratorExperience.jsx';
 import EcosystemBalanceExperience from './components/EcosystemBalanceExperience.jsx';
 import RhythmEngineExperience from './components/RhythmEngineExperience.jsx';
 import AcademyChallengeExperience from './components/AcademyChallengeExperience.jsx';
+import PrototypeForgeExperience from './components/PrototypeForgeExperience.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -158,7 +159,8 @@ export default function App() {
       {activeAcademyId === 'hg-anglais' && <MapNarratorExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'svt' && <EcosystemBalanceExperience onClose={() => setActiveAcademyId(null)} />}
       {activeAcademyId === 'musique' && <RhythmEngineExperience onClose={() => setActiveAcademyId(null)} />}
-      {['maths-anglais', 'technologie', 'voltaire'].includes(activeAcademyId) && <AcademyChallengeExperience academyId={activeAcademyId} academyName={activeExperience?.academy.name ?? activeAcademyId} onClose={() => setActiveAcademyId(null)} />}
+      {activeAcademyId === 'technologie' && <PrototypeForgeExperience onClose={() => setActiveAcademyId(null)} />}
+      {['maths-anglais', 'technologie', 'voltaire'].includes(activeAcademyId) && activeAcademyId !== 'technologie' && <AcademyChallengeExperience academyId={activeAcademyId} academyName={activeExperience?.academy.name ?? activeAcademyId} onClose={() => setActiveAcademyId(null)} />}
       {activeExperience&&!activeAcademyHasPlayableExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
