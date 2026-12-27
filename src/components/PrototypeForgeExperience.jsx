@@ -151,6 +151,20 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       {result && <div className="prototype-forge-results" aria-live="polite">
         <div className="prototype-forge-score"><span>{result.outcome === 'meets_brief' ? 'MISSION BRIEF MET' : 'REDESIGN REQUIRED'}</span><strong>{result.score}%</strong><small>{result.passedCount} / {result.totalCount} requirements passed</small></div>
         <div className="prototype-forge-evidence">{result.evidence.map(item => <article className={item.passed ? 'passed' : 'failed'} key={item.id}><b>{item.passed ? '✓' : '↻'} {item.label}</b><p>{item.explanation}</p></article>)}</div>
+        {result.diagnosis?.length > 0 && <section className="prototype-forge-diagnosis" aria-labelledby="forge-diagnosis-title">
+          <span className="prototype-forge-kicker">FAILURE LAB / REPAIR MAP</span>
+          <h4 id="forge-diagnosis-title">Where to redesign</h4>
+          {result.diagnosis.map(item => <article className="prototype-forge-diagnosis-item" key={item.requirementId}>
+            <div><b>{item.title}</b><span>Station: {stations.find(station => station.id === item.station)?.title ?? item.station}</span></div>
+            <p>{item.explanation}</p>
+            <small>REPAIR HINT · {item.repairHint}</small>
+            <button type="button" className="game-secondary" onClick={() => {
+              setActivePart(null);
+              setAssembly(removeComponent(assembly, item.station));
+              setResult(null);
+            }}>Rework station</button>
+          </article>)}
+        </section>}
         <div className="prototype-forge-next"><b>ENGINEERING LOG · NEXT ACTION</b><p>{result.nextStep}</p></div>
       </div>}
     </section>
