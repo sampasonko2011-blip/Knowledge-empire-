@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createFlagshipCampaignState,
   submitFlagshipMission
-} from '../src/components/FlagshipCampaignExperience.jsx';
+} from '../src/games/flagshipCampaignState.js';
 
 test('flagship campaigns unlock the next chapter only after a correct mission', () => {
  const initial=createFlagshipCampaignState('maths-anglais');
