@@ -73,6 +73,7 @@ export function inspectAssembly(assembly) {
       ready: false,
       missingSlots: [...slotIds],
       invalidSlots: [],
+      invalidStations: [],
       tradeOffs: tradeOffs.map(item => ({ ...item })),
       error: 'Assembly state is invalid.'
     };
@@ -97,7 +98,7 @@ export function inspectAssembly(assembly) {
 
 export function runAssemblyTest(assembly) {
   const inspection = inspectAssembly(assembly);
-  if (inspection.invalidSlots.length) {
+  if (inspection.invalidSlots.length || inspection.invalidStations.length) {
     return {
       status: 'invalid_design',
       score: 0,
