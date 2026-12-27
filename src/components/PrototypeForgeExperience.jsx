@@ -18,6 +18,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const inspection = useMemo(() => inspectAssembly(assembly), [assembly]);
   const placedCount = 4 - inspection.missingSlots.length;
   const complete = inspection.ready;
+  const activePartStation = activePart
+    ? stations.find(station => parts[station.id].some(part => part.id === activePart))?.id ?? null
+    : null;
 
   const place = (slot, componentId) => {
     const next = placeComponent(assembly, slot, componentId);
@@ -103,8 +106,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
           {stations.map((station, index) => <div className="prototype-forge-station-wrap" key={station.id}>
             <button
               type="button"
-              className={`prototype-forge-station ${assembly.slots[station.id] ? 'installed' : ''} ${activePart ? 'targetable' : ''}`}
-              onClick={() => activePart && place(station.id, activePart)}
+              className={`prototype-forge-station ${assembly.slots[station.id] ? 'installed' : ''} ${activePart ? 'targetable' : ''} ${activePart && activePartStation !== station.id ? 'incompatible' : ''}`}
+              disabled={Boolean(activePart && activePartStation !== station.id)}
+              onClick={() => activePart && activePartStation === station.id && place(station.id, activePart)}
               onDragOver={event => event.preventDefault()}
               onDrop={event => handleDrop(event, station.id)}
               aria-label={`${station.title}: ${selectedLabels[station.id]}. ${activePart ? 'Select to install chosen module.' : 'Select a module first.'}`}
@@ -117,7 +121,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
             {assembly.slots[station.id] && <button type="button" className="prototype-forge-remove" onClick={() => { setAssembly(removeComponent(assembly, station.id)); setResult(null); }}>Remove</button>}
           </div>)}
         </div>
-        {activePart && <p className="prototype-forge-selection-hint" role="status">Module selected. Tap a compatible station to install it, or drag it onto a station.</p>}
+        {activePart && <p className="prototype-forge-selection-hint" role="status">{activePartStation ? `Module selected for ${stations.find(station => station.id === activePartStation)?.title}. Incompatible stations are disabled; tap the matching station or drag the module onto it.` : 'This module is unavailable. Choose another component.'}</p>}
       </section>
 
       <aside className="prototype-forge-parts" aria-label="Component library">
