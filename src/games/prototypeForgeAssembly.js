@@ -13,12 +13,13 @@ const validParts = Object.freeze(Object.fromEntries(
 ));
 
 function isAssembly(value) {
-  return Boolean(value && typeof value === 'object' && value.slots &&
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value) &&
+    value.slots && typeof value.slots === 'object' && !Array.isArray(value.slots) &&
     slotIds.every(slot => Object.hasOwn(value.slots, slot)));
 }
 
 function invalidAction(assembly, reason) {
-  return { ...assembly, status: 'invalid_action', error: reason };
+  return { ...(isAssembly(assembly) ? assembly : createAssembly()), status: 'invalid_action', error: reason };
 }
 
 export function createAssembly() {
@@ -32,7 +33,12 @@ export function createAssembly() {
 export function placeComponent(assembly, slot, componentId) {
   if (!isAssembly(assembly) || !slotIds.includes(slot) ||
       typeof componentId !== 'string' || !validParts[slot].has(componentId)) {
-    return invalidAction(assembly ?? createAssembly(), 'Unknown station or incompatible component.');
+    return invalidAction(assembly, 'Unknown station or incompatible component.');
+  }
+
+  const inspection = inspectAssembly(assembly);
+  if (inspection.invalidSlots.length) {
+    return invalidAction(assembly, 'Repair invalid station selections before changing this assembly.');
   }
 
   return {
@@ -46,7 +52,7 @@ export function placeComponent(assembly, slot, componentId) {
 
 export function removeComponent(assembly, slot) {
   if (!isAssembly(assembly) || !slotIds.includes(slot)) {
-    return invalidAction(assembly ?? createAssembly(), 'Unknown station.');
+    return invalidAction(assembly, 'Unknown station.');
   }
 
   return {
@@ -63,22 +69,40 @@ export function inspectAssembly(assembly) {
     return {
       ready: false,
       missingSlots: [...slotIds],
+      invalidSlots: [],
       tradeOffs: tradeOffs.map(item => ({ ...item })),
       error: 'Assembly state is invalid.'
     };
   }
 
-  const missingSlots = slotIds.filter(slot => !assembly.slots[slot]);
+  const missingSlots = slotIds.filter(slot => assembly.slots[slot] === null);
+  const invalidSlots = slotIds.filter(slot =>
+    assembly.slots[slot] !== null &&
+    (typeof assembly.slots[slot] !== 'string' || !validParts[slot].has(assembly.slots[slot]))
+  );
+
   return {
-    ready: missingSlots.length === 0,
+    ready: missingSlots.length === 0 && invalidSlots.length === 0,
     missingSlots,
+    invalidSlots,
     tradeOffs: tradeOffs.map(item => ({ ...item })),
-    selectedCount: slotIds.length - missingSlots.length
+    selectedCount: slotIds.length - missingSlots.length - invalidSlots.length
   };
 }
 
 export function runAssemblyTest(assembly) {
   const inspection = inspectAssembly(assembly);
+  if (inspection.invalidSlots.length) {
+    return {
+      status: 'invalid_design',
+      score: 0,
+      passedCount: 0,
+      evidence: [],
+      invalidSlots: inspection.invalidSlots,
+      explanation: 'One or more stations contain unknown or malformed components. Repair the assembly before testing.'
+    };
+  }
+
   if (!inspection.ready) {
     return {
       status: 'incomplete',
@@ -97,6 +121,7 @@ export function runAssemblyTest(assembly) {
       score: 0,
       passedCount: 0,
       evidence: [],
+      invalidSlots: [...slotIds],
       explanation: 'The assembly contains an invalid component selection.'
     };
   }
