@@ -1,9 +1,9 @@
 name: Knowledge Empire CI
-# Runs on every isolated fix branch update as well as pull requests.
+# Runs on every isolated fix and feature branch update as well as pull requests.
 
 on:
   push:
-    branches: [main, 'import/**', 'repair/**', 'product/**', 'phase6/**', 'fix/**']
+    branches: [main, 'import/**', 'repair/**', 'product/**', 'phase6/**', 'fix/**', 'feat/**']
   pull_request:
     branches: [main]
 
