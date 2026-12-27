@@ -99,7 +99,8 @@ export function evaluateAcademyChallenge(challenge, answer) {
   if (typeof answer !== 'string' || !answer.trim()) {
     return { status: 'invalid_answer', correct: false, feedback: 'Choose an answer before checking.' };
   }
-  const correct = answer.trim() === challenge.answer;
+  const normalize = value => value.normalize('NFKC').trim().toLocaleLowerCase('en');
+  const correct = normalize(answer) === normalize(challenge.answer);
   return {
     status: 'evaluated',
     correct,
