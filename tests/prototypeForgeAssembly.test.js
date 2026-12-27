@@ -54,3 +54,48 @@ test('test bench refuses incomplete assemblies and reports requirement evidence 
   assert.equal(result.score, 100);
   assert.ok(result.evidence.every(item => typeof item.explanation === 'string' && item.explanation.length > 0));
 });
+
+test('inspection rejects unknown component ids even when every station is occupied', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: 'not-a-real-cell',
+      housing: 'reinforced-polymer',
+      light: 'efficient-led',
+      switch: 'sealed-switch'
+    }
+  };
+  const inspection = inspectAssembly(assembly);
+  assert.equal(inspection.ready, false);
+  assert.deepEqual(inspection.invalidSlots, ['battery']);
+});
+
+test('test bench refuses a corrupted component selection instead of scoring it', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: 'compact-cell',
+      housing: 'reinforced-polymer',
+      light: 'unknown-light',
+      switch: 'sealed-switch'
+    }
+  };
+  const result = runAssemblyTest(assembly);
+  assert.equal(result.status, 'invalid_design');
+  assert.deepEqual(result.invalidSlots, ['light']);
+});
+
+test('inspection rejects malformed slot values instead of treating them as installed', () => {
+  const assembly = {
+    ...createAssembly(),
+    slots: {
+      battery: {},
+      housing: 'reinforced-polymer',
+      light: 'efficient-led',
+      switch: 'sealed-switch'
+    }
+  };
+  const inspection = inspectAssembly(assembly);
+  assert.equal(inspection.ready, false);
+  assert.deepEqual(inspection.invalidSlots, ['battery']);
+});
