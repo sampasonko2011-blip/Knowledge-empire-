@@ -8,6 +8,7 @@ import {
   evaluateCompositionBoard,
   resetCompositionBoard
 } from '../games/compositionLab.js';
+import { restoreCompositionBoard, saveCompositionBoard, resetCompositionBoardSave } from '../games/compositionLabPersistence.js';
 
 const context = Object.freeze({
   academyId: 'arts-plastiques',
@@ -27,7 +28,7 @@ export default function CompositionLabExperience({ onClose = () => {}, learnerSt
     assessmentMode: 'supported',
     request: 'help'
   }), [learnerState]);
-  const [board, setBoard] = useState(() => createCompositionBoard());
+  const [board, setBoard] = useState(() => restoreCompositionBoard());
   const [evaluation, setEvaluation] = useState(null);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'arts-plastiques-composition-lab') {
@@ -40,7 +41,11 @@ export default function CompositionLabExperience({ onClose = () => {}, learnerSt
 
   const selected = board.items.find(item => item.id === board.selectedId);
   const change = updater => {
-    setBoard(updater);
+    setBoard(current => {
+      const next = updater(current);
+      saveCompositionBoard(next);
+      return next;
+    });
     setEvaluation(null);
   };
   const result = evaluation ?? null;
@@ -81,7 +86,7 @@ export default function CompositionLabExperience({ onClose = () => {}, learnerSt
         </div></div>
         <div className="composition-control-actions">
           <button type="button" className="listening-detective-primary" onClick={() => setEvaluation(evaluateCompositionBoard(board))}>Évaluer la composition</button>
-          <button type="button" className="listening-detective-secondary" onClick={() => {setBoard(resetCompositionBoard());setEvaluation(null);}}>Réinitialiser</button>
+          <button type="button" className="listening-detective-secondary" onClick={() => {resetCompositionBoardSave();setBoard(resetCompositionBoard());setEvaluation(null);}}>Réinitialiser</button>
         </div>
       </aside>
     </div>
