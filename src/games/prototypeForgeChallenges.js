@@ -20,7 +20,7 @@ const challengeCatalog = Object.freeze({
       id: 'balanced-output',
       title: 'Balanced output',
       brief: 'Meet the field-lamp brief with an output efficiency rating of at least three.',
-      evaluate: p => p.efficiency >= 3,
+      evaluate: p => p.efficiency >= 3 && p.brightness >= 3,
       explanation: 'Choose the efficient LED rather than the high-output LED.'
     }
   ],
