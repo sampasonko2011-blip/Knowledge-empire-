@@ -16,7 +16,7 @@ const parts = Object.freeze({
     { id: 'compact-cell', label: 'Rechargeable compact cell', properties: { portable: true, runtime: 3, weight: 2 }, feedback: 'Portable power with balanced runtime and mass.' },
     { id: 'basic-cell', label: 'Basic rechargeable cell', properties: { portable: true, runtime: 1, weight: 1 }, feedback: 'Portable, but runtime is limited.' },
     { id: 'mains-adapter', label: 'Mains-only adapter', properties: { portable: false, runtime: 3, weight: 1 }, feedback: 'Good continuous supply, but it fails the portability brief.' },
-    { id: 'high-density-cell', label: 'High-density cell', properties: { portable: true, runtime: 3, weight: 2 }, feedback: 'Extended runtime in a compact power unit.' }
+    { id: 'high-density-cell', label: 'High-density cell', properties: { portable: true, runtime: 4, weight: 2 }, feedback: 'Extended runtime in a compact high-density power unit.' }
   ],
   housing: [
     { id: 'reinforced-polymer', label: 'Reinforced polymer shell', properties: { durability: 3, weight: 2 }, feedback: 'Balanced protection and mass.' },
