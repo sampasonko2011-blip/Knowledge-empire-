@@ -66,7 +66,7 @@ const challengeCatalog = Object.freeze({
       id: 'service-ready',
       title: 'Service-ready monitor',
       brief: 'Meet the greenhouse brief with reinforced housing and a protected control.',
-      evaluate: p => p.durability >= 3 && p.weight <= 3 && p.control === true,
+      evaluate: p => p.durability >= 3 && p.control === true,
       explanation: 'Prioritise the reinforced enclosure and protected switch.'
     }
   ],
@@ -89,7 +89,7 @@ const challengeCatalog = Object.freeze({
       id: 'robust-service',
       title: 'Robust service',
       brief: 'Meet the final worklight brief with reinforced housing and a protected control while keeping assembly mass at or below three units.',
-      evaluate: p => p.durability >= 3 && p.control === true,
+      evaluate: p => p.durability >= 3 && p.weight <= 3 && p.control === true,
       explanation: 'Use the composite shell and protected control to stay within the three-mass budget.'
     }
   ]
