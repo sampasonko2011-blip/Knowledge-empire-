@@ -3,7 +3,7 @@ import { getFlagshipExperience, evaluateMathsEnglishMission, evaluateVoltaireMis
 
 function isValidCampaignState(state, game) {
  if(!state||typeof state!=='object'||Array.isArray(state)||!game)return false;
- if(state.academyId!==game.academyId&&state.gameId!==game.id)return false;
+ if(state.academyId!==game.academyId)return false;
  if(state.gameId!==game.id)return false;
  if(!Number.isSafeInteger(state.missionIndex)||state.missionIndex<0||state.missionIndex>game.missions.length)return false;
  if(!Number.isSafeInteger(state.attempts)||state.attempts<0)return false;
