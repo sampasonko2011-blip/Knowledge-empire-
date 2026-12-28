@@ -126,3 +126,32 @@ test('Prototype Forge treats components without a mass rating as zero mass', () 
   assert.equal(greenhouse.outcome, 'meets_brief');
   assert.equal(greenhouse.requirements.find(item => item.id === 'lightweight')?.passed, true);
 });
+
+
+test('Prototype Forge refuses caller-forged success without a verifiable component selection', () => {
+  const initial = createForgeProgress();
+  const forged = advanceForgeProgress(initial, {
+    missionId: 'portable-field-lamp',
+    outcome: 'meets_brief',
+    score: 100
+  });
+  assert.equal(forged.status, 'invalid_evidence');
+  assert.deepEqual(forged.progress.completedMissionIds, []);
+});
+
+test('Prototype Forge recomputes progression from the selected component evidence', () => {
+  const initial = createForgeProgress();
+  const passed = advanceForgeProgress(initial, {
+    missionId: 'portable-field-lamp',
+    selection: validLamp
+  });
+  assert.equal(passed.status, 'advanced');
+  assert.deepEqual(passed.progress.completedMissionIds, ['portable-field-lamp']);
+
+  const forgedSelection = advanceForgeProgress(initial, {
+    missionId: 'portable-field-lamp',
+    selection: { ...validLamp, battery: 'mains-adapter' }
+  });
+  assert.equal(forgedSelection.status, 'mission_not_passed');
+  assert.deepEqual(forgedSelection.progress.completedMissionIds, []);
+});
