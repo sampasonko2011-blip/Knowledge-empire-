@@ -6,9 +6,16 @@ import {
   advanceForgeProgress,
   restoreForgeProgress
 } from '../games/prototypeForgeCampaign.js';
+import { getForgeChallenge, evaluateForgeChallenge } from '../games/prototypeForgeChallenges.js';
 
 const campaign = getForgeCampaign();
 const storageKey = 'knowledge-empire:prototype-forge:v1';
+const challengeStatsKey = 'knowledge-empire:prototype-forge:challenge-stats:v1';
+function createChallengeSeed() { return 'forge-' + Math.random().toString(36).slice(2, 10); }
+function loadChallengeStats() {
+  try { return JSON.parse(window.localStorage.getItem(challengeStatsKey) || '{"cleared":0,"bestScore":0}'); }
+  catch { return { cleared: 0, bestScore: 0 }; }
+}
 const groups = [
   { id: 'battery', title: 'Energy system', hint: 'Choose a power source and consider runtime.' },
   { id: 'housing', title: 'Housing', hint: 'Balance protection against transport mass.' },
@@ -31,6 +38,10 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const [selection, setSelection] = useState({});
   const [result, setResult] = useState(null);
   const [revision, setRevision] = useState(0);
+  const [challengeMode, setChallengeMode] = useState(false);
+  const [challengeSeed, setChallengeSeed] = useState(createChallengeSeed);
+  const [challengeStats, setChallengeStats] = useState(loadChallengeStats);
+  const activeChallenge = mission ? getForgeChallenge(mission.id, challengeSeed) : null;
   const mission = campaign.missions.find(item => item.id === progress.activeMissionId);
   const parts = campaign.componentGroups;
   const complete = groups.every(group => selection[group.id]);
@@ -40,15 +51,27 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   };
   const run = () => {
     if (!mission || !complete) return;
-    const evaluated = evaluateForgeMission(mission.id, selection);
-    if (evaluated.outcome !== 'meets_brief') {
+    const evaluated = challengeMode
+      ? evaluateForgeChallenge(mission.id, selection, challengeSeed)
+      : evaluateForgeMission(mission.id, selection);
+    if (evaluated.outcome !== 'meets_brief' && evaluated.outcome !== 'challenge_met') {
       const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
       if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
     }
     setResult(evaluated);
   };
   const continueCampaign = () => {
-    if (!result || result.outcome !== 'meets_brief') return;
+    if (!result) return;
+    if (challengeMode && result.outcome === 'challenge_met') {
+      const nextStats = { cleared: challengeStats.cleared + 1, bestScore: Math.max(challengeStats.bestScore, result.score) };
+      setChallengeStats(nextStats);
+      try { window.localStorage.setItem(challengeStatsKey, JSON.stringify(nextStats)); } catch {}
+      setChallengeSeed(createChallengeSeed());
+      setSelection({});
+      setResult(null);
+      return;
+    }
+    if (result.outcome !== 'meets_brief') return;
     const next = advanceForgeProgress(progress, { ...result, missionId: mission.id });
     if (next.status === 'advanced') {
       setProgress(next.progress);
@@ -59,6 +82,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   };
   const restart = () => {
     setProgress(createForgeProgress());
+    setChallengeMode(false);
+    setChallengeStats({ cleared: 0, bestScore: 0 });
+    try { window.localStorage.removeItem(challengeStatsKey); } catch {}
     setSelection({});
     setResult(null);
     setRevision(value => value + 1);
@@ -104,6 +130,12 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
         </div>;
       })}
     </nav>
+    <div className="prototype-forge-mode-switch">
+      <button type="button" className={!challengeMode ? 'selected' : ''} aria-pressed={!challengeMode} onClick={() => { setChallengeMode(false); setSelection({}); setResult(null); }}>Campaign</button>
+      <button type="button" className={challengeMode ? 'selected' : ''} aria-pressed={challengeMode} onClick={() => { setChallengeMode(true); setSelection({}); setResult(null); }}>Replay challenges</button>
+      <span>Cleared {challengeStats.cleared} · Best {challengeStats.bestScore}%</span>
+    </div>
+    {challengeMode && activeChallenge && <div className="prototype-forge-challenge-card"><span>REPLAYABLE CONTRACT · {activeChallenge.id}</span><h3>{activeChallenge.title}</h3><p>{activeChallenge.brief}</p><small>Seed: {challengeSeed}</small><button type="button" className="close-experience" onClick={() => { setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>New challenge</button></div>}
     <div className="prototype-forge-objective">
       <b>{mission.zone} · DESIGN BRIEF</b>
       <h3>{mission.title}</h3>
@@ -130,11 +162,11 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       <div className="prototype-forge-summary">{groups.map(group => <div key={group.id}><span>{group.title}</span><b>{selectedLabels[group.id]}</b></div>)}</div>
       <button type="button" className="listening-detective-primary" disabled={!complete || result?.outcome === 'meets_brief'} onClick={run}>Run test bench</button>
       {result && <div className="prototype-forge-results" aria-live="polite">
-        <div className="prototype-forge-score"><span>{result.outcome === 'meets_brief' ? 'BRIEF MET' : 'REVISION REQUIRED'}</span><strong>{result.score}%</strong><small>{result.passedCount} / {result.requirements.length} requirements passed</small></div>
+        <div className="prototype-forge-score"><span>{result.outcome === 'meets_brief' ? 'BRIEF MET' : result.outcome === 'challenge_met' ? 'CHALLENGE CLEARED' : 'REVISION REQUIRED'}</span><strong>{result.score}%</strong><small>{result.passedCount} / {result.requirements.length} requirements passed</small></div>
         {result.requirements.map(item => <div className="prototype-forge-check" key={item.id}><b>{item.passed ? '✓' : '↻'} {item.label}</b><p>{item.explanation}</p></div>)}
         <div className="prototype-forge-next"><b>Engineering review</b><p>{result.nextStep}</p></div>
-        {result.outcome === 'meets_brief'
-          ? <button type="button" className="listening-detective-primary" onClick={continueCampaign}>{progress.completedMissionIds.length === 3 ? 'Complete campaign' : 'Validate brief & continue →'}</button>
+        {result.outcome === 'meets_brief' || result.outcome === 'challenge_met'
+          ? <button type="button" className="listening-detective-primary" onClick={continueCampaign}>{challengeMode ? 'Clear challenge & generate next →' : progress.completedMissionIds.length === 3 ? 'Complete campaign' : 'Validate brief & continue →'}</button>
           : <button type="button" className="close-experience" onClick={() => setResult(null)}>Revise assembly</button>}
       </div>}
     </section>
