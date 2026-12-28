@@ -40,7 +40,12 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   };
   const run = () => {
     if (!mission || !complete) return;
-    setResult(evaluateForgeMission(mission.id, selection));
+    const evaluated = evaluateForgeMission(mission.id, selection);
+    if (evaluated.outcome !== 'meets_brief') {
+      const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
+      if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
+    }
+    setResult(evaluated);
   };
   const continueCampaign = () => {
     if (!result || result.outcome !== 'meets_brief') return;
