@@ -171,7 +171,9 @@ export function evaluateForgeChallenge(missionId, selection, seed) {
       Object.keys(selection).some(key => !Object.hasOwn(validKeys, key))) {
     return { ...base, status: 'invalid_design', challenge, outcome: 'challenge_retry' };
   }
-  const properties = Object.assign({}, ...Object.entries(selection).map(([group, id]) => propertyByPart[group][id]));
+  const selectedProperties = Object.entries(selection).map(([group, id]) => propertyByPart[group][id]);
+  const properties = Object.assign({}, ...selectedProperties);
+  properties.weight = selectedProperties.reduce((total, item) => total + item.weight, 0);
   const requirement = challengeCatalog[missionId].find(item => item.id === challenge.id);
   const passed = requirement.evaluate(properties);
   const extra = {
