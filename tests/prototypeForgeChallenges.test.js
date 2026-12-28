@@ -161,3 +161,19 @@ test('greenhouse night-shift contract requires bright efficient light as well as
   assert.equal(brightEfficient.baseOutcome, 'meets_brief');
   assert.equal(brightEfficient.outcome, 'challenge_met');
 });
+
+
+test('storm robust-service contract requires protective housing within a three-mass budget', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('storm-ready-worklight', value).id === 'robust-service');
+  const heavy = evaluateForgeChallenge('storm-ready-worklight', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  const light = evaluateForgeChallenge('storm-ready-worklight', {
+    battery: 'high-density-cell', housing: 'carbon-composite-shell', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(heavy.baseOutcome, 'meets_brief');
+  assert.equal(heavy.outcome, 'challenge_retry');
+  assert.equal(light.baseOutcome, 'meets_brief');
+  assert.equal(light.outcome, 'challenge_met');
+});
