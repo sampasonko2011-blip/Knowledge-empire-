@@ -41,13 +41,13 @@ test('Prototype Forge campaign progression unlocks only after a brief is met', (
   assert.equal(initial.activeMissionId, 'portable-field-lamp');
   const failed = advanceForgeProgress(initial, {
     missionId: 'portable-field-lamp',
-    outcome: 'revision_needed'
+    selection: { ...validLamp, battery: 'basic-cell' }
   });
   assert.equal(failed.status, 'mission_not_passed');
   assert.deepEqual(failed.progress.completedMissionIds, []);
   const passed = advanceForgeProgress(initial, {
     missionId: 'portable-field-lamp',
-    outcome: 'meets_brief'
+    selection: validLamp
   });
   assert.equal(passed.status, 'advanced');
   assert.equal(passed.progress.activeMissionId, 'expedition-signal-beacon');
@@ -58,7 +58,7 @@ test('Prototype Forge progression is idempotent and rejects out-of-order mission
   const initial = createForgeProgress();
   const outOfOrder = advanceForgeProgress(initial, {
     missionId: 'greenhouse-monitor',
-    outcome: 'meets_brief'
+    selection: validLamp
   });
   assert.equal(outOfOrder.status, 'mission_locked');
   const passed = advanceForgeProgress(initial, {
@@ -67,7 +67,7 @@ test('Prototype Forge progression is idempotent and rejects out-of-order mission
   });
   const repeated = advanceForgeProgress(passed.progress, {
     missionId: 'portable-field-lamp',
-    outcome: 'meets_brief'
+    selection: validLamp
   });
   assert.equal(repeated.status, 'already_completed');
   assert.equal(repeated.progress.completedMissionIds.length, 1);
@@ -85,7 +85,7 @@ test('Prototype Forge completes the full four-brief campaign with mission-specif
     const missionId = progress.activeMissionId;
     const result = evaluateForgeMission(missionId, build);
     assert.equal(result.outcome, 'meets_brief', missionId);
-    const advanced = advanceForgeProgress(progress, { ...result, missionId });
+    const advanced = advanceForgeProgress(progress, { missionId, selection: build });
     assert.equal(advanced.status, 'advanced');
     progress = advanced.progress;
   }
