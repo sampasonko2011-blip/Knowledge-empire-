@@ -128,7 +128,7 @@ export function evaluateForgeMission(missionId, selection) {
   };
   const selectedProperties = Object.entries(selection).map(([group, id]) => propertiesByPart[group][id]);
   const properties = Object.assign({}, ...selectedProperties);
-  properties.weight = selectedProperties.reduce((total, item) => total + item.weight, 0);
+  properties.weight = selectedProperties.reduce((total, item) => total + (Number.isFinite(item.weight) ? item.weight : 0), 0);
   const evaluated = mission.evaluate(properties);
   const requirements = mission.requirementIds.map(id => ({
     id,
