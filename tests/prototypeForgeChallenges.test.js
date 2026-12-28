@@ -177,3 +177,19 @@ test('storm robust-service contract requires protective housing within a three-m
   assert.equal(light.baseOutcome, 'meets_brief');
   assert.equal(light.outcome, 'challenge_met');
 });
+
+
+test('storm extended-response requires the high-density cell runtime advantage', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('storm-ready-worklight', value).id === 'extended-response');
+  const standardCell = evaluateForgeChallenge('storm-ready-worklight', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  const highDensityCell = evaluateForgeChallenge('storm-ready-worklight', {
+    battery: 'high-density-cell', housing: 'reinforced-polymer', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(standardCell.baseOutcome, 'meets_brief');
+  assert.equal(standardCell.outcome, 'challenge_retry');
+  assert.equal(highDensityCell.baseOutcome, 'meets_brief');
+  assert.equal(highDensityCell.outcome, 'challenge_met');
+});
