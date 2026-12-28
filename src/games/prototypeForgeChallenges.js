@@ -81,9 +81,9 @@ const challengeCatalog = Object.freeze({
     {
       id: 'extended-response',
       title: 'Extended response',
-      brief: 'Meet the final worklight brief with the highest runtime rating.',
-      evaluate: p => p.runtime >= 3,
-      explanation: 'Choose the extended-runtime compact cell.'
+      brief: 'Meet the final worklight brief with high-density runtime and an assembly mass at or below five units.',
+      evaluate: p => p.runtime >= 3 && p.weight <= 5,
+      explanation: 'Use the high-density cell and keep the assembly within five mass units.'
     },
     {
       id: 'robust-service',
