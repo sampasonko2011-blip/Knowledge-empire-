@@ -190,9 +190,12 @@ export function restoreForgeProgress(raw) {
   const initial = createForgeProgress();
   if (!raw || typeof raw !== 'object' || raw.version !== 1 || !Array.isArray(raw.completedMissionIds)) return initial;
   const allowed = new Set(missions.map(item => item.id));
-  const completed = raw.completedMissionIds.filter(id => allowed.has(id));
-  const contiguous = missions.filter((item, index) => index < completed.length && completed.includes(item.id));
-  const completedMissionIds = contiguous.map(item => item.id);
+  const completed = new Set(raw.completedMissionIds.filter(id => allowed.has(id)));
+  const completedMissionIds = [];
+  for (const mission of missions) {
+    if (!completed.has(mission.id)) break;
+    completedMissionIds.push(mission.id);
+  }
   const activeMissionId = missions[completedMissionIds.length]?.id ?? null;
   return {
     version: 1,
