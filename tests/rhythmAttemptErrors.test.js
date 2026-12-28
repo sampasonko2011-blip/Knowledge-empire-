@@ -19,3 +19,10 @@ test('does not expose database details for other RPC failures', () => {
 test('returns a success status when the RPC has no error', () => {
   assert.deepEqual(mapRhythmAttemptError(null), null);
 });
+
+test('does not classify unrelated unique constraint violations as idempotency conflicts', () => {
+  assert.deepEqual(
+    mapRhythmAttemptError({ message: 'duplicate key violates another unique constraint', code: '23505' }),
+    { status: 400, body: { error: 'attempt_recording_failed' } }
+  );
+});
