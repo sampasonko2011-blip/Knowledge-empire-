@@ -58,9 +58,9 @@ const challengeCatalog = Object.freeze({
     {
       id: 'night-shift',
       title: 'Night-shift monitor',
-      brief: 'Meet the greenhouse brief with extended runtime and efficient illumination.',
-      evaluate: p => p.runtime >= 3 && p.efficiency >= 3,
-      explanation: 'Use high runtime and efficient illumination together.'
+      brief: 'Meet the greenhouse brief with extended runtime, efficient illumination and brightness rating of at least three.',
+      evaluate: p => p.runtime >= 3 && p.efficiency >= 3 && p.brightness >= 3,
+      explanation: 'Use the high-runtime cell and balanced-output LED together.'
     },
     {
       id: 'service-ready',
