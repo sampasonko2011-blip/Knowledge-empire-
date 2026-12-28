@@ -480,3 +480,16 @@
 .prototype-forge-finale p{max-width:650px;color:#aab1be;font-size:13px;line-height:1.7}
 @media(max-width:760px){.prototype-forge-campaign-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.prototype-forge-campaign-map{grid-template-columns:1fr 1fr}.prototype-forge-campaign-map>div{padding:9px}.prototype-forge-campaign-map>div>b{font-size:10px}}
+
+
+.prototype-forge-mode-switch{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.prototype-forge-mode-switch button{padding:9px 13px;border:1px solid #ffffff2b;border-radius:8px;background:#151b29;color:#c6cfdb;font-size:11px;font-weight:700}
+.prototype-forge-mode-switch button.selected{border-color:#c9a76a;background:#c9a76a20;color:#f1d8a5}
+.prototype-forge-mode-switch span{margin-left:auto;color:#9ba7b8;font:10px 'DM Mono',monospace}
+.prototype-forge-challenge-card{display:grid;gap:9px;margin:16px 0;padding:17px;border:1px solid #77c9d866;border-radius:12px;background:linear-gradient(135deg,#163443aa,#20213aaa)}
+.prototype-forge-challenge-card>span{color:#9be3e7;font:10px 'DM Mono',monospace;letter-spacing:.08em}
+.prototype-forge-challenge-card h3{margin:0;color:#f0e6cc;font:700 18px Manrope}
+.prototype-forge-challenge-card p{margin:0;color:#c3ccda;font-size:12px;line-height:1.65}
+.prototype-forge-challenge-card small{color:#a4b1c3;font:10px 'DM Mono',monospace}
+.prototype-forge-challenge-card label{display:grid;gap:6px;color:#d5e4eb;font-size:11px}
+.prototype-forge-challenge-card input{width:100%;max-width:320px;min-height:40px;padding:8px 10px;border:1px solid #77c9d866;border-radius:7px;background:#0c1724;color:#fff;font:12px 'DM Mono',monospace}
