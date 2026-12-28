@@ -10,7 +10,7 @@ export function submitFlagshipMission(state,attempt){
  if(!mission)return {status:'campaign_complete',state};
  const result=state.academyId==='maths-anglais'
   ?evaluateMathsEnglishMission({...(attempt??{}),missionId:mission.id})
-  :evaluateVoltaireMission({...(attempt??{}),missionId:mission.id});
+  :evaluateVoltaireMission({missionId:mission.id,edits:attempt?.edits??attempt});
  if(result.status!=='evaluated')return {status:'invalid_attempt',state,result};
  const completed=result.correct;
  const already=state.completedMissionIds.includes(mission.id);
