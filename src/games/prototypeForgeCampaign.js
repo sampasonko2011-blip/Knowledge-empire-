@@ -1,4 +1,4 @@
-import { evaluateLampPrototype, getLampMission, getLampParts } from './prototypeForge.js';
+import { evaluateLampPrototype, getLampParts } from './prototypeForge.js';
 
 const missions = Object.freeze([
   {
@@ -77,7 +77,7 @@ const requirementLabels = {
 };
 
 export function getForgeCampaign() {
-  const base = getLampMission();
+  const componentGroups = getLampParts();
   return {
     id: 'prototype-forge-campaign',
     title: 'Prototype Forge',
@@ -91,8 +91,8 @@ export function getForgeCampaign() {
       learningGoal: mission.learningGoal,
       requirements: mission.requirementIds.map(id => ({ id, label: requirementLabels[id] }))
     })),
-    componentGroups: getLampParts(),
-    availableComponents: base.requirements.length
+    componentGroups,
+    availableComponents: Object.values(componentGroups).reduce((total, items) => total + items.length, 0)
   };
 }
 
