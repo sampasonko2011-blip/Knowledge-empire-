@@ -99,3 +99,18 @@ test('invalid mission and invalid component selections fail safely in challenge 
   assert.equal(evaluateForgeChallenge('missing-mission', flexibleBuild, 'x').status, 'invalid_mission');
   assert.equal(evaluateForgeChallenge('portable-field-lamp', { battery: 'forged' }, 'x').status, 'invalid_design');
 });
+
+
+test('balanced-output contract requires high brightness and high efficiency together', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('portable-field-lamp', value).id === 'balanced-output');
+  const efficientOnly = evaluateForgeChallenge('portable-field-lamp', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  const balanced = evaluateForgeChallenge('portable-field-lamp', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(efficientOnly.baseOutcome, 'meets_brief');
+  assert.equal(efficientOnly.outcome, 'challenge_retry');
+  assert.equal(balanced.outcome, 'challenge_met');
+});
