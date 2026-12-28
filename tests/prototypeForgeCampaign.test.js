@@ -18,7 +18,7 @@ const validLamp = {
 test('Prototype Forge is a four-stage engineering campaign with distinct briefs', () => {
   const campaign = getForgeCampaign();
   assert.equal(campaign.missions.length, 4);
-  assert.equal(campaign.availableComponents, 11);
+  assert.equal(campaign.availableComponents, 14);
   assert.equal(new Set(campaign.missions.map(mission => mission.id)).size, 4);
   assert.equal(new Set(campaign.missions.map(mission => mission.title)).size, 4);
   assert.ok(campaign.missions.every(mission => mission.brief.length > 40));
