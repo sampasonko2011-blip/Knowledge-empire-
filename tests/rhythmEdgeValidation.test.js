@@ -43,3 +43,19 @@ test('rejects malformed attempt identifiers and step arrays', () => {
     assert.equal(validateRhythmRequest({ ...base, ...patch }).valid, false, JSON.stringify(patch));
   }
 });
+
+import { mapRhythmAttemptError } from '../supabase/functions/rhythm-progress/errors.js';
+
+test('maps idempotency payload conflicts to HTTP 409', () => {
+  assert.deepEqual(mapRhythmAttemptError({ message: 'idempotency_conflict' }), {
+    status: 409,
+    body: { error: 'idempotency_conflict' }
+  });
+});
+
+test('does not expose database error details for other attempt failures', () => {
+  assert.deepEqual(mapRhythmAttemptError({ message: 'internal database detail', code: 'XX000' }), {
+    status: 400,
+    body: { error: 'attempt_recording_failed' }
+  });
+});
