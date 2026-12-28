@@ -68,3 +68,12 @@ test('attempt payload cannot override the active campaign chapter identity', () 
  assert.equal(outcome.status,'mission_complete');
  assert.deepEqual(outcome.state.completedMissionIds,['poster-budget']);
 });
+
+
+test('Voltaire campaign accepts the flat edit selections produced by its live experience UI', () => {
+ const state=createFlagshipCampaignState('voltaire');
+ const outcome=submitFlagshipMission(state,{verb:'sont',participle:'arrivées'});
+ assert.equal(outcome.status,'mission_complete');
+ assert.equal(outcome.result.score,100);
+ assert.deepEqual(outcome.state.completedMissionIds,['accords-en-scene']);
+});
