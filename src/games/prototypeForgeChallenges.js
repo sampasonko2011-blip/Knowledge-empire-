@@ -42,9 +42,9 @@ const challengeCatalog = Object.freeze({
     {
       id: 'rugged-signal',
       title: 'Rugged signal',
-      brief: 'Meet the beacon brief with a reinforced housing and protected control.',
-      evaluate: p => p.durability >= 3 && p.control === true,
-      explanation: 'Use reinforced housing and a protected switch.'
+      brief: 'Meet the beacon brief with reinforced housing and protected control while keeping assembly mass at or below four units.',
+      evaluate: p => p.durability >= 3 && p.weight <= 4 && p.control === true,
+      explanation: 'Use reinforced housing and a protected switch without exceeding four mass units.'
     }
   ],
   'greenhouse-monitor': [
