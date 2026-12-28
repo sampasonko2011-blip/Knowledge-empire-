@@ -80,7 +80,10 @@ Deno.serve(async (req: Request) => {
       p_challenge_id: body.challenge_id,
       p_selected_steps: body.selected_steps,
     });
-    if (error) return json({ error: error.message }, 400);
+    if (error?.message?.includes("idempotency_conflict")) {
+      return json({ error: "idempotency_conflict" }, 409);
+    }
+    if (error) return json({ error: "attempt_recording_failed" }, 400);
     return json(data);
   }
 
