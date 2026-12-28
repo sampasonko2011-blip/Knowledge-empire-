@@ -81,9 +81,9 @@ const challengeCatalog = Object.freeze({
     {
       id: 'extended-response',
       title: 'Extended response',
-      brief: 'Meet the final worklight brief with high-density runtime and an assembly mass at or below five units.',
-      evaluate: p => p.runtime >= 3 && p.weight <= 5,
-      explanation: 'Use the high-density cell and keep the assembly within five mass units.'
+      brief: 'Meet the final worklight brief with runtime rating four and an assembly mass at or below five units.',
+      evaluate: p => p.runtime >= 4 && p.weight <= 5,
+      explanation: 'Use the high-density cell for runtime rating four and keep the assembly within five mass units.'
     },
     {
       id: 'robust-service',
@@ -109,7 +109,7 @@ const propertyByPart = {
     'compact-cell': { runtime: 3, weight: 2 },
     'basic-cell': { runtime: 1, weight: 1 },
     'mains-adapter': { runtime: 3, weight: 1 },
-    'high-density-cell': { runtime: 3, weight: 2 }
+    'high-density-cell': { runtime: 4, weight: 2 }
   },
   housing: {
     'reinforced-polymer': { durability: 3, weight: 2 },
