@@ -55,7 +55,7 @@ test('maps idempotency payload conflicts to HTTP 409', () => {
 
 test('does not expose database error details for other attempt failures', () => {
   assert.deepEqual(mapRhythmAttemptError({ message: 'internal database detail', code: 'XX000' }), {
-    status: 400,
+    status: 500,
     body: { error: 'attempt_recording_failed' }
   });
 });
