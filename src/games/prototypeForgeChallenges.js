@@ -51,9 +51,9 @@ const challengeCatalog = Object.freeze({
     {
       id: 'ultra-light',
       title: 'Ultra-light monitor',
-      brief: 'Meet the greenhouse brief while keeping total assembly mass at or below four units.',
-      evaluate: p => p.weight <= 4,
-      explanation: 'Select the lightest compatible power and housing combination.'
+      brief: 'Meet the greenhouse brief while keeping total assembly mass at or below three units.',
+      evaluate: p => p.weight <= 3,
+      explanation: 'Choose the three-mass combination: high-density cell and composite shell.'
     },
     {
       id: 'night-shift',
