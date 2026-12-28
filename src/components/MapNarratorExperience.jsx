@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   createMapNarratorSession,
   setMapNarratorLayer,
@@ -8,6 +8,7 @@ import {
   evaluateMapNarratorAttempt,
   getMapNarratorScaffold
 } from '../games/mapNarrator.js';
+import { restoreMapNarratorSession, saveMapNarratorSession, resetMapNarratorSession } from '../games/mapNarratorPersistence.js';
 
 const COLORS = Object.freeze({ heat:['#d9f0e7','#f2d68e','#eaa06d','#cf6458','#923d45'], canopy:['#f3dfb4','#c9d98c','#8bbd82','#4d9878','#286b5b'] });
 const LAYER_LABELS = Object.freeze({ heat:'Surface heat index', canopy:'Tree canopy cover' });
@@ -19,10 +20,12 @@ export default function MapNarratorExperience({ onClose = () => {} }) {
     {id:'A3',row:2,column:0,heatIndex:4,canopyPercent:12},{id:'B3',row:2,column:1,heatIndex:3,canopyPercent:18},{id:'C3',row:2,column:2,heatIndex:2,canopyPercent:30},{id:'D3',row:2,column:3,heatIndex:2,canopyPercent:34},
     {id:'A4',row:3,column:0,heatIndex:3,canopyPercent:20},{id:'B4',row:3,column:1,heatIndex:3,canopyPercent:21},{id:'C4',row:3,column:2,heatIndex:2,canopyPercent:32},{id:'D4',row:3,column:3,heatIndex:1,canopyPercent:42}
   ]}),[]);
-  const [session,setSession]=useState(()=>createMapNarratorSession({scenarioId:scenario.id}).session);
-  const [explanation,setExplanation]=useState('');
+  const [restored] = useState(() => restoreMapNarratorSession());
+  const [session,setSession]=useState(()=>restored.session.scenarioId===scenario.id?restored.session:createMapNarratorSession({scenarioId:scenario.id}).session);
+  const [explanation,setExplanation]=useState(()=>restored.session.scenarioId===scenario.id?restored.explanation:'');
   const [result,setResult]=useState(null);
   const scaffold=getMapNarratorScaffold({independentSuccesses:session.independentSuccesses});
+  useEffect(()=>{saveMapNarratorSession({session,explanation});},[session,explanation]);
   const chooseCell=id=>{const next=selectMapNarratorCell(session,id);if(next.status==='ready'){setSession(next.session);setResult(null)}};
   const setLayer=layer=>{const next=setMapNarratorLayer(session,layer);if(next.status==='ready')setSession(next.session)};
   const relationFor=(first,second)=>{
@@ -31,7 +34,7 @@ export default function MapNarratorExperience({ onClose = () => {} }) {
   };
   const updateRelation=relation=>{const next=setMapNarratorRelation(session,relation);if(next.status==='ready'){setSession(next.session);setResult(null)}};
   const submit=()=>{const evaluated=evaluateMapNarratorAttempt({session,explanation});if(evaluated.nextSession)setSession(evaluated.nextSession);setResult(evaluated)};
-  const reset=()=>{setSession(createMapNarratorSession({scenarioId:scenario.id}).session);setExplanation('');setResult(null)};
+  const reset=()=>{resetMapNarratorSession();setSession(createMapNarratorSession({scenarioId:scenario.id}).session);setExplanation('');setResult(null)};
   const first=scenario.cells.find(cell=>cell.id===session.selectedCells[0]);
   const second=scenario.cells.find(cell=>cell.id===session.selectedCells[1]);
   const expected=first&&second?relationFor(first,second):null;
