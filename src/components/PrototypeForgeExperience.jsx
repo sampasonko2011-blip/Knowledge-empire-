@@ -13,8 +13,10 @@ const storageKey = 'knowledge-empire:prototype-forge:v1';
 const challengeStatsKey = 'knowledge-empire:prototype-forge:challenge-stats:v1';
 function createChallengeSeed() { return 'forge-' + Math.random().toString(36).slice(2, 10); }
 function loadChallengeStats() {
-  try { return JSON.parse(window.localStorage.getItem(challengeStatsKey) || '{"cleared":0,"bestScore":0}'); }
-  catch { return { cleared: 0, bestScore: 0 }; }
+  try {
+    const value = JSON.parse(window.localStorage.getItem(challengeStatsKey) || '{}');
+    return { cleared: Number.isSafeInteger(value.cleared) && value.cleared >= 0 ? value.cleared : 0, bestScore: Number.isSafeInteger(value.bestScore) && value.bestScore >= 0 && value.bestScore <= 100 ? value.bestScore : 0 };
+  } catch { return { cleared: 0, bestScore: 0 }; }
 }
 const groups = [
   { id: 'battery', title: 'Energy system', hint: 'Choose a power source and consider runtime.' },
@@ -37,12 +39,11 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const [progress, setProgress] = useState(loadProgress);
   const [selection, setSelection] = useState({});
   const [result, setResult] = useState(null);
-  const [revision, setRevision] = useState(0);
   const [challengeMode, setChallengeMode] = useState(false);
   const [challengeSeed, setChallengeSeed] = useState(createChallengeSeed);
   const [challengeStats, setChallengeStats] = useState(loadChallengeStats);
-  const activeChallenge = mission ? getForgeChallenge(mission.id, challengeSeed) : null;
   const mission = campaign.missions.find(item => item.id === progress.activeMissionId);
+  const activeChallenge = mission ? getForgeChallenge(mission.id, challengeSeed) : null;
   const parts = campaign.componentGroups;
   const complete = groups.every(group => selection[group.id]);
   const update = (group, id) => {
@@ -54,7 +55,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
     const evaluated = challengeMode
       ? evaluateForgeChallenge(mission.id, selection, challengeSeed)
       : evaluateForgeMission(mission.id, selection);
-    if (evaluated.outcome !== 'meets_brief' && evaluated.outcome !== 'challenge_met') {
+    if (challengeMode || evaluated.outcome !== 'meets_brief') {
       const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
       if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
     }
@@ -77,14 +78,11 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       setProgress(next.progress);
       setSelection({});
       setResult(null);
-      setRevision(value => value + 1);
-    }
+      }
   };
   const restart = () => {
     setProgress(createForgeProgress());
     setChallengeMode(false);
-    setChallengeStats({ cleared: 0, bestScore: 0 });
-    try { window.localStorage.removeItem(challengeStatsKey); } catch {}
     setSelection({});
     setResult(null);
     setRevision(value => value + 1);
@@ -135,7 +133,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       <button type="button" className={challengeMode ? 'selected' : ''} aria-pressed={challengeMode} onClick={() => { setChallengeMode(true); setSelection({}); setResult(null); }}>Replay challenges</button>
       <span>Cleared {challengeStats.cleared} · Best {challengeStats.bestScore}%</span>
     </div>
-    {challengeMode && activeChallenge && <div className="prototype-forge-challenge-card"><span>REPLAYABLE CONTRACT · {activeChallenge.id}</span><h3>{activeChallenge.title}</h3><p>{activeChallenge.brief}</p><small>Seed: {challengeSeed}</small><button type="button" className="close-experience" onClick={() => { setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>New challenge</button></div>}
+    {challengeMode && activeChallenge && <div className="prototype-forge-challenge-card"><span>REPLAYABLE CONTRACT · {activeChallenge.id}</span><h3>{activeChallenge.title}</h3><p>{activeChallenge.brief}</p><label>Challenge seed <input aria-label="Challenge seed" value={challengeSeed} onChange={event => { setChallengeSeed(event.target.value.slice(0, 48)); setSelection({}); setResult(null); }} /></label><small>Keep this seed to replay the exact same contract.</small><button type="button" className="close-experience" onClick={() => { setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>Generate new challenge</button></div>}
     <div className="prototype-forge-objective">
       <b>{mission.zone} · DESIGN BRIEF</b>
       <h3>{mission.title}</h3>
@@ -160,7 +158,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
     <section className="prototype-forge-testbench" aria-labelledby="prototype-forge-test-title">
       <div><span className="academy-index">TEST BENCH · BRIEF-SPECIFIC CHECKS</span><h3 id="prototype-forge-test-title">Requirement verification</h3><p>Each mission has its own constraints. A design that passed the previous brief may not pass this one.</p></div>
       <div className="prototype-forge-summary">{groups.map(group => <div key={group.id}><span>{group.title}</span><b>{selectedLabels[group.id]}</b></div>)}</div>
-      <button type="button" className="listening-detective-primary" disabled={!complete || result?.outcome === 'meets_brief'} onClick={run}>Run test bench</button>
+      <button type="button" className="listening-detective-primary" disabled={!complete || result?.outcome === 'meets_brief' || result?.outcome === 'challenge_met'} onClick={run}>Run test bench</button>
       {result && <div className="prototype-forge-results" aria-live="polite">
         <div className="prototype-forge-score"><span>{result.outcome === 'meets_brief' ? 'BRIEF MET' : result.outcome === 'challenge_met' ? 'CHALLENGE CLEARED' : 'REVISION REQUIRED'}</span><strong>{result.score}%</strong><small>{result.passedCount} / {result.requirements.length} requirements passed</small></div>
         {result.requirements.map(item => <div className="prototype-forge-check" key={item.id}><b>{item.passed ? '✓' : '↻'} {item.label}</b><p>{item.explanation}</p></div>)}
