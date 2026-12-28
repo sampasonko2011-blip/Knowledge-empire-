@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateRhythmRequest } from "./validation.js";
-import { mapRhythmAttemptError } from "./errors.js";
+import { mapRhythmAttemptError } from "./attemptErrors.js";
 import { getRhythmCorsHeaders } from "./cors.js";
 
 const corsHeaders = (origin: string | null) =>
