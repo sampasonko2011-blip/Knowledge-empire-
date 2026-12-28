@@ -9,16 +9,13 @@ const corsHeaders = (origin: string | null) =>
     Deno.env.get("RHYTHM_ALLOWED_ORIGINS") ?? ""
   );
 
-let requestCorsHeaders: Record<string, string> = {};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...requestCorsHeaders, "Content-Type": "application/json" },
-  });
-
 Deno.serve(async (req: Request) => {
   const requestCorsHeaders = corsHeaders(req.headers.get("Origin"));
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...requestCorsHeaders, "Content-Type": "application/json" },
+    });
   if (req.method === "OPTIONS") return new Response("ok", { headers: requestCorsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
