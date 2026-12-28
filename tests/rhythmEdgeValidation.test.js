@@ -74,3 +74,10 @@ test('CORS does not reflect arbitrary origins when the allowlist is unset', () =
   const headers = getRhythmCorsHeaders('https://untrusted.example', '');
   assert.equal(Object.hasOwn(headers, 'Access-Control-Allow-Origin'), false);
 });
+
+test('CORS responses always vary by Origin, including denied origins', () => {
+  const allowed = getRhythmCorsHeaders('https://academy.example', 'https://academy.example');
+  const denied = getRhythmCorsHeaders('https://untrusted.example', 'https://academy.example');
+  assert.equal(allowed.Vary, 'Origin');
+  assert.equal(denied.Vary, 'Origin');
+});
