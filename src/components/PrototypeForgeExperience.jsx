@@ -11,11 +11,12 @@ import { getForgeChallenge, evaluateForgeChallenge } from '../games/prototypeFor
 const campaign = getForgeCampaign();
 const storageKey = 'knowledge-empire:prototype-forge:v1';
 const challengeStatsKey = 'knowledge-empire:prototype-forge:challenge-stats:v1';
-function createChallengeSeed() { return 'forge-' + Math.random().toString(36).slice(2, 10); }
+function createChallengeSeed() { return 'forge-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function saveChallengeStats(value) { try { window.localStorage.setItem(challengeStatsKey, JSON.stringify(value)); } catch {} }
 function loadChallengeStats() {
   try {
     const value = JSON.parse(window.localStorage.getItem(challengeStatsKey) || '{}');
-    return { cleared: Number.isSafeInteger(value.cleared) && value.cleared >= 0 ? value.cleared : 0, bestScore: Number.isSafeInteger(value.bestScore) && value.bestScore >= 0 && value.bestScore <= 100 ? value.bestScore : 0 };
+    return { cleared: Number.isSafeInteger(value.cleared) && value.cleared >= 0 ? value.cleared : 0, attempts: Number.isSafeInteger(value.attempts) && value.attempts >= 0 ? value.attempts : 0, bestScore: Number.isSafeInteger(value.bestScore) && value.bestScore >= 0 && value.bestScore <= 100 ? value.bestScore : 0 };
   } catch { return { cleared: 0, bestScore: 0 }; }
 }
 const groups = [
@@ -40,9 +41,12 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const [selection, setSelection] = useState({});
   const [result, setResult] = useState(null);
   const [challengeMode, setChallengeMode] = useState(false);
+  const [challengeMissionId, setChallengeMissionId] = useState(campaign.missions[0].id);
   const [challengeSeed, setChallengeSeed] = useState(createChallengeSeed);
   const [challengeStats, setChallengeStats] = useState(loadChallengeStats);
-  const mission = campaign.missions.find(item => item.id === progress.activeMissionId);
+  const mission = challengeMode
+    ? campaign.missions.find(item => item.id === challengeMissionId)
+    : campaign.missions.find(item => item.id === progress.activeMissionId);
   const activeChallenge = mission ? getForgeChallenge(mission.id, challengeSeed) : null;
   const parts = campaign.componentGroups;
   const complete = groups.every(group => selection[group.id]);
@@ -55,7 +59,13 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
     const evaluated = challengeMode
       ? evaluateForgeChallenge(mission.id, selection, challengeSeed)
       : evaluateForgeMission(mission.id, selection);
-    if (challengeMode || evaluated.outcome !== 'meets_brief') {
+    if (challengeMode) {
+      setChallengeStats(previous => {
+        const next = { ...previous, attempts: previous.attempts + 1 };
+        saveChallengeStats(next);
+        return next;
+      });
+    } else if (evaluated.outcome !== 'meets_brief') {
       const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
       if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
     }
@@ -64,9 +74,11 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const continueCampaign = () => {
     if (!result) return;
     if (challengeMode && result.outcome === 'challenge_met') {
-      const nextStats = { cleared: challengeStats.cleared + 1, bestScore: Math.max(challengeStats.bestScore, result.score) };
-      setChallengeStats(nextStats);
-      try { window.localStorage.setItem(challengeStatsKey, JSON.stringify(nextStats)); } catch {}
+      setChallengeStats(previous => {
+        const next = { ...previous, cleared: previous.cleared + 1, bestScore: Math.max(previous.bestScore, result.score) };
+        saveChallengeStats(next);
+        return next;
+      });
       setChallengeSeed(createChallengeSeed());
       setSelection({});
       setResult(null);
@@ -108,6 +120,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
         <h3>Engineering review passed.</h3>
         <p>You have completed four distinct design briefs, tested trade-offs and revised your assemblies against evidence.</p>
         <button type="button" className="listening-detective-primary" onClick={restart}>Replay campaign</button>
+        <button type="button" className="close-experience" onClick={() => { setChallengeMissionId(campaign.missions[0].id); setChallengeMode(true); }}>Enter replay challenges</button>
       </div>
       <footer className="prototype-forge-disclosure">Practice simulation only · no mastery credit · campaign progress is stored locally on this device.</footer>
     </section>;
@@ -130,9 +143,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
     <div className="prototype-forge-mode-switch">
       <button type="button" className={!challengeMode ? 'selected' : ''} aria-pressed={!challengeMode} onClick={() => { setChallengeMode(false); setSelection({}); setResult(null); }}>Campaign</button>
       <button type="button" className={challengeMode ? 'selected' : ''} aria-pressed={challengeMode} onClick={() => { setChallengeMode(true); setSelection({}); setResult(null); }}>Replay challenges</button>
-      <span>Cleared {challengeStats.cleared} · Best {challengeStats.bestScore}%</span>
+      <span>Attempts {challengeStats.attempts} · Cleared {challengeStats.cleared} · Best {challengeStats.bestScore}%</span>
     </div>
-    {challengeMode && activeChallenge && <div className="prototype-forge-challenge-card"><span>REPLAYABLE CONTRACT · {activeChallenge.id}</span><h3>{activeChallenge.title}</h3><p>{activeChallenge.brief}</p><label>Challenge seed <input aria-label="Challenge seed" value={challengeSeed} onChange={event => { setChallengeSeed(event.target.value.slice(0, 48)); setSelection({}); setResult(null); }} /></label><small>Keep this seed to replay the exact same contract.</small><button type="button" className="close-experience" onClick={() => { setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>Generate new challenge</button></div>}
+    {challengeMode && activeChallenge && <div className="prototype-forge-challenge-card"><label>Mission <select value={challengeMissionId} onChange={event => { setChallengeMissionId(event.target.value); setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>{campaign.missions.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label><span>REPLAYABLE CONTRACT · {activeChallenge.id}</span><h3>{activeChallenge.title}</h3><p>{activeChallenge.brief}</p><label>Challenge seed <input aria-label="Challenge seed" value={challengeSeed} onChange={event => { setChallengeSeed(event.target.value.slice(0, 48)); setSelection({}); setResult(null); }} /></label><small>Keep this seed to replay the exact same contract.</small><button type="button" className="close-experience" onClick={() => { setChallengeSeed(createChallengeSeed()); setSelection({}); setResult(null); }}>Generate new challenge</button></div>}
     <div className="prototype-forge-objective">
       <b>{mission.zone} · DESIGN BRIEF</b>
       <h3>{mission.title}</h3>
