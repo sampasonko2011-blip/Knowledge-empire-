@@ -13,7 +13,7 @@ const challengeCatalog = Object.freeze({
       id: 'long-shift',
       title: 'Long-shift endurance',
       brief: 'Meet the field-lamp brief and use a power source rated for extended operating time.',
-      evaluate: p => p.runtime >= 3,
+      evaluate: p => p.runtime >= 3 && p.weight <= 3,
       explanation: 'This contract requires the compact high-runtime cell.'
     },
     {
