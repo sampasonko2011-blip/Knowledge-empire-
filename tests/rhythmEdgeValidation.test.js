@@ -59,3 +59,18 @@ test('does not expose database error details for other attempt failures', () => 
     body: { error: 'attempt_recording_failed' }
   });
 });
+
+import { getRhythmCorsHeaders } from '../supabase/functions/rhythm-progress/cors.js';
+
+test('CORS allows only explicitly configured frontend origins', () => {
+  const allowed = getRhythmCorsHeaders('https://academy.example', 'https://academy.example,https://preview.example');
+  assert.equal(allowed['Access-Control-Allow-Origin'], 'https://academy.example');
+
+  const denied = getRhythmCorsHeaders('https://untrusted.example', 'https://academy.example,https://preview.example');
+  assert.equal(Object.hasOwn(denied, 'Access-Control-Allow-Origin'), false);
+});
+
+test('CORS does not reflect arbitrary origins when the allowlist is unset', () => {
+  const headers = getRhythmCorsHeaders('https://untrusted.example', '');
+  assert.equal(Object.hasOwn(headers, 'Access-Control-Allow-Origin'), false);
+});
