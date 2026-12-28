@@ -57,7 +57,7 @@ test('challenge evaluation rejects a build that passes the campaign brief but fa
     .find(value => getForgeChallenge('portable-field-lamp', value).id === 'micro-build');
   const evaluated = evaluateForgeChallenge('portable-field-lamp', {
     battery: 'compact-cell',
-    housing: 'reinforced-polymer',
+    housing: 'metal-case',
     light: 'efficient-led',
     switch: 'sealed-switch'
   }, seed);
@@ -113,4 +113,19 @@ test('balanced-output contract requires high brightness and high efficiency toge
   assert.equal(efficientOnly.baseOutcome, 'meets_brief');
   assert.equal(efficientOnly.outcome, 'challenge_retry');
   assert.equal(balanced.outcome, 'challenge_met');
+});
+
+
+test('long-shift contract requires extended runtime without an overweight assembly', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('portable-field-lamp', value).id === 'long-shift');
+  const overweight = evaluateForgeChallenge('portable-field-lamp', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  const lightweight = evaluateForgeChallenge('portable-field-lamp', {
+    battery: 'high-density-cell', housing: 'carbon-composite-shell', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(overweight.baseOutcome, 'meets_brief');
+  assert.equal(overweight.outcome, 'challenge_retry');
+  assert.equal(lightweight.outcome, 'challenge_met');
 });
