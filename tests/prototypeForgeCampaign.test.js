@@ -63,7 +63,7 @@ test('Prototype Forge progression is idempotent and rejects out-of-order mission
   assert.equal(outOfOrder.status, 'mission_locked');
   const passed = advanceForgeProgress(initial, {
     missionId: 'portable-field-lamp',
-    outcome: 'meets_brief'
+    selection: validLamp
   });
   const repeated = advanceForgeProgress(passed.progress, {
     missionId: 'portable-field-lamp',
