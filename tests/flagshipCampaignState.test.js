@@ -77,3 +77,36 @@ test('Voltaire campaign accepts the flat edit selections produced by its live ex
  assert.equal(outcome.result.score,100);
  assert.deepEqual(outcome.state.completedMissionIds,['accords-en-scene']);
 });
+
+
+test('flagship campaign rejects forged progress that skips the completed mission prefix', () => {
+ const forged={
+  ...createFlagshipCampaignState('maths-anglais'),
+  missionIndex:1,
+  completedMissionIds:[],
+  attempts:0,
+  stars:0
+ };
+ const outcome=submitFlagshipMission(forged,{
+  modelId:'rate-times-time',
+  answer:'42',
+  explanationId:'unit-rate'
+ });
+ assert.equal(outcome.status,'invalid_state');
+ assert.deepEqual(outcome.state,forged);
+ assert.equal(advanceFlagshipMission(forged),forged);
+});
+
+test('flagship campaign rejects impossible counters and duplicate completion history', () => {
+ const base=createFlagshipCampaignState('voltaire');
+ const invalidStates=[
+  {...base,attempts:-1},
+  {...base,stars:1},
+  {...base,completedMissionIds:['accords-en-scene']},
+  {...base,completedMissionIds:['accords-en-scene','accords-en-scene']}
+ ];
+ for(const forged of invalidStates){
+  assert.equal(submitFlagshipMission(forged,{verb:'sont',participle:'arrivées'}).status,'invalid_state');
+  assert.equal(advanceFlagshipMission(forged),forged);
+ }
+});
