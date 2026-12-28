@@ -26,3 +26,17 @@ test('does not classify unrelated unique constraint violations as idempotency co
     { status: 400, body: { error: 'attempt_recording_failed' } }
   );
 });
+
+test('maps unexpected RPC failures to HTTP 500 instead of blaming the request', () => {
+  assert.deepEqual(
+    mapRhythmAttemptError({ message: 'database connection dropped', code: '08006' }),
+    { status: 500, body: { error: 'attempt_recording_failed' } }
+  );
+});
+
+test('maps invalid database arguments to HTTP 400', () => {
+  assert.deepEqual(
+    mapRhythmAttemptError({ message: 'invalid_steps', code: '22023' }),
+    { status: 400, body: { error: 'invalid_attempt_payload' } }
+  );
+});
