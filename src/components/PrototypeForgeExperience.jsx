@@ -60,11 +60,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       ? evaluateForgeChallenge(mission.id, selection, challengeSeed)
       : evaluateForgeMission(mission.id, selection);
     if (challengeMode) {
-      setChallengeStats(previous => {
-        const next = { ...previous, attempts: previous.attempts + 1 };
-        saveChallengeStats(next);
-        return next;
-      });
+      const nextStats = { ...challengeStats, attempts: challengeStats.attempts + 1 };
+      setChallengeStats(nextStats);
+      saveChallengeStats(nextStats);
     } else if (evaluated.outcome !== 'meets_brief') {
       const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
       if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
@@ -74,11 +72,9 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
   const continueCampaign = () => {
     if (!result) return;
     if (challengeMode && result.outcome === 'challenge_met') {
-      setChallengeStats(previous => {
-        const next = { ...previous, cleared: previous.cleared + 1, bestScore: Math.max(previous.bestScore, result.score) };
-        saveChallengeStats(next);
-        return next;
-      });
+      const nextStats = { ...challengeStats, cleared: challengeStats.cleared + 1, bestScore: Math.max(challengeStats.bestScore, result.score) };
+      setChallengeStats(nextStats);
+      saveChallengeStats(nextStats);
       setChallengeSeed(createChallengeSeed());
       setSelection({});
       setResult(null);
