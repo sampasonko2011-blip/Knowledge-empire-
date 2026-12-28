@@ -78,14 +78,13 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       setProgress(next.progress);
       setSelection({});
       setResult(null);
-      }
+    }
   };
   const restart = () => {
     setProgress(createForgeProgress());
     setChallengeMode(false);
     setSelection({});
     setResult(null);
-    setRevision(value => value + 1);
   };
   const selectedLabels = useMemo(() => Object.fromEntries(groups.map(group => [
     group.id, parts[group.id].find(item => item.id === selection[group.id])?.label ?? 'Not selected'
