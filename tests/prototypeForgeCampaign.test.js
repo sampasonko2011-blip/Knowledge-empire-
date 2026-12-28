@@ -119,3 +119,10 @@ test('Prototype Forge portable micro-build contract accepts every build within i
   assert.equal(result.challenge.brief.includes('at or below five mass units'), true);
   assert.equal(result.outcome, 'challenge_met');
 });
+
+
+test('Prototype Forge treats components without a mass rating as zero mass', () => {
+  const greenhouse = evaluateForgeMission('greenhouse-monitor', validLamp);
+  assert.equal(greenhouse.outcome, 'meets_brief');
+  assert.equal(greenhouse.requirements.find(item => item.id === 'lightweight')?.passed, true);
+});
