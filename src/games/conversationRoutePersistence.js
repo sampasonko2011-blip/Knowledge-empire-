@@ -36,7 +36,8 @@ function resolveStorage(storage) {
 function isValidState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const keys = Object.keys(value).sort();
-  if (keys.length !== STATE_KEYS.length || !STATE_KEYS.every((key, index) => key === keys[index])) return false;
+  const expectedKeys = [...STATE_KEYS].sort();
+  if (keys.length !== expectedKeys.length || !expectedKeys.every((key, index) => key === keys[index])) return false;
   if (value.version !== VERSION) return false;
   if (!Number.isInteger(value.scenarioIndex) || !Number.isSafeInteger(value.scenarioIndex)) return false;
   if (!Number.isSafeInteger(value.consecutiveSuccesses) || value.consecutiveSuccesses < 0) return false;
