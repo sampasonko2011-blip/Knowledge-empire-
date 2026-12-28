@@ -493,3 +493,7 @@
 .prototype-forge-challenge-card small{color:#a4b1c3;font:10px 'DM Mono',monospace}
 .prototype-forge-challenge-card label{display:grid;gap:6px;color:#d5e4eb;font-size:11px}
 .prototype-forge-challenge-card input{width:100%;max-width:320px;min-height:40px;padding:8px 10px;border:1px solid #77c9d866;border-radius:7px;background:#0c1724;color:#fff;font:12px 'DM Mono',monospace}
+
+
+.prototype-forge-challenge-card select{width:100%;max-width:320px;min-height:40px;padding:8px 10px;border:1px solid #77c9d866;border-radius:7px;background:#0c1724;color:#fff;font-size:12px}
+.prototype-forge-mode-switch button:focus-visible,.prototype-forge-challenge-card button:focus-visible,.prototype-forge-challenge-card input:focus-visible,.prototype-forge-challenge-card select:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
