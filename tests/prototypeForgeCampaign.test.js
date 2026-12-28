@@ -7,6 +7,7 @@ import {
   advanceForgeProgress,
   restoreForgeProgress
 } from '../src/games/prototypeForgeCampaign.js';
+import { getForgeChallenge, evaluateForgeChallenge } from '../src/games/prototypeForgeChallenges.js';
 
 const validLamp = {
   battery: 'compact-cell',
@@ -101,4 +102,20 @@ test('Prototype Forge restores only an ordered completed prefix and safely ignor
   assert.deepEqual(restored.completedMissionIds, []);
   assert.equal(restored.activeMissionId, 'portable-field-lamp');
   assert.equal(restoreForgeProgress(null).activeMissionId, 'portable-field-lamp');
+});
+
+
+test('Prototype Forge portable micro-build contract accepts every build within its stated five-unit limit', () => {
+  const buildAtFourUnits = {
+    battery: 'compact-cell',
+    housing: 'reinforced-polymer',
+    light: 'efficient-led',
+    switch: 'sealed-switch'
+  };
+  const seed = Array.from({ length: 1000 }, (_, index) => String(index))
+    .find(value => getForgeChallenge('portable-field-lamp', value)?.id === 'micro-build');
+  assert.ok(seed, 'a deterministic seed should select the micro-build contract');
+  const result = evaluateForgeChallenge('portable-field-lamp', buildAtFourUnits, seed);
+  assert.equal(result.challenge.brief.includes('at or below five mass units'), true);
+  assert.equal(result.outcome, 'challenge_met');
 });
