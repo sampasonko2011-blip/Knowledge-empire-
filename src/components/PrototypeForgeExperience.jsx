@@ -64,7 +64,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       setChallengeStats(nextStats);
       saveChallengeStats(nextStats);
     } else if (evaluated.outcome !== 'meets_brief') {
-      const attempt = advanceForgeProgress(progress, { ...evaluated, missionId: mission.id });
+      const attempt = advanceForgeProgress(progress, { missionId: mission.id, selection });
       if (attempt.status === 'mission_not_passed') setProgress(attempt.progress);
     }
     setResult(evaluated);
@@ -81,7 +81,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
       return;
     }
     if (result.outcome !== 'meets_brief') return;
-    const next = advanceForgeProgress(progress, { ...result, missionId: mission.id });
+    const next = advanceForgeProgress(progress, { missionId: mission.id, selection });
     if (next.status === 'advanced') {
       setProgress(next.progress);
       setSelection({});
