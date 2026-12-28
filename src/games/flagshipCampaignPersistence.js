@@ -26,11 +26,14 @@ function isValidState(academyId, value) {
   if (value.version !== STORAGE_VERSION || value.academyId !== academyId || value.gameId !== game.id) return false;
   if (!Number.isSafeInteger(value.missionIndex) || value.missionIndex < 0 || value.missionIndex > game.missions.length) return false;
   if (!Array.isArray(value.completedMissionIds)) return false;
-  const expectedPrefix = game.missions.slice(0, value.missionIndex).map(mission => mission.id);
-  if (value.completedMissionIds.length !== expectedPrefix.length
+  const completedCount = value.completedMissionIds.length;
+  const validCompletedCount = completedCount === value.missionIndex
+    || (value.missionIndex < game.missions.length && completedCount === value.missionIndex + 1);
+  const expectedPrefix = game.missions.slice(0, completedCount).map(mission => mission.id);
+  if (!validCompletedCount
     || value.completedMissionIds.some((id, index) => id !== expectedPrefix[index])) return false;
-  if (!Number.isSafeInteger(value.stars) || value.stars < 0 || value.stars > expectedPrefix.length * 3) return false;
-  if (!Number.isSafeInteger(value.attempts) || value.attempts < expectedPrefix.length) return false;
+  if (!Number.isSafeInteger(value.stars) || value.stars < 0 || value.stars > completedCount * 3) return false;
+  if (!Number.isSafeInteger(value.attempts) || value.attempts < completedCount) return false;
   return true;
 }
 
