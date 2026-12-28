@@ -7,12 +7,14 @@ function isValidCampaignState(state, game) {
  if(state.gameId!==game.id)return false;
  if(!Number.isSafeInteger(state.missionIndex)||state.missionIndex<0||state.missionIndex>game.missions.length)return false;
  if(!Number.isSafeInteger(state.attempts)||state.attempts<0)return false;
- if(!Number.isSafeInteger(state.stars)||state.stars<0||state.stars>state.missionIndex*3)return false;
  if(!Array.isArray(state.completedMissionIds))return false;
- const expected=game.missions.slice(0,state.missionIndex).map(mission=>mission.id);
- return state.completedMissionIds.length===expected.length
+ const expected=game.missions.slice(0,state.missionIndex+1).map(mission=>mission.id);
+ const count=state.completedMissionIds.length;
+ const validPrefix=count===state.missionIndex||count===state.missionIndex+1;
+ return validPrefix
   &&state.completedMissionIds.every((id,index)=>id===expected[index])
-  &&state.attempts>=expected.length;
+  &&Number.isSafeInteger(state.stars)&&state.stars>=0&&state.stars<=count*3
+  &&state.attempts>=count;
 }
 
 export function createFlagshipCampaignState(academyId){
