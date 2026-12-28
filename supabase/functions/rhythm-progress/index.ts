@@ -1,21 +1,25 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateRhythmRequest } from "./validation.js";
 import { mapRhythmAttemptError } from "./errors.js";
+import { getRhythmCorsHeaders } from "./cors.js";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const corsHeaders = (origin: string | null) =>
+  getRhythmCorsHeaders(
+    origin ?? "",
+    Deno.env.get("RHYTHM_ALLOWED_ORIGINS") ?? ""
+  );
+
+let requestCorsHeaders: Record<string, string> = {};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...requestCorsHeaders, "Content-Type": "application/json" },
   });
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const requestCorsHeaders = corsHeaders(req.headers.get("Origin"));
+  if (req.method === "OPTIONS") return new Response("ok", { headers: requestCorsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   const authHeader = req.headers.get("Authorization") ?? "";
