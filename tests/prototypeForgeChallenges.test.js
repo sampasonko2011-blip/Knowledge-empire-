@@ -145,3 +145,19 @@ test('greenhouse ultra-light contract distinguishes four-mass and three-mass val
   assert.equal(threeMass.baseOutcome, 'meets_brief');
   assert.equal(threeMass.outcome, 'challenge_met');
 });
+
+
+test('greenhouse night-shift contract requires bright efficient light as well as runtime', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('greenhouse-monitor', value).id === 'night-shift');
+  const efficientOnly = evaluateForgeChallenge('greenhouse-monitor', {
+    battery: 'compact-cell', housing: 'carbon-composite-shell', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  const brightEfficient = evaluateForgeChallenge('greenhouse-monitor', {
+    battery: 'compact-cell', housing: 'carbon-composite-shell', light: 'balanced-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(efficientOnly.baseOutcome, 'meets_brief');
+  assert.equal(efficientOnly.outcome, 'challenge_retry');
+  assert.equal(brightEfficient.baseOutcome, 'meets_brief');
+  assert.equal(brightEfficient.outcome, 'challenge_met');
+});
