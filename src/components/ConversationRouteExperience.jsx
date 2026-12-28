@@ -1,31 +1,69 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { evaluateConversationTurn, getConversationScaffold, listConversationRouteScenarios } from '../games/conversationRoute.js';
+import {
+  createConversationRouteSessionState,
+  restoreConversationRouteSession,
+  saveConversationRouteSession,
+  resetConversationRouteSession
+} from '../games/conversationRoutePersistence.js';
 
 export default function ConversationRouteExperience({ onClose = () => {} }) {
   const scenarios = useMemo(() => listConversationRouteScenarios(), []);
-  const [scenarioIndex, setScenarioIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState('');
-  const [result, setResult] = useState(null);
-  const [successes, setSuccesses] = useState(0);
-  const scenario = scenarios[scenarioIndex];
-  const scaffold = getConversationScaffold({ consecutiveSuccesses: successes, lastOutcome: result?.communicativeOutcome ?? 'none' });
+  const [session, setSession] = useState(() => restoreConversationRouteSession());
+  const { scenarioIndex, selectedOptionId, submittedOptionId, consecutiveSuccesses } = session;
+  const scenario = scenarios[scenarioIndex] ?? scenarios[0];
+  const result = submittedOptionId
+    ? evaluateConversationTurn({ scenarioId: scenario.id, optionId: submittedOptionId })
+    : null;
+  const selectedOption = selectedOptionId ?? '';
+  const successes = consecutiveSuccesses;
+  const scaffold = getConversationScaffold({
+    consecutiveSuccesses: successes,
+    lastOutcome: result?.communicativeOutcome ?? 'none'
+  });
+
+  useEffect(() => {
+    saveConversationRouteSession(session);
+  }, [session]);
 
   const chooseScenario = (index) => {
-    setScenarioIndex(index);
-    setSelectedOption('');
-    setResult(null);
+    if (!Number.isInteger(index) || index < 0 || index >= scenarios.length) return;
+    setSession(current => ({
+      ...current,
+      scenarioIndex: index,
+      selectedOptionId: null,
+      submittedOptionId: null
+    }));
   };
+
+  const chooseOption = (optionId) => {
+    if (!scenario.options.some(option => option.id === optionId)) return;
+    setSession(current => ({
+      ...current,
+      selectedOptionId: optionId,
+      submittedOptionId: null
+    }));
+  };
+
   const submit = () => {
-    if (!selectedOption) return;
-    const evaluated = evaluateConversationTurn({ scenarioId: scenario.id, optionId: selectedOption });
-    setResult(evaluated);
-    setSuccesses(current => evaluated.communicativeOutcome === 'success' ? current + 1 : 0);
+    if (!selectedOptionId) return;
+    const evaluated = evaluateConversationTurn({
+      scenarioId: scenario.id,
+      optionId: selectedOptionId
+    });
+    if (evaluated.status !== 'evaluated') return;
+    setSession(current => ({
+      ...current,
+      submittedOptionId: selectedOptionId,
+      consecutiveSuccesses: evaluated.communicativeOutcome === 'success'
+        ? current.consecutiveSuccesses + 1
+        : 0
+    }));
   };
+
   const reset = () => {
-    setScenarioIndex(0);
-    setSelectedOption('');
-    setResult(null);
-    setSuccesses(0);
+    resetConversationRouteSession();
+    setSession(createConversationRouteSessionState());
   };
 
   return <section className="conversation-route" aria-labelledby="conversation-route-title">
@@ -45,15 +83,15 @@ export default function ConversationRouteExperience({ onClose = () => {} }) {
     </div>
     <div className="conversation-route-options" role="group" aria-label="Choisir une réponse en espagnol">
       {scenario.options.map(option=><label key={option.id} className={selectedOption===option.id?'is-selected':''}>
-        <input type="radio" name="conversation-route-answer" value={option.id} checked={selectedOption===option.id} onChange={()=>{setSelectedOption(option.id);setResult(null);}} />
+        <input type="radio" name="conversation-route-answer" value={option.id} checked={selectedOption===option.id} onChange={()=>chooseOption(option.id)} />
         <span><b>{option.text}</b><small>Réponse possible</small></span>
       </label>)}
     </div>
     <div className="conversation-route-actions">
-      <button onClick={submit} disabled={!selectedOption}>Envoyer ma réponse</button>
+      <button onClick={submit} disabled={!selectedOption || Boolean(submittedOptionId)}>Envoyer ma réponse</button>
       <button className="secondary" onClick={reset}>Recommencer</button>
     </div>
-    {result && <div className="conversation-route-feedback" aria-live="polite">
+    {result?.status === 'evaluated' && <div className="conversation-route-feedback" aria-live="polite">
       <strong>{result.communicativeOutcome==='success'?'Échange réussi':result.communicativeOutcome==='partial'?'Échange partiel':'Réponse non reconnue'}</strong>
       <p>{result.feedback}</p>
       <div className="conversation-route-dimensions"><span>Sens : <b>{result.dimensions.meaning}</b></span><span>Grammaire : <b>{result.dimensions.grammar}</b></span><span>Registre : <b>{result.dimensions.register}</b></span></div>
