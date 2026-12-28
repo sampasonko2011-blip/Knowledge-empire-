@@ -98,3 +98,17 @@ test('fully completed campaigns restore at the campaign finale', () => {
   assert.deepEqual(restoreFlagshipCampaignState('voltaire', storage), state);
   assert.equal(advanceFlagshipMission(state).missionIndex, 3);
 });
+
+test('campaign save and restore preserve a just-completed mission before advancing', () => {
+ const storage=createMemoryStorage();
+ const completed={
+  academyId:'maths-anglais',
+  gameId:'equation-expedition',
+  missionIndex:0,
+  completedMissionIds:['poster-budget'],
+  stars:3,
+  attempts:1
+ };
+ assert.equal(saveFlagshipCampaignState(completed,storage),true);
+ assert.deepEqual(restoreFlagshipCampaignState('maths-anglais',storage),completed);
+});
