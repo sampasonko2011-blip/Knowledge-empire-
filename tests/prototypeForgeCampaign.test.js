@@ -4,7 +4,8 @@ import {
   getForgeCampaign,
   evaluateForgeMission,
   createForgeProgress,
-  advanceForgeProgress
+  advanceForgeProgress,
+  restoreForgeProgress
 } from '../src/games/prototypeForgeCampaign.js';
 
 const validLamp = {
@@ -68,4 +69,35 @@ test('Prototype Forge progression is idempotent and rejects out-of-order mission
   });
   assert.equal(repeated.status, 'already_completed');
   assert.equal(repeated.progress.completedMissionIds.length, 1);
+});
+
+test('Prototype Forge completes the full four-brief campaign with mission-specific builds', () => {
+  const builds = [
+    validLamp,
+    { battery: 'compact-cell', housing: 'reinforced-polymer', light: 'bright-led', switch: 'sealed-switch' },
+    validLamp,
+    validLamp
+  ];
+  let progress = createForgeProgress();
+  for (const build of builds) {
+    const missionId = progress.activeMissionId;
+    const result = evaluateForgeMission(missionId, build);
+    assert.equal(result.outcome, 'meets_brief', missionId);
+    const advanced = advanceForgeProgress(progress, { ...result, missionId });
+    assert.equal(advanced.status, 'advanced');
+    progress = advanced.progress;
+  }
+  assert.equal(progress.activeMissionId, null);
+  assert.equal(progress.completedMissionIds.length, 4);
+});
+
+test('Prototype Forge restores only an ordered completed prefix and safely ignores malformed storage', () => {
+  const restored = restoreForgeProgress({
+    version: 1,
+    completedMissionIds: ['expedition-signal-beacon', 'greenhouse-monitor'],
+    attempts: 3
+  });
+  assert.deepEqual(restored.completedMissionIds, []);
+  assert.equal(restored.activeMissionId, 'portable-field-lamp');
+  assert.equal(restoreForgeProgress(null).activeMissionId, 'portable-field-lamp');
 });
