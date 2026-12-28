@@ -173,7 +173,7 @@ export function evaluateForgeChallenge(missionId, selection, seed) {
   }
   const selectedProperties = Object.entries(selection).map(([group, id]) => propertyByPart[group][id]);
   const properties = Object.assign({}, ...selectedProperties);
-  properties.weight = selectedProperties.reduce((total, item) => total + item.weight, 0);
+  properties.weight = selectedProperties.reduce((total, item) => total + (Number.isFinite(item.weight) ? item.weight : 0), 0);
   const requirement = challengeCatalog[missionId].find(item => item.id === challenge.id);
   const passed = requirement.evaluate(properties);
   const extra = {
