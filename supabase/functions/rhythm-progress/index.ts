@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateRhythmRequest } from "./validation.js";
 import { mapRhythmAttemptError } from "./attemptErrors.js";
 import { getRhythmCorsHeaders } from "./cors.js";
+import { mapRhythmAssistanceError } from "./assistanceErrors.js";
 
 const corsHeaders = (origin: string | null) =>
   getRhythmCorsHeaders(
@@ -66,7 +67,10 @@ Deno.serve(async (req: Request) => {
       p_user_id: userId,
       p_challenge_id: body.challenge_id,
     });
-    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400);
+    if (error) {
+      const mapped = mapRhythmAssistanceError(error);
+      return json(mapped.body, mapped.status);
+    }
     return json({ status: "assistance_marked" });
   }
 
