@@ -1,12 +1,28 @@
 import { getFlagshipExperience, evaluateMathsEnglishMission, evaluateVoltaireMission } from './flagshipAcademyGames.js';
 
+
+function isValidCampaignState(state, game) {
+ if(!state||typeof state!=='object'||Array.isArray(state)||!game)return false;
+ if(state.academyId!==game.academyId&&state.gameId!==game.id)return false;
+ if(state.gameId!==game.id)return false;
+ if(!Number.isSafeInteger(state.missionIndex)||state.missionIndex<0||state.missionIndex>game.missions.length)return false;
+ if(!Number.isSafeInteger(state.attempts)||state.attempts<0)return false;
+ if(!Number.isSafeInteger(state.stars)||state.stars<0||state.stars>state.missionIndex*3)return false;
+ if(!Array.isArray(state.completedMissionIds))return false;
+ const expected=game.missions.slice(0,state.missionIndex).map(mission=>mission.id);
+ return state.completedMissionIds.length===expected.length
+  &&state.completedMissionIds.every((id,index)=>id===expected[index])
+  &&state.attempts>=expected.length;
+}
+
 export function createFlagshipCampaignState(academyId){
  const game=getFlagshipExperience(academyId);
  return game?{academyId,gameId:game.id,missionIndex:0,completedMissionIds:[],stars:0,attempts:0}:null;
 }
 export function submitFlagshipMission(state,attempt){
- if(!state||!getFlagshipExperience(state.academyId))return {status:'invalid_state',state};
- const game=getFlagshipExperience(state.academyId),mission=game.missions[state.missionIndex];
+ const game=state&&getFlagshipExperience(state.academyId);
+ if(!isValidCampaignState(state,game))return {status:'invalid_state',state};
+ const mission=game.missions[state.missionIndex];
  if(!mission)return {status:'campaign_complete',state};
  const result=state.academyId==='maths-anglais'
   ?evaluateMathsEnglishMission({...(attempt??{}),missionId:mission.id})
@@ -25,8 +41,8 @@ export function submitFlagshipMission(state,attempt){
 }
 
 export function advanceFlagshipMission(state){
- if(!state||!getFlagshipExperience(state.academyId))return state;
- const game=getFlagshipExperience(state.academyId);
+ const game=state&&getFlagshipExperience(state.academyId);
+ if(!isValidCampaignState(state,game))return state;
  if(state.missionIndex>=game.missions.length)return state;
  const current=game.missions[state.missionIndex];
  if(!state.completedMissionIds.includes(current.id))return state;
