@@ -6,7 +6,7 @@ const challengeCatalog = Object.freeze({
       id: 'micro-build',
       title: 'Micro-build constraint',
       brief: 'Meet the field-lamp brief while keeping the complete assembly at or below five mass units.',
-      evaluate: p => p.weight <= 3,
+      evaluate: p => p.weight <= 5,
       explanation: 'Choose a lighter power source or housing; the total mass must not exceed five units.'
     },
     {
