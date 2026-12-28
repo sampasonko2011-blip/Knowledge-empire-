@@ -106,17 +106,20 @@ export function evaluateForgeMission(missionId, selection) {
     battery: {
       'compact-cell': { portable: true, runtime: 3, weight: 2 },
       'basic-cell': { portable: true, runtime: 1, weight: 1 },
-      'mains-adapter': { portable: false, runtime: 3, weight: 1 }
+      'mains-adapter': { portable: false, runtime: 3, weight: 1 },
+      'high-density-cell': { portable: true, runtime: 3, weight: 2 }
     },
     housing: {
       'reinforced-polymer': { durability: 3, weight: 2 },
       'light-shell': { durability: 1, weight: 1 },
-      'metal-case': { durability: 3, weight: 4 }
+      'metal-case': { durability: 3, weight: 4 },
+      'carbon-composite-shell': { durability: 3, weight: 1 }
     },
     light: {
       'efficient-led': { efficiency: 3, brightness: 2 },
       'bright-led': { efficiency: 1, brightness: 3 },
-      'low-output-led': { efficiency: 3, brightness: 1 }
+      'low-output-led': { efficiency: 3, brightness: 1 },
+      'balanced-led': { efficiency: 3, brightness: 3 }
     },
     switch: {
       'sealed-switch': { control: true },
