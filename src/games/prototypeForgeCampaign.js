@@ -126,7 +126,9 @@ export function evaluateForgeMission(missionId, selection) {
       'open-switch': { control: false }
     }
   };
-  const properties = Object.assign({}, ...Object.entries(selection).map(([group, id]) => propertiesByPart[group][id]));
+  const selectedProperties = Object.entries(selection).map(([group, id]) => propertiesByPart[group][id]);
+  const properties = Object.assign({}, ...selectedProperties);
+  properties.weight = selectedProperties.reduce((total, item) => total + item.weight, 0);
   const evaluated = mission.evaluate(properties);
   const requirements = mission.requirementIds.map(id => ({
     id,
