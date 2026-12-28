@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { getForgeCampaign, evaluateForgeMission } from '../src/games/prototypeForgeCampaign.js';
+import {
+  getForgeChallenge,
+  evaluateForgeChallenge
+} from '../src/games/prototypeForgeChallenges.js';
+
+const flexibleBuild = {
+  battery: 'high-density-cell',
+  housing: 'carbon-composite-shell',
+  light: 'balanced-led',
+  switch: 'sealed-switch'
+};
+
+test('challenge generation is deterministic and exposes three distinct contracts', () => {
+  const first = getForgeChallenge('portable-field-lamp', 'seed-001');
+  assert.deepEqual(getForgeChallenge('portable-field-lamp', 'seed-001'), first);
+  const challenges = new Set(Array.from({ length: 90 }, (_, index) =>
+    getForgeChallenge('portable-field-lamp', 'seed-' + index).id
+  ));
+  assert.equal(challenges.size, 3);
+  assert.ok(first.title.length > 4);
+  assert.ok(first.brief.length > 20);
+});
+
+test('challenge contracts are available for all four mission briefs', () => {
+  const campaign = getForgeCampaign();
+  for (const mission of campaign.missions) {
+    for (let seed = 0; seed < 90; seed += 1) {
+      const challenge = getForgeChallenge(mission.id, 'seed-' + seed);
+      assert.ok(challenge.id);
+      assert.ok(challenge.brief);
+    }
+  }
+});
+
+test('challenge evaluation adds a real constraint and preserves standard mission evaluation', () => {
+  const standard = evaluateForgeMission('portable-field-lamp', {
+    battery: 'compact-cell',
+    housing: 'reinforced-polymer',
+    light: 'efficient-led',
+    switch: 'sealed-switch'
+  });
+  assert.equal(standard.outcome, 'meets_brief');
+
+  const challenge = getForgeChallenge('portable-field-lamp', 'seed-0');
+  const evaluated = evaluateForgeChallenge('portable-field-lamp', flexibleBuild, 'seed-0');
+  assert.equal(evaluated.status, 'evaluated');
+  assert.equal(evaluated.outcome, 'challenge_met');
+  assert.equal(evaluated.challenge.id, challenge.id);
+  assert.ok(evaluated.requirements.some(item => item.id.startsWith('challenge-')));
+});
+
+test('challenge evaluation rejects a build that passes the campaign brief but fails the extra contract', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('portable-field-lamp', value).id === 'micro-build');
+  const evaluated = evaluateForgeChallenge('portable-field-lamp', {
+    battery: 'compact-cell',
+    housing: 'reinforced-polymer',
+    light: 'efficient-led',
+    switch: 'sealed-switch'
+  }, seed);
+  assert.equal(evaluated.baseOutcome, 'meets_brief');
+  assert.equal(evaluated.outcome, 'challenge_retry');
+  assert.ok(evaluated.requirements.some(item => item.id === 'challenge-micro-build' && !item.passed));
+});
+
+test('invalid mission and invalid component selections fail safely in challenge mode', () => {
+  assert.equal(evaluateForgeChallenge('missing-mission', flexibleBuild, 'x').status, 'invalid_mission');
+  assert.equal(evaluateForgeChallenge('portable-field-lamp', { battery: 'forged' }, 'x').status, 'invalid_design');
+});
