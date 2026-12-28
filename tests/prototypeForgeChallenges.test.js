@@ -129,3 +129,19 @@ test('long-shift contract requires extended runtime without an overweight assemb
   assert.equal(overweight.outcome, 'challenge_retry');
   assert.equal(lightweight.outcome, 'challenge_met');
 });
+
+
+test('greenhouse ultra-light contract distinguishes four-mass and three-mass valid builds', () => {
+  const seed = Array.from({ length: 90 }, (_, index) => 'seed-' + index)
+    .find(value => getForgeChallenge('greenhouse-monitor', value).id === 'ultra-light');
+  const fourMass = evaluateForgeChallenge('greenhouse-monitor', {
+    battery: 'compact-cell', housing: 'reinforced-polymer', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  const threeMass = evaluateForgeChallenge('greenhouse-monitor', {
+    battery: 'high-density-cell', housing: 'carbon-composite-shell', light: 'efficient-led', switch: 'sealed-switch'
+  }, seed);
+  assert.equal(fourMass.baseOutcome, 'meets_brief');
+  assert.equal(fourMass.outcome, 'challenge_retry');
+  assert.equal(threeMass.baseOutcome, 'meets_brief');
+  assert.equal(threeMass.outcome, 'challenge_met');
+});
