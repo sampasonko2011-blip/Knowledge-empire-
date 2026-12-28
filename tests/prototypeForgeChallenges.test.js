@@ -66,6 +66,35 @@ test('challenge evaluation rejects a build that passes the campaign brief but fa
   assert.ok(evaluated.requirements.some(item => item.id === 'challenge-micro-build' && !item.passed));
 });
 
+test('every challenge is solvable and has at least one meaningful failing build', () => {
+  const componentIds = {
+    battery: ['compact-cell', 'basic-cell', 'mains-adapter', 'high-density-cell'],
+    housing: ['reinforced-polymer', 'light-shell', 'metal-case', 'carbon-composite-shell'],
+    light: ['efficient-led', 'bright-led', 'low-output-led', 'balanced-led'],
+    switch: ['sealed-switch', 'open-switch']
+  };
+  for (const mission of getForgeCampaign().missions) {
+    for (let seed = 0; seed < 90; seed += 1) {
+      const challenge = getForgeChallenge(mission.id, 'seed-' + seed);
+      let passed = false;
+      let failed = false;
+      for (const battery of componentIds.battery) {
+        for (const housing of componentIds.housing) {
+          for (const light of componentIds.light) {
+            for (const control of componentIds.switch) {
+              const outcome = evaluateForgeChallenge(mission.id, { battery, housing, light, switch: control }, 'seed-' + seed);
+              passed ||= outcome.outcome === 'challenge_met';
+              failed ||= outcome.outcome === 'challenge_retry' && outcome.baseOutcome === 'meets_brief';
+            }
+          }
+        }
+      }
+      assert.equal(passed, true, mission.id + ' / ' + challenge.id + ' must be solvable');
+      assert.equal(failed, true, mission.id + ' / ' + challenge.id + ' must require a real trade-off');
+    }
+  }
+});
+
 test('invalid mission and invalid component selections fail safely in challenge mode', () => {
   assert.equal(evaluateForgeChallenge('missing-mission', flexibleBuild, 'x').status, 'invalid_mission');
   assert.equal(evaluateForgeChallenge('portable-field-lamp', { battery: 'forged' }, 'x').status, 'invalid_design');
