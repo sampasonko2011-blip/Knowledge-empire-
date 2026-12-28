@@ -15,17 +15,20 @@ const parts = Object.freeze({
   battery: [
     { id: 'compact-cell', label: 'Rechargeable compact cell', properties: { portable: true, runtime: 3, weight: 2 }, feedback: 'Portable power with balanced runtime and mass.' },
     { id: 'basic-cell', label: 'Basic rechargeable cell', properties: { portable: true, runtime: 1, weight: 1 }, feedback: 'Portable, but runtime is limited.' },
-    { id: 'mains-adapter', label: 'Mains-only adapter', properties: { portable: false, runtime: 3, weight: 1 }, feedback: 'Good continuous supply, but it fails the portability brief.' }
+    { id: 'mains-adapter', label: 'Mains-only adapter', properties: { portable: false, runtime: 3, weight: 1 }, feedback: 'Good continuous supply, but it fails the portability brief.' },
+    { id: 'high-density-cell', label: 'High-density cell', properties: { portable: true, runtime: 3, weight: 2 }, feedback: 'Extended runtime in a compact power unit.' }
   ],
   housing: [
     { id: 'reinforced-polymer', label: 'Reinforced polymer shell', properties: { durability: 3, weight: 2 }, feedback: 'Balanced protection and mass.' },
     { id: 'light-shell', label: 'Lightweight shell', properties: { durability: 1, weight: 1 }, feedback: 'Light to carry, but less protective.' },
-    { id: 'metal-case', label: 'Heavy metal case', properties: { durability: 3, weight: 4 }, feedback: 'Durable, but adds unnecessary mass.' }
+    { id: 'metal-case', label: 'Heavy metal case', properties: { durability: 3, weight: 4 }, feedback: 'Durable, but adds unnecessary mass.' },
+    { id: 'carbon-composite-shell', label: 'Carbon composite shell', properties: { durability: 3, weight: 1 }, feedback: 'Strong protection with very low mass.' }
   ],
   light: [
     { id: 'efficient-led', label: 'Efficient LED', properties: { efficiency: 3, brightness: 2 }, feedback: 'Useful illumination with modest energy demand.' },
     { id: 'bright-led', label: 'High-output LED', properties: { efficiency: 1, brightness: 3 }, feedback: 'Bright output, but higher energy demand.' },
-    { id: 'low-output-led', label: 'Low-output LED', properties: { efficiency: 3, brightness: 1 }, feedback: 'Efficient, but may not provide enough light.' }
+    { id: 'low-output-led', label: 'Low-output LED', properties: { efficiency: 3, brightness: 1 }, feedback: 'Efficient, but may not provide enough light.' },
+    { id: 'balanced-led', label: 'Balanced-output LED', properties: { efficiency: 3, brightness: 3 }, feedback: 'High visibility with carefully balanced energy demand.' }
   ],
   switch: [
     { id: 'sealed-switch', label: 'Protected on/off switch', properties: { control: true }, feedback: 'Clear and protected control.' },
