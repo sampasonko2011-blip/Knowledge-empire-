@@ -171,16 +171,28 @@ export function createForgeProgress() {
 
 export function advanceForgeProgress(progress, result) {
   const valid = progress && progress.version === 1 && Array.isArray(progress.completedMissionIds) &&
+    Number.isSafeInteger(progress.attempts) && progress.attempts >= 0 &&
     missions.some(item => item.id === progress.activeMissionId);
   if (!valid || !result || typeof result !== 'object') return { status: 'invalid_state', progress };
-  if (result.outcome !== 'meets_brief') return { status: 'mission_not_passed', progress: { ...progress, attempts: progress.attempts + 1 } };
   if (progress.completedMissionIds.includes(result.missionId)) return { status: 'already_completed', progress };
   if (result.missionId !== progress.activeMissionId) return { status: 'mission_locked', progress };
+  if (!result.selection || typeof result.selection !== 'object' || Array.isArray(result.selection)) {
+    return { status: 'invalid_evidence', progress };
+  }
+  const verified = evaluateForgeMission(result.missionId, result.selection);
+  if (verified.status !== 'evaluated' || verified.outcome !== 'meets_brief') {
+    return {
+      status: 'mission_not_passed',
+      verification: verified,
+      progress: { ...progress, attempts: progress.attempts + 1 }
+    };
+  }
   const index = missions.findIndex(item => item.id === progress.activeMissionId);
   const completedMissionIds = [...progress.completedMissionIds, result.missionId];
   const next = missions[index + 1];
   return {
     status: 'advanced',
+    verification: verified,
     progress: {
       ...progress,
       completedMissionIds,
