@@ -461,3 +461,22 @@
 @keyframes game-orbit{to{transform:rotate(360deg)}}
 @media(max-width:640px){.game-world{border-radius:15px}.game-world-header{flex-direction:column}.game-world-exit{align-self:flex-end}.game-world-map{grid-template-columns:1fr}.game-world-map>button,.game-world-map>div{grid-template-columns:auto 1fr;align-items:center}.game-world-map small{grid-column:2}.game-stage-heading{align-items:flex-start;flex-direction:column}.game-result-score{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.game-world *{animation:none!important;transition:none!important}.game-choice-grid button:hover{transform:none}}
+
+
+/* Prototype Forge — campaign map and final review */
+.prototype-forge-campaign-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.prototype-forge-campaign-map>div{display:grid;gap:6px;min-width:0;padding:11px;border:1px solid #ffffff20;border-radius:7px;background:#10151f}
+.prototype-forge-campaign-map>div>span{font:10px 'DM Mono';color:#8994a4}
+.prototype-forge-campaign-map>div>b{font:600 11px Manrope;line-height:1.4}
+.prototype-forge-campaign-map>div>small{font-size:9px;color:#8994a4}
+.prototype-forge-campaign-map>div.active{border-color:#c9a76a;background:#c9a76a14}
+.prototype-forge-campaign-map>div.active>span,.prototype-forge-campaign-map>div.active>small{color:#f1d8a5}
+.prototype-forge-campaign-map>div.completed{border-color:#a7c8a755}
+.prototype-forge-campaign-map>div.completed>span{color:#a7c8a7}
+.prototype-forge-objective h3{font:650 19px Manrope;margin:10px 0}
+.prototype-forge-objective strong{color:#e5d1a5}
+.prototype-forge-finale{margin-top:20px;padding:22px;border:1px solid #a7c8a755;border-radius:9px;background:#10151f}
+.prototype-forge-finale h3{font:700 24px Manrope;margin:12px 0}
+.prototype-forge-finale p{max-width:650px;color:#aab1be;font-size:13px;line-height:1.7}
+@media(max-width:760px){.prototype-forge-campaign-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.prototype-forge-campaign-map{grid-template-columns:1fr 1fr}.prototype-forge-campaign-map>div{padding:9px}.prototype-forge-campaign-map>div>b{font-size:10px}}
