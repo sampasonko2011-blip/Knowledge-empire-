@@ -81,3 +81,43 @@ test('session can reset deterministically and completes only after all cases are
   assert.equal(session.getState().status, 'not_started');
   assert.equal(session.getCurrentCase().id, 'late-train');
 });
+
+test('session restores an answered practice case and preserves its feedback without re-answering', () => {
+  const session = createListeningDetectiveSession(createMission('practice'));
+  const result = session.restoreProgress({
+    currentIndex: 1,
+    status: 'in_progress',
+    selectedChoice: 'b',
+    feedback: { isCorrect: true, evidenceExplanation: 'Saved explanation.' }
+  });
+  assert.equal(result.status, 'restored');
+  assert.equal(session.getState().currentIndex, 1);
+  assert.equal(session.getState().status, 'case_answered');
+  assert.equal(session.submitAnswer('a').status, 'already_answered');
+  assert.equal(session.next().status, 'advanced');
+  assert.equal(session.getCurrentCase().id, 'gallery-hours');
+});
+
+test('session restores a completed campaign without reopening the last case', () => {
+  const session = createListeningDetectiveSession(createMission('practice'));
+  assert.equal(session.restoreProgress({
+    currentIndex: 2,
+    status: 'completed',
+    selectedChoice: null,
+    feedback: null
+  }).status, 'restored');
+  assert.equal(session.getState().status, 'completed');
+  assert.equal(session.next().status, 'completed');
+});
+
+test('session rejects inconsistent restored progress without mutating its current state', () => {
+  const session = createListeningDetectiveSession(createMission('practice'));
+  assert.equal(session.restoreProgress({
+    currentIndex: 0,
+    status: 'completed',
+    selectedChoice: null,
+    feedback: null
+  }).status, 'rejected');
+  assert.equal(session.getState().currentIndex, 0);
+  assert.equal(session.getState().status, 'not_started');
+});
