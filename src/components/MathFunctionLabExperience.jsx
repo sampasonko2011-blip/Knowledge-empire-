@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   createFunctionLabState,
   deriveFunctionRepresentations,
@@ -6,13 +6,18 @@ import {
   mapFunctionGraphPoints,
   mapFunctionGraph
 } from '../games/mathFunctionLab.js';
+import {
+  restoreMathFunctionLabSnapshot,
+  saveMathFunctionLabSnapshot
+} from '../games/mathFunctionLabPersistence.js';
 
 export default function MathFunctionLabExperience({ onClose = () => {} }) {
-  const [slope, setSlope] = useState(2);
-  const [intercept, setIntercept] = useState(-1);
-  const [targetX, setTargetX] = useState(3);
-  const [prediction, setPrediction] = useState('');
-  const [hintUsed, setHintUsed] = useState(false);
+  const [savedSession] = useState(() => restoreMathFunctionLabSnapshot());
+  const [slope, setSlope] = useState(savedSession.slope);
+  const [intercept, setIntercept] = useState(savedSession.intercept);
+  const [targetX, setTargetX] = useState(savedSession.targetX);
+  const [prediction, setPrediction] = useState(savedSession.prediction);
+  const [hintUsed, setHintUsed] = useState(savedSession.hintUsed);
   const [result, setResult] = useState(null);
   const state = useMemo(() => createFunctionLabState({ slope, intercept, targetX }), [slope, intercept, targetX]);
   const view = useMemo(() => deriveFunctionRepresentations(state), [state]);
@@ -21,6 +26,11 @@ export default function MathFunctionLabExperience({ onClose = () => {} }) {
   const points = graphCoordinates.map(point => `${point.x},${point.y}`).join(' ');
   const targetPoint = graphCoordinates[view.graphPoints.findIndex(point => point.x === targetX)];
   const zeroPoint = graph.origin;
+
+  useEffect(() => {
+    saveMathFunctionLabSnapshot({ slope, intercept, targetX, prediction, hintUsed });
+  }, [slope, intercept, targetX, prediction, hintUsed]);
+
   const resetAttempt = () => { setPrediction(''); setHintUsed(false); setResult(null); };
   const submit = event => {
     event.preventDefault();
@@ -48,7 +58,7 @@ export default function MathFunctionLabExperience({ onClose = () => {} }) {
       <form className="math-function-lab-challenge" onSubmit={submit}>
         <div><span className="family">DÉFI · PRÉDICTION</span><h3>Quelle est la valeur de y lorsque x = {targetX} ?</h3><p>Écris ton résultat avant de consulter le retour.</p></div>
         <label>Ta prédiction<input aria-label="Ta prédiction" type="number" step="any" value={prediction} onChange={event => setPrediction(event.target.value)} required placeholder="Valeur de y"/></label>
-        <button type="button" className="source-intelligence-reset" onClick={()=>setHintUsed(true)} disabled={hintUsed}> {hintUsed ? 'Indice consulté' : 'Obtenir un indice'} </button>
+        <button type="button" className="source-intelligence-reset" onClick={()=>setHintUsed(true)} disabled={hintUsed}>{hintUsed ? 'Indice consulté' : 'Obtenir un indice'}</button>
         {hintUsed && <p className="math-function-hint" role="status">Indice : calcule d’abord a × x, puis ajoute b. Le coefficient directeur n’est pas le résultat final.</p>}
         <button type="submit" className="source-intelligence-submit">Vérifier ma prédiction</button>
       </form>
