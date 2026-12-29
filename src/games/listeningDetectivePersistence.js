@@ -13,7 +13,8 @@ function valid(value) {
   if (Object.keys(value).sort().join('|') !== 'currentIndex|feedback|selectedChoice|status') return false;
   const cases = getListeningDetectiveCases();
   if (!Number.isSafeInteger(value.currentIndex) || value.currentIndex < 0 || value.currentIndex >= cases.length) return false;
-  if (!['not_started', 'in_progress'].includes(value.status)) return false;
+  if (!['not_started', 'in_progress', 'completed'].includes(value.status)) return false;
+  if (value.status === 'completed' && (value.currentIndex !== cases.length - 1 || value.selectedChoice !== null || value.feedback !== null)) return false;
   if (value.status === 'not_started' && (value.currentIndex !== 0 || value.selectedChoice !== null || value.feedback !== null)) return false;
   const current = cases[value.currentIndex];
   if (value.selectedChoice !== null && !current.choices.some(choice => choice.id === value.selectedChoice)) return false;
