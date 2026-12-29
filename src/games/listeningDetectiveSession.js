@@ -114,8 +114,8 @@ export function createListeningDetectiveSession(mission) {
     if (snapshot.status === 'not_started' && (snapshot.currentIndex !== 0 || snapshot.selectedChoice !== null || snapshot.feedback !== null)) return { status: 'rejected' };
     if (snapshot.feedback !== null && (!snapshot.feedback || typeof snapshot.feedback.isCorrect !== 'boolean' || typeof snapshot.feedback.evidenceExplanation !== 'string' || snapshot.selectedChoice === null)) return { status: 'rejected' };
     index = snapshot.currentIndex;
-    answer = snapshot.selectedChoice;
-    status = snapshot.status === 'not_started' ? 'not_started' : (answer === null ? 'in_progress' : 'case_answered');
+    answer = snapshot.feedback ? snapshot.selectedChoice : null;
+    status = snapshot.status === 'not_started' ? 'not_started' : (answer === null ? (index === 0 ? 'not_started' : 'in_progress') : 'case_answered');
     return { status: 'restored' };
   }
 
