@@ -49,6 +49,7 @@ export function createListeningDetectivePracticeController({ mission: selectedMi
     mission: missionResult.mission,
     getState,
     submitAnswer: (choiceId) => session.submitAnswer(choiceId),
+    restoreProgress: (snapshot) => session.restoreProgress(snapshot),
     next: () => session.next(),
     reset: () => session.reset()
   });
