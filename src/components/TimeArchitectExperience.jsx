@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { restoreTimeArchitectSnapshot, saveTimeArchitectSnapshot, clearTimeArchitectSnapshot } from '../games/timeArchitectPersistence.js';
 import { evaluateTimeArchitectTimeline, getTimeArchitectChallenge, getTimeArchitectScaffold } from '../games/timeArchitect.js';
 const INITIAL_ORDER = ['traffic-increased', 'railway-opened', 'port-opened', 'railway-planned'];
 export default function TimeArchitectExperience({ onClose = () => {} }) {
  const challenge=useMemo(()=>getTimeArchitectChallenge('harbor-transformation'),[]);
- const [order,setOrder]=useState(INITIAL_ORDER),[attempts,setAttempts]=useState(0);
- const [causeId,setCauseId]=useState('railway-opened'),[effectId,setEffectId]=useState('traffic-increased'),[sourceRef,setSourceRef]=useState('archive-ledger-4'),[relation,setRelation]=useState('overlaps'),[result,setResult]=useState(null);
+ const [savedSession] = useState(() => restoreTimeArchitectSnapshot());
+ const [order,setOrder]=useState(savedSession.orderedEventIds),[attempts,setAttempts]=useState(savedSession.attempts);
+ const [causeId,setCauseId]=useState(savedSession.causeId),[effectId,setEffectId]=useState(savedSession.effectId),[sourceRef,setSourceRef]=useState(savedSession.sourceRef),[relation,setRelation]=useState(savedSession.relation),[result,setResult]=useState(null);
+ useEffect(()=>{saveTimeArchitectSnapshot({challengeId:challenge.id,orderedEventIds:order,causeId,effectId,sourceRef,relation,attempts});},[challenge.id,order,causeId,effectId,sourceRef,relation,attempts]);
  const scaffold=getTimeArchitectScaffold({attemptCount:attempts});
  const events=order.map(id=>challenge.events.find(event=>event.id===id)).filter(Boolean);
  const move=(index,delta)=>{const next=index+delta;if(next<0||next>=order.length)return;setOrder(current=>{const copy=[...current];[copy[index],copy[next]]=[copy[next],copy[index]];return copy});setResult(null)};
  const submit=()=>{setAttempts(n=>n+1);setResult(evaluateTimeArchitectTimeline({challengeId:challenge.id,orderedEventIds:order,causalClaims:[{causeId,effectId,sourceRef}],temporalComparisons:[{firstId:'port-opened',secondId:'railway-planned',relation}]}))};
- const reset=()=>{setOrder(INITIAL_ORDER);setAttempts(0);setCauseId('railway-opened');setEffectId('traffic-increased');setSourceRef('archive-ledger-4');setRelation('overlaps');setResult(null)};
+ const reset=()=>{clearTimeArchitectSnapshot();setOrder(INITIAL_ORDER);setAttempts(0);setCauseId('railway-opened');setEffectId('traffic-increased');setSourceRef('archive-ledger-4');setRelation('overlaps');setResult(null)};
  if(challenge.status!=='ready')return <section role="status">Mission momentanément indisponible.</section>;
  return <section className="time-architect" aria-labelledby="time-architect-title">
  <header className="time-architect-heading"><div><span className="eyebrow">HISTOIRE-GÉOGRAPHIE · ARCHIVES & CHRONOLOGIE</span><h2 id="time-architect-title">Time Architect</h2><p>Construis une chronologie, repère les périodes qui se chevauchent et distingue succession et causalité.</p></div><button type="button" className="close-experience" onClick={onClose}>Fermer</button></header>
