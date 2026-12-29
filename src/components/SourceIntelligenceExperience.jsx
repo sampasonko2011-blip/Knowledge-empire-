@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { listSourceIntelligenceDossiers, evaluateSourceIntelligenceSubmission } from '../games/sourceIntelligenceLab.js';
+import { restoreSourceIntelligenceSnapshot, saveSourceIntelligenceSnapshot, clearSourceIntelligenceSnapshot } from '../games/sourceIntelligencePersistence.js';
 
 const context = Object.freeze({
   academyId: 'geopolitics-ir',
@@ -14,11 +15,16 @@ export default function SourceIntelligenceExperience({ onClose = () => {}, learn
     context, learnerState, assessmentMode: 'supported', request: 'help'
   }), [learnerState]);
   const dossiers = useMemo(() => listSourceIntelligenceDossiers(), []);
-  const [dossierId, setDossierId] = useState('delta-water-compact');
-  const [claimId, setClaimId] = useState('monitoring-data-shared');
-  const [selectedSourceIds, setSelectedSourceIds] = useState([]);
-  const [confidence, setConfidence] = useState('medium');
+  const [savedSession] = useState(() => restoreSourceIntelligenceSnapshot());
+  const [dossierId, setDossierId] = useState(savedSession.dossierId);
+  const [claimId, setClaimId] = useState(savedSession.claimId);
+  const [selectedSourceIds, setSelectedSourceIds] = useState(savedSession.selectedSourceIds);
+  const [confidence, setConfidence] = useState(savedSession.confidence);
   const [result, setResult] = useState(null);
+  useEffect(() => {
+    saveSourceIntelligenceSnapshot({ dossierId, claimId, selectedSourceIds, confidence });
+  }, [dossierId, claimId, selectedSourceIds, confidence]);
+
   const dossier = dossiers.find(item => item.id === dossierId) ?? dossiers[0];
   const claim = dossier.claims.find(item => item.id === claimId) ?? dossier.claims[0];
 
@@ -92,7 +98,7 @@ export default function SourceIntelligenceExperience({ onClose = () => {}, learn
           {[['low','Faible'],['medium','Moyenne'],['high','Élevée']].map(([value,label]) => <label key={value}><input type="radio" name="source-confidence" value={value} checked={confidence===value} onChange={() => {setConfidence(value);setResult(null);}}/>{label}</label>)}
         </div>
         <button type="button" className="source-intelligence-submit" disabled={selectedSourceIds.length===0} onClick={submit}>Évaluer mon dossier</button>
-        <button type="button" className="source-intelligence-reset" onClick={() => {setSelectedSourceIds([]);setConfidence('medium');setResult(null);}}>Réinitialiser l'enquête</button>
+        <button type="button" className="source-intelligence-reset" onClick={() => {clearSourceIntelligenceSnapshot();setSelectedSourceIds([]);setConfidence('medium');setResult(null);}}>Réinitialiser l'enquête</button>
       </aside>
     </div>
     {result && <div className="source-intelligence-feedback" role="status" aria-live="polite">
