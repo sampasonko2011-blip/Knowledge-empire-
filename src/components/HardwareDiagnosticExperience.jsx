@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { getHardwareDiagnosticCase, evaluateHardwareDiagnosis } from '../games/hardwareDiagnosticLab.js';
+import { createHardwareDiagnosticSnapshot, restoreHardwareDiagnosticSnapshot, saveHardwareDiagnosticSnapshot, clearHardwareDiagnosticSnapshot } from '../games/hardwareDiagnosticPersistence.js';
 
 const context = Object.freeze({
   academyId: 'informatique',
@@ -14,17 +15,26 @@ export default function HardwareDiagnosticExperience({ onClose = () => {}, learn
   const mission = useMemo(() => orchestrateAiTutorMission({
     context, learnerState, assessmentMode: 'supported', request: 'help'
   }), [learnerState]);
-  const [caseId, setCaseId] = useState(CASE_IDS[0]);
-  const [selectedEvidence, setSelectedEvidence] = useState([]);
-  const [diagnosisId, setDiagnosisId] = useState('');
-  const [result, setResult] = useState(null);
+  const [restored] = useState(() => restoreHardwareDiagnosticSnapshot());
+  const [caseId, setCaseId] = useState(restored.caseId);
+  const [selectedEvidence, setSelectedEvidence] = useState(restored.selectedEvidenceIds);
+  const [diagnosisId, setDiagnosisId] = useState(restored.diagnosisId);
+  const [result, setResult] = useState(() => restored.diagnosisId ? evaluateHardwareDiagnosis({ caseId: restored.caseId, selectedEvidenceIds: restored.selectedEvidenceIds, diagnosisId: restored.diagnosisId }) : null);
   const currentCase = getHardwareDiagnosticCase(caseId);
+
+  useEffect(() => {
+    saveHardwareDiagnosticSnapshot(createHardwareDiagnosticSnapshot({ caseId, selectedEvidenceIds: selectedEvidence, diagnosisId }));
+  }, [caseId, selectedEvidence, diagnosisId]);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'informatique-hardware-diagnostic-lab') {
     return <section className="hardware-diagnostic" role="status"><h2>Hardware Diagnostic Lab indisponible</h2><p>Le tuteur n’a pas trouvé de mission compatible. Aucun autre jeu n’a été substitué.</p><button type="button" onClick={onClose}>Fermer</button></section>;
   }
   const chooseCase = id => {
     setCaseId(id); setSelectedEvidence([]); setDiagnosisId(''); setResult(null);
+  };
+  const resetSession = () => {
+    clearHardwareDiagnosticSnapshot();
+    setCaseId(CASE_IDS[0]); setSelectedEvidence([]); setDiagnosisId(''); setResult(null);
   };
   const toggleEvidence = id => {
     setSelectedEvidence(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]);
