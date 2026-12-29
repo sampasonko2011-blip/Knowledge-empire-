@@ -47,7 +47,7 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
   }), [learnerState.masteredPrerequisites, learnerState.hintLevel]);
 
   useEffect(() => {
-    saveMotionPilotSnapshot({ motion, prediction, playTime, preparationCompleted });
+    saveMotionPilotSnapshot({ motion: { vx: motion.vx, vy: motion.vy, ax: motion.ax, ay: motion.ay, duration: motion.duration }, prediction, playTime, preparationCompleted });
   }, [motion, prediction, playTime, preparationCompleted]);
 
   const motionInput = {
