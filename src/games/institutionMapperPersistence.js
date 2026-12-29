@@ -21,6 +21,10 @@ function isValid(value) {
   const levels = new Set(item.institutions.map(entry => entry.level));
   if (value.selectedInstitutionId && !institutionIds.has(value.selectedInstitutionId)) return false;
   if (value.selectedLevelId && !levels.has(value.selectedLevelId)) return false;
+  if (value.selectedInstitutionId && value.selectedLevelId) {
+    const selected = item.institutions.find(entry => entry.id === value.selectedInstitutionId);
+    if (!selected || selected.level !== value.selectedLevelId) return false;
+  }
   return true;
 }
 export function getInstitutionMapperStorageKey() { return STORAGE_KEY; }
