@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { listInstitutionMapperCases, evaluateInstitutionRoute } from '../games/institutionMapper.js';
+import { createInstitutionMapperSnapshot, restoreInstitutionMapperSnapshot, saveInstitutionMapperSnapshot, clearInstitutionMapperSnapshot } from '../games/institutionMapperPersistence.js';
 
 const context = Object.freeze({
   academyId: 'civics',
@@ -17,11 +18,16 @@ export default function InstitutionMapperExperience({ onClose = () => {}, learne
     request: 'help'
   }), [learnerState]);
   const cases = useMemo(() => listInstitutionMapperCases(), []);
-  const [caseIndex, setCaseIndex] = useState(0);
-  const [institutionId, setInstitutionId] = useState('');
-  const [levelId, setLevelId] = useState('');
+  const [restored] = useState(() => restoreInstitutionMapperSnapshot());
+  const restoredIndex = Math.max(0, cases.findIndex(item => item.id === restored.caseId));
+  const [caseIndex, setCaseIndex] = useState(restoredIndex);
+  const [institutionId, setInstitutionId] = useState(restored.selectedInstitutionId);
+  const [levelId, setLevelId] = useState(restored.selectedLevelId);
   const [result, setResult] = useState(null);
   const current = cases[caseIndex];
+  useEffect(() => {
+    saveInstitutionMapperSnapshot(createInstitutionMapperSnapshot({ caseId: current.id, selectedInstitutionId: institutionId, selectedLevelId: levelId }));
+  }, [current.id, institutionId, levelId]);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'civics-institution-mapper') {
     return <section className="institution-mapper" role="status">
@@ -32,6 +38,7 @@ export default function InstitutionMapperExperience({ onClose = () => {}, learne
   }
 
   const resetAttempt = () => { setInstitutionId(''); setLevelId(''); setResult(null); };
+  const resetSession = () => { clearInstitutionMapperSnapshot(); setCaseIndex(0); resetAttempt(); };
   const submit = () => setResult(evaluateInstitutionRoute({
     caseId: current.id,
     selectedInstitutionId: institutionId,
@@ -44,7 +51,7 @@ export default function InstitutionMapperExperience({ onClose = () => {}, learne
       <div><div className="eyebrow">CIVICS · AI TUTOR INSTITUTION SIMULATOR</div>
         <h2 id="institution-mapper-title">Institution Mapper</h2>
         <p>Enquête sur les responsabilités publiques. Choisis l'institution pertinente, puis le niveau auquel elle intervient.</p></div>
-      <button type="button" className="close-experience" onClick={onClose}>Fermer</button>
+      <div><button type="button" className="close-experience" onClick={resetSession}>Réinitialiser</button> <button type="button" className="close-experience" onClick={onClose}>Fermer</button></div>
     </header>
     <div className="institution-mapper-tutor"><b>Mission du tuteur :</b> {mission.intervention.mode} · {mission.intervention.nextAction}. Pratique guidée ; aucune maîtrise ni preuve indépendante attribuée.</div>
     <div className="institution-mapper-progress" aria-label={`Scénario ${caseIndex + 1} sur ${cases.length}`}>
