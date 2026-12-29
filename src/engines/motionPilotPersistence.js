@@ -61,7 +61,7 @@ export function getMotionPilotStorageKey() {
 
 export function createMotionPilotSnapshot(value = {}) {
   const candidate = {
-    motion: { ...DEFAULT_SNAPSHOT.motion, ...(value.motion ?? {}) },
+    motion: Object.fromEntries(MOTION_KEYS.map(key => [key, value.motion?.[key] ?? DEFAULT_SNAPSHOT.motion[key]])),
     prediction: { ...DEFAULT_SNAPSHOT.prediction, ...(value.prediction ?? {}) },
     playTime: value.playTime ?? DEFAULT_SNAPSHOT.playTime,
     preparationCompleted: value.preparationCompleted ?? DEFAULT_SNAPSHOT.preparationCompleted
