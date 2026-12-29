@@ -108,14 +108,15 @@ export function createListeningDetectiveSession(mission) {
 
   function restoreProgress(snapshot) {
     if (!snapshot || !Number.isSafeInteger(snapshot.currentIndex) || snapshot.currentIndex < 0 || snapshot.currentIndex >= cases.length) return { status: 'rejected' };
-    if (!['not_started', 'in_progress'].includes(snapshot.status)) return { status: 'rejected' };
+    if (!['not_started', 'in_progress', 'completed'].includes(snapshot.status)) return { status: 'rejected' };
+    if (snapshot.status === 'completed' && (snapshot.currentIndex !== cases.length - 1 || snapshot.selectedChoice !== null || snapshot.feedback !== null)) return { status: 'rejected' };
     const item = cases[snapshot.currentIndex];
     if (snapshot.selectedChoice !== null && !item.choices.some(choice => choice.id === snapshot.selectedChoice)) return { status: 'rejected' };
     if (snapshot.status === 'not_started' && (snapshot.currentIndex !== 0 || snapshot.selectedChoice !== null || snapshot.feedback !== null)) return { status: 'rejected' };
     if (snapshot.feedback !== null && (!snapshot.feedback || typeof snapshot.feedback.isCorrect !== 'boolean' || typeof snapshot.feedback.evidenceExplanation !== 'string' || snapshot.selectedChoice === null)) return { status: 'rejected' };
     index = snapshot.currentIndex;
     answer = snapshot.feedback ? snapshot.selectedChoice : null;
-    status = snapshot.status === 'not_started' ? 'not_started' : (answer === null ? (index === 0 ? 'not_started' : 'in_progress') : 'case_answered');
+    status = snapshot.status === 'completed' ? 'completed' : (snapshot.status === 'not_started' ? 'not_started' : (answer === null ? (index === 0 ? 'not_started' : 'in_progress') : 'case_answered'));
     return { status: 'restored' };
   }
 
