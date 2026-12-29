@@ -38,8 +38,9 @@ test('Hardware Diagnostic restores a diagnosis and recomputes feedback from trus
   const forged = { ...snapshot, result: { correct: true, masteryDecision: 'mastered' } };
   target.setItem(getHardwareDiagnosticStorageKey(), JSON.stringify(forged));
   const restored = restoreHardwareDiagnosticSnapshot(target);
-  assert.equal(restored.diagnosisId, 'cooling-airflow');
+  assert.deepEqual(restored, createHardwareDiagnosticSnapshot());
   assert.equal('result' in restored, false);
+  assert.equal('masteryDecision' in restored, false);
 });
 
 test('Hardware Diagnostic rejects malformed, duplicate and cross-case evidence', () => {
