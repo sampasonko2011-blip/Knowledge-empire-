@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { getMarketEquilibriumScenario, evaluateMarketPrediction } from '../games/marketEquilibrium.js';
+import { restoreMarketEquilibriumSnapshot, createMarketEquilibriumSnapshot, saveMarketEquilibriumSnapshot, clearMarketEquilibriumSnapshot } from '../games/marketEquilibriumPersistence.js';
 
 const context = Object.freeze({
   academyId: 'economie',
@@ -18,10 +19,14 @@ export default function MarketEquilibriumExperience({ onClose = () => {}, learne
     assessmentMode: 'supported',
     request: 'help'
   }), [learnerState]);
-  const [scenarioId, setScenarioId] = useState(SCENARIOS[0]);
-  const [price, setPrice] = useState('');
-  const [quantity, setQuantity] = useState('');
+  const [initialSnapshot] = useState(() => restoreMarketEquilibriumSnapshot());
+  const [scenarioId, setScenarioId] = useState(initialSnapshot.scenarioId);
+  const [price, setPrice] = useState(initialSnapshot.predictedPrice);
+  const [quantity, setQuantity] = useState(initialSnapshot.predictedQuantity);
   const [result, setResult] = useState(null);
+  useEffect(() => {
+    saveMarketEquilibriumSnapshot(createMarketEquilibriumSnapshot({ scenarioId, predictedPrice: price, predictedQuantity: quantity }));
+  }, [scenarioId, price, quantity]);
   const scenario = getMarketEquilibriumScenario(scenarioId);
 
   if (mission.status !== 'ready' || mission.mission?.gameId !== 'economie-market-equilibrium') {
@@ -34,6 +39,13 @@ export default function MarketEquilibriumExperience({ onClose = () => {}, learne
     setQuantity('');
     setResult(null);
   };
+  const resetSession = () => {
+    clearMarketEquilibriumSnapshot();
+    setScenarioId(SCENARIOS[0]);
+    setPrice('');
+    setQuantity('');
+    setResult(null);
+  };
   const evaluate = () => {
     setResult(evaluateMarketPrediction({ scenarioId, predictedPrice: price, predictedQuantity: quantity }));
   };
@@ -41,7 +53,7 @@ export default function MarketEquilibriumExperience({ onClose = () => {}, learne
   return <section className="market-equilibrium" aria-labelledby="market-equilibrium-title">
     <div className="market-equilibrium-heading">
       <div><div className="eyebrow">ÉCONOMIE · AI TUTOR MARKET SIMULATOR</div><h2 id="market-equilibrium-title">Market Equilibrium</h2><p>Lis le choc économique, prédis les déplacements de l’équilibre, puis confronte ton raisonnement au modèle.</p></div>
-      <button type="button" className="close-experience" onClick={onClose}>Fermer</button>
+      <div><button type="button" className="close-experience" onClick={resetSession}>Réinitialiser</button> <button type="button" className="close-experience" onClick={onClose}>Fermer</button></div>
     </div>
     <div className="composition-lab-tutor"><b>Mission choisie par le tuteur :</b> {mission.intervention.mode} · {mission.intervention.nextAction}. Pratique guidée : aucune maîtrise ni preuve indépendante attribuée.</div>
     <div className="market-equilibrium-scenarios" aria-label="Choisir un choc économique">
