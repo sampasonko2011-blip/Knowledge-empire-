@@ -21,6 +21,7 @@ function isValid(value) {
   const levels = new Set(item.institutions.map(entry => entry.level));
   if (value.selectedInstitutionId && !institutionIds.has(value.selectedInstitutionId)) return false;
   if (value.selectedLevelId && !levels.has(value.selectedLevelId)) return false;
+  if (!value.selectedInstitutionId && value.selectedLevelId) return false;
   if (value.selectedInstitutionId && value.selectedLevelId) {
     const selected = item.institutions.find(entry => entry.id === value.selectedInstitutionId);
     if (!selected || selected.level !== value.selectedLevelId) return false;
@@ -43,7 +44,11 @@ export function restoreInstitutionMapperSnapshot(storage) {
     const raw = target.getItem(STORAGE_KEY);
     if (raw === null) return clone(DEFAULT_SNAPSHOT);
     const parsed = JSON.parse(raw);
-    return isValid(parsed) ? clone(parsed) : clone(DEFAULT_SNAPSHOT);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return clone(DEFAULT_SNAPSHOT);
+    const keys = Object.keys(parsed);
+    if (keys.some(key => !['caseId', 'selectedInstitutionId', 'selectedLevelId', 'result'].includes(key))) return clone(DEFAULT_SNAPSHOT);
+    const snapshot = { caseId: parsed.caseId, selectedInstitutionId: parsed.selectedInstitutionId, selectedLevelId: parsed.selectedLevelId };
+    return isValid(snapshot) ? clone(snapshot) : clone(DEFAULT_SNAPSHOT);
   } catch { return clone(DEFAULT_SNAPSHOT); }
 }
 export function saveInstitutionMapperSnapshot(snapshot, storage) {
