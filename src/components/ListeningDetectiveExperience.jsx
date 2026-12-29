@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { orchestrateAiTutorMission } from '../engines/aiTutorMissionOrchestrator.js';
 import { diagnoseLearningGaps } from '../engines/adaptiveLearning.js';
 import { createListeningDetectivePracticeController } from '../games/listeningDetectivePracticeController.js';
+import { restoreListeningDetectiveProgress, saveListeningDetectiveProgress, clearListeningDetectiveProgress } from '../games/listeningDetectivePersistence.js';
 
 const EMPTY_LEARNER_STATE = Object.freeze({ attemptCount: 0, errorHistory: Object.freeze([]), cognitiveProfile: Object.freeze({}) });
 
@@ -27,9 +28,14 @@ export default function ListeningDetectiveExperience({ onClose = () => {}, learn
   const controller = useMemo(() => missionResult.status === 'ready'
     ? createListeningDetectivePracticeController({ mission: missionResult.mission })
     : { status: 'unavailable', getState: () => ({ status: 'unavailable' }) }, [missionResult]);
-  const [state, setState] = useState(() => controller.status === 'ready' ? controller.getState() : null);
-  const [selectedChoice, setSelectedChoice] = useState('');
-  const [feedback, setFeedback] = useState(null);
+  const [restoredProgress] = useState(() => restoreListeningDetectiveProgress());
+  const [state, setState] = useState(() => {
+    if (controller.status !== 'ready') return null;
+    controller.restoreProgress(restoredProgress);
+    return controller.getState();
+  });
+  const [selectedChoice, setSelectedChoice] = useState(() => restoredProgress.selectedChoice ?? '');
+  const [feedback, setFeedback] = useState(() => restoredProgress.feedback);
   const [transcriptVisible, setTranscriptVisible] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
 
@@ -42,6 +48,17 @@ export default function ListeningDetectiveExperience({ onClose = () => {}, learn
         .sort((a, b) => b.priority - a.priority)
     : [];
   const prioritySkill = cognitiveBottlenecks[0]?.skill ?? diagnosis.priorities[0]?.type ?? null;
+
+  useEffect(() => {
+    if (!state) return;
+    const snapshot = {
+      currentIndex: state.currentIndex,
+      status: state.currentIndex === 0 && !selectedChoice && !feedback ? 'not_started' : 'in_progress',
+      selectedChoice: selectedChoice || null,
+      feedback
+    };
+    saveListeningDetectiveProgress(snapshot);
+  }, [state, selectedChoice, feedback]);
 
   useEffect(() => () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -98,6 +115,7 @@ export default function ListeningDetectiveExperience({ onClose = () => {}, learn
   }
 
   function restart() {
+    clearListeningDetectiveProgress();
     controller.reset();
     setState(controller.getState());
     setSelectedChoice('');
