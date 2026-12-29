@@ -43,7 +43,7 @@ function isValidSnapshot(value) {
 
 function cloneSnapshot(value) {
   return {
-    motion: { ...value.motion, samples: 61 },
+    motion: { ...value.motion },
     prediction: { ...value.prediction },
     playTime: value.playTime,
     preparationCompleted: value.preparationCompleted
