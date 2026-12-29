@@ -53,7 +53,7 @@ export default function ListeningDetectiveExperience({ onClose = () => {}, learn
     if (!state) return;
     const snapshot = {
       currentIndex: state.currentIndex,
-      status: state.currentIndex === 0 && !selectedChoice && !feedback ? 'not_started' : 'in_progress',
+      status: state.status === 'completed' ? 'completed' : (state.currentIndex === 0 && !selectedChoice && !feedback ? 'not_started' : 'in_progress'),
       selectedChoice: selectedChoice || null,
       feedback
     };
