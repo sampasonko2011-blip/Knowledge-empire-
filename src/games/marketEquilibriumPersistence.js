@@ -38,8 +38,15 @@ export function restoreMarketEquilibriumSnapshot(storage = globalThis.localStora
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return freshSnapshot();
     const parsed = JSON.parse(raw);
-    if (!isValidSnapshot(parsed)) return freshSnapshot();
-    return createMarketEquilibriumSnapshot(parsed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return freshSnapshot();
+    // Legacy practice results may exist in the stored envelope, but they are never restored as evidence.
+    const snapshot = {
+      scenarioId: parsed.scenarioId,
+      predictedPrice: parsed.predictedPrice,
+      predictedQuantity: parsed.predictedQuantity
+    };
+    if (!isValidSnapshot(snapshot)) return freshSnapshot();
+    return createMarketEquilibriumSnapshot(snapshot);
   } catch {
     return freshSnapshot();
   }
