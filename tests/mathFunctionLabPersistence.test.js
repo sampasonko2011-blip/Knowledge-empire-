@@ -75,3 +75,20 @@ test('Math Function Lab handles blocked storage without throwing', () => {
   assert.equal(saveMathFunctionLabSnapshot(snapshot, storage), false);
   assert.equal(clearMathFunctionLabSnapshot(storage), false);
 });
+
+
+test('Math Function Lab handles a throwing localStorage accessor', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('storage access denied'); }
+    });
+    assert.deepEqual(restoreMathFunctionLabSnapshot(), createMathFunctionLabSnapshot());
+    assert.equal(saveMathFunctionLabSnapshot(createMathFunctionLabSnapshot()), false);
+    assert.equal(clearMathFunctionLabSnapshot(), false);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
