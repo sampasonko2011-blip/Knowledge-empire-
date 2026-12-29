@@ -62,8 +62,9 @@ function normalizeStoredSnapshot(value) {
   return snapshot;
 }
 
-export function restoreMathFunctionLabSnapshot(storage = globalThis.localStorage) {
+export function restoreMathFunctionLabSnapshot(storage) {
   try {
+    if (storage === undefined) storage = globalThis.localStorage;
     if (!storage) return createMathFunctionLabSnapshot();
     const raw = storage.getItem(STORAGE_KEY);
     if (raw === null) return createMathFunctionLabSnapshot();
@@ -74,8 +75,9 @@ export function restoreMathFunctionLabSnapshot(storage = globalThis.localStorage
   }
 }
 
-export function saveMathFunctionLabSnapshot(value, storage = globalThis.localStorage) {
+export function saveMathFunctionLabSnapshot(value, storage) {
   try {
+    if (storage === undefined) storage = globalThis.localStorage;
     if (!storage) return false;
     const snapshot = normalizeStoredSnapshot(value);
     if (!snapshot) return false;
@@ -86,8 +88,9 @@ export function saveMathFunctionLabSnapshot(value, storage = globalThis.localSto
   }
 }
 
-export function clearMathFunctionLabSnapshot(storage = globalThis.localStorage) {
+export function clearMathFunctionLabSnapshot(storage) {
   try {
+    if (storage === undefined) storage = globalThis.localStorage;
     if (!storage) return false;
     storage.removeItem(STORAGE_KEY);
     return true;
