@@ -5,6 +5,7 @@ import { simulateMotion, evaluateMotionPrediction } from '../engines/motionPilot
 import { createSimulationTimeline, playSimulationTimeline, advanceSimulationTimeline, pauseSimulationTimeline, seekSimulationTimeline, resetSimulationTimeline } from '../engines/simulationTimeline.js';
 import { getMotionPlaybackFrame } from '../engines/motionPilotPlayback.js';
 import { buildGraphPolyline } from '../engines/motionGraphGeometry.js';
+import { restoreMotionPilotSnapshot, saveMotionPilotSnapshot, clearMotionPilotSnapshot } from '../engines/motionPilotPersistence.js';
 
 const context = Object.freeze({
   academyId: 'physique-chimie',
@@ -26,13 +27,14 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
     assessmentMode: 'supported',
     request: 'help'
   }), [learnerState]);
-  const [motion, setMotion] = useState({ ...DEFAULT_MOTION });
-  const [prediction, setPrediction] = useState({ x: '21', y: '9' });
+  const [savedSession] = useState(() => restoreMotionPilotSnapshot());
+  const [motion, setMotion] = useState(() => ({ ...DEFAULT_MOTION, ...savedSession.motion }));
+  const [prediction, setPrediction] = useState(() => ({ ...savedSession.prediction }));
   const [resultVisible, setResultVisible] = useState(false);
-  const [playTime, setPlayTime] = useState(0);
+  const [playTime, setPlayTime] = useState(savedSession.playTime);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [preparationCompleted, setPreparationCompleted] = useState(false);
-  const timeline = useRef(createSimulationTimeline({ duration: DEFAULT_MOTION.duration }));
+  const [preparationCompleted, setPreparationCompleted] = useState(savedSession.preparationCompleted);
+  const timeline = useRef(createSimulationTimeline({ duration: savedSession.motion.duration, initialTime: savedSession.playTime }));
   const generatedMission = useMemo(() => generateSimulationMission({
     academyId: 'physique-chimie',
     conceptId: 'kinematics',
@@ -43,6 +45,10 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
       hintLevel: Number.isInteger(learnerState.hintLevel) ? learnerState.hintLevel : 0
     }
   }), [learnerState.masteredPrerequisites, learnerState.hintLevel]);
+
+  useEffect(() => {
+    saveMotionPilotSnapshot({ motion, prediction, playTime, preparationCompleted });
+  }, [motion, prediction, playTime, preparationCompleted]);
 
   const motionInput = {
     position: { x: 0, y: 0 },
@@ -162,7 +168,7 @@ export default function MotionPilotExperience({ onClose = () => {}, learnerState
           ['ay','Accélération Y','m/s²',-5,5,0.5],
           ['duration','Durée','s',0.5,10,0.5]
         ].map(([key,label,unit,min,max,step])=><label className="motion-slider" key={key}><span>{label}<b>{motion[key]} {unit}</b></span><input type="range" min={min} max={max} step={step} value={motion[key]} onChange={e=>updateMotion(key,Number(e.target.value))}/></label>)}
-        <button className="motion-reset" type="button" onClick={()=>{setMotion({ ...DEFAULT_MOTION });setPrediction({x:'21',y:'9'});setResultVisible(false);resetTimeline(DEFAULT_MOTION.duration);}}>Réinitialiser le modèle</button>
+        <button className="motion-reset" type="button" onClick={()=>{clearMotionPilotSnapshot();setMotion({ ...DEFAULT_MOTION });setPrediction({x:'21',y:'9'});setPreparationCompleted(false);setResultVisible(false);resetTimeline(DEFAULT_MOTION.duration);}}>Réinitialiser le modèle</button>
       </div>
       <div className="motion-visual">
         <div className="motion-visual-head"><h3>Trajectoire simulée</h3><span>Position (m)</span></div>
