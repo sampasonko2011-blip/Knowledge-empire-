@@ -39,6 +39,7 @@ export function restoreMarketEquilibriumSnapshot(storage = globalThis.localStora
     if (!raw) return freshSnapshot();
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return freshSnapshot();
+    if (Object.keys(parsed).some(key => !['scenarioId', 'predictedPrice', 'predictedQuantity', 'result'].includes(key))) return freshSnapshot();
     // Legacy practice results may exist in the stored envelope, but they are never restored as evidence.
     const snapshot = {
       scenarioId: parsed.scenarioId,
