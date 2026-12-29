@@ -35,9 +35,7 @@ export function startRhythmAuthLifecycle({
     });
   });
 
-  if (listenerError) {
-    onStatus('Secure session listener unavailable: ' + listenerError.message);
-  }
+  if (listenerError) onStatus('Secure session listener unavailable: ' + listenerError.message);
 
   const initialRevision = authRevision;
   Promise.resolve()
