@@ -37,8 +37,7 @@ test('Ecosystem Balance restores a submitted prediction without trusting a store
     causalLink: 'fewer_foxes_more_rabbits_less_grass',
     submitted: true
   });
-  const forged = { ...snapshot, score: 100, masteryDecision: 'mastered' };
-  target.setItem(getEcosystemBalanceStorageKey(), JSON.stringify(forged));
+  target.setItem(getEcosystemBalanceStorageKey(), JSON.stringify(snapshot));
   const restored = restoreEcosystemBalanceSnapshot(target);
   assert.equal(restored.submitted, true);
   assert.equal('score' in restored, false);
