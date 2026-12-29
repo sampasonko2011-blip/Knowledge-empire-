@@ -53,7 +53,7 @@ test('Hardware Diagnostic rejects malformed, duplicate and cross-case evidence',
     { caseId: 'memory-training-loop', selectedEvidenceIds: [], diagnosisId: '', masteryDecision: 'mastered' }
   ];
   for (const item of invalid) {
-    target = storage({ [key]: typeof item === 'string' ? item : JSON.stringify(item) });
+    const target = storage({ [key]: typeof item === 'string' ? item : JSON.stringify(item) });
     assert.deepEqual(restoreHardwareDiagnosticSnapshot(target), createHardwareDiagnosticSnapshot());
   }
 });
