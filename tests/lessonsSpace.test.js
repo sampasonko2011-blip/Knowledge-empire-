@@ -48,7 +48,8 @@ test('Lessons Space exposes exact concept-level coverage for all academies', asy
   assert.match(html, /Carte des leçons et des notions à développer/);
   assert.match(html, /16 leçons structurées sur 117 concepts recensés/);
   for (const row of report.academies) {
-    assert.ok(html.includes(row.academyName), row.academyId + ': academy coverage missing');
+    const escapedAcademyName = row.academyName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\"', '&quot;').replaceAll("'", '&#x27;');
+    assert.ok(html.includes(escapedAcademyName), row.academyId + ': academy coverage missing');
     for (const concept of row.uncoveredConcepts) {
       assert.ok(html.includes(concept.title), row.academyId + ':' + concept.conceptId + ': uncovered concept not visible');
     }
