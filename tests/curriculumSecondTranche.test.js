@@ -49,3 +49,10 @@ test('every new lesson has objectives, worked example, formative check and commo
     assert.equal(item.evidenceBoundary, 'lesson_checks_are_formative_only');
   }
 });
+
+test('lesson relationship metadata is always a safe array, including when optional links are omitted', () => {
+  for (const [, conceptId] of tranche) {
+    const item = lessons.find((lesson) => lesson.conceptId === conceptId);
+    assert.ok(Array.isArray(item.relatedConceptIds), conceptId + ': relatedConceptIds must be normalized to an array');
+  }
+});
