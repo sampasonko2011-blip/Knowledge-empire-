@@ -775,3 +775,28 @@
 .curriculum-concept.pending{background:rgba(120,130,150,.09);color:var(--text,#444)}
 .curriculum-concept.pending small{margin-top:.18rem}
 @media(max-width:600px){.curriculum-coverage{padding:1rem}.curriculum-coverage-heading{display:block}.curriculum-coverage-heading>strong{display:inline-block;margin-top:.35rem}.curriculum-academy>summary{padding:.75rem}.curriculum-progress{width:72px}}
+
+
+/* Cognitive Space — task-scoped educational observations */
+.cognitive-space{padding:24px;border:1px solid #c9a76a66;border-radius:12px;background:#171c27}
+.cognitive-space-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.cognitive-space-heading h2{margin:10px 0 7px}
+.cognitive-space-heading p,.cognitive-space-notice p,.cognitive-observation-form>p,.cognitive-space-limitations p{color:#aab1be;font-size:12px;line-height:1.7}
+.cognitive-space-state{font:9px 'DM Mono';letter-spacing:.08em;color:#d8bc83;border:1px solid #c9a76a55;padding:8px;border-radius:6px}
+.cognitive-space-notice,.cognitive-space-limitations{margin-top:18px;padding:16px;border:1px solid #ffffff1c;border-radius:8px;background:#10151f}
+.cognitive-space-notice strong,.cognitive-space-limitations strong{color:#e5d1a5;font:600 13px Manrope}
+.cognitive-space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.cognitive-dimension{padding:14px;border:1px solid #ffffff1b;border-radius:8px;background:#10151f;min-width:0}
+.cognitive-dimension-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cognitive-dimension h3{font:600 13px Manrope;margin:0}
+.cognitive-dimension-title span{color:#d8bc83;font:9px 'DM Mono'}
+.cognitive-dimension>strong{display:block;margin-top:13px;color:#e5d1a5;font:700 23px Manrope}
+.cognitive-dimension p,.cognitive-dimension small{display:block;color:#aab1be;font-size:10px;line-height:1.6;margin:6px 0 0}
+.cognitive-observation-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px;padding:18px;border:1px solid #ffffff1c;border-radius:8px;background:#10151f}
+.cognitive-observation-form h3,.cognitive-observation-form>p{grid-column:1/-1;margin:0}
+.cognitive-observation-form label{display:grid;gap:6px;color:#d8bc83;font-size:11px}
+.cognitive-observation-form input,.cognitive-observation-form select{width:100%;min-width:0;padding:10px;border:1px solid #ffffff2b;border-radius:6px;background:#171e2a;color:#f3f2ee;font:12px 'DM Sans'}
+.cognitive-observation-form button{justify-self:start;padding:10px 14px;border:1px solid #c9a76a;background:#c9a76a;color:#171923;border-radius:6px;font-weight:700;cursor:pointer}
+.cognitive-error{grid-column:1/-1;color:#f0b2a9;font-size:11px}
+.cognitive-space-limitations ul{padding-left:18px;color:#aab1be;font-size:11px;line-height:1.8}
+@media(max-width:600px){.cognitive-space{padding:15px}.cognitive-space-heading{flex-direction:column}.cognitive-space-grid,.cognitive-observation-form{grid-template-columns:1fr}.cognitive-observation-form h3,.cognitive-observation-form>p,.cognitive-error{grid-column:1}}
