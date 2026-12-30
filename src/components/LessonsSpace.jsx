@@ -1,8 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { academies } from '../data/academies.js';
 import { lessons } from '../data/lessonCatalog.js';
+import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
+import { getCurriculumCoverage } from '../engines/curriculumCoverageEngine.js';
 
 const academyById = new Map(academies.map((academy) => [academy.id, academy]));
+const curriculumCoverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
+const academyCoverageById = new Map(curriculumCoverage.academies.map((row) => [row.academyId, row]));
 
 export default function LessonsSpace() {
   const [query, setQuery] = useState('');
@@ -22,7 +26,7 @@ export default function LessonsSpace() {
         <h2 id="lessons-space-title">Lessons Library</h2>
         <p>Des leçons structurées, reliées aux concepts des académies : objectifs, explications, exemples, vérifications et erreurs fréquentes.</p>
       </div>
-      <span className="lessons-space-count">{visibleLessons.length} / {lessons.length} leçons</span>
+      <span className="lessons-space-count">{visibleLessons.length} / {lessons.length} leçons · {curriculumCoverage.authoredLessons} / {curriculumCoverage.totalConcepts} concepts</span>
     </div>
 
     <div className="lessons-space-integrity" data-mastery-decision="not_assessed" data-learning-evidence="lesson_checks_are_formative_only">
@@ -97,6 +101,34 @@ export default function LessonsSpace() {
         </details>;
       })}
     </div>
-    <p className="lessons-space-note">Couverture actuelle : une première leçon par académie. Les autres concepts du graphe restent à développer en leçons complètes ; une carte conceptuelle n’est pas comptée comme une leçon rédigée.</p>
+    <section className="curriculum-coverage" aria-label="Couverture pédagogique par académie">
+      <div className="curriculum-coverage-heading">
+        <div><span className="eyebrow">CURRICULUM COVERAGE · 16 ACADEMIES</span><h3>Carte des leçons et des notions à développer</h3></div>
+        <strong>{Math.round(curriculumCoverage.coverage * 100)}% rédigé</strong>
+      </div>
+      <p>{curriculumCoverage.authoredLessons} leçons structurées sur {curriculumCoverage.totalConcepts} concepts recensés. Les notions non couvertes restent explicitement identifiées comme à développer.</p>
+      <div className="curriculum-coverage-list">
+        {curriculumCoverage.academies.map((row) => (
+          <details className="curriculum-academy" key={row.academyId}>
+            <summary>
+              <span><b>{row.academyName}</b><small>{row.authoredLessons} / {row.totalConcepts} leçons conceptuelles</small></span>
+              <span className="curriculum-progress" aria-label={Math.round(row.coverage * 100) + '% rédigé'}><i style={{ width: (row.coverage * 100) + '%' }} /></span>
+            </summary>
+            <div className="curriculum-concepts">
+              {row.authoredConceptIds.map((conceptId) => (
+                <span className="curriculum-concept authored" key={conceptId}>✓ {conceptId} · leçon rédigée</span>
+              ))}
+              {row.uncoveredConcepts.map((concept) => (
+                <span className="curriculum-concept pending" key={concept.conceptId}>
+                  <b>{concept.title}</b><small>{concept.level.replaceAll('_', ' ')} · À développer</small>
+                  {concept.prerequisites.length > 0 && <small>Prérequis : {concept.prerequisites.join(', ')}</small>}
+                </span>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <p className="lessons-space-note">Un concept cartographié n’est pas une leçon. Les barres mesurent uniquement les leçons réellement présentes dans le catalogue.</p>
+    </section>
   </section>;
 }
