@@ -51,3 +51,14 @@ test('Tutor Space only exposes simulation controls when the lesson supplies a re
     assert.match(value, /teachingPlan\.simulation/);
   });
 });
+
+test('Tutor Space adapts teaching from repeated independent Cognitive Space observations', () => {
+  const observations = [
+    { dimension: 'working_memory', score: 2, support: 'independent', sessionId: 'session-a' },
+    { dimension: 'working_memory', score: 2.5, support: 'independent', sessionId: 'session-a' },
+    { dimension: 'working_memory', score: 2, support: 'independent', sessionId: 'session-b' }
+  ];
+  const html = renderToStaticMarkup(React.createElement(TutorSpace, { observations }));
+  assert.match(html, /personalized/i);
+  assert.match(html, /chunked_explanation/);
+});
