@@ -158,7 +158,7 @@ export default function App() {
     <section className="section"><LessonsSpace cognitiveProfile={cognitiveProfile} learningEvidence={learningEvidence} /></section>
     <section className="section"><RevisionSpace /></section>
     <section className="section"><DynamicSkillRegistrySpace /></section>
-    <section className="section"><TutorSpace /></section>
+    <section className="section"><TutorSpace observations={cognitiveObservations} /></section>
     <section className="section"><CognitiveSpace observations={cognitiveObservations} onObservationsChange={setCognitiveObservations} /></section>
     <section className="section"><div className="section-head"><div><div className="eyebrow">THE KNOWLEDGE MAP</div><h2>Explore your academies</h2></div><label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher une académie…"/></label></div>
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
