@@ -170,4 +170,453 @@ export const lessons = Object.freeze([
     commonMistakes: ['Accorder avec le mot le plus proche plutôt qu’avec le donneur.', 'Se fier uniquement à la prononciation pour écrire une marque muette.'],
     relatedConceptIds: ['grammar']
   })
+,
+  lesson({
+    "id": "maths-fractions-v1",
+    "subjectId": "mathematiques",
+    "conceptId": "fractions",
+    "title": "Fractions et proportions : raisonner sur des parts et des rapports",
+    "explanation": "Une fraction a/b représente a parts lorsque l’unité est partagée en b parts égales, avec b différent de zéro. Le dénominateur décrit la taille du partage et le numérateur le nombre de parts retenues. Pour comparer des fractions, on peut les ramener à un même dénominateur ou utiliser des représentations équivalentes. Une proportion compare deux quantités dans un rapport constant : tableaux, coefficients et unités permettent de reconnaître les situations proportionnelles. Avant de calculer, vérifie que les quantités comparées sont de même nature et que l’unité de référence est claire.",
+    "objectives": [
+      "Interpréter une fraction comme partage et comme nombre.",
+      "Reconnaître une situation proportionnelle et choisir une représentation adaptée."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Une recette utilise 3/4 de litre de lait. Quelle quantité faut-il pour doubler la recette ?",
+        "solution": "2 × 3/4 = 6/4 = 3/2 = 1,5 litre.",
+        "reasoning": "Le facteur multiplicatif s’applique à toutes les quantités de la recette ; la fraction peut ensuite être simplifiée."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Une carte utilise l’échelle 1:50 000. Que représente 2 cm sur la carte ?",
+        "expectedResponse": "2 × 50 000 = 100 000 cm, soit 1 km sur le terrain."
+      }
+    ],
+    "commonMistakes": [
+      "Additionner numérateurs et dénominateurs séparément pour additionner des fractions.",
+      "Utiliser un coefficient additif dans une situation proportionnelle."
+    ]
+  }),
+  lesson({
+    "id": "informatics-architecture-v1",
+    "subjectId": "informatique",
+    "conceptId": "computer-architecture",
+    "title": "Architecture d’un ordinateur : relier les composants à leurs fonctions",
+    "explanation": "Un ordinateur est un système composé de sous-ensembles qui échangent des données et de l’énergie. Le processeur exécute des instructions, la mémoire vive conserve temporairement les données utiles aux programmes actifs, le stockage garde les données durablement, et la carte mère organise les connexions entre composants. L’alimentation convertit l’énergie électrique pour fournir des tensions adaptées. Les performances ne dépendent pas d’un seul composant : elles résultent de l’adéquation entre processeur, mémoire, stockage, refroidissement, logiciel et tâche réalisée. Une analyse sérieuse identifie le goulot d’étranglement au lieu de conclure qu’un composant est toujours le plus important.",
+    "objectives": [
+      "Associer les composants principaux à leurs fonctions.",
+      "Expliquer pourquoi la performance dépend de l’équilibre du système."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Un ordinateur ralentit lorsque plusieurs applications sont ouvertes et la mémoire vive est presque saturée.",
+        "solution": "La pression sur la mémoire peut provoquer des échanges avec le stockage et ralentir le système.",
+        "reasoning": "Le symptôme doit être relié à des mesures et au scénario d’usage, pas à une supposition sur le processeur."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi remplacer uniquement le processeur ne garantit-il pas une amélioration dans tous les usages ?",
+        "expectedResponse": "Parce que la mémoire, le stockage, le GPU, le refroidissement ou les limites logicielles peuvent être le facteur limitant."
+      }
+    ],
+    "commonMistakes": [
+      "Confondre mémoire vive et stockage permanent.",
+      "Comparer des composants sans tenir compte du type de tâche."
+    ]
+  }),
+  lesson({
+    "id": "physics-matter-v1",
+    "subjectId": "physique-chimie",
+    "conceptId": "matter",
+    "title": "États et propriétés de la matière",
+    "explanation": "La matière possède une masse et occupe un volume. Dans le modèle particulaire, un solide conserve généralement sa forme et son volume, un liquide conserve son volume mais prend la forme du récipient, et un gaz occupe tout le volume disponible. Ces comportements s’expliquent par l’organisation et le mouvement des particules. Un changement d’état, comme la fusion ou la vaporisation, modifie l’organisation macroscopique sans transformer nécessairement la nature chimique de la substance. Il faut distinguer une observation (par exemple un volume qui augmente) de l’explication microscopique proposée par un modèle.",
+    "objectives": [
+      "Décrire les propriétés des états solide, liquide et gazeux.",
+      "Relier un changement d’état au modèle particulaire."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Un glaçon fond dans un verre.",
+        "solution": "La glace passe de l’état solide à l’état liquide : c’est une fusion.",
+        "reasoning": "La substance reste de l’eau ; l’organisation et la mobilité des particules changent."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi l’air peut-il remplir un récipient fermé de formes différentes ?",
+        "expectedResponse": "Un gaz se répartit dans tout le volume disponible ; ses particules sont mobiles et espacées."
+      }
+    ],
+    "commonMistakes": [
+      "Dire que la matière disparaît pendant un changement d’état.",
+      "Confondre évaporation et transformation chimique."
+    ]
+  }),
+  lesson({
+    "id": "history-chronology-v1",
+    "subjectId": "histoire-geographie",
+    "conceptId": "chronology",
+    "title": "Chronologie et périodisation : organiser le changement historique",
+    "explanation": "La chronologie situe des événements dans le temps ; la périodisation construit des repères pour analyser des transformations. Une date isolée ne suffit pas à expliquer un phénomène : il faut distinguer durée, succession, simultanéité et rythme du changement. Les périodes sont des outils construits par les historiens, utiles pour comparer des situations mais jamais des frontières naturelles absolues. Une frise doit préciser son échelle, son point de départ et les événements sélectionnés. Pour interpréter une chronologie, demande-toi quels phénomènes se prolongent, lesquels se transforment et quels événements servent de repères.",
+    "objectives": [
+      "Placer des événements sur une frise en respectant l’échelle.",
+      "Distinguer succession, simultanéité, durée et rupture."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Deux réformes sont adoptées à cinq ans d’intervalle et leurs effets se prolongent pendant vingt ans.",
+        "solution": "La chronologie situe les adoptions ; l’analyse doit aussi représenter la durée et le chevauchement de leurs effets.",
+        "reasoning": "La date d’un événement n’est pas identique à la durée de ses conséquences."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi une périodisation peut-elle varier selon la question historique étudiée ?",
+        "expectedResponse": "Parce que les ruptures pertinentes ne sont pas les mêmes selon les phénomènes, les espaces et les acteurs étudiés."
+      }
+    ],
+    "commonMistakes": [
+      "Présenter une période comme une frontière universelle et incontestable.",
+      "Confondre date d’un événement et durée d’un processus."
+    ]
+  }),
+  lesson({
+    "id": "english-vocabulary-v1",
+    "subjectId": "anglais-a",
+    "conceptId": "core-vocabulary",
+    "title": "Core vocabulary: learn words through meaning and context",
+    "explanation": "Vocabulary knowledge is more than memorising a translation. A useful word representation includes its meaning, pronunciation, grammatical behaviour, common collocations, register and typical contexts. When meeting an unfamiliar word, use surrounding information to form a hypothesis, then verify it with a reliable dictionary or example. Spaced retrieval strengthens access: try to recall a word before looking at the answer, revisit it after increasing intervals, and use it in a new sentence. Keep near-synonyms distinct because their tone and grammatical patterns may differ.",
+    "objectives": [
+      "Infer a plausible meaning from context and verify it.",
+      "Use vocabulary with appropriate collocation and register."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Choose a verb for the phrase '___ a decision'.",
+        "solution": "The common collocation is 'make a decision'.",
+        "reasoning": "Words are learned in recurring combinations, not only as isolated equivalents."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Why might 'big mistake' sound more natural than 'large mistake' in many everyday contexts ?",
+        "expectedResponse": "Both adjectives can be grammatical, but collocation and register make 'big mistake' the more usual everyday phrase."
+      }
+    ],
+    "commonMistakes": [
+      "Memorising a single translation without context.",
+      "Assuming near-synonyms can replace each other in every phrase."
+    ]
+  }),
+  lesson({
+    "id": "spanish-vocabulary-v1",
+    "subjectId": "espagnol",
+    "conceptId": "spanish-vocabulary",
+    "title": "Vocabulaire espagnol : mémoriser, réutiliser et nuancer",
+    "explanation": "Apprendre un mot espagnol consiste à relier sa forme écrite, sa prononciation, son sens et ses contextes d’emploi. Les noms s’apprennent avec leur genre et leur forme plurielle ; les verbes avec leurs constructions fréquentes ; les adjectifs avec les accords qu’ils exigent. Les familles de mots et les expressions récurrentes facilitent le rappel, mais les ressemblances avec le français peuvent aussi créer des faux amis. Pour consolider un mot, rappelle-le sans support, vérifie-le, puis réemploie-le dans une phrase nouvelle et adaptée à la situation.",
+    "objectives": [
+      "Mémoriser les mots avec genre, prononciation et contexte.",
+      "Réutiliser le vocabulaire dans une phrase adaptée."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Apprendre 'la cuenta' dans un restaurant.",
+        "solution": "'La cuenta, por favor' signifie 'L’addition, s’il vous plaît'.",
+        "reasoning": "L’article aide à mémoriser le genre et l’expression complète donne un contexte de communication."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi apprendre un nom espagnol avec son article ?",
+        "expectedResponse": "Pour mémoriser son genre grammatical et mieux accorder les mots qui l’accompagnent."
+      }
+    ],
+    "commonMistakes": [
+      "Transférer automatiquement le genre du français à l’espagnol.",
+      "Confondre un mot ressemblant au français avec un sens identique."
+    ]
+  }),
+  lesson({
+    "id": "civics-institutions-v1",
+    "subjectId": "civics",
+    "conceptId": "institutions",
+    "title": "Institutions et séparation des pouvoirs",
+    "explanation": "Les institutions organisent l’exercice de l’autorité publique. Dans de nombreux systèmes constitutionnels, les fonctions législative, exécutive et judiciaire sont réparties afin d’éviter la concentration du pouvoir et de permettre des contrôles réciproques. Les formes concrètes varient selon les constitutions : un parlement peut être monocaméral ou bicaméral, un exécutif peut être organisé différemment, et les juridictions n’ont pas partout les mêmes compétences. Pour analyser une situation civique, identifie la règle applicable, l’institution compétente, ses limites et les mécanismes de contrôle.",
+    "objectives": [
+      "Distinguer les fonctions législative, exécutive et judiciaire.",
+      "Expliquer le rôle des contrôles institutionnels dans un système donné."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Un gouvernement adopte un règlement pour appliquer une loi votée par le parlement.",
+        "solution": "Le parlement exerce la fonction législative ; le gouvernement met en œuvre la loi dans le cadre de ses compétences.",
+        "reasoning": "Il faut distinguer l’adoption de la règle générale et son application administrative."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi faut-il consulter la constitution d’un pays avant de décrire ses institutions ?",
+        "expectedResponse": "Parce que les compétences, les contrôles et l’organisation des pouvoirs dépendent du cadre constitutionnel propre à ce pays."
+      }
+    ],
+    "commonMistakes": [
+      "Supposer que toutes les démocraties ont exactement la même organisation institutionnelle.",
+      "Confondre contrôle juridictionnel et décision politique."
+    ]
+  }),
+  lesson({
+    "id": "economics-supply-demand-v1",
+    "subjectId": "economie",
+    "conceptId": "supply-demand",
+    "title": "Offre, demande et formation des prix",
+    "explanation": "La demande décrit les quantités que les acheteurs souhaitent et peuvent acquérir à différents prix, toutes choses égales par ailleurs. L’offre décrit les quantités que les producteurs souhaitent et peuvent vendre. Dans le modèle concurrentiel simple, leur rencontre détermine un prix et une quantité d’équilibre. Une variation du prix du bien provoque un mouvement le long d’une courbe ; une modification d’un autre déterminant déplace la courbe. Le modèle sert à formuler des prédictions, mais ses hypothèses doivent être explicitées avant de l’appliquer à un marché réel.",
+    "objectives": [
+      "Distinguer déplacement le long d’une courbe et déplacement de la courbe.",
+      "Prévoir qualitativement l’effet d’un choc simple sur prix et quantité."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Une hausse du revenu augmente la demande d’un bien normal.",
+        "solution": "La courbe de demande se déplace vers la droite ; dans le modèle simple, le prix et la quantité d’équilibre augmentent.",
+        "reasoning": "Le revenu est un déterminant de la demande, distinct du prix du bien lui-même."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Une amélioration technologique réduit les coûts de production. Que prévoit le modèle simple ?",
+        "expectedResponse": "L’offre augmente ; la courbe d’offre se déplace vers la droite, ce qui tend à réduire le prix d’équilibre et augmenter la quantité."
+      }
+    ],
+    "commonMistakes": [
+      "Confondre hausse du prix et hausse de la demande.",
+      "Oublier de préciser les hypothèses du modèle."
+    ]
+  }),
+  lesson({
+    "id": "geopolitics-actors-v1",
+    "subjectId": "geopolitics-ir",
+    "conceptId": "actors",
+    "title": "Acteurs internationaux : intérêts, capacités et interdépendances",
+    "explanation": "Les relations internationales impliquent des acteurs aux statuts et capacités différents : États, organisations internationales, entreprises, collectivités, associations et réseaux transnationaux. Pour analyser leur rôle, distingue leurs objectifs déclarés, leurs intérêts possibles, leurs ressources, leurs contraintes et leurs relations de dépendance. Une capacité ne se transforme pas automatiquement en influence : elle dépend du contexte, des alliances, de la légitimité et des réactions des autres acteurs. Une carte d’acteurs doit rendre visibles les liens documentés et signaler les hypothèses qui restent incertaines.",
+    "objectives": [
+      "Identifier plusieurs catégories d’acteurs et leurs compétences.",
+      "Analyser intérêts, ressources et interdépendances sans confondre corrélation et contrôle."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Une organisation régionale négocie un accord commercial avec plusieurs États membres.",
+        "solution": "Cartographier les compétences de l’organisation, les mandats des États et les intérêts des secteurs concernés.",
+        "reasoning": "L’influence est distribuée entre règles communes, négociations et capacités nationales."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi une ressource économique importante ne garantit-elle pas automatiquement une influence politique ?",
+        "expectedResponse": "Parce que l’influence dépend aussi des institutions, des alliances, des stratégies et de la réaction des autres acteurs."
+      }
+    ],
+    "commonMistakes": [
+      "Traiter un État comme un acteur parfaitement unifié sans examiner ses institutions.",
+      "Présenter une relation supposée comme un lien causal démontré."
+    ]
+  }),
+  lesson({
+    "id": "hg-english-maps-v1",
+    "subjectId": "hg-anglais",
+    "conceptId": "maps-en",
+    "title": "Maps, scale and spatial description",
+    "explanation": "A map is a selective representation of space. To read it accurately, identify its title, legend, orientation, scale, projection and date. Scale links map distance to ground distance; a larger-scale map usually shows a smaller area in greater detail. Symbols and colours encode categories, but their meaning depends on the legend. Every map involves choices and distortions, especially when representing a curved Earth on a flat surface. A strong spatial description uses location, direction, pattern, comparison and scale while separating what the map displays from explanations that require additional evidence.",
+    "objectives": [
+      "Interpret scale, legend and projection limits.",
+      "Describe spatial patterns with precise geographical language."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "A map scale is 1:100,000. What ground distance does 3 cm represent ?",
+        "solution": "3 × 100,000 cm = 300,000 cm = 3 km.",
+        "reasoning": "Convert the map distance using the scale ratio, then express the result in a suitable unit."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Why can two maps of the same region show different patterns without either being automatically false ?",
+        "expectedResponse": "They may use different scales, projections, dates, classifications or selected variables."
+      }
+    ],
+    "commonMistakes": [
+      "Reading a thematic colour without checking the legend.",
+      "Comparing distances without accounting for map scale."
+    ]
+  }),
+  lesson({
+    "id": "maths-english-numbers-v1",
+    "subjectId": "maths-anglais",
+    "conceptId": "math-en-numbers",
+    "title": "Numbers, fractions and ratios in mathematical English",
+    "explanation": "Mathematical English uses precise terms to describe quantities and relationships. A fraction has a numerator and denominator; a ratio compares two quantities in a stated order. Phrases such as 'three quarters', 'per cent', 'twice as much' and 'in the ratio of two to three' encode different structures. Always identify the unit and the order of compared quantities before calculating. In a word problem, translate the sentence into a diagram, table or equation, solve it, then explain the result in a complete sentence with units.",
+    "objectives": [
+      "Interpret common English expressions for fractions and ratios.",
+      "Translate a verbal relationship into a mathematical representation."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "A class has 12 girls and 18 boys. Express the ratio of girls to boys in simplest form.",
+        "solution": "12:18 = 2:3.",
+        "reasoning": "Divide both terms by their greatest common divisor, 6, while preserving the stated order."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "What is the difference between 'twice as many as' and 'two more than' ?",
+        "expectedResponse": "'Twice as many' means multiply by two; 'two more' means add two."
+      }
+    ],
+    "commonMistakes": [
+      "Reversing the order in a ratio.",
+      "Confusing multiplicative comparisons with additive differences."
+    ]
+  }),
+  lesson({
+    "id": "arts-elements-design-v1",
+    "subjectId": "arts-plastiques",
+    "conceptId": "elements-design",
+    "title": "Ligne, forme, couleur et composition",
+    "explanation": "Les éléments visuels constituent le vocabulaire d’une composition. La ligne guide le regard, la forme organise les masses, la couleur crée des contrastes et des relations, tandis que l’espace négatif donne de la respiration et clarifie les rapports entre éléments. La hiérarchie visuelle dépend notamment de l’échelle, de la position, de la valeur, de la saturation et du contraste. Une intention artistique devient lisible lorsque les choix formels servent le message plutôt que de se concurrencer. L’analyse décrit d’abord des indices visibles avant de proposer une interprétation.",
+    "objectives": [
+      "Identifier les principaux éléments visuels et leurs effets.",
+      "Construire une hiérarchie adaptée à une intention de communication."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Une affiche doit mettre en avant une date d’événement et garder les informations secondaires lisibles.",
+        "solution": "Donner à la date une échelle et un contraste supérieurs, regrouper les détails secondaires et préserver des marges.",
+        "reasoning": "La hiérarchie dirige l’attention sans supprimer les informations nécessaires."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi un contraste maximal sur tous les éléments peut-il rendre une affiche moins lisible ?",
+        "expectedResponse": "Parce qu’aucun élément ne domine ; le regard ne sait plus où commencer."
+      }
+    ],
+    "commonMistakes": [
+      "Confondre décoration abondante et hiérarchie efficace.",
+      "Négliger l’espace négatif et les relations d’échelle."
+    ]
+  }),
+  lesson({
+    "id": "music-rhythm-v1",
+    "subjectId": "musique",
+    "conceptId": "rhythm",
+    "title": "Pulsation, rythme et mesure",
+    "explanation": "La pulsation est un battement régulier qui sert de repère temporel. Le rythme organise les durées et les accents autour de cette pulsation. La mesure regroupe les pulsations selon une organisation récurrente, tandis que le tempo indique leur vitesse. On peut conserver le même tempo tout en changeant les motifs rythmiques, ou conserver un motif en modifiant le tempo. Pour analyser un extrait, repère d’abord la pulsation, compte les subdivisions, puis identifie les accents et les silences. Le corps et la voix peuvent aider à ressentir le temps avant de lire une notation.",
+    "objectives": [
+      "Distinguer pulsation, rythme, mesure et tempo.",
+      "Reproduire et comparer des motifs rythmiques simples."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Un motif comporte quatre pulsations régulières avec un accent sur la première.",
+        "solution": "On peut le compter 1-2-3-4 en marquant plus nettement le premier temps.",
+        "reasoning": "L’accent organise le motif sans modifier nécessairement la durée de chaque pulsation."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Si le tempo double mais que le motif conserve les mêmes subdivisions, qu’est-ce qui change ?",
+        "expectedResponse": "La durée réelle du motif diminue de moitié ; sa structure relative reste la même."
+      }
+    ],
+    "commonMistakes": [
+      "Confondre tempo rapide et rythme complexe.",
+      "Oublier que les silences font partie de l’organisation rythmique."
+    ]
+  }),
+  lesson({
+    "id": "svt-cell-biology-v1",
+    "subjectId": "svt",
+    "conceptId": "cell-biology",
+    "title": "Cellules et organisation du vivant",
+    "explanation": "La cellule est une unité structurale et fonctionnelle du vivant. Les organismes peuvent être unicellulaires ou constitués de nombreuses cellules spécialisées. Une cellule eucaryote possède notamment une membrane, un cytoplasme et un matériel génétique organisé dans un noyau ; les cellules procaryotes ont une organisation différente. Les organites remplissent des fonctions complémentaires, mais leur présence varie selon les types cellulaires. Les observations au microscope doivent être interprétées en tenant compte de la préparation, du grossissement et des limites de résolution. Un schéma scientifique représente les structures pertinentes sans remplacer l’observation.",
+    "objectives": [
+      "Identifier les structures cellulaires principales.",
+      "Relier organisation cellulaire et fonction dans un organisme."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Une cellule végétale observée présente une paroi, une grande vacuole et des chloroplastes.",
+        "solution": "Ces structures sont cohérentes avec une cellule végétale photosynthétique.",
+        "reasoning": "La paroi contribue au maintien de la forme, la vacuole participe notamment au stockage et les chloroplastes réalisent la photosynthèse."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi toutes les cellules d’un même organisme n’ont-elles pas exactement la même forme ?",
+        "expectedResponse": "Elles peuvent être spécialisées pour des fonctions différentes tout en partageant une organisation cellulaire de base."
+      }
+    ],
+    "commonMistakes": [
+      "Présenter tous les organites comme présents dans toutes les cellules.",
+      "Confondre grossissement et pouvoir de résolution."
+    ]
+  }),
+  lesson({
+    "id": "technology-systems-v1",
+    "subjectId": "technologie",
+    "conceptId": "systems",
+    "title": "Systèmes techniques : fonctions, flux et interactions",
+    "explanation": "Un système technique répond à un besoin en transformant des flux de matière, d’énergie ou d’information. L’analyse fonctionnelle distingue le service attendu, les fonctions techniques et les composants qui les réalisent. Un diagramme de blocs montre les relations entre entrées, transformations et sorties ; il aide à repérer les dépendances et les contraintes. Un même composant peut participer à plusieurs fonctions, et une fonction peut être assurée par plusieurs composants. Pour évaluer un système, examine son usage, sa sécurité, sa fiabilité, son impact et les compromis de conception.",
+    "objectives": [
+      "Décrire le besoin et les fonctions d’un système technique.",
+      "Représenter les flux et les interactions entre composants."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Un système d’arrosage automatique reçoit une mesure d’humidité et commande une pompe.",
+        "solution": "Entrée : mesure du capteur ; traitement : comparaison au seuil ; sortie : commande de la pompe et circulation d’eau.",
+        "reasoning": "Le système transforme une information en action sur un flux de matière."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi faut-il décrire les entrées et sorties avant de choisir les composants ?",
+        "expectedResponse": "Parce que les fonctions et contraintes déterminent les composants adaptés ; commencer par les composants risque de manquer le besoin."
+      }
+    ],
+    "commonMistakes": [
+      "Lister des composants sans expliquer leur fonction.",
+      "Oublier les flux d’information, d’énergie ou de matière."
+    ]
+  }),
+  lesson({
+    "id": "voltaire-grammar-v1",
+    "subjectId": "voltaire",
+    "conceptId": "grammar",
+    "title": "Classes grammaticales et fonctions",
+    "explanation": "La classe grammaticale indique la nature d’un mot : nom, verbe, adjectif, déterminant, pronom, adverbe, préposition ou conjonction, entre autres. La fonction décrit le rôle joué par un groupe dans une phrase : sujet, complément d’objet, attribut, complément circonstanciel ou complément du nom. Un même mot peut changer de classe selon son emploi, et une même fonction peut être remplie par des groupes de formes différentes. Pour analyser une phrase, repère le verbe conjugué, identifie les groupes qui dépendent de lui, puis justifie chaque fonction par des manipulations syntaxiques.",
+    "objectives": [
+      "Distinguer nature grammaticale et fonction syntaxique.",
+      "Justifier une analyse par des manipulations de phrase."
+    ],
+    "workedExamples": [
+      {
+        "prompt": "Dans « Le jeune chercheur observe attentivement le ciel », analyse « jeune » et « le ciel ».",
+        "solution": "« jeune » est adjectif qualificatif, épithète du nom « chercheur » ; « le ciel » est groupe nominal complément d’objet direct du verbe « observe ».",
+        "reasoning": "La nature décrit la catégorie ; la fonction décrit le rôle dans la construction."
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi « rapidement » et « le matin » peuvent-ils remplir des fonctions proches tout en ayant des natures différentes ?",
+        "expectedResponse": "« rapidement » est un adverbe et « le matin » un groupe nominal ; ils peuvent tous deux apporter une indication circonstancielle."
+      }
+    ],
+    "commonMistakes": [
+      "Confondre nature et fonction.",
+      "Identifier une fonction uniquement par la position du mot sans examiner la construction."
+    ]
+  })
 ]);
