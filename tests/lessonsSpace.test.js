@@ -62,3 +62,16 @@ test('Lessons Space exposes exact concept-level coverage for all academies', asy
     }
   }
 });
+
+test('Lessons Space exposes the pedagogical quality audit separately from concept coverage', async () => {
+  const { auditCurriculumQuality } = await import('../src/engines/lessonQualityAuditEngine.js');
+  const { academies } = await import('../src/data/academies.js');
+  const report = auditCurriculumQuality({ academies, lessons });
+  const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
+  assert.equal(report.lessonCount, lessons.length);
+  assert.equal(report.status, 'needs_enrichment');
+  assert.match(html, /Audit de qualité pédagogique/);
+  assert.match(html, /needs_enrichment/);
+  assert.match(html, /13 dimensions/);
+  assert.match(html, /Révision pédagogique et sources traçables/);
+});
