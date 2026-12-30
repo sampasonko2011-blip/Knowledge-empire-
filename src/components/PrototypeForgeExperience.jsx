@@ -179,6 +179,7 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
             </defs>
             <path d="M70 290H570M110 65V310M530 65V310" stroke="#91a8bd" strokeOpacity=".18" strokeDasharray="4 8" fill="none"/>
             <path d="M320 26V332M90 180H550" stroke="#91a8bd" strokeOpacity=".12" strokeDasharray="3 8"/>
+            <path className="prototype-forge-scene-beam" d="M174 270L466 92M174 92L466 270" stroke="#d8bc83" strokeOpacity=".12" strokeWidth="1.5" strokeDasharray="5 9"/>
             <g className="prototype-forge-scene-part prototype-forge-scene-housing" data-active={selection.housing ? 'true' : 'false'}>
               <path d="M190 154Q190 137 208 132L425 132Q446 136 450 157L468 234Q471 250 454 259L208 259Q188 253 188 236Z" fill="url(#forge-shell)" stroke="#8ca3b9" strokeWidth="3"/>
               <path d="M207 151L431 151L444 235L203 235Z" fill="#142435" stroke="#526b82" strokeWidth="2"/>
