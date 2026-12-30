@@ -4,9 +4,12 @@ import { lessons } from '../data/lessonCatalog.js';
 import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
 import { getCurriculumCoverage } from '../engines/curriculumCoverageEngine.js';
 import { buildCognitiveLearningPlan } from '../engines/cognitiveLearningAdapter.js';
+import { auditCurriculumQuality, auditLessonQuality } from '../engines/lessonQualityAuditEngine.js';
 
 const academyById = new Map(academies.map((academy) => [academy.id, academy]));
 const curriculumCoverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
+const curriculumQuality = auditCurriculumQuality({ academies, lessons });
+const qualityLabel = (id) => ({ identity: 'Identité du concept', learning_objectives: 'Objectifs mesurables', explanation: 'Explication approfondie', prerequisites: 'Prérequis', level_pathways: 'Parcours multi-niveaux', worked_examples: 'Exemples raisonnés', formative_checks: 'Vérifications et feedback', misconception_guidance: 'Erreurs et corrections', retrieval_practice: 'Récupération active', spaced_review: 'Révision espacée', transfer_tasks: 'Transfert et métacognition', sources: 'Sources traçables', review: 'Relecture pédagogique' }[id] ?? id);
 const academyCoverageById = new Map(curriculumCoverage.academies.map((row) => [row.academyId, row]));
 
 export default function LessonsSpace({ cognitiveProfile = null, learningEvidence = [] }) {
@@ -60,6 +63,7 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
       {visibleLessons.map((lesson) => {
         const academy = academyById.get(lesson.subjectId);
         const cognitiveRecommendation = recommendationByLesson.get(lesson.id);
+        const quality = auditLessonQuality(lesson);
         return <details className="lesson-card" key={lesson.id}>
           <summary>
             <span className="lesson-card-heading">
@@ -69,6 +73,11 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
             <span className="lesson-card-state">{cognitiveRecommendation?.priority > 0 ? "Priorité adaptée" : "Leçon disponible"}</span>
           </summary>
           <div className="lesson-card-content">
+            <aside className="lesson-quality-status" data-quality-status={quality.status}>
+              <b>Audit pédagogique : {quality.status}</b>
+              <span>{quality.passed}/{quality.total} dimensions documentées</span>
+              {quality.missing.length > 0 && <small>À compléter : {quality.missing.map(qualityLabel).join(' · ')}</small>}
+            </aside>
             {cognitiveRecommendation && cognitiveRecommendation.priority > 0 && <aside className="lesson-cognitive-adaptation"><b>Adaptation pédagogique suggérée</b><p>{cognitiveRecommendation.adaptations.join(" · ")}</p><small>Motif : {cognitiveRecommendation.reasons.join(", ")}</small></aside>}
             <section>
               <h3>Objectifs d’apprentissage</h3>
@@ -111,6 +120,12 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
         </details>;
       })}
     </div>
+    <section className="lesson-quality-audit" aria-label="Audit de qualité pédagogique" data-quality-status={curriculumQuality.status}>
+      <div className="curriculum-coverage-heading"><div><span className="eyebrow">LESSON QUALITY · 13 DIMENSIONS</span><h3>Audit de qualité pédagogique</h3></div><strong>{curriculumQuality.status}</strong></div>
+      <p>{curriculumQuality.reviewReady} leçon(s) prêtes pour revue finale, {curriculumQuality.needsEnrichment} à enrichir, {curriculumQuality.invalid} invalide(s). La qualité du contenu est mesurée séparément du nombre de concepts couverts.</p>
+      <div className="lesson-quality-academies">{curriculumQuality.academyReports.map((row) => <details key={row.academyId}><summary><b>{row.academyName}</b><span>{row.reviewReady} prêtes · {row.needsEnrichment} à enrichir · {row.invalid} invalides</span></summary><ul>{row.missingByLesson.map((item) => <li key={item.lessonId}><b>{item.lessonId}</b><small>{item.missing.map(qualityLabel).join(' · ') || 'Toutes les dimensions présentes'}</small></li>)}</ul></details>)}</div>
+      <p className="lessons-space-note">« Prête pour revue » ne signifie pas maîtrise acquise. La validation reste indépendante et fondée sur des preuves.</p>
+    </section>
     <section className="curriculum-coverage" aria-label="Couverture pédagogique par académie">
       <div className="curriculum-coverage-heading">
         <div><span className="eyebrow">CURRICULUM COVERAGE · 16 ACADEMIES</span><h3>Carte des leçons et des notions à développer</h3></div>
