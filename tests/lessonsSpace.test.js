@@ -34,3 +34,23 @@ test('Lessons Space presents worked examples, understanding checks and common mi
     assert.ok(html.includes(lesson.commonMistakes[0]), lesson.subjectId + ':mistake');
   }
 });
+
+
+test('Lessons Space exposes exact concept-level coverage for all academies', async () => {
+  const { knowledgeGraphs } = await import('../src/data/knowledgeGraphs.js');
+  const { getCurriculumCoverage } = await import('../src/engines/curriculumCoverageEngine.js');
+  const report = getCurriculumCoverage({ academies: (await import('../src/data/academies.js')).academies, knowledgeGraphs, lessons });
+  const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
+  assert.equal(report.academyCount, 16);
+  assert.equal(report.totalConcepts, 117);
+  assert.equal(report.authoredLessons, 16);
+  assert.equal(report.uncoveredConcepts.length, 101);
+  assert.match(html, /Carte des leçons et des notions à développer/);
+  assert.match(html, /16 leçons structurées sur 117 concepts recensés/);
+  for (const row of report.academies) {
+    assert.ok(html.includes(row.academyName), row.academyId + ': academy coverage missing');
+    for (const concept of row.uncoveredConcepts) {
+      assert.ok(html.includes(concept.title), row.academyId + ':' + concept.conceptId + ': uncovered concept not visible');
+    }
+  }
+});
