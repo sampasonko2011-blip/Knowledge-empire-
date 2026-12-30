@@ -9,9 +9,12 @@ const graphBySubject = new Map(Object.values(knowledgeGraphs).map((graph) => [gr
 
 test('the authored lesson catalog contains two lessons across all 16 canonical academies', () => {
   assert.equal(academies.length, 16);
-  assert.equal(lessons.length, 32);
+  assert.equal(lessons.length, 48);
   assert.deepEqual(new Set(lessons.map((lesson) => lesson.subjectId)), new Set(academies.map((academy) => academy.id)));
   assert.equal(new Set(lessons.map((lesson) => lesson.subjectId)).size, 16);
+  for (const academy of academies) {
+    assert.equal(lessons.filter((lesson) => lesson.subjectId === academy.id).length, 3, academy.id + ': expected three authored lessons');
+  }
 });
 
 test('each authored lesson is structurally valid and references a real academy concept', () => {
