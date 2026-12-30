@@ -825,3 +825,17 @@
 .prototype-forge-scene-readout p{align-self:end;color:#8192a3;font-size:9px;line-height:1.5;margin:5px 2px 0}
 @media(max-width:700px){.prototype-forge-scene-heading{flex-direction:column}.prototype-forge-scene-layout{grid-template-columns:1fr}.prototype-forge-render{min-height:210px}.prototype-forge-scene-readout{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto}.prototype-forge-scene-readout p{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.prototype-forge-scene-part{transition:none}}
+
+
+/* Evidence-led cognitive lesson planning */
+.cognitive-learning-plan{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);gap:18px;margin:20px 0;padding:20px;border:1px solid #c5b17d55;border-radius:12px;background:linear-gradient(125deg,#1d2b3b,#172231 65%,#202b38);color:#eef2f5;box-shadow:0 12px 35px #07111d22}
+.cognitive-learning-plan h3{margin:7px 0;color:#f0e4c8;font:700 18px Manrope}
+.cognitive-learning-plan p{margin:0;color:#aab9c8;font-size:12px;line-height:1.65}
+.cognitive-learning-plan ol{display:grid;gap:8px;margin:0;padding-left:22px}
+.cognitive-learning-plan li{padding:9px 10px;border:1px solid #a8b9c322;border-radius:8px;background:#0e1926aa}
+.cognitive-learning-plan li b{display:block;font-size:11px;color:#f3e8d0}
+.cognitive-learning-plan li small{display:block;margin-top:4px;color:#aab9c8;font-size:9px;line-height:1.5}
+.lesson-cognitive-adaptation{padding:12px;border-left:3px solid #d8bc83;background:#f0e5ca12;border-radius:0 8px 8px 0}
+.lesson-cognitive-adaptation p{margin:5px 0;font-size:11px}
+.lesson-cognitive-adaptation small{font-size:9px;color:#aab9c8}
+@media(max-width:700px){.cognitive-learning-plan{grid-template-columns:1fr;padding:15px}}
