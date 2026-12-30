@@ -36,10 +36,11 @@ test('practice adapter fails closed for unsupported academy, activity and bluepr
   assert.throws(() => createAcademyPracticeMissionAdapter('voltaire', 'assessment'), /supports_practice_or_project/);
   const adapter = createAcademyPracticeMissionAdapter('voltaire');
   const result = createLearningMission({
-    academyId: 'maths-anglais',
-    gameId: 'voltaire-sentence-surgeon',
+    academyId: 'voltaire',
+    gameId: 'voltaire-unknown-blueprint',
     objectiveId: 'grammar',
     adapterRegistry: [adapter]
   });
-  assert.equal(result.status, 'unavailable');
+  assert.equal(result.status, 'rejected');
+  assert.ok(result.errors.includes('unknown_blueprint'));
 });
