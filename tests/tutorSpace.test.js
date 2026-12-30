@@ -29,7 +29,7 @@ test('Tutor Space exposes lesson selection, authored explanation levels and a vi
   assert.match(html, /Choisir une leçon/);
   assert.match(html, /EXPLICATION INTUITIVE/);
   assert.match(html, /EXPLICATION ÉTAPE PAR ÉTAPE/);
-  assert.match(html, /Parcours visuel/);
+  assert.match(html, /PARCOURS VISUEL/i);
   assert.match(source, /buildTutorTeachingPlan/);
   assert.match(source, /storyboard\.frames/);
 });
