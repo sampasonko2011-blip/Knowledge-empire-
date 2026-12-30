@@ -59,6 +59,6 @@ test('Tutor Space adapts teaching from repeated independent Cognitive Space obse
     { dimension: 'working_memory', score: 2, support: 'independent', sessionId: 'session-b' }
   ];
   const html = renderToStaticMarkup(React.createElement(TutorSpace, { observations }));
-  assert.match(html, /personalized/i);
+  assert.match(html, /data-personalization=\"personalized\"/);
   assert.match(html, /chunked_explanation/);
 });
