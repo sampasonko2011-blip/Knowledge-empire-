@@ -33,8 +33,7 @@ test('curriculum coverage rejects duplicate concept identities and unknown acade
   assert.throws(() => getCurriculumCoverage({
     academies,
     knowledgeGraphs: {
-      first: { subjectId: 'mathematiques', concepts: [{ id: 'same', title: 'A' }] },
-      second: { subjectId: 'mathematiques', concepts: [{ id: 'same', title: 'B' }] }
+      first: { subjectId: 'mathematiques', concepts: [{ id: 'same', title: 'A' }, { id: 'same', title: 'B' }] }
     },
     lessons: []
   }), /duplicate_concept_identity/);
