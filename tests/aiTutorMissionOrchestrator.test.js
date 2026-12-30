@@ -378,3 +378,61 @@ test('AI Tutor refuses independent assessment through the client-side Rhythm Eng
   assert.equal(result.mission, null);
   assert.equal(result.masteryDecision, 'not_assessed');
 });
+
+
+test('AI Tutor routes Maths English word-problem practice into its bilingual flagship campaign', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'maths-anglais',
+      conceptId: 'math-en-numbers',
+      learningObjective: 'Translate an English quantitative scenario into a mathematical model and explain it clearly.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'maths-anglais-word-problem');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'guided_practice');
+  assert.equal(result.mission.activity.answerKey, undefined);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('AI Tutor routes Voltaire grammar practice into the French editorial flagship campaign', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'voltaire',
+      conceptId: 'grammar',
+      learningObjective: 'Identify grammatical functions and justify agreement choices in a French sentence.',
+      activityType: 'practice'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'voltaire-sentence-surgeon');
+  assert.equal(result.mission.activityType, 'practice');
+  assert.equal(result.mission.activity.interactionMode, 'guided_practice');
+  assert.equal(result.mission.activity.answerKey, undefined);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
+
+test('AI Tutor routes Technology prototyping into the Prototype Forge mission', () => {
+  const result = orchestrateAiTutorMission({
+    context: {
+      academyId: 'technologie',
+      conceptId: 'prototyping',
+      learningObjective: 'Translate user needs into measurable prototype requirements and evaluate design trade-offs.',
+      activityType: 'project'
+    },
+    learnerState: { attemptCount: 0 },
+    request: 'help'
+  });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.mission.gameId, 'technologie-prototype-forge');
+  assert.equal(result.mission.activityType, 'project');
+  assert.equal(result.mission.activity.interactionMode, 'guided_practice');
+  assert.equal(result.mission.activity.answerKey, undefined);
+  assert.equal(result.masteryDecision, 'not_assessed');
+});
