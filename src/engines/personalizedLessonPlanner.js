@@ -5,8 +5,8 @@ export function buildPersonalizedLessonPlan({ lessons = [], cognitiveProfile = {
     return { lessons: [], authority: 'learning_path_recommendation_only', status: 'invalid_input' };
   }
 
-  const evidence = Object.entries(learningEvidence).map(([conceptId, value]) => ({
-    conceptId,
+  const evidence = Object.entries(learningEvidence).map(([lessonOrConceptId, value]) => ({
+    conceptId: lessons.find((lesson) => lesson.id === lessonOrConceptId)?.conceptId ?? lessonOrConceptId,
     errorTags: [
       ...((Number.isFinite(value?.recentIndependentScore) && value.recentIndependentScore < 0.6) ||
         (Number.isFinite(value?.delayedRetentionScore) && value.delayedRetentionScore < 0.6) ? ['recall_gap'] : []),
