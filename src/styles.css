@@ -754,3 +754,24 @@
 .tutor-space button:focus-visible,.tutor-space select:focus-visible,.tutor-space textarea:focus-visible{outline:3px solid #b8f2ff;outline-offset:2px}
 @media(max-width:620px){.tutor-space-header{flex-direction:column}.tutor-space-state{white-space:normal}.tutor-space-academy{grid-template-columns:1fr}.tutor-message{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.tutor-space *{transition:none!important;animation:none!important}}
+
+
+.curriculum-coverage{margin:1.5rem 0;padding:1.25rem;border:1px solid var(--line,rgba(120,130,150,.22));border-radius:18px;background:var(--surface,rgba(120,130,150,.045))}
+.curriculum-coverage-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.curriculum-coverage-heading h3{margin:.35rem 0;font-size:1.1rem}
+.curriculum-coverage-heading>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.curriculum-coverage>p{color:var(--muted,#777);line-height:1.55}
+.curriculum-coverage-list{display:grid;gap:.55rem;margin-top:1rem}
+.curriculum-academy{border:1px solid var(--line,rgba(120,130,150,.18));border-radius:12px;background:var(--card,rgba(255,255,255,.035));overflow:hidden}
+.curriculum-academy>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem;cursor:pointer;list-style:none}
+.curriculum-academy>summary::-webkit-details-marker{display:none}
+.curriculum-academy>summary>span:first-child{display:grid;gap:.2rem}
+.curriculum-academy>summary small,.curriculum-concept small{display:block;color:var(--muted,#777);font-size:.78rem}
+.curriculum-progress{width:min(28%,150px);height:7px;border-radius:99px;background:rgba(120,130,150,.2);overflow:hidden;flex-shrink:0}
+.curriculum-progress i{display:block;height:100%;border-radius:inherit;background:var(--accent,#7488b8)}
+.curriculum-concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.5rem;padding:.2rem 1rem 1rem}
+.curriculum-concept{display:block;padding:.65rem .75rem;border-radius:9px;font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.curriculum-concept.authored{background:rgba(48,145,103,.09);color:var(--text,#333)}
+.curriculum-concept.pending{background:rgba(120,130,150,.09);color:var(--text,#444)}
+.curriculum-concept.pending small{margin-top:.18rem}
+@media(max-width:600px){.curriculum-coverage{padding:1rem}.curriculum-coverage-heading{display:block}.curriculum-coverage-heading>strong{display:inline-block;margin-top:.35rem}.curriculum-academy>summary{padding:.75rem}.curriculum-progress{width:72px}}
