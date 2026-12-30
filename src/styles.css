@@ -497,3 +497,30 @@
 
 .prototype-forge-challenge-card select{width:100%;max-width:320px;min-height:40px;padding:8px 10px;border:1px solid #77c9d866;border-radius:7px;background:#0c1724;color:#fff;font-size:12px}
 .prototype-forge-mode-switch button:focus-visible,.prototype-forge-challenge-card button:focus-visible,.prototype-forge-challenge-card input:focus-visible,.prototype-forge-challenge-card select:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
+
+/* Daily Quests — Human Mastery progression */
+.daily-quests{padding:clamp(18px,3vw,30px);border:1px solid #8e83c955;border-radius:18px;background:radial-gradient(ellipse at 92% 0%,#51417a55,transparent 38%),linear-gradient(145deg,#111a2d,#17182b);color:#f4f3ff}
+.daily-quests-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.daily-quests-heading h2{margin:8px 0;font:800 clamp(25px,3.4vw,36px) Manrope;letter-spacing:-.035em}
+.daily-quests-heading p{color:#aebbd4;font-size:12px;line-height:1.6}
+.daily-quests-progress{display:grid;gap:4px;text-align:right;white-space:nowrap}
+.daily-quests-progress strong{font:800 25px Manrope;color:#a8f0df}
+.daily-quests-progress span{font:9px 'DM Mono',monospace;color:#98a8c4;text-transform:uppercase;letter-spacing:.1em}
+.daily-quests-track{height:7px;overflow:hidden;margin:18px 0;border-radius:999px;background:#ffffff18}
+.daily-quests-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7d73ee,#69d9d1);transition:width .2s ease}
+.daily-quests-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.daily-quest-card{display:flex;flex-direction:column;min-width:0;padding:16px;border:1px solid #ffffff1c;border-radius:12px;background:#0b1326aa}
+.daily-quest-card.is-complete{border-color:#69d9d188;background:#122c31aa}
+.daily-quest-card-top{display:flex;justify-content:space-between;gap:10px;color:#8fdfe5;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.daily-quest-card h3{margin:12px 0 5px;font:700 18px Manrope}
+.daily-quest-academy{color:#d5c4ff!important;font-weight:700}
+.daily-quest-card p{color:#b7c3da;font-size:11px;line-height:1.65}
+.daily-quest-evidence{display:grid;gap:5px;margin:8px 0 14px;padding:10px;border-left:2px solid #8f82e6;background:#ffffff08;color:#b9c6df;font-size:10px;line-height:1.55}
+.daily-quest-evidence b{color:#d8cfff;font:9px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.daily-quest-card button{min-height:42px;margin-top:auto;border:1px solid #9c91e5;border-radius:8px;background:#8e82df;color:#151529;font-weight:800;font-size:11px;cursor:pointer}
+.daily-quest-card button:disabled{border-color:#4f9c91;background:#214c4a;color:#a8f0df;cursor:default}
+.daily-quests-integrity{margin:16px 0 0;padding:12px;border:1px solid #d5b87944;border-radius:9px;background:#6d552014;color:#e4d4ad;font-size:10px;line-height:1.65}
+.daily-quests-storage{margin:8px 0 0;color:#8290ad;font-size:9px}
+.daily-quests button:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
+@media(max-width:620px){.daily-quests{padding:15px}.daily-quests-heading{flex-direction:column}.daily-quests-progress{text-align:left}.daily-quests-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.daily-quests *{transition:none!important}}
