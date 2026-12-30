@@ -52,3 +52,8 @@ test('empty or forged completion input produces zero recorded completions, not m
   assert.equal(progress.completed, 0);
   assert.equal(progress.masteryDecision, 'not_assessed');
 });
+
+test('accepts a real calendar date and rejects impossible calendar dates', () => {
+  assert.equal(createDailyQuestPlan({ date: '2026-12-30', academyIds }).status, 'ready');
+  assert.equal(createDailyQuestPlan({ date: '2026-02-30', academyIds }).status, 'invalid_input');
+});
