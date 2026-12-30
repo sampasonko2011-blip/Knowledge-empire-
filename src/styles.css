@@ -524,3 +524,46 @@
 .daily-quests button:focus-visible{outline:3px solid #b8f2ff;outline-offset:3px}
 @media(max-width:620px){.daily-quests{padding:15px}.daily-quests-heading{flex-direction:column}.daily-quests-progress{text-align:left}.daily-quests-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.daily-quests *{transition:none!important}}
+
+
+/* Human Mastery Tree — read-only canonical taxonomy explorer. */
+.mastery-tree{padding:clamp(18px,3vw,30px);border:1px solid #8e83c955;border-radius:18px;background:radial-gradient(ellipse at 92% 0%,#51417a44,transparent 38%),linear-gradient(145deg,#111a2d,#17182b);color:#f4f3ff}
+.mastery-tree-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.mastery-tree-header h2{margin:8px 0;font:800 clamp(26px,3.5vw,38px) Manrope;letter-spacing:-.04em}
+.mastery-tree-header p{max-width:720px;color:#aebbd4;font-size:12px;line-height:1.7}
+.mastery-tree-version{padding:7px 10px;border:1px solid #ffffff22;border-radius:999px;color:#aebbd4;font:9px 'DM Mono',monospace;white-space:nowrap}
+.mastery-tree-integrity{margin:18px 0;padding:14px;border:1px solid #d5b87955;border-radius:10px;background:#6d552014;color:#e8d7b2}
+.mastery-tree-integrity strong{font:700 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.mastery-tree-integrity p{margin:7px 0 0;font-size:11px;line-height:1.65}
+.mastery-tree-ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.mastery-tree-stage{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #ffffff20;border-radius:8px;background:#0b1326aa}
+.mastery-tree-stage span{color:#8fdfe5;font:10px 'DM Mono',monospace}
+.mastery-tree-stage strong{font-size:11px}
+.mastery-tree-domains{display:grid;gap:8px}
+.mastery-tree-domain{min-width:0;border:1px solid #ffffff20;border-radius:10px;background:#0b1326aa;overflow:hidden}
+.mastery-tree-domain>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;cursor:pointer;list-style:none}
+.mastery-tree-domain>summary::-webkit-details-marker{display:none}
+.mastery-tree-domain>summary:after{content:'＋';color:#8fdfe5;font-size:16px}
+.mastery-tree-domain[open]>summary:after{content:'−'}
+.mastery-tree-domain-name{font:700 14px Manrope;color:#f2efff}
+.mastery-tree-domain-meta{color:#95a4c0;font:9px 'DM Mono',monospace;white-space:nowrap}
+.mastery-tree-domain-content{padding:0 16px 18px;border-top:1px solid #ffffff16}
+.mastery-tree-domain-content>p{color:#b7c3da;font-size:11px;line-height:1.65}
+.mastery-tree-domain-content h3{margin:18px 0 9px;color:#d8cfff;font:700 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.mastery-tree-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mastery-tree-field{min-width:0;padding:12px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff05}
+.mastery-tree-field h4{margin:0 0 8px;color:#f0eaff;font:650 12px Manrope}
+.mastery-tree-field ul,.mastery-tree-sector-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.mastery-tree-field li,.mastery-tree-sector-list li{padding:5px 8px;border:1px solid #ffffff16;border-radius:6px;background:#ffffff08;color:#b7c3da;font-size:10px;line-height:1.4}
+.mastery-tree-pathway{display:grid;gap:8px;margin:0;padding-left:22px}
+.mastery-tree-pathway li{padding:10px;border-left:2px solid #8f82e6;background:#ffffff06;color:#e9e4ff;font-size:11px}
+.mastery-tree-pathway small{display:block;margin-top:5px;color:#91a0bd;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.mastery-tree-academies{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+.mastery-tree-academies li{padding:6px 9px;border:1px solid #8e83c955;border-radius:6px;background:#8e83c911}
+.mastery-tree-academies code{color:#d8cfff;font-size:10px}
+.mastery-tree-qualification{margin-top:14px;padding:12px;border:1px solid #d5b87955;border-radius:8px;background:#6d552014;color:#e8d7b2}
+.mastery-tree-coverage,.mastery-tree-muted{color:#8d9bb7;font-size:10px;line-height:1.6}
+.mastery-tree-coverage{margin:16px 0 0}
+.mastery-tree-domain>summary:focus-visible{outline:3px solid #b8f2ff;outline-offset:-3px}
+@media(max-width:620px){.mastery-tree{padding:15px}.mastery-tree-header{flex-direction:column}.mastery-tree-version{white-space:normal}.mastery-tree-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.mastery-tree-fields{grid-template-columns:1fr}.mastery-tree-domain>summary{align-items:flex-start;flex-wrap:wrap}.mastery-tree-domain-meta{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.mastery-tree *{transition:none!important;animation:none!important}}
