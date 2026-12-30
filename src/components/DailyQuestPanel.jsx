@@ -57,7 +57,7 @@ export default function DailyQuestPanel() {
     </section>;
   }
 
-  return <section className="daily-quests" aria-labelledby="daily-quests-title">
+  return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision={progress.masteryDecision} data-learning-evidence={progress.learningEvidence}>
     <div className="daily-quests-heading">
       <div>
         <span className="eyebrow">HUMAN MASTERY · DAILY QUESTS</span>
@@ -93,6 +93,10 @@ export default function DailyQuestPanel() {
     <p className="daily-quests-integrity">
       La progression suit les activités déclarées sur cet appareil. Elle ne valide pas automatiquement une maîtrise :
       Execution → Generalization → Transfer → Stress doivent être démontrés par des évaluations indépendantes.
+    </p>
+    <p className="daily-quests-storage" data-mastery-decision={progress.masteryDecision}>
+      Décision de maîtrise : {progress.masteryDecision}. Indice d’activité :
+      {progress.learningEvidence === 'daily_activity_only' ? 'daily_activity_only' : 'none'}.
     </p>
     <p className="daily-quests-storage">Progression locale · enregistrée sur cet appareil lorsque le stockage du navigateur est disponible.</p>
   </section>;
