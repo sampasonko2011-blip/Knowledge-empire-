@@ -25,5 +25,5 @@ test('Prototype Forge scene exposes visual feedback for selected engineering com
   assert.match(html, /prototype-forge-scene-part/);
   assert.match(html, /prototype-forge-scene-beam/);
   assert.match(html, /prototype-forge-scene-status/);
-  assert.match(html, /Choose components to assemble the prototype/);
+  assert.match(html, /Each selected component updates the assembly preview/);
 });
