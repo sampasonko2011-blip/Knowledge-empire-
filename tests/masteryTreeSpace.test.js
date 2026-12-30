@@ -16,6 +16,8 @@ const vite = await createServer({
 const { default: MasteryTreeSpace } = await vite.ssrLoadModule('/src/components/MasteryTreeSpace.jsx');
 after(() => vite.close());
 
+const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\"', '&quot;').replaceAll("'", '&#x27;');
+
 test('Mastery Tree renders all canonical 21 Human Mastery domains exactly once', () => {
   const html = renderToStaticMarkup(React.createElement(MasteryTreeSpace));
   assert.equal(humanKnowledgeDomains.length, 21);
@@ -29,14 +31,14 @@ test('Mastery Tree renders every canonical field, subfield, sector and pathway',
   const html = renderToStaticMarkup(React.createElement(MasteryTreeSpace));
   for (const domain of humanKnowledgeDomains) {
     for (const field of domain.fields) {
-      assert.ok(html.includes(field.name), domain.id + ':' + field.id);
+      assert.ok(html.includes(escapeHtml(field.name)), domain.id + ':' + field.id);
       for (const subfield of field.subfields) {
         const name = typeof subfield === 'string' ? subfield : subfield.name;
-        assert.ok(html.includes(name), domain.id + ':' + field.id + ':' + name);
+        assert.ok(html.includes(escapeHtml(name)), domain.id + ':' + field.id + ':' + name);
       }
     }
-    for (const sector of domain.sectors) assert.ok(html.includes(sector), domain.id + ':' + sector);
-    for (const step of domain.pathway) assert.ok(html.includes(step.title), domain.id + ':' + step.id);
+    for (const sector of domain.sectors) assert.ok(html.includes(escapeHtml(sector)), domain.id + ':' + sector);
+    for (const step of domain.pathway) assert.ok(html.includes(escapeHtml(step.title)), domain.id + ':' + step.id);
   }
 });
 
