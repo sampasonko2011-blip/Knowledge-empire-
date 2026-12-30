@@ -31,10 +31,11 @@ const components = [
   ['voltaire', '/src/components/FlagshipCampaignExperience.jsx', { academyId: 'voltaire' }]
 ];
 
-const loaded = await Promise.all(components.map(async ([academyId, path, props]) => {
+const loaded = [];
+for (const [academyId, path, props] of components) {
   const module = await vite.ssrLoadModule(path);
-  return { academyId, Component: module.default, props };
-}));
+  loaded.push({ academyId, Component: module.default, props });
+}
 
 after(() => vite.close());
 
@@ -42,7 +43,7 @@ for (const { academyId, Component, props } of loaded) {
   test(academyId + ' flagship experience renders interactive controls without browser globals', () => {
     const html = renderToStaticMarkup(React.createElement(Component, props));
     assert.ok(html.length > 100, academyId + ': empty experience markup');
-    assert.match(html, /<(?:button|input|select|textarea)\\b/i, academyId + ': no interactive control rendered');
-    assert.doesNotMatch(html, /Experience unavailable\\./i, academyId + ': experience unavailable');
+    assert.match(html, /<(?:button|input|select|textarea)\b/i, academyId + ': no interactive control rendered');
+    assert.doesNotMatch(html, /Experience unavailable\./i, academyId + ': experience unavailable');
   });
 }
