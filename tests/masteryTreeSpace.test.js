@@ -1,10 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
+import { after } from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import MasteryTreeSpace from '../src/components/MasteryTreeSpace.jsx';
+import { createServer } from 'vite';
 import { humanKnowledgeDomains } from '../src/data/humanKnowledgeTaxonomy.js';
 import { getMasteryLadder } from '../src/engines/masteryTreeEngine.js';
+
+const vite = await createServer({
+  configFile: 'vite.config.js',
+  server: { middlewareMode: true },
+  appType: 'custom',
+  logLevel: 'error'
+});
+const { default: MasteryTreeSpace } = await vite.ssrLoadModule('/src/components/MasteryTreeSpace.jsx');
+after(() => vite.close());
 
 test('Mastery Tree renders all canonical 21 Human Mastery domains exactly once', () => {
   const html = renderToStaticMarkup(React.createElement(MasteryTreeSpace));
