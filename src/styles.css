@@ -668,3 +668,47 @@
 @media(max-width:700px){.revision-config{grid-template-columns:1fr}.revision-header{flex-direction:column}.revision-count{white-space:normal}}
 @media(max-width:420px){.revision-subject-grid{grid-template-columns:1fr}.revision-mode-switch{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.revision-space *{transition:none!important;animation:none!important}}
+
+
+/* Dynamic Skill Registry — candidate registration and provenance. */
+.dynamic-skills{padding:clamp(18px,3vw,30px);border:1px solid #79bba455;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#26775a40,transparent 38%),linear-gradient(145deg,#101d28,#171b2d);color:#f4f3ff}
+.dynamic-skills-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.dynamic-skills-header h2{margin:8px 0;font:800 clamp(26px,3.5vw,38px) Manrope;letter-spacing:-.04em}
+.dynamic-skills-header p{max-width:720px;color:#aebbd4;font-size:12px;line-height:1.7}
+.dynamic-skills-stats{display:grid;gap:7px;white-space:nowrap}
+.dynamic-skills-stats strong{padding:7px 10px;border:1px solid #ffffff22;border-radius:999px;color:#aebbd4;font:10px 'DM Mono',monospace}
+.dynamic-skills-boundary{margin:18px 0;padding:14px;border:1px solid #d5b87955;border-radius:10px;background:#6d552014;color:#e8d7b2}
+.dynamic-skills-boundary strong{font:700 11px 'DM Mono',monospace;letter-spacing:.06em}
+.dynamic-skills-boundary p{margin:7px 0 0;font-size:11px;line-height:1.65}
+.dynamic-skills-form{display:grid;gap:12px;padding:16px;border:1px solid #ffffff20;border-radius:10px;background:#0b132688}
+.dynamic-skills-form h3,.dynamic-skills-list-heading h3{margin:0;color:#e9e4ff;font:750 17px Manrope}
+.dynamic-skills-form>label,.dynamic-skills-two label{display:grid;gap:6px;color:#aebbd4;font:10px 'DM Mono',monospace;letter-spacing:.03em}
+.dynamic-skills-form input,.dynamic-skills-form select,.dynamic-skills-form textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #ffffff2a;border-radius:8px;background:#0b1326;color:#f4f3ff;font:12px Manrope}
+.dynamic-skills-form textarea{resize:vertical;min-height:76px}
+.dynamic-skills-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dynamic-skills-academies{margin:0;padding:12px;border:1px solid #ffffff20;border-radius:8px}
+.dynamic-skills-academies legend{padding:0 5px;color:#aebbd4;font:10px 'DM Mono',monospace}
+.dynamic-skills-academies>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dynamic-skills-academies label{display:flex;align-items:center;gap:7px;color:#c2cce0;font-size:10px}
+.dynamic-skills-academies input{width:auto;min-height:0;accent-color:#8fdfe5}
+.dynamic-skills-academies small{color:#91a0bd;font-size:10px}
+.dynamic-skills-form>button{padding:12px;border:1px solid #79bba477;border-radius:8px;background:linear-gradient(100deg,#287c65,#426e91);color:#fff;font:750 11px 'DM Mono',monospace;cursor:pointer}
+.dynamic-skills-form>button:disabled{opacity:.4;cursor:not-allowed}
+.dynamic-skills-error,.dynamic-skills-notice{margin:0;padding:10px;border-radius:7px;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.dynamic-skills-error{border:1px solid #e58b8b66;background:#7a282822;color:#ffbcbc}
+.dynamic-skills-notice{border:1px solid #79bba455;background:#287c6518;color:#b7ead2}
+.dynamic-skills-list{display:grid;gap:9px;margin-top:18px}
+.dynamic-skills-list-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dynamic-skills-list-heading span{color:#91a0bd;font:10px 'DM Mono',monospace}
+.dynamic-skills-empty,.dynamic-skills-footer{color:#91a0bd;font-size:10px;line-height:1.7}
+.dynamic-skill-card{display:grid;gap:9px;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#0b132688}
+.dynamic-skill-card small{color:#91a0bd;font:9px 'DM Mono',monospace;overflow-wrap:anywhere}
+.dynamic-skill-card h4{margin:5px 0;color:#f0eaff;font:700 14px Manrope}
+.dynamic-skill-card p{margin:0;color:#c2cce0;font-size:11px;line-height:1.65}
+.dynamic-skill-meta{display:flex;flex-wrap:wrap;gap:6px}
+.dynamic-skill-meta span{padding:5px 8px;border:1px solid #79bba455;border-radius:999px;color:#b7ead2;font:9px 'DM Mono',monospace}
+.dynamic-skills-footer{margin:14px 0 0}
+.dynamic-skills-form input:focus-visible,.dynamic-skills-form select:focus-visible,.dynamic-skills-form textarea:focus-visible,.dynamic-skills-form button:focus-visible{outline:3px solid #b8f2ff;outline-offset:2px}
+@media(max-width:640px){.dynamic-skills-header{flex-direction:column}.dynamic-skills-stats{display:flex;flex-wrap:wrap}.dynamic-skills-two{grid-template-columns:1fr}}
+@media(max-width:420px){.dynamic-skills-academies>div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dynamic-skills *{transition:none!important;animation:none!important}}
