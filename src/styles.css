@@ -611,3 +611,60 @@
 .lesson-card>summary:focus-visible,.lesson-self-check>summary:focus-visible{outline:3px solid #b8f2ff;outline-offset:-3px}
 @media(max-width:620px){.lessons-space{padding:15px}.lessons-space-header{flex-direction:column}.lessons-space-controls{grid-template-columns:1fr}.lesson-card>summary{align-items:flex-start;flex-wrap:wrap}.lesson-card-state{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.lessons-space *{transition:none!important;animation:none!important}}
+
+
+/* Revision Space — School and Challenge preparation, formative only. */
+.revision-space{padding:clamp(18px,3vw,30px);border:1px solid #8b7ac855;border-radius:18px;background:radial-gradient(ellipse at 8% 0%,#5261a044,transparent 38%),linear-gradient(145deg,#12182c,#1a1930);color:#f4f3ff}
+.revision-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.revision-header h2{margin:8px 0;font:800 clamp(26px,3.5vw,38px) Manrope;letter-spacing:-.04em}
+.revision-header p{max-width:720px;color:#aebbd4;font-size:12px;line-height:1.7}
+.revision-count,.revision-status{padding:7px 10px;border:1px solid #ffffff22;border-radius:999px;color:#aebbd4;font:10px 'DM Mono',monospace;white-space:nowrap}
+.revision-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0;padding:5px;border:1px solid #ffffff1e;border-radius:10px;background:#0b1326}
+.revision-mode-switch button,.revision-choice-row button,.revision-format-grid button{border:1px solid #ffffff20;border-radius:8px;background:#ffffff06;color:#b8c4dc;padding:11px 12px;font:600 11px Manrope;cursor:pointer}
+.revision-mode-switch button.active,.revision-choice-row button.active,.revision-format-grid button.active{border-color:#8fdfe5;background:#287c8350;color:#f5ffff}
+.revision-config{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.revision-subjects{min-width:0;margin:0;padding:14px;border:1px solid #ffffff20;border-radius:10px}
+.revision-subjects legend{padding:0 6px;color:#d8cfff;font:700 10px 'DM Mono',monospace;text-transform:uppercase}
+.revision-subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.revision-subject-grid label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #ffffff16;border-radius:7px;color:#c4cde0;font-size:10px;cursor:pointer}
+.revision-subject-grid label.selected{border-color:#8fdfe566;background:#287c8318;color:#efffff}
+.revision-subject-grid input{accent-color:#8fdfe5}
+.revision-duration{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #ffffff20;border-radius:10px;background:#0b132666}
+.revision-label{color:#aebbd4;font:10px 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.revision-choice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.revision-duration>p{margin:0;color:#91a0bd;font-size:10px;line-height:1.65}
+.revision-format-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.revision-format-grid button{display:grid;gap:5px;text-align:left}
+.revision-format-grid strong{font-size:11px}
+.revision-format-grid small{color:#91a0bd;font-size:9px}
+.revision-generate{width:100%;margin:14px 0 0;padding:13px;border:1px solid #8fdfe577;border-radius:8px;background:linear-gradient(100deg,#287c83,#5a4f98);color:#fff;font:750 11px 'DM Mono',monospace;letter-spacing:.04em;cursor:pointer}
+.revision-generate:disabled{opacity:.4;cursor:not-allowed}
+.revision-output{margin-top:18px;padding:15px;border:1px solid #ffffff22;border-radius:10px;background:#0b132688}
+.revision-output-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.revision-output-heading h3{margin:7px 0 12px;color:#f2efff;font:750 20px Manrope}
+.revision-integrity{margin:10px 0 15px;padding:12px;border:1px solid #d5b87955;border-radius:8px;background:#6d552014;color:#e8d7b2}
+.revision-integrity strong{font:700 10px 'DM Mono',monospace}
+.revision-integrity p{margin:6px 0 0;font-size:10px;line-height:1.65}
+.revision-day{margin:10px 0;padding:12px;border:1px solid #ffffff1a;border-radius:8px}
+.revision-day-heading{display:flex;justify-content:space-between;gap:10px;color:#8fdfe5;font:700 10px 'DM Mono',monospace;text-transform:uppercase}
+.revision-day-heading span{color:#91a0bd;font-weight:400}
+.revision-activity{margin-top:9px;padding:10px;border-left:2px solid #8b7ac8;background:#ffffff06}
+.revision-activity b{color:#eeeaff;font-size:11px}
+.revision-activity p{margin:5px 0;color:#b8c4dc;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.revision-activity small{color:#91a0bd;font-size:9px;line-height:1.6}
+.revision-practice{display:grid;gap:10px;margin-top:10px;padding:14px;border:1px solid #ffffff1a;border-radius:8px}
+.revision-practice h4{margin:0;color:#f2efff;font-size:15px}
+.revision-practice p{margin:0;color:#c2cce0;font-size:12px;line-height:1.7}
+.revision-practice textarea{width:100%;min-height:90px;padding:11px;border:1px solid #ffffff2a;border-radius:8px;background:#0b1326;color:#f4f3ff;font:12px Manrope;resize:vertical}
+.revision-reveal{justify-self:start;padding:9px 12px;border:1px solid #8fdfe566;border-radius:7px;background:#287c8322;color:#dffbfa;font-size:10px;cursor:pointer}
+.revision-reveal:disabled{opacity:.4;cursor:not-allowed}
+.revision-answer{padding:12px;border:1px solid #8fdfe544;border-radius:8px;background:#287c8314}
+.revision-answer b{font-size:11px;color:#dffbfa}
+.revision-answer p{margin:7px 0;color:#d2dced}
+.revision-answer small{color:#91a0bd;font-size:9px}
+.revision-note,.revision-boundary{color:#91a0bd;font-size:10px;line-height:1.7}
+.revision-boundary{margin:14px 0 0}
+.revision-mode-switch button:focus-visible,.revision-choice-row button:focus-visible,.revision-format-grid button:focus-visible,.revision-generate:focus-visible,.revision-reveal:focus-visible{outline:3px solid #b8f2ff;outline-offset:2px}
+@media(max-width:700px){.revision-config{grid-template-columns:1fr}.revision-header{flex-direction:column}.revision-count{white-space:normal}}
+@media(max-width:420px){.revision-subject-grid{grid-template-columns:1fr}.revision-mode-switch{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.revision-space *{transition:none!important;animation:none!important}}
