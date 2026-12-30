@@ -800,3 +800,28 @@
 .cognitive-error{grid-column:1/-1;color:#f0b2a9;font-size:11px}
 .cognitive-space-limitations ul{padding-left:18px;color:#aab1be;font-size:11px;line-height:1.8}
 @media(max-width:600px){.cognitive-space{padding:15px}.cognitive-space-heading{flex-direction:column}.cognitive-space-grid,.cognitive-observation-form{grid-template-columns:1fr}.cognitive-observation-form h3,.cognitive-observation-form>p,.cognitive-error{grid-column:1}}
+
+
+/* Prototype Forge — premium interactive assembly bay */
+.prototype-forge-scene{margin:22px 0;padding:clamp(16px,2.5vw,26px);border:1px solid #8ca3b944;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#30435b 0%,#1a2635 42%,#111923 100%);box-shadow:inset 0 1px #ffffff12,0 18px 50px #05091055}
+.prototype-forge-scene-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.prototype-forge-scene-heading h3{font:700 21px Manrope;margin:8px 0 5px;color:#f0f3f6}
+.prototype-forge-scene-heading p{margin:0;color:#aab8c7;font-size:12px;line-height:1.6}
+.prototype-forge-scene-status{flex:none;border:1px solid #d8bc8366;border-radius:30px;padding:8px 11px;color:#e8d3a5;font:9px 'DM Mono';letter-spacing:.1em}
+.prototype-forge-scene-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(190px,.8fr);gap:14px}
+.prototype-forge-render{position:relative;min-width:0;overflow:hidden;isolation:isolate;border:1px solid #91a8bd35;border-radius:11px;background:radial-gradient(ellipse at 50% 45%,#344b61 0%,#1b2a3a 43%,#101a27 100%);min-height:270px;display:flex;align-items:center}
+.prototype-forge-render-grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#9bb1c30b 1px,transparent 1px),linear-gradient(90deg,#9bb1c30b 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.prototype-forge-blueprint{width:100%;height:auto;max-height:340px;filter:drop-shadow(0 15px 24px #03091266)}
+.prototype-forge-scene-part{transition:opacity .22s ease,filter .22s ease}
+.prototype-forge-scene-part[data-active="false"]{opacity:.48;filter:saturate(.55)}
+.prototype-forge-scene-part[data-active="true"]{opacity:1;filter:drop-shadow(0 0 7px #e5c98766)}
+.prototype-forge-render-caption{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(transparent,#0b1420dd);font:9px 'DM Mono';letter-spacing:.08em;color:#91a8bd}
+.prototype-forge-render-caption b{color:#e6d2a4;text-align:right}
+.prototype-forge-scene-readout{display:grid;grid-template-rows:repeat(4,1fr) auto;gap:7px}
+.prototype-forge-scene-readout>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #91a8bd26;border-radius:8px;background:#0f1925aa;min-width:0}
+.prototype-forge-scene-readout span{font:8px 'DM Mono';letter-spacing:.1em;color:#9eafbf}
+.prototype-forge-scene-readout b{font:600 11px Manrope;color:#f0e5ca;overflow-wrap:anywhere}
+.prototype-forge-scene-readout small{font-size:9px;color:#8295a8}
+.prototype-forge-scene-readout p{align-self:end;color:#8192a3;font-size:9px;line-height:1.5;margin:5px 2px 0}
+@media(max-width:700px){.prototype-forge-scene-heading{flex-direction:column}.prototype-forge-scene-layout{grid-template-columns:1fr}.prototype-forge-render{min-height:210px}.prototype-forge-scene-readout{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto}.prototype-forge-scene-readout p{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.prototype-forge-scene-part{transition:none}}
