@@ -120,7 +120,7 @@ export default function TutorSpace() {
       <div><small>LEÇON ACTIVE</small><strong>{lesson.title}</strong><span>{academy.name} · {lesson.conceptId}</span></div>
     </div>
 
-    <div className="tutor-teaching-plan">
+    <div className="tutor-teaching-plan" data-mastery-decision={teachingPlan.masteryDecision}>
       <section className="tutor-teaching-card">
         <span>EXPLICATION INTUITIVE</span>
         <h3>Comprendre l’idée</h3>
