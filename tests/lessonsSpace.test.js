@@ -9,6 +9,13 @@ import { lessons } from '../src/data/lessonCatalog.js';
 const vite = await createServer({ configFile: 'vite.config.js', server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { default: LoadedLessonsSpace } = await vite.ssrLoadModule('/src/components/LessonsSpace.jsx');
 after(() => vite.close());
+const escapeHtmlText = (value) => value
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#x27;');
+
 
 test('Lessons Space exposes all 32 structured lessons across 16 academies', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
@@ -29,9 +36,9 @@ test('Lessons Space distinguishes authored lesson content from assessed mastery'
 test('Lessons Space presents worked examples, understanding checks and common mistakes', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
   for (const lesson of lessons) {
-    assert.ok(html.includes(lesson.workedExamples[0].prompt), lesson.id + ':example');
-    assert.ok(html.includes(lesson.checksForUnderstanding[0].prompt), lesson.id + ':check');
-    assert.ok(html.includes(lesson.commonMistakes[0]), lesson.id + ':mistake');
+    assert.ok(html.includes(escapeHtmlText(lesson.workedExamples[0].prompt)), lesson.id + ':example');
+    assert.ok(html.includes(escapeHtmlText(lesson.checksForUnderstanding[0].prompt)), lesson.id + ':check');
+    assert.ok(html.includes(escapeHtmlText(lesson.commonMistakes[0])), lesson.id + ':mistake');
   }
 });
 
