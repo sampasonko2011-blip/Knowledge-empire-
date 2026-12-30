@@ -15,27 +15,39 @@ const vite = await createServer({
 const { default: TutorSpace } = await vite.ssrLoadModule('/src/components/TutorSpace.jsx');
 after(() => vite.close());
 
-test('Tutor Space renders an explicit guided-coach boundary instead of claiming a live model', () => {
+test('Tutor Space renders an adaptive teaching workspace without claiming an active generative model', () => {
   const html = renderToStaticMarkup(React.createElement(TutorSpace));
   assert.match(html, /AI TUTOR SPACE/i);
-  assert.match(html, /guided coach/i);
-  assert.match(html, /pas de modèle IA actif/i);
+  assert.match(html, /ADAPTIVE TEACHING/i);
+  assert.match(html, /contenu pédagogique vérifié/i);
   assert.match(html, /not_assessed/);
 });
 
-test('Tutor Space asks for a learner attempt and exposes progressive support actions', async () => {
+test('Tutor Space exposes lesson selection, authored explanation levels and a visual storyboard', async () => {
   const html = renderToStaticMarkup(React.createElement(TutorSpace));
   const source = await readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
-  assert.match(html, /Ta tentative/);
-  assert.match(html, /Demander un indice/);
+  assert.match(html, /Choisir une leçon/);
+  assert.match(html, /Explication intuitive/);
+  assert.match(html, /Explication étape par étape/);
+  assert.match(html, /Parcours visuel/);
+  assert.match(source, /buildTutorTeachingPlan/);
+  assert.match(source, /storyboard\.frames/);
+});
+
+test('Tutor Space uses progressive support and never awards mastery', async () => {
+  const source = await readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /buildAiTutorIntervention/);
   assert.match(source, /offer_orientation_hint/);
   assert.match(source, /offer_method_hint/);
   assert.match(source, /offer_one_partial_step/);
-});
-
-test('Tutor Space uses the existing intervention policy and never awards mastery', async () => {
-  const source = await readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
-  assert.match(source, /buildAiTutorIntervention/);
   assert.match(source, /not_assessed/);
   assert.match(source, /masteryDecision/);
+});
+
+test('Tutor Space only exposes simulation controls when the lesson supplies a real simulation model', () => {
+  const source = readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
+  return source.then((value) => {
+    assert.match(value, /teachingPlan\.simulation\.status === 'available'/);
+    assert.match(value, /lesson\.simulation/);
+  });
 });
