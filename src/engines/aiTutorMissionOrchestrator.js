@@ -13,6 +13,7 @@ import { createTimeArchitectMissionAdapter } from '../games/timeArchitectMission
 import { createMapNarratorMissionAdapter } from '../games/mapNarratorMissionAdapter.js';
 import { createEcosystemBalanceMissionAdapter } from '../games/ecosystemBalanceMissionAdapter.js';
 import { createRhythmEngineMissionAdapter } from '../games/rhythmEngineMissionAdapter.js';
+import { createAcademyPracticeMissionAdapter } from '../games/academyPracticeMissionAdapter.js';
 import { generateSimulationMission } from './simulationMissionEngine.js';
 
 const GAME_MAPPINGS = Object.freeze([
@@ -94,6 +95,24 @@ const GAME_MAPPINGS = Object.freeze([
     conceptId: 'source-evaluation',
     gameId: 'geopolitics-source-intelligence',
     adapterFactory: createSourceIntelligenceMissionAdapter
+  }),
+  Object.freeze({
+    academyId: 'maths-anglais',
+    conceptId: 'math-en-numbers',
+    gameId: 'maths-anglais-word-problem',
+    adapterFactory: (activityType) => createAcademyPracticeMissionAdapter('maths-anglais', activityType)
+  }),
+  Object.freeze({
+    academyId: 'voltaire',
+    conceptId: 'grammar',
+    gameId: 'voltaire-sentence-surgeon',
+    adapterFactory: (activityType) => createAcademyPracticeMissionAdapter('voltaire', activityType)
+  }),
+  Object.freeze({
+    academyId: 'technologie',
+    conceptId: 'prototyping',
+    gameId: 'technologie-prototype-forge',
+    adapterFactory: (activityType) => createAcademyPracticeMissionAdapter('technologie', activityType)
   })
 ]);
 
