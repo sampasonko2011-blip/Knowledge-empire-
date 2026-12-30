@@ -904,3 +904,21 @@
 .lesson-quality-status b{color:#ead6ad;font-size:10px}
 .lesson-quality-status span,.lesson-quality-status small{color:#aebdcc;font-size:9px;line-height:1.5}
 @media(max-width:700px){.lesson-quality-audit{padding:14px}.lesson-quality-academies{grid-template-columns:1fr}}
+
+
+/* Lesson quality audit — separate from concept coverage */
+.lesson-quality-audit{margin:24px 0;padding:20px;border:1px solid #b99b6240;border-radius:14px;background:#101c29;color:#e7edf2}
+.lesson-quality-audit>p{color:#aebdcc;font-size:12px;line-height:1.65}
+.lesson-quality-academies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.lesson-quality-academies details{min-width:0;border:1px solid #aab9c526;border-radius:8px;background:#0b1724}
+.lesson-quality-academies summary{display:flex;justify-content:space-between;gap:8px;padding:10px;cursor:pointer;list-style:none}
+.lesson-quality-academies summary::-webkit-details-marker{display:none}
+.lesson-quality-academies summary b{color:#e9dfca;font-size:11px}
+.lesson-quality-academies summary span{color:#aebdcc;font-size:9px;text-align:right}
+.lesson-quality-academies ul{display:grid;gap:8px;margin:0;padding:4px 12px 12px 28px}
+.lesson-quality-academies li{color:#dce5eb;font-size:10px}
+.lesson-quality-academies li small{display:block;margin-top:3px;color:#aebdcc;font-size:9px;line-height:1.5}
+.lesson-quality-status{display:grid;gap:4px;padding:10px;margin:12px 0;border:1px solid #b48b5840;border-left:3px solid #b48b58;border-radius:7px;background:#172536}
+.lesson-quality-status b{color:#ead6ad;font-size:10px}
+.lesson-quality-status span,.lesson-quality-status small{color:#aebdcc;font-size:9px;line-height:1.5}
+@media(max-width:700px){.lesson-quality-audit{padding:14px}.lesson-quality-academies{grid-template-columns:1fr}}
