@@ -9,9 +9,9 @@ test('curriculum coverage counts authored lessons separately from mapped concept
   const report = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 16);
-  assert.equal(report.uncoveredConcepts.length, 101);
-  assert.equal(report.coverage, 16 / 117);
+  assert.equal(report.authoredLessons, 32);
+  assert.equal(report.uncoveredConcepts.length, 85);
+  assert.equal(report.coverage, 32 / 117);
 });
 
 test('curriculum coverage maps every academy and never counts a concept from another academy', () => {
