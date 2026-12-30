@@ -19,7 +19,7 @@ function makePrompt(intervention, attemptCount) {
   return 'Explique ton raisonnement, puis compare-le avec l’exemple et les objectifs.';
 }
 
-export default function TutorSpace() {
+export default function TutorSpace({ observations = [] } = {}) {
   const [academyId, setAcademyId] = useState(firstAcademyId);
   const academyLessons = useMemo(() => lessons.filter((lesson) => lesson.subjectId === academyId), [academyId]);
   const [lessonId, setLessonId] = useState(firstLesson?.id ?? '');
@@ -30,7 +30,7 @@ export default function TutorSpace() {
   const lesson = lessons.find((item) => item.id === lessonId && item.subjectId === academyId) ?? academyLessons[0] ?? lessons[0];
   const academy = academies.find((item) => item.id === academyId) ?? academies[0];
 
-  const teachingPlan = useMemo(() => buildTutorTeachingPlan({ lesson, observations: [] }), [lesson]);
+  const teachingPlan = useMemo(() => buildTutorTeachingPlan({ lesson, observations }), [lesson, observations]);
   const context = useMemo(() => ({
     academyId: lesson.subjectId,
     conceptId: lesson.conceptId,
