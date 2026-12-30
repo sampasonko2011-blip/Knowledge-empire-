@@ -853,3 +853,36 @@
 .tutor-teaching-card ol li strong{color:#f0dfbd}
 .tutor-teaching-card small{display:block;color:#93a5b8;font-size:10px;line-height:1.55}
 @media(max-width:700px){.tutor-teaching-plan{grid-template-columns:1fr}}
+
+
+/* Exclusive academy mastery and transversal competency maps */
+.academy-exclusive-trees,.transversal-mastery{margin:26px 0;padding:22px;border:1px solid #b8c6d433;border-radius:16px;background:linear-gradient(145deg,#172536,#101c29);color:#edf2f7}
+.academy-exclusive-trees h3,.transversal-mastery h3{margin:8px 0;color:#f1e5ca;font:700 21px Manrope,sans-serif}
+.academy-exclusive-trees>p,.transversal-mastery>p{max-width:780px;color:#aebdcc;font-size:12px;line-height:1.7}
+.academy-exclusive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
+.academy-exclusive-card{min-width:0;border:1px solid #a9b9c52b;border-radius:11px;background:#0b1724;overflow:hidden}
+.academy-exclusive-card>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;cursor:pointer;list-style:none}
+.academy-exclusive-card>summary::-webkit-details-marker{display:none}
+.academy-exclusive-card>summary strong{color:#f1e5ca;font:650 13px Manrope}
+.academy-exclusive-card>summary span{flex:none;color:#d9c28f;font:10px 'DM Mono',monospace}
+.academy-exclusive-card>p{padding:0 14px;color:#9fb0c1;font-size:11px;line-height:1.6}
+.academy-exclusive-pathway{display:grid;gap:7px;margin:12px 14px;padding-left:24px}
+.academy-exclusive-pathway li{padding:8px 10px;border-left:2px solid #b99b62;background:#172536;border-radius:0 7px 7px 0}
+.academy-exclusive-pathway strong,.academy-exclusive-pathway small{display:block}
+.academy-exclusive-pathway strong{color:#e8dcc3;font-size:10px}
+.academy-exclusive-pathway small{margin-top:4px;color:#9aabba;font-size:9px}
+.academy-exclusive-concepts{display:grid;gap:6px;padding:0 14px 14px}
+.academy-exclusive-concepts article{display:grid;gap:4px;padding:9px;border:1px solid #9eafbf22;border-radius:7px;background:#142231}
+.academy-exclusive-concepts article strong{color:#dce6ed;font-size:10px}
+.academy-exclusive-concepts article small{color:#9babb9;font-size:9px;line-height:1.5}
+.academy-exclusive-concepts article[data-lesson-status="not_authored"]{border-left:2px solid #b48b58}
+.academy-exclusive-boundary{display:block;padding:0 14px 14px;color:#8fa0af;font-size:9px;line-height:1.5}
+.transversal-skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
+.transversal-skill{min-width:0;padding:15px;border:1px solid #b99b6233;border-radius:11px;background:#0b1724}
+.transversal-skill h4{margin:0 0 7px;color:#f0dfbd;font:650 14px Manrope}
+.transversal-skill p{color:#aebdcc;font-size:11px;line-height:1.6}
+.transversal-skill>strong{color:#d9c28f;font-size:10px}
+.transversal-skill ul{display:grid;gap:6px;padding-left:17px;color:#aebdcc;font-size:10px;line-height:1.5}
+.transversal-skill li b{color:#e8edf2}
+.transversal-skill>small{display:block;margin-top:10px;color:#899cad;font-size:9px;line-height:1.6}
+@media(max-width:700px){.academy-exclusive-grid,.transversal-skill-grid{grid-template-columns:1fr}.academy-exclusive-trees,.transversal-mastery{padding:15px}}
