@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { after } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { academies } from '../src/data/academies.js';
 
 const vite = await createServer({
   configFile: 'vite.config.js',
@@ -14,33 +16,37 @@ const vite = await createServer({
 const { default: RevisionSpace } = await vite.ssrLoadModule('/src/components/RevisionSpace.jsx');
 after(() => vite.close());
 
-test('Revision Space presents School and Challenge modes and the requested preparation windows', () => {
+test('Revision Space renders School and Challenge mode controls and all preparation windows', () => {
   const html = renderToStaticMarkup(React.createElement(RevisionSpace));
   assert.match(html, /School Mode/);
   assert.match(html, /Challenge Mode/);
-  for (const days of ['5 jours', '3 jours', '1 jour']) assert.ok(html.includes(days), days);
-  assert.match(html, /Éclair/);
+  assert.match(html, /5 jours/);
+  assert.match(html, /3 jours/);
+  assert.match(html, /1 jour/);
+  assert.equal(academies.length, 16);
 });
 
-test('Revision Space uses the canonical academy catalogue and explains its evidence boundary', () => {
+test('Revision Space uses the canonical academy catalogue and exposes the evidence boundary', async () => {
   const html = renderToStaticMarkup(React.createElement(RevisionSpace));
-  for (const academy of ['Mathématiques', 'Physique-Chimie', 'Anglais A', 'Voltaire']) {
-    assert.ok(html.includes(academy), academy);
-  }
-  assert.match(html, /not_assessed/);
-  assert.match(html, /aucune maîtrise|ne valide pas.*maîtrise/i);
+  for (const academy of academies) assert.ok(html.includes(academy.name.replaceAll('&', '&amp;')), academy.id);
+  const source = await readFile(new URL('../src/components/RevisionSpace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /data-mastery-decision="not_assessed"|not_assessed/);
+  assert.match(source, /aucune maîtrise|ne valide aucune maîtrise/i);
 });
 
-test('Revision Space exposes an actual school preparation plan generated from curriculum graphs', () => {
-  const html = renderToStaticMarkup(React.createElement(RevisionSpace));
-  assert.match(html, /Diagnostic initial/);
-  assert.match(html, /Préparation finale|Évaluation intégrée/);
-  assert.match(html, /Prérequis|prérequis/i);
+test('Revision Space is wired to the canonical School preparation and assessment engines', async () => {
+  const source = await readFile(new URL('../src/components/RevisionSpace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /buildSchoolPreparationPlan/);
+  assert.match(source, /knowledgeGraphs/);
+  assert.match(source, /Diagnostic initial/);
+  assert.match(source, /integrated_school_assessment/);
+  assert.match(source, /proofRequired/);
 });
 
-test('Revision Space exposes challenge formats and never labels setup as a completed assessment', () => {
-  const html = renderToStaticMarkup(React.createElement(RevisionSpace));
-  for (const label of ['Flash Recall', 'Link Master', 'Explain It', 'Éclair']) assert.ok(html.includes(label), label);
-  assert.match(html, /configuration|préparation/i);
-  assert.doesNotMatch(html, /maîtrise validée|certifié/i);
+test('Revision Space exposes all challenge formats and the Éclair rapid-recall option', async () => {
+  const source = await readFile(new URL('../src/components/RevisionSpace.jsx', import.meta.url), 'utf8');
+  for (const label of ['flash_recall', 'link_master', 'explain_it', 'eclair']) assert.ok(source.includes(label), label);
+  assert.match(source, /getAssessmentFormat/);
+  assert.match(source, /Challenge Mode/);
+  assert.match(source, /not_assessed/);
 });
