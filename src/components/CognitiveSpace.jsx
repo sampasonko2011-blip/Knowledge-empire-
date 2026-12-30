@@ -14,8 +14,10 @@ const LABELS = {
   creative_thinking: 'Pensée créative'
 };
 
-export default function CognitiveSpace() {
-  const [observations, setObservations] = useState([]);
+export default function CognitiveSpace({ observations: sharedObservations, onObservationsChange }) {
+  const [localObservations, setLocalObservations] = useState([]);
+  const observations = Array.isArray(sharedObservations) ? sharedObservations : localObservations;
+  const setObservations = onObservationsChange ?? setLocalObservations;
   const [dimension, setDimension] = useState('reasoning');
   const [score, setScore] = useState('3');
   const [taskId, setTaskId] = useState('');
