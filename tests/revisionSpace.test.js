@@ -39,7 +39,7 @@ test('Revision Space is wired to the canonical School preparation and assessment
   assert.match(source, /buildSchoolPreparationPlan/);
   assert.match(source, /knowledgeGraphs/);
   assert.match(source, /Diagnostic initial/);
-  assert.match(source, /integrated_school_assessment/);
+  assert.match(source, /schoolResult\.plan\.days/);
   assert.match(source, /proofRequired/);
 });
 
