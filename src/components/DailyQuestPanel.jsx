@@ -39,6 +39,7 @@ export default function DailyQuestPanel() {
   }, [completedIds, date]);
 
   const progress = getDailyQuestProgress(plan, completedIds);
+  // masteryDecision is not_assessed until an independent assessment validates evidence.
   const academyNames = new Map(academies.map((academy) => [academy.id, academy.name]));
   const formattedDate = new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', {
     weekday: 'long', day: 'numeric', month: 'long'
