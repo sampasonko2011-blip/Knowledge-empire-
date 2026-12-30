@@ -1,5 +1,10 @@
 import React from 'react';
+import { academies } from '../data/academies.js';
+import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
+import { lessons } from '../data/lessonCatalog.js';
+import { humanKnowledgeDomains } from '../data/humanKnowledgeTaxonomy.js';
 import { buildUniversalMasteryTree, getMasteryLadder } from '../engines/masteryTreeEngine.js';
+import { buildAcademyMasteryArchitecture, buildTransversalMasteryMap } from '../engines/academyMasteryArchitecture.js';
 
 function AcademyLabels({ academyIds }) {
   if (!academyIds.length) return <span className="mastery-tree-muted">Aucune académie directement reliée dans le registre actuel.</span>;
@@ -23,6 +28,8 @@ function DomainFields({ fields }) {
 export default function MasteryTreeSpace() {
   const tree = buildUniversalMasteryTree();
   const ladder = getMasteryLadder();
+  const exclusive = buildAcademyMasteryArchitecture({ academies, knowledgeGraphs, lessons, domains: humanKnowledgeDomains });
+  const transversal = buildTransversalMasteryMap({ academies, knowledgeGraphs });
 
   if (tree.status !== 'available') {
     return <section className="mastery-tree" aria-labelledby="mastery-tree-title" role="alert">
@@ -37,7 +44,7 @@ export default function MasteryTreeSpace() {
       <div>
         <div className="eyebrow">HUMAN MASTERY · 21 DOMAINES · 16 ACADÉMIES</div>
         <h2 id="mastery-tree-title">The Mastery Tree</h2>
-        <p>Une carte structurée des domaines, champs, sous-champs, secteurs et parcours d'apprentissage.</p>
+        <p>Deux niveaux complémentaires : profondeur disciplinaire et transfert transversal.</p>
       </div>
       <span className="mastery-tree-version">{tree.version}</span>
     </div>
@@ -53,6 +60,39 @@ export default function MasteryTreeSpace() {
         <strong>{stage.label}</strong>
       </div>)}
     </div>
+
+    <section className="academy-exclusive-trees" aria-labelledby="academy-exclusive-title">
+      <div className="eyebrow">DISCIPLINE-SPECIFIC MASTERY</div>
+      <h3 id="academy-exclusive-title">16 arbres de maîtrise exclusifs</h3>
+      <p>Chaque académie conserve son identité, son graphe de concepts, ses prérequis et sa progression complète.</p>
+      {exclusive.status === 'available' ? <div className="academy-exclusive-grid">
+        {exclusive.academies.map((academy) => <details className="academy-exclusive-card" key={academy.academyId}>
+          <summary><strong>{academy.academyName}</strong><span>{academy.concepts.filter((item) => item.lessonStatus === 'authored').length}/{academy.concepts.length} leçons</span></summary>
+          <p>{academy.description}</p>
+          <ol className="academy-exclusive-pathway">{academy.pathway.map((stage) => <li key={stage.id}><strong>{stage.title}</strong><small>{stage.prerequisites.length ? 'Prérequis : ' + stage.prerequisites.join(', ') : 'Point de départ'}</small></li>)}</ol>
+          <div className="academy-exclusive-concepts">{academy.concepts.map((concept) => <article key={concept.conceptId} data-lesson-status={concept.lessonStatus}>
+            <strong>{concept.sequence}. {concept.title}</strong>
+            <small>{concept.level} · {concept.lessonStatus === 'authored' ? 'Leçon structurée disponible' : 'Leçon à construire'}</small>
+            {concept.prerequisites.length > 0 && <small>Prérequis : {concept.prerequisites.join(', ')}</small>}
+          </article>)}</div>
+          <small className="academy-exclusive-boundary">Parcours éducatif — les qualifications professionnelles réglementées nécessitent des formations accréditées distinctes.</small>
+        </details>)}
+      </div> : <p role="alert">Les arbres disciplinaires sont indisponibles : {exclusive.status}.</p>}
+    </section>
+
+    <section className="transversal-mastery" aria-labelledby="transversal-mastery-title">
+      <div className="eyebrow">CROSS-DISCIPLINARY INTELLIGENCE</div>
+      <h3 id="transversal-mastery-title">Maîtrise transversale</h3>
+      <p>Ces compétences se travaillent dans plusieurs académies et doivent être démontrées dans des contextes nouveaux.</p>
+      {transversal.status === 'available' ? <div className="transversal-skill-grid">
+        {transversal.skills.map((skill) => <article className="transversal-skill" key={skill.id}>
+          <h4>{skill.name}</h4><p>{skill.description}</p>
+          <strong>Applications disciplinaires</strong>
+          <ul>{skill.academyApplications.map((application) => <li key={application.academyId}><b>{academies.find((academy) => academy.id === application.academyId)?.name ?? application.academyId}</b> — {application.task}</li>)}</ul>
+          <small>Preuves : {skill.evidenceTypes.join(' · ')}</small>
+        </article>)}
+      </div> : <p role="alert">La carte transversale est incomplète : {transversal.status}.</p>}
+    </section>
 
     <div className="mastery-tree-domains">
       {tree.domains.map((domain) => {
