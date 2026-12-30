@@ -4,7 +4,6 @@ import React from 'react';
 import { after } from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import LessonsSpace from '../src/components/LessonsSpace.jsx';
 import { lessons } from '../src/data/lessonCatalog.js';
 
 const vite = await createServer({ configFile: 'vite.config.js', server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
