@@ -34,5 +34,5 @@ test('Dynamic Skill Registry does not imply that candidate registration validate
   const html = renderToStaticMarkup(React.createElement(DynamicSkillRegistrySpace));
   assert.match(html, /not_assessed/);
   assert.match(html, /aucune maîtrise|ne valide pas la maîtrise/i);
-  assert.match(html, /localement|sur cet appareil/i);
+  assert.match(html, /local à la session|sur cet appareil/i);
 });
