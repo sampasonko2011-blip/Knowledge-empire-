@@ -11,7 +11,7 @@ const lesson = (input) => Object.freeze({
 
 export const lessons = Object.freeze([
   lesson({
-    id: 'maths-numbers-and-operations-v1', subjectId: 'mathematiques', conceptId: 'numbers',
+    id: 'maths-numbers-and-operations-v1', subjectId: 'mathematiques', conceptId: 'numbers', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'working_memory', 'problem_solving'],
     title: 'Nombres et opérations : choisir le bon modèle',
     explanation: 'Un nombre représente une quantité, une position ou une mesure. Les opérations décrivent des transformations : additionner réunit des quantités, soustraire compare ou retire, multiplier répète une quantité ou met à l’échelle, et diviser partage ou mesure combien de groupes tiennent. Avant de calculer, identifie l’unité, la quantité connue et la question. L’ordre des opérations évite de changer le sens d’une expression : parenthèses, puissances, multiplications/divisions, puis additions/soustractions.',
     objectives: ['Associer une opération à une situation quantitative.', 'Respecter les priorités opératoires et vérifier une unité.'],
@@ -21,7 +21,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['fractions']
   }),
   lesson({
-    id: 'informatics-digital-systems-v1', subjectId: 'informatique', conceptId: 'digital-basics',
+    id: 'informatics-digital-systems-v1', subjectId: 'informatique', conceptId: 'digital-basics', cognitiveTags: ['reasoning', 'working_memory', 'systems_thinking', 'problem_solving'],
     title: 'Systèmes numériques : bits, données et représentation',
     explanation: 'Un système numérique représente l’information avec des états discrets. Dans les circuits logiques usuels, un bit prend deux valeurs conventionnelles, 0 ou 1. Un octet regroupe huit bits. Les textes, images, sons et nombres sont encodés selon des conventions : une suite de bits n’a de sens que si l’on connaît son format, son encodage et son contexte. La taille d’un fichier mesure une quantité de données, tandis que le débit décrit une quantité transférée par unité de temps.',
     objectives: ['Distinguer bit, octet, fichier et débit.', 'Expliquer pourquoi un encodage est nécessaire pour interpréter des données.'],
@@ -31,7 +31,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['computer-architecture']
   }),
   lesson({
-    id: 'physics-measurement-v1', subjectId: 'physique-chimie', conceptId: 'measurement',
+    id: 'physics-measurement-v1', subjectId: 'physique-chimie', conceptId: 'measurement', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'attention', 'problem_solving'],
     title: 'Grandeurs, unités et mesures',
     explanation: 'Une grandeur physique est une propriété que l’on peut mesurer, comme une durée, une longueur ou une masse. Une mesure associe une valeur numérique à une unité. L’unité permet de comparer les résultats et de vérifier la cohérence d’un calcul. Le Système international fournit des unités de référence, par exemple le mètre, le kilogramme et la seconde. Une mesure expérimentale comporte une incertitude : il faut donc éviter d’annoncer une précision supérieure à celle permise par l’instrument et le protocole.',
     objectives: ['Identifier une grandeur et son unité SI.', 'Convertir une unité simple et discuter la précision d’une mesure.'],
@@ -41,7 +41,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['motion']
   }),
   lesson({
-    id: 'history-source-criticism-v1', subjectId: 'histoire-geographie', conceptId: 'sources',
+    id: 'history-source-criticism-v1', subjectId: 'histoire-geographie', conceptId: 'sources', cognitiveTags: ['reasoning', 'critical_reasoning', 'metacognition', 'evidence_evaluation'],
     title: 'Identifier et critiquer une source historique',
     explanation: 'Une source est une trace mobilisée pour répondre à une question historique ou géographique. Pour l’étudier, identifie sa nature, son auteur ou producteur, sa date, son lieu, son destinataire et son contexte. Distingue ce que le document affirme explicitement de ce que tu en infères. Une source peut être utile sans être neutre ni complète : confronte-la à d’autres documents, vérifie leur provenance et signale les incertitudes. Une critique rigoureuse évalue la portée du document au lieu de le déclarer simplement vrai ou faux.',
     objectives: ['Présenter une source avec ses métadonnées essentielles.', 'Distinguer observation, affirmation, inférence et limite.'],
@@ -51,7 +51,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['chronology']
   }),
   lesson({
-    id: 'english-phonology-v1', subjectId: 'anglais-a', conceptId: 'english-sounds',
+    id: 'english-phonology-v1', subjectId: 'anglais-a', conceptId: 'english-sounds', cognitiveTags: ['attention', 'memory_retrieval', 'auditory_discrimination', 'language_retrieval'],
     title: 'English sounds: hearing contrasts before spelling',
     explanation: 'English spelling does not map perfectly to pronunciation. A phoneme is a sound category that can distinguish meaning; a letter or letter group is a spelling choice. Listening practice should focus on contrasts, word stress and connected speech rather than assuming every written letter is pronounced. Use a reliable audio model, listen to a short segment, identify the stressed syllable, then repeat while keeping the target contrast clear. Accent variation is normal: the goal is intelligibility and flexible listening, not imitation of one single accent.',
     objectives: ['Distinguish a sound from its written representation.', 'Notice word stress and meaningful sound contrasts.'],
@@ -61,7 +61,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['core-vocabulary']
   }),
   lesson({
-    id: 'spanish-pronunciation-v1', subjectId: 'espagnol', conceptId: 'spanish-sounds',
+    id: 'spanish-pronunciation-v1', subjectId: 'espagnol', conceptId: 'spanish-sounds', cognitiveTags: ['attention', 'memory_retrieval', 'auditory_discrimination', 'language_retrieval'],
     title: 'Sons et prononciation espagnols',
     explanation: 'La prononciation espagnole repose sur des correspondances graphie-son souvent plus régulières que celles de l’anglais, mais plusieurs lettres changent de réalisation selon leur environnement et les variétés régionales. La lettre h est généralement muette ; la lettre j représente un son fricatif ; c et z varient notamment entre certaines régions d’Espagne et la plupart des variétés latino-américaines. L’accent tonique aide à identifier le rythme du mot. Pour progresser, écoute un modèle précis, repère les syllabes, puis compare ta production sans confondre variation régionale et erreur.',
     objectives: ['Repérer syllabes et accent tonique.', 'Identifier des variations de prononciation liées aux lettres c, z, j et h.'],
@@ -71,7 +71,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['spanish-vocabulary']
   }),
   lesson({
-    id: 'civics-citizenship-v1', subjectId: 'civics', conceptId: 'citizenship',
+    id: 'civics-citizenship-v1', subjectId: 'civics', conceptId: 'citizenship', cognitiveTags: ['reasoning', 'critical_reasoning', 'perspective_taking'],
     title: 'Citizenship, rights and responsibilities',
     explanation: 'Citizenship describes membership in a political community and the rights, responsibilities and forms of participation associated with it. Rights may be protected by a constitution, statutes and international commitments, but their scope and enforcement depend on the legal system. A careful civic analysis identifies the right involved, the institution responsible, the applicable rule and the available remedy. Participation includes voting where eligible, public debate, community action and holding institutions accountable. Rights and responsibilities should be discussed without assuming that every country uses the same institutions.',
     objectives: ['Distinguish a right, a responsibility and a civic participation mechanism.', 'Identify why jurisdiction and legal context matter.'],
@@ -81,7 +81,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['institutions']
   }),
   lesson({
-    id: 'economics-scarcity-choice-v1', subjectId: 'economie', conceptId: 'scarcity',
+    id: 'economics-scarcity-choice-v1', subjectId: 'economie', conceptId: 'scarcity', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'problem_solving', 'decision_making'],
     title: 'Rareté, besoins et choix économiques',
     explanation: 'La rareté signifie que les ressources disponibles ne suffisent pas à satisfaire simultanément tous les usages souhaités. Un choix implique donc un arbitrage. Le coût d’opportunité désigne la meilleure option à laquelle on renonce lorsqu’on choisit une autre possibilité. Il ne se réduit pas nécessairement à une dépense d’argent : il peut s’agir de temps, d’effort ou d’un autre usage des ressources. Pour analyser une décision, identifie les options réalistes, la contrainte, le bénéfice attendu et la meilleure alternative abandonnée.',
     objectives: ['Expliquer la rareté comme une contrainte de ressources.', 'Calculer ou décrire un coût d’opportunité simple.'],
@@ -91,7 +91,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['supply-demand']
   }),
   lesson({
-    id: 'geopolitics-territory-scale-v1', subjectId: 'geopolitics-ir', conceptId: 'geographic-foundations',
+    id: 'geopolitics-territory-scale-v1', subjectId: 'geopolitics-ir', conceptId: 'geographic-foundations', cognitiveTags: ['reasoning', 'systems_thinking', 'spatial_reasoning', 'perspective_taking'],
     title: 'Territoires, ressources et échelles d’analyse',
     explanation: 'L’analyse géopolitique commence par situer les acteurs et les enjeux dans l’espace. Un territoire est un espace approprié, organisé ou revendiqué par des acteurs. Les ressources peuvent être naturelles, humaines, économiques, technologiques ou stratégiques. L’échelle d’analyse change les phénomènes observés : local, national, régional et mondial ne décrivent pas les mêmes mécanismes. Une bonne analyse relie localisation, accès, réseaux, frontières, dépendances et intérêts, tout en séparant faits vérifiés, interprétations et scénarios.',
     objectives: ['Décrire un territoire et les acteurs qui l’organisent.', 'Comparer les effets d’un enjeu à plusieurs échelles.'],
@@ -101,7 +101,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['actors']
   }),
   lesson({
-    id: 'hg-english-vocabulary-v1', subjectId: 'hg-anglais', conceptId: 'hg-en-vocabulary',
+    id: 'hg-english-vocabulary-v1', subjectId: 'hg-anglais', conceptId: 'hg-en-vocabulary', cognitiveTags: ['working_memory', 'language_retrieval', 'reasoning'],
     title: 'Geography and history vocabulary: describe before interpreting',
     explanation: 'Academic history and geography require precise vocabulary. A location tells where something is; a territory adds questions of control, use and representation. A border marks a limit, while a boundary can also be administrative or conceptual. In history, a source is evidence to examine, a period is a chosen way to organize time, and a cause is a factor that helps explain change. Build explanations by defining the term, locating the example and supporting the interpretation with evidence.',
     objectives: ['Use core history and geography terms precisely.', 'Separate description from interpretation in English.'],
@@ -111,7 +111,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['maps-en']
   }),
   lesson({
-    id: 'maths-english-language-v1', subjectId: 'maths-anglais', conceptId: 'math-en-language',
+    id: 'maths-english-language-v1', subjectId: 'maths-anglais', conceptId: 'math-en-language', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'language_retrieval'],
     title: 'Mathematical language in English',
     explanation: 'Mathematical English connects everyday words to precise relationships. “Sum” refers to addition, “difference” to subtraction, “product” to multiplication and “quotient” to division. Phrases such as “at least”, “no more than”, “twice” and “the difference between” encode constraints or operations. Translate a sentence in two passes: identify quantities and units, then represent the relationship with symbols. Finally, read the symbolic expression back in words to check that the meaning has not changed.',
     objectives: ['Recognize common operation words in English.', 'Translate a short verbal relationship into a mathematical expression.'],
@@ -121,7 +121,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['math-en-numbers']
   }),
   lesson({
-    id: 'visual-observation-v1', subjectId: 'arts-plastiques', conceptId: 'visual-observation',
+    id: 'visual-observation-v1', subjectId: 'arts-plastiques', conceptId: 'visual-observation', cognitiveTags: ['visual_perception', 'creative_thinking', 'strategy_flexibility'],
     title: 'Observer et décrire le langage visuel',
     explanation: 'L’observation visuelle consiste à décrire ce qui est effectivement présent avant d’interpréter l’intention de l’artiste. Repère les lignes, formes, couleurs, valeurs, textures, échelles, contrastes, rythmes et relations spatiales. Distingue une observation vérifiable — « la forme rouge est au premier plan » — d’une interprétation — « elle attire le regard ». Une analyse devient plus solide lorsqu’elle relie un choix plastique à un effet perceptible et envisage plusieurs lectures possibles.',
     objectives: ['Identifier des éléments plastiques observables.', 'Relier un choix de composition à un effet visuel argumenté.'],
@@ -131,7 +131,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['elements-design']
   }),
   lesson({
-    id: 'music-active-listening-v1', subjectId: 'musique', conceptId: 'active-listening',
+    id: 'music-active-listening-v1', subjectId: 'musique', conceptId: 'active-listening', cognitiveTags: ['attention', 'memory_retrieval', 'auditory_discrimination'],
     title: 'Écoute active et paramètres du son',
     explanation: 'L’écoute active transforme une impression générale en observations organisées. On peut décrire la hauteur (grave ou aiguë), la durée, l’intensité, le timbre, le tempo, la texture et l’organisation des événements sonores. Le timbre aide à distinguer deux sources jouant une même hauteur ; l’intensité décrit le niveau sonore perçu, tandis que la hauteur concerne la fréquence fondamentale et ses composantes. Réécouter un court passage avec une question précise rend l’analyse plus fiable qu’une écoute vague.',
     objectives: ['Distinguer hauteur, intensité, durée et timbre.', 'Décrire un court extrait à partir d’indices auditifs.'],
@@ -141,7 +141,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['rhythm']
   }),
   lesson({
-    id: 'svt-scientific-method-v1', subjectId: 'svt', conceptId: 'scientific-method',
+    id: 'svt-scientific-method-v1', subjectId: 'svt', conceptId: 'scientific-method', cognitiveTags: ['reasoning', 'systems_thinking', 'problem_solving'],
     title: 'Démarche scientifique : question, hypothèse et preuve',
     explanation: 'Une démarche scientifique transforme une question en enquête contrôlable. Formule une question précise, propose une hypothèse testable, identifie les variables, planifie une méthode, recueille des observations et analyse les résultats. Une donnée n’est pas automatiquement une preuve suffisante : il faut examiner la qualité de la mesure, les facteurs confondants, la taille de l’échantillon et les limites du protocole. Une conclusion doit répondre à la question sans dépasser ce que les résultats permettent d’affirmer.',
     objectives: ['Formuler une hypothèse testable.', 'Distinguer résultat, interprétation et limite méthodologique.'],
@@ -151,7 +151,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['cell-biology']
   }),
   lesson({
-    id: 'technology-design-problem-v1', subjectId: 'technologie', conceptId: 'design-problem',
+    id: 'technology-design-problem-v1', subjectId: 'technologie', conceptId: 'design-problem', cognitiveTags: ['systems_thinking', 'problem_solving', 'executive_control'],
     title: 'Du besoin au cahier des charges',
     explanation: 'Un projet technologique commence par un besoin formulé du point de vue de l’utilisateur et du contexte. Le cahier des charges transforme ce besoin en fonctions attendues, contraintes, critères mesurables et conditions d’usage. Une solution n’est pas bonne simplement parce qu’elle fonctionne une fois : elle doit répondre aux critères, être sûre dans son contexte, rester compréhensible et pouvoir être testée. Distingue le besoin, la fonction de service, la contrainte et le choix de conception.',
     objectives: ['Transformer un besoin en critères testables.', 'Distinguer fonction de service, contrainte et solution technique.'],
@@ -161,7 +161,7 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['systems']
   }),
   lesson({
-    id: 'voltaire-french-orthography-v1', subjectId: 'voltaire', conceptId: 'french-orthography',
+    id: 'voltaire-french-orthography-v1', subjectId: 'voltaire', conceptId: 'french-orthography', cognitiveTags: ['language_retrieval', 'memory_retrieval', 'metacognition', 'reasoning'],
     title: 'Orthographe française : analyser avant d’accorder',
     explanation: 'L’orthographe française combine des formes lexicales mémorisées et des marques grammaticales qui rendent visibles les relations dans la phrase. Pour accorder un mot, identifie d’abord sa classe grammaticale et sa fonction, puis cherche le donneur d’accord pertinent : le nom pour le déterminant et l’adjectif, le sujet pour le verbe dans les cas usuels. Les marques finales sont parfois muettes à l’oral ; la relecture doit donc s’appuyer sur la structure syntaxique et non seulement sur le son.',
     objectives: ['Distinguer orthographe lexicale et marques d’accord.', 'Identifier le donneur d’accord dans une phrase simple.'],
