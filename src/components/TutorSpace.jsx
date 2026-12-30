@@ -77,7 +77,7 @@ export default function TutorSpace() {
     }]);
   };
 
-  return <section className="tutor-space" aria-labelledby="tutor-space-title">
+  return <section className="tutor-space" aria-labelledby="tutor-space-title" data-mastery-decision={intervention.masteryDecision ?? 'not_assessed'}>
     <header className="tutor-space-header">
       <div>
         <div className="eyebrow">AI TUTOR SPACE · GUIDED LEARNING</div>
@@ -133,6 +133,6 @@ export default function TutorSpace() {
       <p>{lesson.checksForUnderstanding[0].prompt}</p>
       <details><summary>Voir un élément de réponse</summary><p>{lesson.checksForUnderstanding[0].expectedResponse}</p></details>
     </div>
-    <footer className="tutor-space-footer">Décision de maîtrise : not_assessed · Les tentatives, indices et auto-vérifications ne sont pas des preuves indépendantes.</footer>
+    <footer className="tutor-space-footer">Décision de maîtrise : {intervention.masteryDecision ?? 'not_assessed'} · Les tentatives, indices et auto-vérifications ne sont pas des preuves indépendantes.</footer>
   </section>;
 }
