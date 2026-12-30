@@ -33,7 +33,7 @@ test('a lesson audit distinguishes a complete instructional design from a merely
   const audit = auditLessonQuality(completeLesson);
   assert.equal(audit.status, 'review_ready');
   assert.equal(audit.missing.length, 0);
-  assert.equal(audit.checks.length, 11);
+  assert.equal(audit.checks.length, 13);
 });
 
 test('existing catalog lessons are never labelled review-ready when advanced pedagogy fields are absent', () => {
