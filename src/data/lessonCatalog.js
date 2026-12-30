@@ -4,7 +4,7 @@ const lesson = (input) => Object.freeze({
   workedExamples: Object.freeze([...input.workedExamples]),
   checksForUnderstanding: Object.freeze([...input.checksForUnderstanding]),
   commonMistakes: Object.freeze([...input.commonMistakes]),
-  relatedConceptIds: Object.freeze([...input.relatedConceptIds]),
+  relatedConceptIds: Object.freeze([...(input.relatedConceptIds ?? [])]),
   masteryDecision: 'not_assessed',
   evidenceBoundary: 'lesson_checks_are_formative_only'
 });
