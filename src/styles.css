@@ -712,3 +712,45 @@
 @media(max-width:640px){.dynamic-skills-header{flex-direction:column}.dynamic-skills-stats{display:flex;flex-wrap:wrap}.dynamic-skills-two{grid-template-columns:1fr}}
 @media(max-width:420px){.dynamic-skills-academies>div{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.dynamic-skills *{transition:none!important;animation:none!important}}
+
+
+/* Tutor Space — guided coach, no unconfigured model claims. */
+.tutor-space{padding:clamp(18px,3vw,30px);border:1px solid #8d82c855;border-radius:18px;background:radial-gradient(ellipse at 92% 0%,#6153a044,transparent 38%),linear-gradient(145deg,#12182d,#1c1830);color:#f4f3ff}
+.tutor-space-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.tutor-space-header h2{margin:8px 0;font:800 clamp(26px,3.5vw,38px) Manrope;letter-spacing:-.04em}
+.tutor-space-header p{max-width:700px;color:#aebbd4;font-size:12px;line-height:1.7}
+.tutor-space-state{padding:7px 10px;border:1px solid #8d82c855;border-radius:999px;color:#d8cfff;font:10px 'DM Mono',monospace;white-space:nowrap}
+.tutor-space-boundary{margin:18px 0;padding:14px;border:1px solid #d5b87955;border-radius:10px;background:#6d552014;color:#e8d7b2}
+.tutor-space-boundary strong{font:700 11px 'DM Mono',monospace}
+.tutor-space-boundary p{margin:7px 0 0;font-size:11px;line-height:1.65}
+.tutor-space-academy{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:14px 0}
+.tutor-space-academy label{display:grid;gap:6px;color:#aebbd4;font:10px 'DM Mono',monospace}
+.tutor-space-academy select{width:100%;min-height:42px;padding:10px;border:1px solid #ffffff2a;border-radius:8px;background:#0b1326;color:#f4f3ff;font:12px Manrope}
+.tutor-space-academy>div{display:grid;gap:5px;padding:10px;border:1px solid #ffffff20;border-radius:8px;background:#0b132688}
+.tutor-space-academy small{color:#8fdfe5;font:9px 'DM Mono',monospace}
+.tutor-space-academy strong{color:#eeeaff;font:700 12px Manrope}
+.tutor-space-academy span{color:#91a0bd;font-size:9px;overflow-wrap:anywhere}
+.tutor-space-chat{display:grid;gap:10px;max-height:580px;overflow:auto;padding:14px;border:1px solid #ffffff20;border-radius:10px;background:#090f20aa}
+.tutor-message{max-width:92%;padding:12px;border:1px solid #ffffff1c;border-radius:9px;background:#ffffff07}
+.tutor-message>span{color:#8fdfe5;font:9px 'DM Mono',monospace;letter-spacing:.05em}
+.tutor-message p{margin:8px 0;color:#c7d0e3;font-size:11px;line-height:1.7;white-space:pre-wrap}
+.tutor-message small{color:#91a0bd;font-size:9px;line-height:1.6}
+.tutor-message-prompt{border-color:#8d82c855;background:#6153a018}
+.tutor-message-learner{justify-self:end;border-color:#79bba455;background:#287c6518}
+.tutor-message-learner>span{color:#b7ead2}
+.tutor-space-input{display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid #ffffff20;border-radius:10px;background:#0b132688}
+.tutor-space-input label{display:grid;gap:7px;color:#aebbd4;font:10px 'DM Mono',monospace}
+.tutor-space-input textarea{width:100%;min-height:80px;padding:11px;border:1px solid #ffffff2a;border-radius:8px;background:#0b1326;color:#f4f3ff;font:12px Manrope;resize:vertical}
+.tutor-space-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tutor-space-actions button{padding:10px 12px;border:1px solid #8d82c877;border-radius:8px;background:linear-gradient(100deg,#51478c,#347d84);color:#fff;font:700 10px 'DM Mono',monospace;cursor:pointer}
+.tutor-space-actions .tutor-space-hint{border-color:#ffffff2b;background:#ffffff08;color:#d8cfff}
+.tutor-space-actions button:disabled{opacity:.4;cursor:not-allowed}
+.tutor-space-self-check{display:grid;gap:7px;margin-top:12px;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#0b132688}
+.tutor-space-self-check strong{color:#d8cfff;font:700 10px 'DM Mono',monospace}
+.tutor-space-self-check p{margin:0;color:#c2cce0;font-size:11px;line-height:1.65}
+.tutor-space-self-check summary{color:#8fdfe5;font-size:10px;cursor:pointer}
+.tutor-space-self-check details p{margin-top:8px}
+.tutor-space-footer{margin:13px 0 0;color:#91a0bd;font-size:10px;line-height:1.7}
+.tutor-space button:focus-visible,.tutor-space select:focus-visible,.tutor-space textarea:focus-visible{outline:3px solid #b8f2ff;outline-offset:2px}
+@media(max-width:620px){.tutor-space-header{flex-direction:column}.tutor-space-state{white-space:normal}.tutor-space-academy{grid-template-columns:1fr}.tutor-message{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.tutor-space *{transition:none!important;animation:none!important}}
