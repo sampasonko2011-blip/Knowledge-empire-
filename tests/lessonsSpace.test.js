@@ -17,9 +17,9 @@ const escapeHtmlText = (value) => value
   .replaceAll("'", '&#x27;');
 
 
-test('Lessons Space exposes all 32 structured lessons across 16 academies', () => {
+test('Lessons Space exposes all 48 structured lessons across 16 academies', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
-  assert.equal(lessons.length, 32);
+  assert.equal(lessons.length, 48);
   for (const lesson of lessons) {
     assert.ok(html.includes(lesson.title), lesson.subjectId);
     assert.ok(html.includes(lesson.objectives[0]), lesson.subjectId + ':objective');
@@ -50,10 +50,10 @@ test('Lessons Space exposes exact concept-level coverage for all academies', asy
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 32);
-  assert.equal(report.uncoveredConcepts.length, 85);
+  assert.equal(report.authoredLessons, 48);
+  assert.equal(report.uncoveredConcepts.length, 69);
   assert.match(html, /Carte des leçons et des notions à développer/);
-  assert.match(html, /32 leçons structurées sur 117 concepts recensés/);
+  assert.match(html, /48 leçons structurées sur 117 concepts recensés/);
   for (const row of report.academies) {
     const escapedAcademyName = row.academyName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\"', '&quot;').replaceAll("'", '&#x27;');
     assert.ok(html.includes(escapedAcademyName), row.academyId + ': academy coverage missing');
