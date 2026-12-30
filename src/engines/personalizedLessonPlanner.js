@@ -1,48 +1,44 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { buildPersonalizedLessonPlan } from '../src/engines/personalizedLessonPlanner.js';
+import { buildCognitiveLearningPlan } from './cognitiveLearningAdapter.js';
 
-const lessons = [
-  { id: 'reasoning', title: 'Reasoning', cognitiveTags: ['reasoning'], conceptId: 'r' },
-  { id: 'memory', title: 'Working memory', cognitiveTags: ['working_memory'], conceptId: 'm' },
-  { id: 'neutral', title: 'Neutral', cognitiveTags: ['creative_thinking'], conceptId: 'n' }
-];
-
-test('prioritizes lessons linked to sufficiently evidenced cognitive learning needs', () => {
-  const profile = { dimensions: {
-    reasoning: { status: 'observed_pattern', confidence: 'moderate', averageScore: 2.2, observationCount: 4, sessionCount: 2 },
-    working_memory: { status: 'insufficient_evidence', confidence: 'low', averageScore: null, observationCount: 1, sessionCount: 1 }
-  } };
-  const plan = buildPersonalizedLessonPlan({ lessons, cognitiveProfile: profile });
-  assert.equal(plan.lessons[0].id, 'reasoning');
-  assert.ok(plan.lessons[0].priorityReasons.includes('evidence_based_learning_need:reasoning'));
-  assert.equal(plan.lessons[0].learningApproach, 'worked_examples_and_explain_why');
-});
-
-test('uses demonstrated learning and retention evidence as well as cognitive observations', () => {
-  const plan = buildPersonalizedLessonPlan({
-    lessons,
-    learningEvidence: { memory: { recentIndependentScore: 0.45, delayedRetentionScore: 0.3, repeatedErrors: 2 } }
+export function buildPersonalizedLessonPlan({ lessons = [], cognitiveProfile = {}, learningEvidence = {} } = {}) {
+  const evidence = Object.entries(learningEvidence).map(([conceptId, value]) => ({
+    conceptId,
+    errorTags: [
+      ...(Number.isFinite(value?.delayedRetentionScore) && value.delayedRetentionScore < 0.6 ? ['recall_gap'] : []),
+      ...(Number.isFinite(value?.repeatedErrors) && value.repeatedErrors >= 2 ? ['misconception'] : [])
+    ],
+    assisted: value?.independent === false
+  }));
+  const result = buildCognitiveLearningPlan({ lessons, cognitiveProfile, learningEvidence: evidence });
+  const mapped = result.recommendations.map((item) => {
+    const lesson = lessons.find((entry) => entry.id === item.lessonId);
+    const reasons = item.reasons.map((reason) => {
+      if (reason.startsWith('repeated_cognitive_evidence:')) return reason.replace('repeated_cognitive_evidence:', 'evidence_based_learning_need:');
+      if (reason.startsWith('observed_learning_error:recall_gap')) return 'fragile_retention';
+      if (reason.startsWith('observed_learning_error:misconception')) return 'repeated_errors';
+      return reason;
+    });
+    const dimension = reasons.find((reason) => reason.startsWith('evidence_based_learning_need:'))?.split(':')[1];
+    return {
+      ...lesson,
+      priority: item.priority,
+      priorityReasons: reasons.length ? reasons : ['curriculum_order'],
+      learningApproach: dimension === 'reasoning' ? 'worked_examples_and_explain_why' : 'adaptive_practice',
+      personalizationConfidence: dimension ? (cognitiveProfile.dimensions?.[dimension]?.confidence ?? 'none') : 'none',
+      masteryDecision: 'not_assessed'
+    };
   });
-  assert.equal(plan.lessons[0].id, 'memory');
-  assert.ok(plan.lessons[0].priorityReasons.includes('fragile_retention'));
-  assert.ok(plan.lessons[0].priorityReasons.includes('repeated_errors'));
-});
-
-test('does not infer needs from missing or insufficient cognitive data', () => {
-  const plan = buildPersonalizedLessonPlan({
-    lessons,
-    cognitiveProfile: { dimensions: { reasoning: { status: 'insufficient_evidence', averageScore: null } } }
-  });
-  assert.equal(plan.lessons[0].id, 'reasoning');
-  assert.deepEqual(plan.lessons[0].priorityReasons, ['curriculum_order']);
-  assert.equal(plan.lessons[0].personalizationConfidence, 'none');
-});
-
-test('preserves original lessons, reports provenance and never grants mastery', () => {
-  const plan = buildPersonalizedLessonPlan({ lessons });
-  assert.equal(plan.lessons[0].masteryDecision, 'not_assessed');
-  assert.equal(plan.authority, 'learning_path_recommendation_only');
-  assert.equal(plan.lessons.length, lessons.length);
-  assert.equal(lessons[0].priority, undefined);
-});
+  // Keep authored prerequisite order even when a cognitive priority is high.
+  const rank = new Map(mapped.map((item, index) => [item.id, index]));
+  const byId = new Map(mapped.map((item) => [item.id, item]));
+  const ordered = [];
+  const visited = new Set();
+  const visit = (item) => {
+    if (!item || visited.has(item.id)) return;
+    visited.add(item.id);
+    for (const prerequisite of item.prerequisiteConceptIds ?? []) visit(mapped.find((entry) => entry.conceptId === prerequisite));
+    ordered.push(item);
+  };
+  mapped.sort((a, b) => b.priority - a.priority || rank.get(a.id) - rank.get(b.id)).forEach(visit);
+  return { lessons: ordered, authority: 'learning_path_recommendation_only', status: result.status };
+}
