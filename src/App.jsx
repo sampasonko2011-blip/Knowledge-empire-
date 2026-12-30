@@ -26,6 +26,7 @@ import MasteryTreeSpace from './components/MasteryTreeSpace.jsx';
 import LessonsSpace from './components/LessonsSpace.jsx';
 import RevisionSpace from './components/RevisionSpace.jsx';
 import DynamicSkillRegistrySpace from './components/DynamicSkillRegistrySpace.jsx';
+import TutorSpace from './components/TutorSpace.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
@@ -152,6 +153,7 @@ export default function App() {
     <section className="section"><LessonsSpace /></section>
     <section className="section"><RevisionSpace /></section>
     <section className="section"><DynamicSkillRegistrySpace /></section>
+    <section className="section"><TutorSpace /></section>
     <section className="section"><div className="section-head"><div><div className="eyebrow">THE KNOWLEDGE MAP</div><h2>Explore your academies</h2></div><label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher une académie…"/></label></div>
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
