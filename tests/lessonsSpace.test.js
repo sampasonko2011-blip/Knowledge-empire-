@@ -29,9 +29,9 @@ test('Lessons Space distinguishes authored lesson content from assessed mastery'
 test('Lessons Space presents worked examples, understanding checks and common mistakes', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
   for (const lesson of lessons) {
-    assert.ok(html.includes(lesson.workedExamples[0].prompt), lesson.subjectId + ':example');
-    assert.ok(html.includes(lesson.checksForUnderstanding[0].prompt), lesson.subjectId + ':check');
-    assert.ok(html.includes(lesson.commonMistakes[0]), lesson.subjectId + ':mistake');
+    assert.ok(html.includes(lesson.workedExamples[0].prompt), lesson.id + ':example');
+    assert.ok(html.includes(lesson.checksForUnderstanding[0].prompt), lesson.id + ':check');
+    assert.ok(html.includes(lesson.commonMistakes[0]), lesson.id + ':mistake');
   }
 });
 
