@@ -19,7 +19,7 @@ test('Tutor Space renders an adaptive teaching workspace without claiming an act
   const html = renderToStaticMarkup(React.createElement(TutorSpace));
   assert.match(html, /AI TUTOR SPACE/i);
   assert.match(html, /ADAPTIVE TEACHING/i);
-  assert.match(html, /contenu pédagogique vérifié/i);
+  assert.match(html, /contenu vérifié/i);
   assert.match(html, /not_assessed/);
 });
 
@@ -27,8 +27,8 @@ test('Tutor Space exposes lesson selection, authored explanation levels and a vi
   const html = renderToStaticMarkup(React.createElement(TutorSpace));
   const source = await readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
   assert.match(html, /Choisir une leçon/);
-  assert.match(html, /Explication intuitive/);
-  assert.match(html, /Explication étape par étape/);
+  assert.match(html, /EXPLICATION INTUITIVE/);
+  assert.match(html, /EXPLICATION ÉTAPE PAR ÉTAPE/);
   assert.match(html, /Parcours visuel/);
   assert.match(source, /buildTutorTeachingPlan/);
   assert.match(source, /storyboard\.frames/);
@@ -41,13 +41,13 @@ test('Tutor Space uses progressive support and never awards mastery', async () =
   assert.match(source, /offer_method_hint/);
   assert.match(source, /offer_one_partial_step/);
   assert.match(source, /not_assessed/);
-  assert.match(source, /masteryDecision/);
+  assert.match(source, /data-mastery-decision/);
 });
 
 test('Tutor Space only exposes simulation controls when the lesson supplies a real simulation model', () => {
   const source = readFile(new URL('../src/components/TutorSpace.jsx', import.meta.url), 'utf8');
   return source.then((value) => {
     assert.match(value, /teachingPlan\.simulation\.status === 'available'/);
-    assert.match(value, /lesson\.simulation/);
+    assert.match(value, /teachingPlan\.simulation/);
   });
 });
