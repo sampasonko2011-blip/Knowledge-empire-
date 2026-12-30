@@ -49,7 +49,7 @@ export default function DailyQuestPanel() {
   };
 
   if (plan.status !== 'ready') {
-    return <section className="daily-quests" aria-labelledby="daily-quests-title">
+    return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision={progress.masteryDecision} data-learning-evidence={progress.learningEvidence}>
       <div className="daily-quests-heading">
         <div><span className="eyebrow">HUMAN MASTERY · DAILY</span><h2 id="daily-quests-title">Quêtes du jour</h2></div>
       </div>
@@ -85,7 +85,7 @@ export default function DailyQuestPanel() {
           <p>{quest.action}</p>
           <div className="daily-quest-evidence"><b>Preuve attendue</b><span>{quest.evidence}</span></div>
           <button type="button" onClick={() => markComplete(quest.id)} disabled={completed}>
-            {completed ? 'Activité terminée' : 'J’ai terminé'}
+            {completed ? 'Activité terminée' : 'Terminer la quête'}
           </button>
         </article>;
       })}
