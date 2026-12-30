@@ -10,9 +10,9 @@ const vite = await createServer({ configFile: 'vite.config.js', server: { middle
 const { default: LoadedLessonsSpace } = await vite.ssrLoadModule('/src/components/LessonsSpace.jsx');
 after(() => vite.close());
 
-test('Lessons Space exposes all 16 academy lessons', () => {
+test('Lessons Space exposes all 32 structured lessons across 16 academies', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
-  assert.equal(lessons.length, 16);
+  assert.equal(lessons.length, 32);
   for (const lesson of lessons) {
     assert.ok(html.includes(lesson.title), lesson.subjectId);
     assert.ok(html.includes(lesson.objectives[0]), lesson.subjectId + ':objective');
@@ -43,10 +43,10 @@ test('Lessons Space exposes exact concept-level coverage for all academies', asy
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 16);
-  assert.equal(report.uncoveredConcepts.length, 101);
+  assert.equal(report.authoredLessons, 32);
+  assert.equal(report.uncoveredConcepts.length, 85);
   assert.match(html, /Carte des leçons et des notions à développer/);
-  assert.match(html, /16 leçons structurées sur 117 concepts recensés/);
+  assert.match(html, /32 leçons structurées sur 117 concepts recensés/);
   for (const row of report.academies) {
     const escapedAcademyName = row.academyName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\"', '&quot;').replaceAll("'", '&#x27;');
     assert.ok(html.includes(escapedAcademyName), row.academyId + ': academy coverage missing');
