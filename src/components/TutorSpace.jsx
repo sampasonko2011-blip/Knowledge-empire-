@@ -149,10 +149,11 @@ export default function TutorSpace({ observations = [] } = {}) {
           ? <><p>Un modèle de simulation est associé à cette leçon : {teachingPlan.simulation.kind}.</p><ul>{teachingPlan.simulation.variables.map((variable) => <li key={variable}>{variable}</li>)}</ul><small>Le branchement de ce modèle à une expérience manipulable reste à intégrer.</small></>
           : <p>Aucun modèle exécutable n’est encore associé à cette leçon. Le Tutor ne fabrique pas de simulation fictive.</p>}
       </section>
-      <section className="tutor-teaching-card">
+      <section className="tutor-teaching-card" data-personalization={teachingPlan.personalization.status}>
         <span>ADAPTATION COGNITIVE</span>
         <h3>Méthode proposée</h3>
         <p>{teachingPlan.adaptations.join(' · ')}</p>
+        <strong>{teachingPlan.personalization.status}</strong>
         <small>{teachingPlan.personalization.status === 'personalized'
           ? 'Adaptation issue des observations indépendantes disponibles.'
           : 'Données répétées insuffisantes : méthode standard conservée, sans supposer de faiblesse.'}</small>
