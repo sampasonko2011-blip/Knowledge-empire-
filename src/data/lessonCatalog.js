@@ -619,4 +619,151 @@ export const lessons = Object.freeze([
       "Identifier une fonction uniquement par la position du mot sans examiner la construction."
     ]
   })
+,
+
+  lesson({
+    id: 'maths-signed-numbers-v1', subjectId: 'mathematiques', conceptId: 'signed-numbers',
+    title: 'Nombres relatifs : représenter et comparer des écarts',
+    explanation: 'Un nombre relatif situe une valeur de part et d’autre d’une origine. Sur une droite graduée, les nombres positifs se trouvent dans un sens et les nombres négatifs dans l’autre ; la distance à zéro est la valeur absolue. Comparer deux nombres revient à comparer leur position : plus un point est à droite, plus le nombre est grand. Pour additionner des nombres relatifs, on peut interpréter le signe comme une direction et la valeur absolue comme une distance. Cette représentation évite de mémoriser des règles sans comprendre le déplacement.',
+    objectives: ['Placer et comparer des nombres relatifs sur une droite graduée.', 'Interpréter une addition comme un déplacement orienté.'],
+    workedExamples: [{ prompt: 'Comparer −3 et −7.', solution: '−3 > −7.', reasoning: 'Sur la droite graduée, −3 est à droite de −7 et se trouve plus près de zéro.' }],
+    checksForUnderstanding: [{ prompt: 'Un ascenseur part du niveau −2 et monte de 5 étages. À quel niveau arrive-t-il ?', expectedResponse: '−2 + 5 = 3 ; il arrive au niveau 3.' }],
+    commonMistakes: ['Penser que −7 est supérieur à −3 parce que 7 est supérieur à 3.', 'Confondre signe et valeur absolue.'], relatedConceptIds: ['numbers', 'fractions']
+  }),
+  lesson({
+    id: 'informatics-cpu-architecture-v1', subjectId: 'informatique', conceptId: 'cpu-architecture',
+    title: 'Architecture CPU : instructions, calcul et coordination',
+    explanation: 'Un processeur exécute des instructions en coordonnant plusieurs unités. Le cycle simplifié consiste à récupérer une instruction, la décoder, exécuter l’opération puis gérer le résultat. Les registres offrent un stockage très rapide pour les valeurs immédiatement utiles ; les unités arithmétiques et logiques réalisent des opérations ; le contrôle orchestre les étapes. Les performances ne dépendent pas seulement de la fréquence : architecture, parallélisme, mémoire, consommation et type de charge influencent ensemble le résultat observé.',
+    objectives: ['Décrire les étapes d’exécution d’une instruction.', 'Distinguer fréquence, architecture et parallélisme.'],
+    workedExamples: [{ prompt: 'Pourquoi deux processeurs de même fréquence peuvent-ils avoir des performances différentes ?', solution: 'Ils peuvent exécuter un nombre différent d’instructions utiles par cycle et avoir des architectures ou caches différents.', reasoning: 'La fréquence mesure des cycles par seconde, pas directement le travail accompli.' }],
+    checksForUnderstanding: [{ prompt: 'Quel est le rôle des registres dans un processeur ?', expectedResponse: 'Conserver très rapidement les données et adresses nécessaires aux instructions en cours.' }],
+    commonMistakes: ['Assimiler fréquence et performance globale.', 'Confondre mémoire vive et registres CPU.'], relatedConceptIds: ['computer-architecture', 'motherboard-chipset']
+  }),
+  lesson({
+    id: 'physics-motion-v1', subjectId: 'physique-chimie', conceptId: 'motion',
+    title: 'Mouvement et vitesse : décrire une évolution',
+    explanation: 'Décrire un mouvement exige de préciser un référentiel et une durée. La vitesse moyenne correspond à la distance parcourue divisée par le temps écoulé, tandis que la vitesse instantanée décrit l’état du mouvement à un instant donné. Une trajectoire indique les positions successives. Les unités doivent rester cohérentes : mètres et secondes donnent des mètres par seconde. Un modèle simplifié peut prévoir une évolution, mais il faut comparer ses hypothèses aux observations avant de le considérer adapté à une situation réelle.',
+    objectives: ['Calculer une vitesse moyenne avec des unités cohérentes.', 'Distinguer trajectoire, vitesse moyenne et vitesse instantanée.'],
+    workedExamples: [{ prompt: 'Un mobile parcourt 120 m en 10 s. Quelle est sa vitesse moyenne ?', solution: 'v = 120 / 10 = 12 m/s.', reasoning: 'La distance est divisée par la durée ; l’unité devient mètre par seconde.' }],
+    checksForUnderstanding: [{ prompt: 'Deux objets parcourent la même distance ; lequel a la vitesse moyenne la plus élevée ?', expectedResponse: 'Celui qui met le moins de temps, puisque v = d / t.' }],
+    commonMistakes: ['Oublier le référentiel.', 'Mélanger kilomètres par heure et mètres par seconde sans conversion.'], relatedConceptIds: ['measurement', 'forces']
+  }),
+  lesson({
+    id: 'history-causality-v1', subjectId: 'histoire-geographie', conceptId: 'causality',
+    title: 'Causes, conséquences et acteurs historiques',
+    explanation: 'Une explication historique ne réduit généralement pas un événement à une cause unique. Il faut distinguer les facteurs de long terme, les déclencheurs immédiats, les décisions des acteurs et les contraintes du contexte. Les conséquences peuvent être politiques, économiques, sociales ou culturelles, et apparaître à des rythmes différents. Une argumentation solide relie chaque affirmation à des sources, hiérarchise les facteurs et signale les débats d’interprétation. Corrélation et succession chronologique ne suffisent pas, à elles seules, à démontrer une causalité.',
+    objectives: ['Classer facteurs structurels et déclencheurs.', 'Construire une explication causale appuyée sur des sources.'],
+    workedExamples: [{ prompt: 'Étudier une crise politique à partir de plusieurs documents.', solution: 'Séparer tensions antérieures, événement déclencheur, décisions des acteurs et effets ultérieurs.', reasoning: 'La chronologie organise les faits ; la confrontation des sources permet de discuter les liens causaux.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi une conséquence survenue après un événement n’est-elle pas automatiquement causée par lui ?', expectedResponse: 'D’autres facteurs peuvent intervenir ; il faut établir un mécanisme et confronter les sources.' }],
+    commonMistakes: ['Réduire un processus complexe à une cause unique.', 'Confondre ordre chronologique et causalité démontrée.'], relatedConceptIds: ['chronology', 'sources']
+  }),
+  lesson({
+    id: 'english-sentence-structure-v1', subjectId: 'anglais-a', conceptId: 'sentence-structure',
+    title: 'English sentence structure: build clear clauses',
+    explanation: 'A basic English clause often follows subject–verb–object order, but the verb determines which complements are possible. Adjectives usually precede the noun they describe, while adverbs can modify verbs, adjectives or whole clauses. Questions and negatives commonly use an auxiliary such as do, be or have, with word order changing accordingly. Learning the structure means identifying the grammatical role of each phrase rather than translating word by word from French. Context and verb patterns help explain why two similar-looking sentences may require different constructions.',
+    objectives: ['Identify subject, verb and complement in a clause.', 'Form a basic question and negative with the appropriate auxiliary.'],
+    workedExamples: [{ prompt: 'Turn “She studies English” into a question.', solution: '“Does she study English?”', reasoning: 'The auxiliary does carries the third-person marking, so the main verb returns to its base form.' }],
+    checksForUnderstanding: [{ prompt: 'Why is “Does he plays?” incorrect in standard English?', expectedResponse: 'Because does already carries the agreement marking; the main verb should be “play”.' }],
+    commonMistakes: ['Keeping the -s on the main verb after does.', 'Translating French word order mechanically.'], relatedConceptIds: ['core-vocabulary', 'verb-systems']
+  }),
+  lesson({
+    id: 'spanish-gender-number-v1', subjectId: 'espagnol', conceptId: 'gender-number',
+    title: 'Genre et nombre : accorder les groupes nominaux',
+    explanation: 'En espagnol, les déterminants, noms et adjectifs s’accordent généralement en genre et en nombre. Les terminaisons en -o et -a donnent des indices fréquents, mais elles ne constituent pas une règle sans exception : certains noms ont un genre grammatical à mémoriser et d’autres formes sont invariables. Pour construire un groupe nominal, identifie le nom noyau, puis vérifie que les éléments qui le déterminent ou le décrivent correspondent à ses traits grammaticaux. L’accord rend les relations dans la phrase plus faciles à interpréter.',
+    objectives: ['Repérer le genre et le nombre du nom noyau.', 'Accorder déterminants et adjectifs dans un groupe nominal simple.'],
+    workedExamples: [{ prompt: 'Mettre “el libro rojo” au pluriel.', solution: '“Los libros rojos”.', reasoning: 'Le déterminant, le nom et l’adjectif passent au pluriel ; le genre masculin est conservé.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi dit-on “la mano” malgré la terminaison en -o ?', expectedResponse: 'Parce que le genre grammatical dépend du nom et comporte des exceptions aux indices fréquents de terminaison.' }],
+    commonMistakes: ['Déduire systématiquement le genre de la dernière lettre.', 'N’accorder que le nom et oublier l’adjectif.'], relatedConceptIds: ['spanish-vocabulary', 'present-tense']
+  }),
+  lesson({
+    id: 'civics-law-v1', subjectId: 'civics', conceptId: 'law',
+    title: 'La règle de droit et la hiérarchie des normes',
+    explanation: 'Une règle de droit est une norme générale ou particulière produisant des effets juridiques dans un ordre donné. Les normes ne sont pas toutes de même niveau : une hiérarchie organise leur validité et les conditions dans lesquelles une norme inférieure doit respecter une norme supérieure. L’analyse d’un cas commence par identifier la juridiction, les textes applicables, leur champ et leur date. Il faut distinguer une règle écrite, son interprétation par une autorité compétente et la manière dont elle s’applique aux faits établis.',
+    objectives: ['Expliquer l’idée de hiérarchie des normes.', 'Distinguer texte applicable, interprétation et faits du cas.'],
+    workedExamples: [{ prompt: 'Deux règles semblent se contredire dans un cas fictif.', solution: 'Identifier leur niveau, leur champ d’application et l’autorité compétente avant de conclure.', reasoning: 'Une conclusion juridique dépend du contexte normatif complet, pas d’une phrase isolée.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi faut-il vérifier la juridiction et la date d’un texte ?', expectedResponse: 'Parce que la compétence et la version applicable déterminent si le texte gouverne le cas.' }],
+    commonMistakes: ['Traiter toutes les règles comme ayant la même autorité.', 'Appliquer un texte sans vérifier son champ ni sa date.'], relatedConceptIds: ['institutions', 'citizenship']
+  }),
+  lesson({
+    id: 'economics-incentives-v1', subjectId: 'economie', conceptId: 'incentives',
+    title: 'Incitations et coût d’opportunité',
+    explanation: 'Une incitation modifie les avantages ou les coûts associés à un choix. Elle peut être monétaire, sociale, réglementaire ou liée au temps. Le coût d’opportunité désigne la meilleure option à laquelle on renonce lorsqu’on choisit une autre possibilité. Pour analyser une décision, il faut préciser les options réellement disponibles, les contraintes et les effets attendus. Une incitation ne détermine pas mécaniquement le comportement : les préférences, l’information et le contexte influencent la réponse des individus ou des organisations.',
+    objectives: ['Définir une incitation et un coût d’opportunité.', 'Comparer des choix en explicitant les hypothèses.'],
+    workedExamples: [{ prompt: 'Choisir entre deux heures de révision et une activité alternative.', solution: 'Le coût d’opportunité est la valeur de la meilleure activité abandonnée.', reasoning: 'Le coût ne se limite pas à une dépense d’argent ; il inclut ce à quoi l’on renonce.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi une réduction de prix peut-elle modifier la demande sans garantir un achat ?', expectedResponse: 'Le prix est une incitation, mais le budget, les préférences et les autres options comptent aussi.' }],
+    commonMistakes: ['Confondre coût d’opportunité et coût financier.', 'Supposer que tout le monde réagit de la même manière à une incitation.'], relatedConceptIds: ['scarcity', 'supply-demand']
+  }),
+  lesson({
+    id: 'geopolitics-power-v1', subjectId: 'geopolitics-ir', conceptId: 'power',
+    title: 'Puissance et influence dans les relations internationales',
+    explanation: 'La puissance désigne la capacité d’un acteur à influencer des décisions, des comportements ou des règles. Elle peut s’appuyer sur des ressources économiques, diplomatiques, militaires, technologiques, culturelles ou institutionnelles. Il faut distinguer les ressources disponibles, leur conversion en influence et les résultats effectivement observés. Une analyse sérieuse précise l’échelle, la période, les acteurs et les indicateurs retenus. La puissance n’est pas absolue : elle dépend des relations, des interdépendances, des contraintes et des réactions d’autres acteurs.',
+    objectives: ['Distinguer ressources de puissance et influence observée.', 'Analyser un acteur selon plusieurs dimensions et échelles.'],
+    workedExamples: [{ prompt: 'Comparer l’influence économique et culturelle de deux acteurs.', solution: 'Définir des indicateurs distincts et préciser les régions et périodes étudiées.', reasoning: 'Un indicateur unique ne résume pas la capacité d’influence dans tous les contextes.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi posséder une ressource ne garantit-il pas de pouvoir l’utiliser efficacement ?', expectedResponse: 'Il faut des capacités, des alliances, une stratégie et un contexte favorable pour convertir une ressource en influence.' }],
+    commonMistakes: ['Réduire la puissance à la seule dimension militaire.', 'Confondre intention, ressource et résultat.'], relatedConceptIds: ['actors', 'conflict-cooperation']
+  }),
+  lesson({
+    id: 'hg-english-historical-sources-v1', subjectId: 'hg-anglais', conceptId: 'historical-sources-en',
+    title: 'Historical sources: provenance, context and evidence',
+    explanation: 'A historical source is evidence produced in a particular context for a particular purpose. Start by identifying its creator, date, form, audience and circumstances. Separate what the source directly shows from what you infer, and ask what may be missing or biased. A source can be valuable without being complete or neutral. Compare it with independent evidence and explain how far it supports a claim. This method makes historical writing more precise because conclusions remain proportional to the evidence available.',
+    objectives: ['Identify provenance and intended audience.', 'Distinguish direct evidence, inference and limitation.'],
+    workedExamples: [{ prompt: 'Analyse a dated campaign poster.', solution: 'Identify its producer, intended audience, message and political context.', reasoning: 'The poster documents a communication strategy; it does not by itself prove how the entire population responded.' }],
+    checksForUnderstanding: [{ prompt: 'Why compare a poster with voting data and contemporary reporting?', expectedResponse: 'To triangulate evidence and assess what each source can and cannot establish.' }],
+    commonMistakes: ['Treating a source claim as an independently verified fact.', 'Ignoring provenance and intended audience.'], relatedConceptIds: ['hg-en-vocabulary', 'historical-causality-en']
+  }),
+  lesson({
+    id: 'maths-english-algebra-v1', subjectId: 'maths-anglais', conceptId: 'math-en-algebra',
+    title: 'Algebraic expressions and equations in English',
+    explanation: 'An algebraic expression combines numbers, variables and operations; an equation states that two expressions are equal. The variable represents a quantity that may be unknown or may vary. To solve a simple equation, preserve equality by applying the same valid operation to both sides, then check the proposed value in the original statement. Mathematical vocabulary matters: coefficient, term, expression, equation and solution describe different objects. Clear notation and a verbal explanation help prevent errors when moving between symbolic and everyday language.',
+    objectives: ['Distinguish an expression from an equation.', 'Solve and verify a one-step linear equation.'],
+    workedExamples: [{ prompt: 'Solve “x + 5 = 12”.', solution: 'Subtract 5 from both sides: x = 7.', reasoning: 'The equality is preserved because the same operation is applied to each side.' }],
+    checksForUnderstanding: [{ prompt: 'Why is “3x + 2” not an equation by itself?', expectedResponse: 'It is an expression; an equation requires an equality relation between two expressions.' }],
+    commonMistakes: ['Changing only one side of an equation.', 'Calling every algebraic expression an equation.'], relatedConceptIds: ['math-en-language', 'math-en-functions']
+  }),
+  lesson({
+    id: 'arts-materials-techniques-v1', subjectId: 'arts-plastiques', conceptId: 'materials-techniques',
+    title: 'Matières et techniques : choisir un procédé artistique',
+    explanation: 'Une technique artistique associe un matériau, un outil, un geste et une intention. Le choix du support influence la texture, la transparence, la précision et les possibilités de transformation. Expérimenter consiste à comparer des essais en faisant varier un paramètre à la fois, puis à observer les effets produits. Il ne s’agit pas de chercher une technique universellement meilleure, mais de comprendre les contraintes et les qualités de chaque procédé au regard du projet. Documenter les essais permet d’expliquer les choix de création.',
+    objectives: ['Relier matériau, outil, geste et effet visuel.', 'Comparer des essais et justifier un choix technique.'],
+    workedExamples: [{ prompt: 'Créer deux rendus d’une même forme avec un crayon sec et une peinture diluée.', solution: 'Comparer netteté du contour, texture, opacité et superposition.', reasoning: 'Le procédé modifie l’effet visuel et doit servir l’intention artistique.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi tester un matériau sur un échantillon avant de l’utiliser dans une œuvre ?', expectedResponse: 'Pour observer son comportement et réduire les incertitudes sur le support final.' }],
+    commonMistakes: ['Choisir un matériau uniquement par habitude.', 'Confondre effet recherché et propriété réelle du matériau.'], relatedConceptIds: ['visual-observation', 'elements-design']
+  }),
+  lesson({
+    id: 'music-pitch-v1', subjectId: 'musique', conceptId: 'pitch',
+    title: 'Hauteur et intervalles : entendre les relations entre sons',
+    explanation: 'La hauteur musicale correspond à la perception d’un son comme plus grave ou plus aigu. Un intervalle décrit la distance entre deux hauteurs selon un système musical. Les gammes organisent plusieurs sons autour d’un centre et créent des attentes mélodiques. Pour identifier un intervalle, compare les deux sons, chante ou imagine leur relation, puis vérifie avec une référence stable. La hauteur ne doit pas être confondue avec le volume : un son plus fort n’est pas nécessairement plus aigu.',
+    objectives: ['Distinguer hauteur et intensité sonore.', 'Décrire un intervalle comme relation entre deux notes.'],
+    workedExamples: [{ prompt: 'Comparer deux notes jouées successivement à volume égal.', solution: 'Identifier laquelle est plus aiguë, puis nommer l’intervalle si les notes sont connues.', reasoning: 'La comparaison porte sur la fréquence fondamentale perçue, pas sur l’intensité.' }],
+    checksForUnderstanding: [{ prompt: 'Un son devient plus fort sans changer de note : sa hauteur change-t-elle nécessairement ?', expectedResponse: 'Non. L’intensité peut augmenter tandis que la hauteur reste identique.' }],
+    commonMistakes: ['Confondre aigu et fort.', 'Nommer un intervalle sans identifier les deux hauteurs.'], relatedConceptIds: ['active-listening', 'harmony']
+  }),
+  lesson({
+    id: 'svt-genetics-v1', subjectId: 'svt', conceptId: 'genetics',
+    title: 'Hérédité et information génétique',
+    explanation: 'L’information génétique est portée par l’ADN, organisé en chromosomes dans les cellules. Un gène est une région d’ADN associée à un produit fonctionnel, souvent une protéine ou un ARN. Les différentes versions d’un même gène sont appelées allèles. La transmission héréditaire dépend de mécanismes cellulaires et de la reproduction ; l’expression d’un caractère peut aussi dépendre de plusieurs gènes et de l’environnement. Il faut donc éviter de présenter un caractère complexe comme le résultat automatique d’un seul gène.',
+    objectives: ['Relier ADN, chromosome, gène et allèle.', 'Distinguer transmission génétique et expression d’un caractère.'],
+    workedExamples: [{ prompt: 'Expliquer pourquoi deux individus peuvent porter des allèles différents d’un même gène.', solution: 'Ils peuvent avoir hérité de versions différentes de ce gène.', reasoning: 'Les allèles sont des variantes d’une région génétique ; leur présence ne décrit pas à elle seule tous les caractères.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi un caractère observable n’est-il pas toujours déterminé par un seul gène ?', expectedResponse: 'Parce que plusieurs gènes et facteurs environnementaux peuvent contribuer à son expression.' }],
+    commonMistakes: ['Confondre gène et chromosome.', 'Supposer qu’un gène détermine toujours seul un caractère complexe.'], relatedConceptIds: ['cell-biology', 'scientific-method']
+  }),
+  lesson({
+    id: 'technology-materials-v1', subjectId: 'technologie', conceptId: 'materials',
+    title: 'Matériaux : propriétés, contraintes et choix de conception',
+    explanation: 'Un matériau se choisit en fonction des fonctions attendues et des contraintes du système : résistance, masse, rigidité, conductivité, durabilité, coût et impact environnemental. Une propriété mesurée dans des conditions précises ne garantit pas le même comportement dans tous les usages. La sélection consiste à hiérarchiser les critères, comparer des données fiables et expliciter les compromis. Un prototype permet ensuite de vérifier si le matériau répond réellement au cahier des charges dans les conditions d’utilisation prévues.',
+    objectives: ['Associer propriétés matérielles et fonctions techniques.', 'Justifier un choix à partir de critères et de compromis.'],
+    workedExamples: [{ prompt: 'Choisir un matériau pour un boîtier léger soumis à des chocs modérés.', solution: 'Comparer masse volumique, résistance aux chocs, coût et réparabilité avant de choisir.', reasoning: 'Le meilleur choix dépend de l’ensemble du cahier des charges, pas d’une propriété isolée.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi un matériau très résistant peut-il être un mauvais choix pour un produit ?', expectedResponse: 'Il peut être trop lourd, coûteux, difficile à fabriquer ou inadapté à d’autres contraintes.' }],
+    commonMistakes: ['Choisir selon une seule propriété.', 'Confondre une fiche technique et une validation dans l’usage réel.'], relatedConceptIds: ['design-problem', 'systems']
+  }),
+  lesson({
+    id: 'voltaire-conjugation-v1', subjectId: 'voltaire', conceptId: 'conjugation',
+    title: 'Conjugaison et valeurs des temps',
+    explanation: 'La conjugaison situe un procès dans le temps et indique aussi son aspect, son mode et sa relation avec le point de vue du locuteur. Le présent peut exprimer une action actuelle, une habitude ou une vérité générale. Les temps du passé n’organisent pas tous le récit de la même manière : certains présentent un événement comme borné, d’autres décrivent un arrière-plan ou une habitude. Pour choisir un temps, observe les repères temporels, la relation entre les événements et l’effet recherché dans le texte.',
+    objectives: ['Identifier temps, mode et personne d’une forme verbale.', 'Expliquer la valeur d’un temps dans un contexte.'],
+    workedExamples: [{ prompt: 'Comparer « Il pleuvait quand elle est arrivée ».', solution: '« pleuvait » installe l’arrière-plan ; « est arrivée » présente l’événement qui survient.', reasoning: 'L’imparfait et le passé composé organisent différemment le déroulement du récit.' }],
+    checksForUnderstanding: [{ prompt: 'Pourquoi l’imparfait convient-il souvent à la description d’un arrière-plan ?', expectedResponse: 'Il présente une situation en cours ou habituelle sans la borner comme un événement ponctuel.' }],
+    commonMistakes: ['Choisir un temps uniquement en fonction d’un mot isolé.', 'Confondre temps grammatical et ordre chronologique réel.'], relatedConceptIds: ['grammar', 'syntax']
+  })
+
 ]);
