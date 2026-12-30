@@ -21,6 +21,7 @@ import EcosystemBalanceExperience from './components/EcosystemBalanceExperience.
 import RhythmEngineExperience from './components/RhythmEngineExperience.jsx';
 import FlagshipCampaignExperience from './components/FlagshipCampaignExperience.jsx';
 import PrototypeForgeExperience from './components/PrototypeForgeExperience.jsx';
+import DailyQuestPanel from './components/DailyQuestPanel.jsx';
 
 const engines = [
   ['Curriculum Intelligence', 'Cartographier les notions, domaines et prérequis.'],
