@@ -122,7 +122,7 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
     </div>
     <section className="lesson-quality-audit" aria-label="Audit de qualité pédagogique" data-quality-status={curriculumQuality.status}>
       <div className="curriculum-coverage-heading"><div><span className="eyebrow">LESSON QUALITY · 13 DIMENSIONS</span><h3>Audit de qualité pédagogique</h3></div><strong>{curriculumQuality.status}</strong></div>
-      <p>{curriculumQuality.reviewReady} leçon(s) prêtes pour revue finale, {curriculumQuality.needsEnrichment} à enrichir, {curriculumQuality.invalid} invalide(s). La qualité du contenu est mesurée séparément du nombre de concepts couverts.</p>
+      <p>{curriculumQuality.reviewReady} leçon(s) prêtes pour revue finale, {curriculumQuality.needsEnrichment} à enrichir, {curriculumQuality.invalid} invalide(s). La qualité du contenu est mesurée séparément du nombre de concepts couverts. Révision pédagogique et sources traçables restent obligatoires avant toute revue finale.</p>
       <div className="lesson-quality-academies">{curriculumQuality.academyReports.map((row) => <details key={row.academyId}><summary><b>{row.academyName}</b><span>{row.reviewReady} prêtes · {row.needsEnrichment} à enrichir · {row.invalid} invalides</span></summary><ul>{row.missingByLesson.map((item) => <li key={item.lessonId}><b>{item.lessonId}</b><small>{item.missing.map(qualityLabel).join(' · ') || 'Toutes les dimensions présentes'}</small></li>)}</ul></details>)}</div>
       <p className="lessons-space-note">« Prête pour revue » ne signifie pas maîtrise acquise. La validation reste indépendante et fondée sur des preuves.</p>
     </section>
