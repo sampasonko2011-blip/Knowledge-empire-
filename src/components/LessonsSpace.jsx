@@ -3,21 +3,25 @@ import { academies } from '../data/academies.js';
 import { lessons } from '../data/lessonCatalog.js';
 import { knowledgeGraphs } from '../data/knowledgeGraphs.js';
 import { getCurriculumCoverage } from '../engines/curriculumCoverageEngine.js';
+import { buildCognitiveLearningPlan } from '../engines/cognitiveLearningAdapter.js';
 
 const academyById = new Map(academies.map((academy) => [academy.id, academy]));
 const curriculumCoverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
 const academyCoverageById = new Map(curriculumCoverage.academies.map((row) => [row.academyId, row]));
 
-export default function LessonsSpace() {
+export default function LessonsSpace({ cognitiveProfile = null, learningEvidence = [] }) {
   const [query, setQuery] = useState('');
   const [activeAcademy, setActiveAcademy] = useState('all');
   const [responses, setResponses] = useState({});
-  const visibleLessons = useMemo(() => lessons.filter((lesson) => {
+  const cognitivePlan = useMemo(() => buildCognitiveLearningPlan({ lessons, cognitiveProfile: cognitiveProfile ?? {}, learningEvidence }), [cognitiveProfile, learningEvidence]);
+  const recommendationByLesson = new Map(cognitivePlan.recommendations.map((item) => [item.lessonId, item]));
+  const orderedLessons = useMemo(() => [...lessons].sort((a, b) => (recommendationByLesson.get(b.id)?.priority ?? 0) - (recommendationByLesson.get(a.id)?.priority ?? 0)), [cognitivePlan]);
+  const visibleLessons = useMemo(() => orderedLessons.filter((lesson) => {
     const academy = academyById.get(lesson.subjectId);
     const matchesAcademy = activeAcademy === 'all' || lesson.subjectId === activeAcademy;
     const searchable = [academy?.name, lesson.title, lesson.explanation, ...lesson.objectives].join(' ').toLowerCase();
     return matchesAcademy && searchable.includes(query.trim().toLowerCase());
-  }), [query, activeAcademy]);
+  }), [query, activeAcademy, orderedLessons]);
 
   return <section className="lessons-space" aria-labelledby="lessons-space-title">
     <div className="lessons-space-header">
@@ -29,6 +33,10 @@ export default function LessonsSpace() {
       <span className="lessons-space-count">{visibleLessons.length} / {lessons.length} leçons · {curriculumCoverage.authoredLessons} / {curriculumCoverage.totalConcepts} concepts</span>
     </div>
 
+    <section className="cognitive-learning-plan" aria-label="Parcours adapté aux observations d’apprentissage" data-adaptation-status={cognitivePlan.status}>
+      <div><span className="eyebrow">COGNITIVE LEARNING ADAPTATION</span><h3>Ordre des leçons recommandé</h3><p>{cognitivePlan.status === 'insufficient_evidence' ? 'Pas encore assez de résultats fiables : le parcours standard reste actif. Les recommandations évolueront avec les observations réelles.' : 'Le parcours utilise les tendances observées pour adapter les priorités et les méthodes, sans modifier les prérequis ni attribuer de maîtrise.'}</p></div>
+      <ol>{cognitivePlan.recommendations.filter((item) => item.priority > 0).slice(0, 4).map((item) => <li key={item.lessonId}><b>{lessons.find((lesson) => lesson.id === item.lessonId)?.title ?? item.lessonId}</b><small>{item.adaptations.join(' · ')}</small></li>)}</ol>
+    </section>
     <div className="lessons-space-integrity" data-mastery-decision="not_assessed" data-learning-evidence="lesson_checks_are_formative_only">
       <strong>not_assessed · Vérification formative</strong>
       <p>Lire une leçon ou répondre à une vérification aide à apprendre, mais ne valide pas une maîtrise. Les preuves indépendantes, le transfert et la rétention sont évalués séparément.</p>
@@ -51,15 +59,17 @@ export default function LessonsSpace() {
     <div className="lessons-space-list">
       {visibleLessons.map((lesson) => {
         const academy = academyById.get(lesson.subjectId);
+        const cognitiveRecommendation = recommendationByLesson.get(lesson.id);
         return <details className="lesson-card" key={lesson.id}>
           <summary>
             <span className="lesson-card-heading">
               <small>{academy?.name ?? lesson.subjectId} · {lesson.conceptId}</small>
               <strong>{lesson.title}</strong>
             </span>
-            <span className="lesson-card-state">Leçon disponible</span>
+            <span className="lesson-card-state">{cognitiveRecommendation?.priority > 0 ? "Priorité adaptée" : "Leçon disponible"}</span>
           </summary>
           <div className="lesson-card-content">
+            {cognitiveRecommendation && cognitiveRecommendation.priority > 0 && <aside className="lesson-cognitive-adaptation"><b>Adaptation pédagogique suggérée</b><p>{cognitiveRecommendation.adaptations.join(" · ")}</p><small>Motif : {cognitiveRecommendation.reasons.join(", ")}</small></aside>}
             <section>
               <h3>Objectifs d’apprentissage</h3>
               <ul>{lesson.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
