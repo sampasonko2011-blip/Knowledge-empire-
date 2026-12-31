@@ -1,7 +1,7 @@
 # Curriculum Forge — audit de couverture corrigé
 
 > Audit statique recalculé depuis `knowledgeGraphs.js`, `lessonCatalog.js` et `academies.js` sur la branche `product/daily-quests-human-mastery`.
-> Commit de référence avant correction : `e7cee849af128230456a956cfe500c3f54567acc`.
+> Commit de référence : `1d8f65bd5b44b0e12918eb89dd5884018746b500` (CI #1456 et #1457 validées).
 > Ce rapport mesure la présence et le rattachement des leçons, pas leur validation pédagogique humaine ni la maîtrise de l'apprenant.
 
 ## Résultat consolidé
@@ -39,6 +39,12 @@
 | **Total** | **117** | **52** | **65** |
 
 Le moteur applicatif `getCurriculumCoverage` applique également les validations d'identité, d'académie inconnue, de concept inconnu et de doublon. L'audit documentaire doit rester aligné sur ce contrat.
+
+## Règle de couverture multi-académies
+
+Chaque académie doit conserver au minimum deux leçons structurées, et aucune leçon ne peut être comptée sans son couple `subjectId` + `conceptId` valide. Le test `curriculumCoverageEngine.test.js` applique désormais ce plancher à chacune des 16 académies ; une couverture globale en hausse ne suffit pas si une matière est laissée à zéro ou à une seule leçon.
+
+**Stratégie de la prochaine tranche :** une leçon par académie en rotation équilibrée, en respectant les prérequis de chaque graphe. La première vague traite des concepts de mathématiques, informatique, physique-chimie et histoire-géographie ; les vagues suivantes parcourent anglais A, espagnol, civics, économie, géopolitique, HG anglais, maths anglais, arts plastiques, musique, SVT, technologie et Voltaire. Les priorités seront réordonnées si un prérequis n'est pas satisfait. Les 16 académies restent obligatoires dans le suivi jusqu'à couverture des 117 concepts.
 
 ## Concepts sans leçon — ordre de développement proposé
 
