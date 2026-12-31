@@ -1116,4 +1116,216 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['algebraic-expressions', 'functions', 'affine-functions', 'proof']
   }),
 
+
+  lesson({
+    id: 'maths-affine-functions-v1', subjectId: 'mathematiques', conceptId: 'affine-functions',
+    cognitiveTags: ['functional_reasoning', 'graph_interpretation', 'modeling', 'algebraic_reasoning'],
+    title: 'Fonctions affines : relier variation, formule et graphique',
+    explanation: 'Une fonction affine associe à chaque nombre x une valeur f(x)=ax+b, où a et b sont des nombres réels. Le coefficient a mesure la variation de la sortie lorsque l’entrée augmente d’une unité : si a est positif, la fonction augmente ; s’il est négatif, elle diminue ; s’il est nul, elle est constante. Le nombre b est l’ordonnée à l’origine, c’est-à-dire f(0), et indique le point où la droite coupe l’axe vertical. Deux points distincts suffisent à déterminer une droite non verticale : on calcule le taux de variation a=(y₂−y₁)/(x₂−x₁), puis on détermine b en remplaçant x et y dans y=ax+b. Une table de valeurs, une expression symbolique et un graphique décrivent la même relation, mais chacune rend certains aspects plus visibles. Le graphique d’une fonction affine est une droite ; son inclinaison traduit le signe et l’amplitude de a, tandis que son intersection avec l’axe vertical traduit b. Dans un contexte, a porte souvent une unité composée, par exemple euros par kilomètre, et b une valeur initiale en euros. Un modèle affine n’est pertinent que sur le domaine où ses hypothèses sont raisonnables : un tarif par paliers, une saturation ou une évolution exponentielle ne sont pas décrits correctement par une seule droite sur tous les domaines. Pour comparer deux fonctions affines, leur point d’intersection représente une entrée où leurs sorties sont égales. Il faut enfin distinguer interpolation, qui estime entre des données observées, et extrapolation, qui prolonge le modèle au-delà ; cette dernière est plus fragile car le mécanisme peut changer.',
+    objectives: [
+      { id: 'affine-parameters', description: 'Interpréter les paramètres a et b dans f(x)=ax+b.', successCriteria: ['Identifier le taux de variation et la valeur initiale.', 'Préciser les unités des paramètres dans un contexte.', 'Déduire le sens de variation du signe de a.'] },
+      { id: 'affine-representations', description: 'Passer entre formule, table de valeurs et graphique.', successCriteria: ['Calculer des images.', 'Construire une droite à partir de deux points distincts.', 'Retrouver a et b à partir de données cohérentes.'] },
+      { id: 'affine-modeling', description: 'Construire et critiquer un modèle affine.', successCriteria: ['Définir les variables et leurs unités.', 'Résoudre une comparaison de deux modèles.', 'Justifier le domaine où le modèle reste plausible.'] }
+    ],
+    prerequisites: ['functions'],
+    levelPathways: {
+      foundation: 'Lire une expression ax+b, calculer quelques images et repérer l’ordonnée à l’origine sur un graphique.',
+      core: 'Déterminer le taux de variation à partir de deux points, construire la formule et vérifier avec une troisième valeur.',
+      advanced: 'Comparer deux modèles affines, interpréter leur intersection et analyser les unités et le domaine de validité.',
+      challenge: 'Évaluer les limites d’une extrapolation et proposer des données ou un modèle alternatif lorsque la relation cesse d’être affine.'
+    },
+    workedExamples: [
+      { prompt: 'Une fonction est f(x)=3x+2. Calcule f(4) et interprète les paramètres.', solution: 'f(4)=3×4+2=14. Le taux de variation vaut 3 et la valeur initiale vaut 2.', reasoning: 'On remplace x par 4. Le coefficient 3 indique que la sortie augmente de 3 par unité d’entrée ; b=2 est la sortie pour x=0.', representation: 'table-and-line' },
+      { prompt: 'Une droite passe par (2,7) et (5,16). Détermine son expression.', solution: 'a=(16−7)/(5−2)=3. Puis 7=3×2+b, donc b=1. La fonction est f(x)=3x+1.', reasoning: 'Le taux de variation est le rapport entre variation verticale et variation horizontale. On substitue ensuite un point pour trouver b et on peut vérifier avec le second point.', representation: 'two-point-slope' },
+      { prompt: 'Deux services fictifs coûtent A(x)=500+100x et B(x)=200+150x. Pour quelle quantité leurs coûts sont-ils égaux ?', solution: '500+100x=200+150x, donc 300=50x et x=6. Les coûts sont alors égaux à 1 100 unités.', reasoning: 'On cherche l’intersection des deux modèles. L’égalité donne l’entrée commune ; on substitue ensuite pour vérifier les deux sorties.', representation: 'intersection-of-lines' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Dans f(x)=−2x+7, que signifie le coefficient −2 ?', expectedResponse: 'La sortie diminue de 2 lorsque l’entrée augmente de 1.', feedback: 'Le coefficient directeur est le taux de variation signé.' },
+      { prompt: 'Comment trouver b si l’on connaît a et un point de la droite ?', expectedResponse: 'Remplacer x et y dans y=ax+b puis isoler b.', feedback: 'La formule doit satisfaire les coordonnées du point.' },
+      { prompt: 'Pourquoi une droite ajustée à deux observations ne prouve-t-elle pas que la relation restera linéaire ?', expectedResponse: 'Deux points déterminent une droite, mais le mécanisme réel peut changer hors des données observées.', feedback: 'Distingue construction mathématique et justification empirique du modèle.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Le coefficient b est le taux de variation.', correction: 'b=f(0) est la valeur initiale ; a mesure la variation par unité.' },
+      { misconception: 'Une pente négative signifie que toutes les valeurs de la fonction sont négatives.', correction: 'Elle signifie seulement que la fonction décroît ; les valeurs peuvent rester positives sur une partie du domaine.' },
+      { misconception: 'Un modèle affine est valable sans limite dès qu’il correspond à deux points.', correction: 'Vérifie le domaine, les hypothèses et les mécanismes susceptibles de changer.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Pour f(x)=4x−3, donne le taux de variation et f(0).', expectedResponse: 'a=4 et f(0)=−3.' },
+      { prompt: 'Une droite passe par (0,5) et (2,1). Calcule son coefficient directeur.', expectedResponse: 'a=(1−5)/(2−0)=−2.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Reconstruis une fonction affine à partir de deux points, sans consulter tes notes.' },
+      { delay: 'one_week', prompt: 'Interprète les paramètres d’un modèle affine dans un contexte avec unités.' },
+      { delay: 'one_month', prompt: 'Compare deux modèles et justifie leur domaine d’utilisation.' }
+    ],
+    transferTasks: [
+      { context: 'Sciences', prompt: 'À partir de mesures de température prises à intervalles réguliers, examine si un modèle affine est plausible sur la période observée.', evidence: 'Calcul du taux de variation, unités, résidus ou écarts et limites de validité explicités.' },
+      { context: 'Vie quotidienne', prompt: 'Compare deux tarifs fictifs comprenant chacun un coût fixe et un coût variable.', evidence: 'Équations construites, intersection interprétée et décision limitée au domaine pertinent.' }
+    ],
+    metacognitivePrompts: ['Quelle représentation t’a permis de comprendre le mieux le taux de variation ?', 'Quelles données supplémentaires rendraient ton modèle plus crédible ?', 'Comment distingues-tu une conclusion algébrique d’une conclusion sur le monde réel ?'],
+    sources: [
+      { title: 'OpenStax — Algebra and Trigonometry, Linear Functions', url: 'https://openstax.org/books/algebra-and-trigonometry-2e/pages/3-4-modeling-with-linear-functions', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['functions', 'equations', 'statistics']
+  }),
+  lesson({
+    id: 'computer-motherboard-chipset-v1', subjectId: 'informatique', conceptId: 'motherboard-chipset',
+    cognitiveTags: ['systems_thinking', 'hardware_architecture', 'causal_diagnosis', 'technical_reasoning'],
+    title: 'Carte mère et chipset : comprendre les chemins de communication',
+    explanation: 'La carte mère est le circuit imprimé principal qui accueille et relie les composants d’un ordinateur. Elle distribue l’alimentation, fournit des connecteurs mécaniques et organise des chemins de communication entre processeur, mémoire, stockage, cartes d’extension et périphériques. Le socket définit la famille de processeurs compatible ; le format de carte, comme ATX ou microATX, contraint les dimensions et les points de fixation ; les emplacements mémoire et d’extension imposent leurs propres générations et limites. Le chipset est un ensemble de contrôleurs et de ressources d’entrées-sorties associés à une plateforme. Sur les plateformes modernes, certaines liaisons à très haute vitesse — notamment avec la mémoire et le stockage principal — sont gérées directement par le processeur, tandis que le chipset fournit d’autres ports et connexions. Il ne faut donc pas imaginer que chaque périphérique passe nécessairement par le chipset. Les lignes PCI Express, les ports SATA, USB et les interfaces réseau ont des capacités et des topologies différentes ; plusieurs connecteurs physiques peuvent partager une même ressource interne. La documentation de la carte mère précise les combinaisons possibles, les emplacements désactivés lorsqu’un autre est utilisé et les limites de génération ou de débit. La compatibilité ne se déduit jamais d’un seul élément : il faut croiser socket, génération de processeur, version du firmware, mémoire prise en charge, format, alimentation et connectique. Pour diagnostiquer une limitation, on part du symptôme, on identifie le chemin de données ou d’alimentation concerné, puis on vérifie les spécifications et les journaux disponibles plutôt que d’attribuer automatiquement le problème au chipset.',
+    objectives: [
+      { id: 'board-components', description: 'Identifier les fonctions principales d’une carte mère.', successCriteria: ['Distinguer socket, emplacements mémoire, extension et connectique.', 'Expliquer le rôle de la distribution électrique et des liaisons.', 'Relier les contraintes de format aux composants compatibles.'] },
+      { id: 'chipset-topology', description: 'Expliquer le rôle du chipset dans une plateforme moderne.', successCriteria: ['Distinguer les liaisons gérées par le processeur de celles fournies par le chipset.', 'Lire une topologie simplifiée.', 'Repérer les ressources partagées à partir du manuel.'] },
+      { id: 'compatibility-reasoning', description: 'Évaluer une compatibilité à partir de spécifications.', successCriteria: ['Croiser socket, processeur, mémoire, firmware et format.', 'Justifier une conclusion avec une documentation constructeur.', 'Séparer hypothèse de diagnostic et preuve observée.'] }
+    ],
+    prerequisites: ['computer-architecture'],
+    levelPathways: {
+      foundation: 'Nommer les éléments d’une carte mère et décrire leur fonction sans confondre connecteur et contrôleur.',
+      core: 'Suivre les chemins de communication entre CPU, chipset, stockage et périphériques à partir d’un schéma.',
+      advanced: 'Analyser les ressources partagées et les contraintes de compatibilité à partir d’un manuel technique.',
+      challenge: 'Comparer deux plateformes et argumenter leurs différences de connectivité, d’évolutivité et de contraintes.'
+    },
+    workedExamples: [
+      { prompt: 'Un manuel indique que le second emplacement M.2 partage des lignes avec deux ports SATA. Que faut-il conclure ?', solution: 'L’utilisation de cet emplacement peut rendre certains ports SATA indisponibles ; il faut vérifier le tableau de partage du manuel.', reasoning: 'Les connecteurs visibles ne garantissent pas des ressources indépendantes. Le tableau de topologie décrit les conflits ou désactivations.', representation: 'board-lane-topology' },
+      { prompt: 'Un processeur possède un socket compatible, mais le fabricant indique qu’une mise à jour du firmware est nécessaire. La compatibilité est-elle acquise ?', solution: 'Pas sans vérifier la version installée et la procédure officiellement prise en charge.', reasoning: 'Le socket est une condition nécessaire mais insuffisante. La prise en charge dépend aussi du firmware et de la liste CPU du constructeur.', representation: 'compatibility-matrix' },
+      { prompt: 'Un périphérique USB fonctionne à un débit inférieur à celui annoncé. Quelle démarche initiale est la plus solide ?', solution: 'Identifier le périphérique, le port, le contrôleur et les éventuels hubs ou ressources partagées, puis comparer leurs spécifications.', reasoning: 'Le débit effectif dépend de toute la chaîne et du protocole négocié ; le chipset n’est qu’un élément possible.', representation: 'io-path-diagnosis' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Le chipset gère-t-il nécessairement toutes les communications de l’ordinateur ?', expectedResponse: 'Non. Le processeur gère directement certaines liaisons ; le chipset fournit d’autres ressources d’entrées-sorties.', feedback: 'Raisonne en topologie et consulte le schéma de la plateforme.' },
+      { prompt: 'Pourquoi le socket seul ne suffit-il pas à prouver la compatibilité d’un processeur ?', expectedResponse: 'Il faut aussi vérifier la liste de prise en charge, le chipset ou la plateforme, le firmware et les contraintes électriques et thermiques.', feedback: 'Une compatibilité matérielle dépend d’un ensemble de conditions.' },
+      { prompt: 'Où vérifier si deux connecteurs partagent des ressources ?', expectedResponse: 'Dans le manuel de la carte mère, les tableaux de partage des lignes et les spécifications constructeur.', feedback: 'La documentation du modèle exact est la source décisive.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Tous les ports de la carte mère sont indépendants.', correction: 'Certaines connexions partagent des lignes ou contrôleurs ; vérifie les tableaux du manuel.' },
+      { misconception: 'Le chipset est le seul chemin entre CPU et périphériques.', correction: 'Les plateformes modernes répartissent les contrôleurs entre CPU et chipset.' },
+      { misconception: 'Même socket signifie compatibilité garantie.', correction: 'Contrôle aussi firmware, liste CPU, mémoire, alimentation et spécifications de la carte.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Cite trois éléments à vérifier au-delà du socket pour évaluer la compatibilité d’un processeur.', expectedResponse: 'Liste CPU et version firmware, chipset ou plateforme, mémoire prise en charge et contraintes électriques/thermiques.' },
+      { prompt: 'Quelle différence entre un connecteur physique et une ressource de communication ?', expectedResponse: 'Le connecteur est l’interface visible ; la ressource sous-jacente (lignes, contrôleur, bus) peut être partagée.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Dessine de mémoire une topologie CPU-chipset-mémoire-stockage et explique chaque liaison.' },
+      { delay: 'one_week', prompt: 'Analyse un tableau de spécifications constructeur et repère deux contraintes de partage.' },
+      { delay: 'one_month', prompt: 'Évalue une configuration hypothétique à partir de son manuel et justifie chaque compatibilité.' }
+    ],
+    transferTasks: [
+      { context: 'Diagnostic matériel', prompt: 'À partir d’un symptôme de périphérique non détecté, construis une carte des composants et liaisons à vérifier sans conclure trop tôt.', evidence: 'Hypothèses hiérarchisées, documentation du modèle exact et distinction entre faits et inconnues.' },
+      { context: 'Choix de plateforme', prompt: 'Compare deux cartes mères fictives pour un besoin de stockage et d’extension.', evidence: 'Comparaison des lignes, ports, limites de partage et compatibilité avec références documentées.' }
+    ],
+    metacognitivePrompts: ['Quelle hypothèse de ton diagnostic est encore non vérifiée ?', 'Quelle information du manuel changerait le plus ta conclusion ?', 'As-tu confondu une prise physique avec une ressource indépendante ?'],
+    sources: [
+      { title: 'Intel — Chipset overview and platform resources', url: 'https://www.intel.com/content/www/us/en/products/details/chipsets.html', accessedAt: '2026-12-31' },
+      { title: 'PCI-SIG — PCI Express specifications overview', url: 'https://pcisig.com/specifications', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'hardware_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['computer-architecture', 'cpu-architecture', 'vrm-power-regulation', 'memory-storage', 'interfaces-expansion-buses']
+  }),
+  lesson({
+    id: 'physics-forces-interactions-v1', subjectId: 'physique-chimie', conceptId: 'forces',
+    cognitiveTags: ['causal_reasoning', 'vector_reasoning', 'modeling', 'scientific_reasoning'],
+    title: 'Forces et interactions : expliquer les changements de mouvement',
+    explanation: 'Une force modélise une interaction entre des objets. Elle se représente par un vecteur caractérisé par une direction, un sens, une intensité et un point d’application dans le modèle choisi. Une force n’est pas une propriété isolée d’un objet : elle décrit l’action d’un autre système ou d’un champ. Le poids est l’attraction gravitationnelle exercée par un astre ; la réaction de contact et le frottement apparaissent dans les interactions de contact ; la tension est transmise par un fil ou un câble idéalisé. Un diagramme objet-interactions aide à identifier les systèmes qui agissent, puis un diagramme des forces représente les actions exercées sur l’objet étudié. Dans un référentiel donné, la deuxième loi de Newton relie la somme vectorielle des forces extérieures à l’accélération : ΣF = m a, pour une masse constante dans le cadre classique. Si la résultante est nulle, l’accélération est nulle : l’objet reste au repos ou en mouvement rectiligne uniforme. Cela corrige une intuition fréquente : une force résultante n’est pas nécessaire pour maintenir un mouvement uniforme ; elle est nécessaire pour modifier le vecteur vitesse. Les forces se compensent seulement si leur somme vectorielle est nulle, pas simplement parce que deux flèches semblent opposées. Le choix du système, du référentiel et des approximations est essentiel. On néglige parfois la résistance de l’air ou on assimile un objet à un point matériel, mais ces choix doivent être annoncés et adaptés à la question. Les unités fournissent un contrôle : le newton vaut kg·m·s⁻². Un modèle fiable identifie les forces, choisit des axes, projette les vecteurs, applique les lois et vérifie si le résultat est cohérent avec la situation.',
+    objectives: [
+      { id: 'force-model', description: 'Décrire une force et identifier l’interaction qui la produit.', successCriteria: ['Nommer système et agent de l’interaction.', 'Caractériser un vecteur force.', 'Distinguer force et mouvement.'] },
+      { id: 'newton-law', description: 'Relier résultante des forces, masse et accélération.', successCriteria: ['Énoncer ΣF=ma dans son cadre.', 'Déterminer si la résultante est nulle.', 'Utiliser des unités cohérentes.'] },
+      { id: 'force-diagrams', description: 'Construire et exploiter un diagramme des forces.', successCriteria: ['Isoler le système étudié.', 'Lister les interactions pertinentes.', 'Projeter les forces sur des axes et interpréter le résultat.'] }
+    ],
+    prerequisites: ['motion'],
+    levelPathways: {
+      foundation: 'Identifier poids, contact et frottement dans des situations simples et représenter leur direction.',
+      core: 'Construire des diagrammes de forces et calculer une accélération dans des cas unidimensionnels.',
+      advanced: 'Projeter des forces sur plusieurs axes et discuter les approximations du modèle.',
+      challenge: 'Comparer des modèles avec et sans frottement et évaluer comment les hypothèses changent les prédictions.'
+    },
+    workedExamples: [
+      { prompt: 'Un objet de masse 2 kg subit une résultante horizontale de 6 N. Quelle est son accélération ?', solution: 'a=F/m=6/2=3 m·s⁻².', reasoning: 'La deuxième loi donne la résultante divisée par la masse. Les unités N/kg équivalent à m·s⁻².', representation: 'force-vector-diagram' },
+      { prompt: 'Un livre repose immobile sur une table horizontale. La résultante verticale est-elle nulle ?', solution: 'Oui. Le poids vers le bas et la force de contact de la table vers le haut se compensent dans ce modèle.', reasoning: 'L’accélération verticale est nulle ; la somme vectorielle des forces doit donc être nulle. Cela ne signifie pas qu’aucune force n’agit.', representation: 'free-body-diagram' },
+      { prompt: 'Un cycliste avance en ligne droite à vitesse constante. Que peut-on dire de la résultante des forces dans le référentiel terrestre approximé ?', solution: 'Elle est nulle dans le modèle, car l’accélération est nulle ; les forces motrices et résistantes se compensent.', reasoning: 'La vitesse constante n’exige pas une force résultante dans le sens du mouvement. Une résultante non nulle changerait le vecteur vitesse.', representation: 'balanced-forces' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Un objet en mouvement doit-il toujours subir une résultante dans le sens de son mouvement ?', expectedResponse: 'Non. Si son mouvement est rectiligne uniforme, la résultante est nulle.', feedback: 'La résultante explique l’accélération, pas le fait d’être en mouvement.' },
+      { prompt: 'Que faut-il préciser avant de dessiner les forces ?', expectedResponse: 'Le système étudié et les interactions exercées sur lui.', feedback: 'Un diagramme de forces concerne un objet ou système isolé.' },
+      { prompt: 'Quelle unité obtient-on pour F/m ?', expectedResponse: 'kg·m·s⁻² / kg = m·s⁻².', feedback: 'Vérifie les dimensions avec le newton.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Une force est nécessaire pour entretenir une vitesse constante.', correction: 'Une résultante non nulle est nécessaire pour accélérer ; à vitesse constante, la résultante est nulle.' },
+      { misconception: 'Les forces d’action et de réaction s’annulent sur le même objet.', correction: 'Elles agissent sur deux objets différents ; elles ne s’annulent pas dans le diagramme d’un seul système.' },
+      { misconception: 'Deux forces opposées se compensent toujours.', correction: 'Elles doivent avoir même intensité et même direction opposée, et la somme de toutes les forces doit être considérée.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Énonce la relation entre résultante des forces et accélération pour une masse constante.', expectedResponse: 'La somme vectorielle des forces extérieures est égale à m fois le vecteur accélération.' },
+      { prompt: 'Si ΣF=0, quelles possibilités de mouvement sont compatibles ?', expectedResponse: 'Repos ou mouvement rectiligne uniforme dans le référentiel considéré.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Dessine trois diagrammes de forces sans regarder les exemples et identifie le système isolé.' },
+      { delay: 'one_week', prompt: 'Résous un cas avec forces sur deux axes et vérifie les unités.' },
+      { delay: 'one_month', prompt: 'Compare une prédiction sans frottement à une situation où les résistances sont prises en compte.' }
+    ],
+    transferTasks: [
+      { context: 'Sport', prompt: 'Analyse qualitativement les forces sur un ballon pendant une phase de vol en explicitant les approximations.', evidence: 'Système isolé, poids identifié, résistance de l’air discutée et limites du modèle exposées.' },
+      { context: 'Ingénierie', prompt: 'Établis un diagramme de forces pour une charge immobile soutenue par deux câbles dans un modèle simplifié.', evidence: 'Vecteurs, axes, projections et équilibre justifiés.' }
+    ],
+    metacognitivePrompts: ['As-tu décrit les forces ou simplement le mouvement observé ?', 'Quelle interaction as-tu peut-être oubliée ?', 'Quelle approximation pourrait le plus modifier le résultat ?'],
+    sources: [
+      { title: 'OpenStax — University Physics Volume 1, Newton’s Laws of Motion', url: 'https://openstax.org/books/university-physics-volume-1/pages/5-introduction', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'physics_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['motion', 'energy', 'measurement']
+  }),
+  lesson({
+    id: 'history-geography-map-scales-v1', subjectId: 'histoire-geographie', conceptId: 'maps',
+    cognitiveTags: ['spatial_reasoning', 'source_criticism', 'quantitative_reasoning', 'geographic_reasoning'],
+    title: 'Lire une carte : échelle, projection, légende et choix de représentation',
+    explanation: 'Une carte est une représentation sélective de l’espace, construite pour répondre à une question. Elle ne reproduit jamais le territoire dans tous ses détails : le cartographe choisit une échelle, une projection, des symboles, une légende et des informations à mettre en avant. L’échelle numérique 1:n signifie qu’une unité mesurée sur la carte correspond à n unités identiques sur le terrain. Ainsi, à l’échelle 1:50 000, 1 cm sur la carte représente 50 000 cm, soit 500 m sur le terrain. Pour convertir correctement, on garde d’abord les unités identiques puis on convertit le résultat. Une échelle graphique reste utile lorsque la carte est agrandie ou réduite avec son échelle dessinée. Les projections transforment une surface courbe en plan ; elles déforment nécessairement certaines propriétés comme les surfaces, les angles, les distances ou les directions. Une carte conforme préserve localement les angles mais pas les superficies à l’échelle mondiale ; une projection équivalente préserve les aires mais déforme les formes. La légende explique les figurés ponctuels, linéaires et surfaciques, ainsi que les couleurs et classes utilisées. Il faut examiner le titre, la date, la source, le périmètre, la projection et les choix de classification avant d’interpréter. Une carte choroplèthe colore des zones selon une variable rapportée à une unité pertinente ; comparer des nombres bruts entre régions de tailles ou de populations différentes peut induire en erreur. Une carte de flux montre des déplacements ou des échanges, mais sa largeur de flèche, son sens et son unité doivent être explicités. Pour analyser une carte, on commence par décrire ce qui est effectivement représenté, puis on formule une interprétation en la reliant à d’autres sources. Une carte est une preuve située, pas une vérité neutre ou exhaustive.',
+    objectives: [
+      { id: 'map-scale', description: 'Convertir une distance de carte en distance réelle et inversement.', successCriteria: ['Interpréter une échelle 1:n.', 'Conserver les unités pendant le calcul.', 'Vérifier l’ordre de grandeur.'] },
+      { id: 'map-design', description: 'Identifier les choix de projection, de légende et de classification.', successCriteria: ['Distinguer figurés ponctuels, linéaires et surfaciques.', 'Expliquer une déformation de projection.', 'Repérer une variable brute ou normalisée.'] },
+      { id: 'map-criticism', description: 'Interpréter une carte en tenant compte de sa provenance et de ses limites.', successCriteria: ['Identifier titre, date, source et périmètre.', 'Séparer observation et interprétation.', 'Croiser la carte avec une autre source adaptée.'] }
+    ],
+    prerequisites: [],
+    levelPathways: {
+      foundation: 'Lire le titre et la légende, repérer les directions et convertir des distances simples.',
+      core: 'Comparer des cartes à différentes échelles et expliquer l’effet de la projection et de la classification.',
+      advanced: 'Évaluer les biais possibles d’une carte thématique et justifier le choix d’un indicateur normalisé.',
+      challenge: 'Comparer plusieurs représentations du même territoire et argumenter comment leurs choix cartographiques influencent la conclusion.'
+    },
+    workedExamples: [
+      { prompt: 'Sur une carte au 1:50 000, deux lieux sont séparés de 3 cm. Quelle distance réelle cela représente-t-il ?', solution: '3×50 000=150 000 cm, soit 1 500 m ou 1,5 km.', reasoning: 'On multiplie la distance de carte par le dénominateur puis on convertit les centimètres en mètres et kilomètres.', representation: 'scale-bar-conversion' },
+      { prompt: 'Deux régions ont des populations différentes. Pourquoi une carte des nombres totaux peut-elle être trompeuse pour comparer l’intensité d’un phénomène ?', solution: 'Les totaux dépendent aussi de la taille ou de la population ; un taux ou une valeur par habitant peut être plus pertinent selon la question.', reasoning: 'La variable doit correspondre à la comparaison recherchée. La normalisation modifie l’interprétation et doit être explicitée.', representation: 'choropleth-normalization' },
+      { prompt: 'Une carte mondiale conserve les angles locaux mais agrandit fortement certaines régions vers les hautes latitudes. Quelle limite faut-il signaler ?', solution: 'La projection préserve localement les angles mais déforme les superficies ; les tailles apparentes ne sont pas proportionnelles aux aires réelles.', reasoning: 'Toute projection plane d’une sphère implique des compromis. Il faut identifier la propriété préservée et celle qui est déformée.', representation: 'projection-distortion' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Que signifie 1:25 000 ?', expectedResponse: 'Une unité sur la carte correspond à 25 000 unités identiques sur le terrain.', feedback: 'Les deux unités doivent d’abord être les mêmes.' },
+      { prompt: 'Pourquoi une carte n’est-elle jamais une représentation totalement neutre ?', expectedResponse: 'Elle sélectionne des informations et résulte de choix d’échelle, projection, classification, symboles et périmètre.', feedback: 'Observe ce qui est inclus, omis et mis en valeur.' },
+      { prompt: 'Quelle différence entre observation et interprétation ?', expectedResponse: 'L’observation décrit les signes visibles de la carte ; l’interprétation propose leur signification et doit être justifiée.', feedback: 'Une lecture rigoureuse sépare données affichées et explication.' }
+    ],
+    commonMistakes: [
+      { misconception: 'À l’échelle 1:50 000, 1 cm représente 50 000 mètres.', correction: 'Il représente 50 000 cm, soit 500 m ; garde les unités identiques avant conversion.' },
+      { misconception: 'La projection d’une carte mondiale conserve toutes les propriétés.', correction: 'Les projections impliquent des compromis entre angles, surfaces, distances et directions.' },
+      { misconception: 'Une couleur plus foncée signifie toujours une valeur totale plus élevée.', correction: 'Lis la légende, les classes, l’unité et vérifie si la variable est un total ou un taux.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'À l’échelle 1:100 000, que représente 2 cm sur la carte ?', expectedResponse: '200 000 cm, soit 2 km.' },
+      { prompt: 'Cite quatre informations à contrôler avant d’interpréter une carte.', expectedResponse: 'Titre, date, source, périmètre, échelle, projection, légende et unité.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Effectue deux conversions d’échelle et explique chaque conversion d’unité.' },
+      { delay: 'one_week', prompt: 'Compare deux cartes du même espace et identifie les choix de projection et de légende.' },
+      { delay: 'one_month', prompt: 'Rédige une analyse qui distingue observations cartographiques, interprétations et limites de la source.' }
+    ],
+    transferTasks: [
+      { context: 'Actualité et médias', prompt: 'Analyse une carte publiée dans un article : vérifie source, date, unité, projection et choix de représentation avant de discuter le message.', evidence: 'Critique argumentée et séparation entre ce que la carte montre et ce qu’on en déduit.' },
+      { context: 'Géographie', prompt: 'Choisis une représentation adaptée pour comparer la densité, les flux ou les superficies entre territoires.', evidence: 'Indicateur justifié, échelle et légende cohérentes, limites explicitées.' }
+    ],
+    metacognitivePrompts: ['Quelle information de la légende a changé ton interprétation ?', 'La carte répond-elle réellement à la question posée ?', 'Quelle autre source pourrait confirmer ou nuancer ton interprétation ?'],
+    sources: [
+      { title: 'USGS — Map scales', url: 'https://www.usgs.gov/programs/national-geospatial-program/topographic-maps', accessedAt: '2026-12-31' },
+      { title: 'National Geographic Education — MapMaker resources', url: 'https://education.nationalgeographic.org/resource/map/', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'geography_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['maps', 'territories', 'globalization']
+  }),
+
 ]);
