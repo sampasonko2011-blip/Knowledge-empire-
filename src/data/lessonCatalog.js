@@ -82,16 +82,6 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['computer-architecture']
   }),
   lesson({
-    id: 'physics-measurement-v1', subjectId: 'physique-chimie', conceptId: 'measurement', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'attention', 'problem_solving'],
-    title: 'Grandeurs, unités et mesures',
-    explanation: 'Une grandeur physique est une propriété que l’on peut mesurer, comme une durée, une longueur ou une masse. Une mesure associe une valeur numérique à une unité. L’unité permet de comparer les résultats et de vérifier la cohérence d’un calcul. Le Système international fournit des unités de référence, par exemple le mètre, le kilogramme et la seconde. Une mesure expérimentale comporte une incertitude : il faut donc éviter d’annoncer une précision supérieure à celle permise par l’instrument et le protocole.',
-    objectives: ['Identifier une grandeur et son unité SI.', 'Convertir une unité simple et discuter la précision d’une mesure.'],
-    workedExamples: [{ prompt: 'Convertir 2,5 km en mètres.', solution: '2,5 km = 2 500 m.', reasoning: '1 km vaut 1 000 m ; on multiplie par 1 000.' }],
-    checksForUnderstanding: [{ prompt: 'Une durée est mesurée à 12 s. Quelle est la grandeur et quelle est son unité ?', expectedResponse: 'La grandeur est la durée ; son unité est la seconde (s).' }],
-    commonMistakes: ['Écrire une valeur sans unité.', 'Confondre exactitude, précision et nombre de décimales.'],
-    relatedConceptIds: ['motion']
-  }),
-  lesson({
     id: 'history-source-criticism-v1', subjectId: 'histoire-geographie', conceptId: 'sources', cognitiveTags: ['reasoning', 'critical_reasoning', 'metacognition', 'evidence_evaluation'],
     title: 'Identifier et critiquer une source historique',
     explanation: 'Une source est une trace mobilisée pour répondre à une question historique ou géographique. Pour l’étudier, identifie sa nature, son auteur ou producteur, sa date, son lieu, son destinataire et son contexte. Distingue ce que le document affirme explicitement de ce que tu en infères. Une source peut être utile sans être neutre ni complète : confronte-la à d’autres documents, vérifie leur provenance et signale les incertitudes. Une critique rigoureuse évalue la portée du document au lieu de le déclarer simplement vrai ou faux.',
