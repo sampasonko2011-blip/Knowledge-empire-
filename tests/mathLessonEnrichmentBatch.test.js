@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { lessons } from '../src/data/lessonCatalog.js';
 import { auditLessonQuality } from '../src/engines/lessonQualityAuditEngine.js';
 
-const batch = ['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1', 'maths-equations-v1'];
+const batch = ['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1', 'maths-equations-v1', 'math-functions-v1'];
 
-test('four prerequisite-ordered mathematics lessons provide complete instructional scaffolding', () => {
+test('five prerequisite-ordered mathematics lessons provide complete instructional scaffolding', () => {
   const selected = lessons.filter((item) => batch.includes(item.id));
-  assert.equal(selected.length, 4);
+  assert.equal(selected.length, 5);
   for (const lesson of selected) {
     assert.ok(lesson.objectives.length >= 3, lesson.id + ': measurable objectives');
     assert.ok(lesson.levelPathways.foundation && lesson.levelPathways.core && lesson.levelPathways.advanced && lesson.levelPathways.challenge, lesson.id + ': level pathways');
@@ -37,14 +37,16 @@ test('math lesson batch preserves concept-level coverage and prerequisite links'
   assert.deepEqual(byId.get('math-algebraic-expressions-v1').prerequisites, ['fractions', 'signed-numbers']);
   assert.equal(byId.get('maths-equations-v1').conceptId, 'equations');
   assert.deepEqual(byId.get('maths-equations-v1').prerequisites, ['algebraic-expressions']);
+  assert.equal(byId.get('math-functions-v1').conceptId, 'functions');
+  assert.deepEqual(byId.get('math-functions-v1').prerequisites, ['equations']);
 });
 
 test('new math lessons expand the curriculum without claiming completion', async () => {
   const { academies } = await import('../src/data/academies.js');
   const { auditCurriculumQuality } = await import('../src/engines/lessonQualityAuditEngine.js');
   const report = auditCurriculumQuality({ academies, lessons });
-  assert.equal(lessons.length, 51);
-  assert.equal(report.authoredConceptLessons, 51);
-  assert.equal(report.uncoveredConceptCount, 66);
+  assert.equal(lessons.length, 52);
+  assert.equal(report.authoredConceptLessons, 52);
+  assert.equal(report.uncoveredConceptCount, 65);
   assert.equal(report.reviewReady, 0);
 });
