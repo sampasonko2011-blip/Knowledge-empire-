@@ -110,7 +110,7 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
             </section>
             <section>
               <h3>Erreurs fréquentes à surveiller</h3>
-              <ul>{lesson.commonMistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul>
+              <ul>{lesson.commonMistakes.map((mistake, index) => <li key={index}>{typeof mistake === 'string' ? mistake : `${mistake.misconception} — ${mistake.correction}`}</li>)}</ul>
             </section>
             <footer className="lesson-card-footer">
               <span>Décision de maîtrise : <b>not_assessed</b></span>
