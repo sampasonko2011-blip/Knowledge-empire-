@@ -6,6 +6,7 @@ import { buildTutorTeachingPlan } from '../engines/tutorTeachingEngine.js';
 
 const firstLesson = lessons[0];
 const firstAcademyId = firstLesson?.subjectId ?? academies[0]?.id;
+const objectiveText = (objective) => typeof objective === 'string' ? objective : objective?.description ?? '';
 
 function makePrompt(intervention, attemptCount) {
   if (intervention.status === 'grounding_required') {
@@ -34,7 +35,7 @@ export default function TutorSpace({ observations = [] } = {}) {
   const context = useMemo(() => ({
     academyId: lesson.subjectId,
     conceptId: lesson.conceptId,
-    learningObjective: lesson.objectives[0],
+    learningObjective: objectiveText(lesson.objectives[0]),
     activityType: 'practice',
     sourceRefs: []
   }), [lesson]);
@@ -163,7 +164,7 @@ export default function TutorSpace({ observations = [] } = {}) {
     <div className="tutor-space-chat" aria-live="polite">
       <article className="tutor-message tutor-message-guide">
         <span>COACH · {intervention.mode ?? 'source_aware_coach'}</span>
-        <p>{lesson.objectives[0]}</p>
+        <p>{objectiveText(lesson.objectives[0])}</p>
         <p>{lesson.explanation}</p>
         <small>Exemple : {lesson.workedExamples[0].prompt} — {lesson.workedExamples[0].solution}</small>
       </article>
