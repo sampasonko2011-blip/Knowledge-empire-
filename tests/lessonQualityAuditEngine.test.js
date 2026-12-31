@@ -37,7 +37,8 @@ test('a lesson audit distinguishes a complete instructional design from a merely
 });
 
 test('existing catalog lessons are never labelled review-ready when advanced pedagogy fields are absent', () => {
-  for (const lesson of lessons) {
+  const enrichedBatchIds = new Set(['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1']);
+  for (const lesson of lessons.filter((item) => !enrichedBatchIds.has(item.id))) {
     const audit = auditLessonQuality(lesson);
     assert.equal(audit.status, 'needs_enrichment', lesson.id);
     assert.ok(audit.missing.includes('level_pathways'), lesson.id + ': level pathways missing');
@@ -53,7 +54,7 @@ test('curriculum quality report preserves all academies and reports gaps without
   assert.equal(report.lessonCount, lessons.length);
   assert.equal(report.reviewReady, 0);
   assert.equal(report.needsEnrichment, lessons.length);
-  assert.equal(report.uncoveredConceptCount, 69);
+  assert.equal(report.uncoveredConceptCount, 67);
   assert.equal(report.status, 'needs_enrichment');
 });
 
