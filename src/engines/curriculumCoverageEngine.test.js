@@ -13,13 +13,13 @@ test('curriculum baseline contains all 16 academies and 117 graph concepts', () 
   assert.equal(concepts.length, 117);
 });
 
-test('all 51 current lessons map uniquely to existing academy concepts', () => {
+test('all 52 current lessons map uniquely to existing academy concepts', () => {
   const coverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
-  assert.equal(lessons.length, 51);
-  assert.equal(coverage.authoredLessons, 51);
-  assert.equal(coverage.uncoveredConcepts.length, 66);
-  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 51);
-  assert.equal(coverage.coverage, 51 / 117);
+  assert.equal(lessons.length, 52);
+  assert.equal(coverage.authoredLessons, 52);
+  assert.equal(coverage.uncoveredConcepts.length, 65);
+  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 52);
+  assert.equal(coverage.coverage, 52 / 117);
 });
 
 test('every declared prerequisite exists inside its academy graph', () => {
