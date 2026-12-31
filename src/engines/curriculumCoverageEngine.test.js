@@ -13,13 +13,32 @@ test('curriculum baseline contains all 16 academies and 117 graph concepts', () 
   assert.equal(concepts.length, 117);
 });
 
-test('all 52 current lessons map uniquely to existing academy concepts', () => {
+test('the first balanced curriculum tranche covers four distinct academies', () => {
+  const tranche = [
+    ['mathematiques', 'affine-functions', 'maths-affine-functions-v1'],
+    ['informatique', 'motherboard-chipset', 'computer-motherboard-chipset-v1'],
+    ['physique-chimie', 'forces', 'physics-forces-interactions-v1'],
+    ['histoire-geographie', 'maps', 'history-geography-map-scales-v1']
+  ];
+
+  for (const [subjectId, conceptId, lessonId] of tranche) {
+    const item = lessons.find((lesson) => lesson.id === lessonId);
+    assert.ok(item, `Missing lesson ${lessonId}`);
+    assert.equal(item.subjectId, subjectId);
+    assert.equal(item.conceptId, conceptId);
+    assert.equal(item.masteryDecision, 'not_assessed');
+    assert.equal(item.review.status, 'pending_human_review');
+    assert.equal(item.evidenceBoundary, 'lesson_checks_are_formative_only');
+  }
+});
+
+test('all 56 current lessons map uniquely to existing academy concepts', () => {
   const coverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
-  assert.equal(lessons.length, 52);
-  assert.equal(coverage.authoredLessons, 52);
-  assert.equal(coverage.uncoveredConcepts.length, 65);
-  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 52);
-  assert.equal(coverage.coverage, 52 / 117);
+  assert.equal(lessons.length, 56);
+  assert.equal(coverage.authoredLessons, 56);
+  assert.equal(coverage.uncoveredConcepts.length, 61);
+  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 56);
+  assert.equal(coverage.coverage, 56 / 117);
 });
 
 test('every declared prerequisite exists inside its academy graph', () => {
