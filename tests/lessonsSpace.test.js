@@ -22,7 +22,8 @@ test('Lessons Space exposes all 51 structured lessons across 16 academies', () =
   assert.equal(lessons.length, 51);
   for (const lesson of lessons) {
     assert.ok(html.includes(lesson.title), lesson.subjectId);
-    assert.ok(html.includes(lesson.objectives[0]), lesson.subjectId + ':objective');
+    const objective = lesson.objectives[0];
+    assert.ok(html.includes(typeof objective === 'string' ? objective : objective.description), lesson.subjectId + ':objective');
   }
 });
 
