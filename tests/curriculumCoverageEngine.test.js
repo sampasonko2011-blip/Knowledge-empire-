@@ -21,7 +21,7 @@ test('curriculum coverage maps every academy and never counts a concept from ano
     const row = report.academies.find((item) => item.academyId === academy.id);
     assert.ok(row, academy.id + ': coverage row missing');
     assert.ok(row.totalConcepts > 0, academy.id + ': graph concepts missing');
-    assert.ok(row.authoredLessons >= 1, academy.id + ': initial authored lesson missing');
+    assert.ok(row.authoredLessons >= 2, academy.id + ': minimum multi-lesson coverage missing');
     assert.ok(row.uncoveredConcepts.length >= 0);
     for (const lesson of lessons.filter((item) => item.subjectId === academy.id)) {
       assert.ok(row.authoredConceptIds.includes(lesson.conceptId), lesson.id + ': lesson not mapped');
