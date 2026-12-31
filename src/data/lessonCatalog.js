@@ -645,13 +645,66 @@ export const lessons = Object.freeze([
 ,
 
   lesson({
-    id: 'maths-signed-numbers-v1', subjectId: 'mathematiques', conceptId: 'signed-numbers',
-    title: 'Nombres relatifs : représenter et comparer des écarts',
-    explanation: 'Un nombre relatif situe une valeur de part et d’autre d’une origine. Sur une droite graduée, les nombres positifs se trouvent dans un sens et les nombres négatifs dans l’autre ; la distance à zéro est la valeur absolue. Comparer deux nombres revient à comparer leur position : plus un point est à droite, plus le nombre est grand. Pour additionner des nombres relatifs, on peut interpréter le signe comme une direction et la valeur absolue comme une distance. Cette représentation évite de mémoriser des règles sans comprendre le déplacement.',
-    objectives: ['Placer et comparer des nombres relatifs sur une droite graduée.', 'Interpréter une addition comme un déplacement orienté.'],
-    workedExamples: [{ prompt: 'Comparer −3 et −7.', solution: '−3 > −7.', reasoning: 'Sur la droite graduée, −3 est à droite de −7 et se trouve plus près de zéro.' }],
-    checksForUnderstanding: [{ prompt: 'Un ascenseur part du niveau −2 et monte de 5 étages. À quel niveau arrive-t-il ?', expectedResponse: '−2 + 5 = 3 ; il arrive au niveau 3.' }],
-    commonMistakes: ['Penser que −7 est supérieur à −3 parce que 7 est supérieur à 3.', 'Confondre signe et valeur absolue.'], relatedConceptIds: ['numbers', 'fractions']
+    id: 'maths-signed-numbers-v1', subjectId: 'mathematiques', conceptId: 'signed-numbers', cognitiveTags: ['number_sense', 'spatial_reasoning', 'quantitative_reasoning', 'working_memory', 'error_monitoring'],
+    title: 'Nombres relatifs : représenter, comparer et raisonner sur les variations',
+    explanation: 'Les nombres relatifs décrivent des positions et des variations par rapport à une origine choisie. Sur une droite graduée, l’origine est zéro ; les valeurs positives sont placées à droite et les valeurs négatives à gauche. La distance entre un nombre et zéro est sa valeur absolue : elle mesure l’éloignement sans indiquer le côté. Ainsi, −6 et +6 ont la même valeur absolue mais représentent des positions opposées. Comparer deux nombres revient à comparer leurs positions sur la droite : celui qui est le plus à droite est le plus grand. C’est pourquoi −2 est supérieur à −5, même si 2 est inférieur à 5. L’addition peut se comprendre comme un déplacement orienté : ajouter un nombre positif déplace vers la droite, ajouter un nombre négatif déplace vers la gauche. Soustraire un nombre revient à ajouter son opposé ; cette relation permet de transformer une soustraction en déplacement inverse. Pour multiplier ou diviser deux nombres relatifs non nuls, le signe du résultat dépend de la combinaison des signes : mêmes signes donnent un résultat positif, signes différents un résultat négatif. Cette règle se justifie par la cohérence avec la distributivité et les opérations inverses, et non par une simple astuce à réciter. Dans les problèmes de température, d’altitude, de solde ou de variation, il faut définir l’origine et l’unité avant de calculer. Une variation négative ne signifie pas une quantité impossible : elle indique une direction par rapport à la référence. Pour vérifier un raisonnement, dessine une droite graduée, estime le sens du déplacement, puis contrôle le calcul par l’opération inverse. Distingue toujours la valeur absolue, le signe, la position et la variation ; ce sont quatre idées liées mais différentes.',
+    objectives: [
+      { id: 'signed-representation', description: 'Représenter et interpréter les nombres relatifs, leur signe et leur valeur absolue.', successCriteria: ['Placer des nombres positifs et négatifs sur une droite graduée.', 'Distinguer signe, position et distance à zéro.', 'Interpréter l’origine et l’unité dans un contexte.'] },
+      { id: 'signed-comparison', description: 'Comparer et ordonner des nombres relatifs en justifiant les relations.', successCriteria: ['Comparer deux nombres en utilisant leur position.', 'Expliquer pourquoi un nombre négatif proche de zéro est supérieur à un nombre plus éloigné.', 'Ordonner une liste de nombres relatifs.'] },
+      { id: 'signed-operations', description: 'Calculer avec des nombres relatifs et expliquer les opérations comme des transformations.', successCriteria: ['Modéliser additions et soustractions par des déplacements orientés.', 'Déterminer le signe d’un produit ou quotient et justifier la règle.', 'Vérifier un résultat par estimation ou opération inverse.'] }
+    ],
+    prerequisites: ['numbers'],
+    levelPathways: {
+      foundation: 'Utiliser une droite graduée, des jetons de deux couleurs et des contextes concrets comme les températures. Placer, lire, comparer et associer chaque nombre à son opposé et à sa distance à zéro.',
+      core: 'Effectuer additions et soustractions de nombres relatifs, puis multiplier et diviser des valeurs simples. Justifier chaque résultat avec une représentation ou une propriété.',
+      advanced: 'Résoudre des problèmes à plusieurs étapes mêlant variations positives et négatives, parenthèses, priorités opératoires et changements d’unité ; comparer des méthodes de calcul.',
+      challenge: 'Construire un modèle de variations successives dans un contexte inédit, déterminer les conditions pour revenir à l’origine, généraliser une règle et expliquer les limites du modèle choisi.'
+    },
+    workedExamples: [
+      { prompt: 'Compare −3 et −7 puis explique le résultat.', solution: '−3 > −7.', reasoning: 'Sur la droite graduée, −3 est situé à droite de −7. Être plus proche de zéro ne signifie pas être plus petit : la position sur la droite détermine l’ordre.', representation: 'number-line' },
+      { prompt: 'La température est de −4 °C puis augmente de 9 °C. Quelle est la nouvelle température ?', solution: '−4 + 9 = 5 °C.', reasoning: 'On part de −4 et on se déplace de neuf unités vers la droite. Le point d’arrivée est +5 ; l’unité reste le degré Celsius.', representation: 'temperature-number-line' },
+      { prompt: 'Un compte fictif affiche −12 unités. Il reçoit un crédit de 7 unités puis un débit de 3 unités. Quel est son solde ?', solution: '−12 + 7 − 3 = −8 unités.', reasoning: 'Le crédit est une variation positive et le débit une variation négative. Le résultat reste sous l’origine ; l’opération inverse permet de vérifier les déplacements.', representation: 'signed-change-bar-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi −2 est-il supérieur à −5 ?', expectedResponse: 'Parce que −2 est placé à droite de −5 sur la droite graduée.', feedback: 'Place les deux points sur une droite graduée : le nombre le plus à droite est le plus grand.' },
+      { prompt: 'Quelle est la valeur absolue de −8 et que représente-t-elle ?', expectedResponse: '8 ; c’est la distance entre −8 et zéro.', feedback: 'La valeur absolue mesure une distance et ne conserve pas le côté de l’origine.' },
+      { prompt: 'Un ascenseur part du niveau −2 et monte de 5 étages. Où arrive-t-il ?', expectedResponse: '−2 + 5 = +3.', feedback: 'Représente le départ à −2 puis cinq déplacements d’une unité vers la droite.' }
+    ],
+    commonMistakes: [
+      { misconception: '−7 est supérieur à −3 parce que 7 est supérieur à 3.', correction: 'Compare les positions sur la droite graduée : −3 est à droite de −7, donc −3 est supérieur.' },
+      { misconception: 'La valeur absolue conserve le signe négatif.', correction: 'La valeur absolue est une distance non négative : |−6| = 6.' },
+      { misconception: 'Ajouter un nombre négatif augmente toujours la valeur.', correction: 'Ajouter un nombre négatif correspond à un déplacement vers la gauche ; vérifie le sens sur la droite graduée.' },
+      { misconception: 'Un résultat négatif est forcément impossible dans une situation réelle.', correction: 'Vérifie la référence choisie : un solde, une altitude ou une variation peut légitimement être négatif.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Sans notes, explique la différence entre −5, son opposé et sa valeur absolue.', expectedResponse: '−5 est une position, son opposé est +5 et sa valeur absolue est 5.' },
+      { prompt: 'Ordonne −9, +2, −1 et 0.', expectedResponse: '−9 < −1 < 0 < +2.' },
+      { prompt: 'Explique pourquoi soustraire −4 revient à ajouter +4.', expectedResponse: 'Soustraire un nombre revient à ajouter son opposé ; l’opposé de −4 est +4.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Place huit nombres relatifs sur une droite graduée et indique opposés et valeurs absolues.' },
+      { delay: 'one_week', prompt: 'Résous un problème de variations successives et justifie chaque signe.' },
+      { delay: 'one_month', prompt: 'Explique les opérations sur les relatifs sans réciter de règle : utilise déplacements, distributivité et opérations inverses.' }
+    ],
+    transferTasks: [
+      { context: 'Sciences et températures', prompt: 'Analyse l’évolution de température d’un échantillon sur plusieurs mesures et calcule la variation totale.', evidence: 'Origine et unité explicites, signes cohérents, interprétation de la variation et contrôle.' },
+      { context: 'Géographie et altitude', prompt: 'Compare des positions au-dessus et au-dessous du niveau de la mer puis calcule un changement d’altitude.', evidence: 'Droite graduée pertinente, ordre correct et distinction entre position et déplacement.' },
+      { context: 'Économie et budget fictif', prompt: 'Modélise des entrées et sorties successives d’un compte dont le solde initial peut être négatif.', evidence: 'Modèle additif cohérent, unités conservées et interprétation du solde final.' }
+    ],
+    metacognitivePrompts: [
+      'Quelle représentation t’a aidé à décider du signe du résultat ?',
+      'As-tu confondu la distance à zéro avec la position sur la droite ? Comment l’as-tu vérifié ?',
+      'Quelle opération inverse permet de contrôler ton calcul ?',
+      'Dans ton contexte, que représentent exactement l’origine, l’unité et un résultat négatif ?'
+    ],
+    sources: [
+      { title: 'OpenStax Prealgebra 2e — Integers', url: 'https://openstax.org/books/prealgebra-2e/pages/3-1-integers', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Prealgebra 2e — Add and Subtract Integers', url: 'https://openstax.org/books/prealgebra-2e/pages/3-2-add-and-subtract-integers', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Prealgebra 2e — Multiply and Divide Integers', url: 'https://openstax.org/books/prealgebra-2e/pages/3-3-multiply-and-divide-integers', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    masteryDecision: 'not_assessed',
+    relatedConceptIds: ['numbers', 'fractions', 'algebraic-expressions']
   }),
   lesson({
     id: 'informatics-cpu-architecture-v1', subjectId: 'informatique', conceptId: 'cpu-architecture',
