@@ -926,5 +926,67 @@ export const lessons = Object.freeze([
     sources: [{ title: 'OpenStax Prealgebra 2e — 2.2 Evaluate, Simplify, and Translate Expressions', url: 'https://openstax.org/books/prealgebra-2e/pages/2-2-evaluate-simplify-and-translate-expressions', accessedAt: '2026-12-31' }, { title: 'OpenStax Prealgebra 2e — 2.1 Use the Language of Algebra', url: 'https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra', accessedAt: '2026-12-31' }],
     review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
     relatedConceptIds: ['fractions','signed-numbers','equations']
+  }),
+  lesson({
+    id: 'physics-measurement-v1', subjectId: 'physique-chimie', conceptId: 'measurement',
+    cognitiveTags: ['quantitative_reasoning', 'unit_analysis', 'estimation', 'error_monitoring', 'scientific_reasoning'],
+    title: 'Grandeurs, unités et mesures : construire des résultats fiables',
+    explanation: 'Une mesure associe une valeur numérique à une grandeur et à une unité. Dire « 12 » ne suffit pas : 12 mètres, 12 secondes et 12 kilogrammes ne décrivent pas la même chose. Une grandeur physique est une propriété mesurable d’un système, comme une longueur, une durée, une masse ou une température. Avant de mesurer, précise la grandeur recherchée, le système étudié, l’instrument, son unité et les conditions de mesure. Le Système international (SI) fournit des unités de référence cohérentes : mètre (m) pour la longueur, kilogramme (kg) pour la masse, seconde (s) pour le temps et ampère (A) pour l’intensité du courant ; d’autres unités sont dérivées de ces unités de base. Les préfixes comme kilo-, centi- et milli- expriment des puissances de dix. Pour convertir une mesure, multiplie par un facteur de conversion égal à un : la quantité physique reste la même, seule son écriture change. L’analyse dimensionnelle permet de vérifier une formule : les deux membres d’une égalité physique doivent avoir des dimensions compatibles. Un instrument possède une résolution limitée ; l’opérateur, la méthode et l’environnement peuvent également contribuer à l’incertitude. La précision décrit l’accord entre des mesures répétées, tandis que l’exactitude décrit leur proximité avec une valeur de référence. Des mesures répétées peuvent être très proches entre elles tout en partageant un biais systématique ; la répétition seule ne garantit donc pas l’exactitude. On rapporte une mesure avec une précision justifiée par l’instrument et, lorsque c’est pertinent, avec une estimation d’incertitude. Les chiffres significatifs communiquent la précision raisonnablement soutenue par les données : écrire davantage de décimales ne crée pas d’information. Pour une mesure indirecte, les incertitudes des grandeurs d’entrée influencent celle du résultat calculé. Une démarche fiable consiste à définir la grandeur, choisir l’instrument et l’unité, répéter si nécessaire, noter les conditions, convertir proprement, estimer l’incertitude, vérifier les dimensions et interpréter le résultat dans son contexte. La mesure n’est pas un nombre isolé : c’est une observation accompagnée de conventions, de limites et de preuves.',
+    objectives: [
+      { id: 'measurement-quantities', description: 'Identifier une grandeur, son unité et un instrument adapté à la mesure.', successCriteria: ['Distinguer grandeur, valeur numérique et unité.', 'Choisir un instrument en fonction de la plage et de la résolution nécessaires.', 'Énoncer les conditions et limites de la mesure.'] },
+      { id: 'measurement-units', description: 'Utiliser les unités SI, les préfixes et les facteurs de conversion.', successCriteria: ['Associer les grandeurs usuelles à leurs unités cohérentes.', 'Convertir avec un facteur égal à un en conservant la grandeur.', 'Vérifier la cohérence dimensionnelle d’une relation simple.'] },
+      { id: 'measurement-quality', description: 'Interpréter la précision, l’exactitude et l’incertitude d’un résultat.', successCriteria: ['Distinguer accord entre répétitions et proximité d’une référence.', 'Identifier des sources possibles d’incertitude.', 'Présenter un résultat avec une précision justifiée et une interprétation.'] }
+    ],
+    prerequisites: [],
+    levelPathways: {
+      foundation: 'Mesurer des longueurs et des durées sur des exemples simples. Associer chaque résultat à une unité, lire les graduations d’un instrument et effectuer des conversions courantes avec des tableaux ou des schémas.',
+      core: 'Choisir entre règle, balance, chronomètre et instruments adaptés ; convertir des unités SI, utiliser les préfixes et présenter des mesures répétées avec une résolution cohérente.',
+      advanced: 'Comparer précision et exactitude, analyser des sources d’incertitude, vérifier les dimensions d’équations et discuter les chiffres significatifs dans des calculs expérimentaux.',
+      challenge: 'Concevoir un protocole de mesure pour une grandeur indirecte, comparer plusieurs instruments et méthodes, identifier les biais possibles et défendre un compte rendu quantifié avec limites explicites.'
+    },
+    workedExamples: [
+      { prompt: 'Convertis 2,4 km en mètres et explique pourquoi la grandeur ne change pas.', solution: '2,4 km = 2 400 m.', reasoning: 'Le préfixe kilo signifie 1 000. On multiplie la valeur en kilomètres par 1 000 ; la longueur physique reste identique, seule l’unité choisie change.', representation: 'unit-conversion' },
+      { prompt: 'Deux élèves mesurent la même longueur trois fois. A obtient 10,1 ; 10,1 ; 10,2 cm. B obtient 9,6 ; 10,1 ; 10,6 cm. Que peut-on conclure ?', solution: 'Les mesures de A sont plus regroupées, donc plus précises au sens de la répétabilité. Sans valeur de référence, on ne peut pas décider laquelle est la plus exacte.', reasoning: 'La dispersion des répétitions renseigne sur la précision. L’exactitude nécessite une référence fiable ; un ensemble serré peut encore être affecté par un biais systématique.', representation: 'measurement-repeatability' },
+      { prompt: 'Une voiture parcourt 150 m en 10 s. Quelle est sa vitesse moyenne et quelle est son unité SI ?', solution: 'v = d / t = 150 m / 10 s = 15 m·s⁻¹.', reasoning: 'La distance divisée par la durée donne une longueur par unité de temps. L’analyse dimensionnelle confirme m/s ; le résultat décrit une vitesse moyenne sur l’intervalle, pas nécessairement la vitesse à chaque instant.', representation: 'quantity-ratio' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi écrire seulement « 8,5 » est-il insuffisant pour présenter une mesure ?', expectedResponse: 'Il manque la grandeur et l’unité ; la valeur seule ne permet pas d’interpréter le résultat.', feedback: 'Demande-toi ce qui est mesuré et dans quelle unité la valeur prend sens.' },
+      { prompt: 'Un instrument affiche des valeurs très proches à chaque répétition. Cela prouve-t-il que la mesure est exacte ?', expectedResponse: 'Non. Cela indique une bonne répétabilité, mais un biais systématique peut éloigner toutes les valeurs de la référence.', feedback: 'Sépare la dispersion des mesures de leur proximité avec une référence.' },
+      { prompt: 'Quelle dimension doit avoir une vitesse calculée par distance divisée par durée ?', expectedResponse: 'Une longueur divisée par un temps, par exemple m/s.', feedback: 'Écris les unités dans la formule et simplifie-les comme des symboles algébriques.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Une valeur numérique suffit à décrire une mesure.', correction: 'Ajoute toujours la grandeur et son unité ; précise aussi le contexte et les conditions si elles influencent l’interprétation.' },
+      { misconception: 'Des mesures répétées très proches sont nécessairement exactes.', correction: 'Elles indiquent une faible dispersion, mais un biais systématique reste possible. Une référence indépendante aide à juger l’exactitude.' },
+      { misconception: 'Convertir des unités change la quantité physique.', correction: 'Une conversion change la représentation numérique et l’unité, pas la grandeur mesurée.' },
+      { misconception: 'Ajouter des décimales rend automatiquement un résultat plus précis.', correction: 'Les chiffres annoncés doivent être justifiés par la résolution, la méthode et l’incertitude des mesures.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Sans notes, distingue grandeur, valeur et unité avec un exemple.', expectedResponse: 'Par exemple, durée (grandeur), 12 (valeur), secondes (unité).' },
+      { prompt: 'Explique la différence entre précision et exactitude.', expectedResponse: 'La précision décrit l’accord entre répétitions ; l’exactitude décrit la proximité d’une valeur de référence.' },
+      { prompt: 'Vérifie dimensionnellement la relation vitesse = distance / durée.', expectedResponse: 'La dimension est longueur/temps, cohérente avec une vitesse.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Convertis cinq mesures avec des préfixes SI et explicite chaque facteur de conversion.' },
+      { delay: 'one_week', prompt: 'Analyse un petit tableau de mesures répétées ; distingue dispersion, biais possible et conclusion permise.' },
+      { delay: 'one_month', prompt: 'À partir d’un protocole expérimental, justifie instrument, unité, résolution, incertitude et présentation du résultat.' }
+    ],
+    transferTasks: [
+      { context: 'SVT et observation du vivant', prompt: 'Propose un protocole pour mesurer une longueur biologique sur plusieurs échantillons et comparer les résultats.', evidence: 'Grandeur et unité explicites, méthode reproductible, répétitions, limites et incertitude discutées.' },
+      { context: 'Technologie et conception', prompt: 'Choisis des instruments pour vérifier les dimensions d’une pièce et justifie leur résolution au regard de la tolérance demandée.', evidence: 'Choix d’instrument justifié, unités cohérentes, tolérance et limites clairement indiquées.' },
+      { context: 'Géographie et données', prompt: 'Compare des distances provenant de cartes à échelles différentes en convertissant les unités et en explicitant les approximations.', evidence: 'Facteurs de conversion corrects, échelle prise en compte et incertitude cartographique reconnue.' }
+    ],
+    metacognitivePrompts: [
+      'Quelle décision expérimentale influence le plus la fiabilité de ton résultat ?',
+      'Quelles conclusions sont permises par les données et lesquelles demanderaient une référence ou des mesures supplémentaires ?',
+      'As-tu confondu résolution de l’instrument, précision des répétitions et exactitude ? Comment peux-tu le vérifier ?',
+      'Quelle unité ou analyse dimensionnelle permettrait de détecter une erreur avant d’interpréter le résultat ?'
+    ],
+    sources: [
+      { title: 'OpenStax College Physics 2e — Physical Quantities and Units', url: 'https://openstax.org/books/college-physics-2e/pages/1-2-physical-quantities-and-units', accessedAt: '2026-12-31' },
+      { title: 'OpenStax College Physics 2e — Accuracy, Precision, and Significant Figures', url: 'https://openstax.org/books/college-physics-2e/pages/1-3-accuracy-precision-and-significant-figures', accessedAt: '2026-12-31' },
+      { title: 'OpenStax College Physics 2e — Chapter 1 Section Summary', url: 'https://openstax.org/books/college-physics-2e/pages/1-section-summary', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['motion', 'electricity', 'matter']
   })
 ]);
