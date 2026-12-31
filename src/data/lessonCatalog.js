@@ -980,6 +980,74 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['motion', 'electricity', 'matter']
   }),
   lesson({
+    id: 'math-functions-v1',
+    subjectId: 'mathematiques',
+    conceptId: 'functions',
+    cognitiveTags: ['functional_reasoning', 'representation_switching', 'quantitative_reasoning', 'pattern_recognition', 'model_validation'],
+    title: 'Fonctions : relier des entrées, des sorties et leurs représentations',
+    explanation: 'Une fonction associe à chaque élément de son domaine exactement une valeur appelée image. On peut la voir comme une règle qui transforme une entrée en sortie, mais elle ne se réduit pas à une formule : une table, un graphique, une description verbale ou un ensemble de couples peuvent exprimer la même relation. Pour lire une fonction, distingue toujours la variable d’entrée, souvent notée x, de la valeur obtenue f(x). L’écriture f(3) désigne l’image de 3, et non f multiplié par 3. Le domaine précise les entrées autorisées ; il dépend de la définition et du contexte. Dans un modèle de durée, de distance ou de coût, certaines valeurs peuvent être exclues même si une formule algébrique pourrait être calculée. Une fonction peut être représentée par un tableau de valeurs, un graphique dans un repère ou une expression. Passer d’une représentation à une autre permet de repérer des informations différentes : le tableau donne des valeurs précises, le graphique montre une tendance et des intersections, tandis que l’expression peut rendre visibles une structure ou des calculs. Sur un graphique, l’axe horizontal représente généralement l’entrée et l’axe vertical la sortie ; un point (a,b) appartient à la représentation si f(a)=b. Le test de la droite verticale aide à vérifier si une courbe représente une fonction de x : aucune droite verticale ne doit couper le graphe en plusieurs points distincts. Une fonction n’est pas nécessairement linéaire, croissante ou définie pour tous les réels. Pour étudier une fonction, identifie son domaine, calcule ou lis ses images, compare des antécédents, observe les variations et interprète les résultats dans le contexte. Un modèle fonctionnel est utile seulement si ses hypothèses et son domaine sont adaptés à la situation. Les données observées peuvent suggérer une règle sans la prouver pour toutes les valeurs ; il faut distinguer interpolation, extrapolation et certitude mathématique. Enfin, une même relation peut avoir plusieurs représentations équivalentes, et choisir la plus pertinente dépend de la question posée.',
+    objectives: [
+      { id: 'function-definition', description: 'Définir une fonction et distinguer domaine, entrée, image et antécédent.', successCriteria: ['Expliquer pourquoi chaque entrée du domaine possède une seule image.', 'Interpréter correctement f(a) et identifier un antécédent.', 'Préciser le domaine d’une fonction dans un contexte donné.'] },
+      { id: 'function-representations', description: 'Lire et construire des représentations tabulaires, graphiques et symboliques simples.', successCriteria: ['Lire une image sur un graphique ou dans un tableau.', 'Associer des couples (x, f(x)) à des points du plan.', 'Passer d’une description à une table ou une expression lorsque les données le permettent.'] },
+      { id: 'function-analysis', description: 'Analyser une fonction à partir de ses représentations sans confondre observation et preuve.', successCriteria: ['Utiliser le test de la droite verticale sur un graphe.', 'Comparer des images et repérer des variations simples.', 'Distinguer une tendance observée d’une propriété démontrée.'] },
+      { id: 'function-modeling', description: 'Construire et interpréter un modèle fonctionnel adapté à une situation.', successCriteria: ['Définir les variables et leurs unités.', 'Justifier le domaine pertinent du modèle.', 'Interpréter les résultats et signaler les limites de l’extrapolation.'] }
+    ],
+    prerequisites: ['equations'],
+    levelPathways: {
+      foundation: 'Comprendre une fonction comme une relation entrée-sortie, compléter des tables simples et lire des couples sur un graphique avec des axes clairement identifiés.',
+      core: 'Calculer des images, rechercher des antécédents, préciser le domaine et convertir entre descriptions, tableaux, graphiques et expressions élémentaires.',
+      advanced: 'Analyser des représentations moins familières, comparer des fonctions, examiner les restrictions du domaine et distinguer propriétés graphiques observées et résultats démontrés.',
+      challenge: 'Construire un modèle à partir de données inédites, comparer plusieurs représentations et défendre le choix du domaine, les hypothèses et les limites de prédiction.'
+    },
+    workedExamples: [
+      { prompt: 'Une fonction est définie par f(x)=2x+3. Calcule f(4) et explique ce que signifie le résultat.', solution: 'f(4)=2×4+3=11.', reasoning: 'On remplace chaque occurrence de x par 4. Le nombre 11 est l’image de 4 ; 4 est un antécédent de 11 pour cette fonction.', representation: 'function-machine' },
+      { prompt: 'Une table donne (1,4), (2,7), (3,10). Quelle règle affine ces trois valeurs, et que permet-elle de conclure ?', solution: 'Les valeurs augmentent de 3 quand x augmente de 1 ; la règle compatible est f(x)=3x+1.', reasoning: 'On vérifie les trois couples : 3×1+1=4, 3×2+1=7 et 3×3+1=10. Ces données soutiennent cette règle sur les points observés ; sans hypothèse supplémentaire, elles ne prouvent pas qu’un phénomène réel suit cette règle hors de l’intervalle mesuré.', representation: 'table-to-rule' },
+      { prompt: 'Une courbe contient les points (1,2), (2,4) et (3,6). Quelle image lit-on pour 2 et quelle est la limite d’une conclusion à partir de ces seuls points ?', solution: 'On lit f(2)=4. Les points sont compatibles avec f(x)=2x, mais trois points seuls ne déterminent pas une fonction unique sur tout un domaine continu.', reasoning: 'Les coordonnées associent une entrée à une sortie. Plusieurs courbes peuvent passer par les mêmes points tout en différant entre eux ou en dehors de l’intervalle observé.', representation: 'coordinate-graph' },
+      { prompt: 'Le coût d’un service est C(n)=500+200n, où n est un nombre d’articles commandés. Quel est le coût pour 6 articles et quel domaine convient au contexte ?', solution: 'C(6)=500+200×6=1 700 unités monétaires. Le domaine contextuel est constitué des entiers n≥0.', reasoning: 'La formule calcule un coût fixe plus un coût par article. Même si l’expression est calculable pour des réels, le nombre d’articles est entier et ne peut pas être négatif dans ce contexte.', representation: 'contextual-function-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Que signifie f(5)=12 ?', expectedResponse: 'La valeur 12 est l’image de 5 par f ; 5 est un antécédent de 12.', feedback: 'Lis f(5) comme la sortie associée à l’entrée 5, pas comme une multiplication.' },
+      { prompt: 'Une relation associe deux sorties différentes à la même entrée. Est-ce une fonction de cette entrée ?', expectedResponse: 'Non, car une entrée du domaine ne peut avoir qu’une seule image.', feedback: 'Le critère porte sur chaque entrée : elle doit déterminer une sortie unique.' },
+      { prompt: 'Pourquoi le domaine d’un modèle de nombre d’articles est-il souvent limité aux entiers non négatifs ?', expectedResponse: 'Parce qu’un nombre d’articles est un comptage ; les valeurs négatives ou fractionnaires ne conviennent pas au contexte.', feedback: 'Distingue le domaine algébrique possible de l’ensemble des valeurs autorisées par la situation.' },
+      { prompt: 'Trois points d’un graphique prouvent-ils que la relation suit la même formule partout ?', expectedResponse: 'Non. Ils sont compatibles avec une règle, mais d’autres fonctions peuvent passer par ces points.', feedback: 'Les données finies soutiennent un modèle sans démontrer automatiquement son comportement hors des observations.' }
+    ],
+    commonMistakes: [
+      { misconception: 'f(3) signifie f multiplié par 3.', correction: 'Les parenthèses indiquent l’entrée à laquelle on évalue la fonction : f(3) est l’image de 3.' },
+      { misconception: 'Une fonction doit donner des sorties différentes pour toutes les entrées.', correction: 'Deux entrées distinctes peuvent avoir la même image ; seule l’unicité de la sortie pour chaque entrée est exigée.' },
+      { misconception: 'Tout graphique représentant une relation représente une fonction de x.', correction: 'Applique le test de la droite verticale : une même abscisse ne peut correspondre à plusieurs ordonnées.' },
+      { misconception: 'Une formule calculable pour tout réel autorise tous les réels dans le contexte.', correction: 'Le domaine contextuel dépend des objets modélisés, des unités et des contraintes de la situation.' },
+      { misconception: 'Quelques points observés prouvent une règle valable partout.', correction: 'Ils peuvent soutenir une hypothèse ; une preuve mathématique ou des données supplémentaires sont nécessaires pour une généralisation plus forte.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Sans notes, définis domaine, image et antécédent avec un exemple.', expectedResponse: 'Le domaine contient les entrées autorisées ; l’image de a est f(a) ; a est un antécédent de cette valeur.' },
+      { prompt: 'Explique le test de la droite verticale.', expectedResponse: 'Une courbe est le graphe d’une fonction de x si aucune droite verticale ne la coupe en plusieurs points distincts.' },
+      { prompt: 'Pourquoi une table de valeurs ne suffit-elle pas toujours à connaître une fonction sur tout un intervalle ?', expectedResponse: 'Les valeurs non observées peuvent être différentes ; plusieurs fonctions peuvent partager les mêmes points.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Calcule des images et retrouve des antécédents à partir de trois expressions et de leurs tables.' },
+      { delay: 'one_week', prompt: 'Passe d’un graphique à une table puis à une règle possible, en indiquant ce qui est observé et ce qui est supposé.' },
+      { delay: 'one_month', prompt: 'Analyse un modèle fonctionnel nouveau : domaine, unités, représentations, limites et interprétation.' }
+    ],
+    transferTasks: [
+      { context: 'Sciences physiques', prompt: 'Modélise la distance parcourue en fonction du temps à partir d’un tableau de mesures et discute si une fonction affine est plausible.', evidence: 'Variables et unités définies, représentation construite, hypothèses explicites et distinction entre données observées et modèle.' },
+      { context: 'Économie', prompt: 'Étudie un coût total dépendant d’une quantité produite et compare le domaine mathématique au domaine réaliste.', evidence: 'Expression interprétée, domaine contextuel justifié et unités cohérentes.' },
+      { context: 'Informatique et capteurs', prompt: 'Associe à chaque valeur d’entrée d’un capteur une sortie mesurée ; repère les répétitions et explique quand la relation ne définit plus une fonction déterministe.', evidence: 'Entrées-sorties identifiées, unicité examinée et limites du modèle décrites.' }
+    ],
+    metacognitivePrompts: [
+      'Quelle représentation t’a permis de voir le plus clairement la relation entre entrée et sortie, et pourquoi ?',
+      'As-tu distingué ce que les données montrent de ce que tu supposes entre les points ?',
+      'Quelle contrainte du contexte modifie le domaine mathématique de ton modèle ?',
+      'Comment vérifierais-tu qu’un graphique est bien celui d’une fonction de x ?'
+    ],
+    sources: [
+      { title: 'OpenStax Precalculus 2e — 1.1 Functions and Function Notation', url: 'https://openstax.org/books/precalculus-2e/pages/1-1-functions-and-function-notation', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Precalculus 2e — 1.2 Domain and Range', url: 'https://openstax.org/books/precalculus-2e/pages/1-2-domain-and-range', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Precalculus 2e — 1.3 Rates of Change and Behavior of Graphs', url: 'https://openstax.org/books/precalculus-2e/pages/1-3-rates-of-change-and-behavior-of-graphs', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['equations', 'affine-functions', 'trigonometry', 'statistics']
+  }),
+  lesson({
     id: 'maths-equations-v1',
     subjectId: 'mathematiques',
     conceptId: 'equations',
