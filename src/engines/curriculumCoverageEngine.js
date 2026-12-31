@@ -24,6 +24,30 @@ export function getCurriculumCoverage({ academies = [], knowledgeGraphs = {}, le
     graphByAcademy.set(academyId, concepts);
   }
 
+  for (const [academyId, concepts] of graphByAcademy) {
+    const conceptIds = new Set(concepts.map((concept) => concept.id));
+    for (const concept of concepts) {
+      for (const prerequisite of concept.prerequisites ?? []) {
+        if (!conceptIds.has(prerequisite)) {
+          throw new TypeError('unknown_prerequisite:' + academyId + ':' + concept.id + ':' + prerequisite);
+        }
+      }
+    }
+
+    const byId = new Map(concepts.map((concept) => [concept.id, concept]));
+    const visiting = new Set();
+    const visited = new Set();
+    const visit = (conceptId) => {
+      if (visiting.has(conceptId)) throw new TypeError('cyclic_prerequisite_graph:' + academyId);
+      if (visited.has(conceptId)) return;
+      visiting.add(conceptId);
+      for (const prerequisite of byId.get(conceptId)?.prerequisites ?? []) visit(prerequisite);
+      visiting.delete(conceptId);
+      visited.add(conceptId);
+    };
+    for (const conceptId of byId.keys()) visit(conceptId);
+  }
+
   const lessonKeys = new Set();
   const authoredByAcademy = new Map([...academyIds].map((id) => [id, new Map()]));
   for (const lesson of lessons) {
