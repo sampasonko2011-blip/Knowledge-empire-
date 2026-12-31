@@ -45,9 +45,10 @@ export function buildTutorTeachingPlan({ lesson, observations = [] } = {}) {
   }
 
   const example = lesson.workedExamples[0];
+  const objective = typeof lesson.objectives[0] === 'string' ? lesson.objectives[0] : lesson.objectives[0]?.description ?? '';
   const intuitive = lesson.explanation;
   const stepByStep = [
-    '1. Objectif : ' + lesson.objectives[0],
+    '1. Objectif : ' + objective,
     '2. Situation : ' + example.prompt,
     '3. Raisonnement : ' + example.reasoning,
     '4. Résultat : ' + example.solution,
