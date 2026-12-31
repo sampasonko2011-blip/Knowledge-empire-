@@ -13,13 +13,13 @@ test('curriculum baseline contains all 16 academies and 117 graph concepts', () 
   assert.equal(concepts.length, 117);
 });
 
-test('all 50 current lessons map uniquely to existing academy concepts', () => {
+test('all 51 current lessons map uniquely to existing academy concepts', () => {
   const coverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
-  assert.equal(lessons.length, 50);
-  assert.equal(coverage.authoredLessons, 50);
-  assert.equal(coverage.uncoveredConcepts.length, 67);
-  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 50);
-  assert.equal(coverage.coverage, 50 / 117);
+  assert.equal(lessons.length, 51);
+  assert.equal(coverage.authoredLessons, 51);
+  assert.equal(coverage.uncoveredConcepts.length, 66);
+  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 51);
+  assert.equal(coverage.coverage, 51 / 117);
 });
 
 test('every declared prerequisite exists inside its academy graph', () => {
@@ -94,4 +94,15 @@ test('rejects cyclic prerequisite dependencies', () => {
     () => getCurriculumCoverage(fixture),
     /cyclic_prerequisite_graph:academy-a/
   );
+});
+
+
+test('the equations lesson is linked to its graph concept and awaits human review', () => {
+  const lesson = lessons.find((item) => item.id === 'maths-equations-v1');
+  assert.ok(lesson);
+  assert.equal(lesson.subjectId, 'mathematiques');
+  assert.equal(lesson.conceptId, 'equations');
+  assert.equal(lesson.masteryDecision, 'not_assessed');
+  assert.equal(lesson.review.status, 'pending_human_review');
+  assert.equal(lesson.evidenceBoundary, 'lesson_checks_are_formative_only');
 });
