@@ -70,7 +70,7 @@ export const lessons = Object.freeze([
     ],
     review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
     relatedConceptIds: ['fractions', 'signed-numbers', 'powers', 'algebraic-expressions']
-  })
+  }),
   lesson({
     id: 'informatics-digital-systems-v1', subjectId: 'informatique', conceptId: 'digital-basics', cognitiveTags: ['reasoning', 'working_memory', 'systems_thinking', 'problem_solving'],
     title: 'Systèmes numériques : bits, données et représentation',
