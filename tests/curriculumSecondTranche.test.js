@@ -30,7 +30,7 @@ test('curriculum catalog retains all three authored lessons per academy', () => 
     assert.ok(academies.some((academy) => academy.id === academyId), academyId + ': academy missing');
     assert.ok(concepts.has(academyId + ':' + conceptId), academyId + ': second lesson missing');
   }
-  assert.equal(lessons.length, 48);
+  assert.equal(lessons.length, 50);
   assert.equal(ids.size, lessons.length, 'lesson IDs must be unique');
   assert.equal(concepts.size, lessons.length, 'one lesson per concept; no duplicates');
 });
