@@ -979,4 +979,74 @@ export const lessons = Object.freeze([
     review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
     relatedConceptIds: ['motion', 'electricity', 'matter']
   })
+
+  lesson({
+    id: 'maths-equations-v1',
+    subjectId: 'mathematiques',
+    conceptId: 'equations',
+    cognitiveTags: ['symbolic_reasoning', 'algebraic_reasoning', 'working_memory', 'problem_solving', 'error_monitoring'],
+    title: 'Équations : préserver l’égalité pour déterminer une inconnue',
+    explanation: 'Une équation est une égalité qui contient une ou plusieurs inconnues. Résoudre une équation consiste à déterminer toutes les valeurs autorisées qui rendent cette égalité vraie. Le signe égal ne signifie pas « voici le résultat » : il affirme que les deux membres représentent la même valeur. Pour isoler une inconnue, on transforme l’équation en conservant cette égalité. Ajouter ou soustraire une même quantité aux deux membres, ou multiplier ou diviser les deux membres par une même quantité non nulle, produit une équation équivalente. Ces transformations doivent être justifiées : diviser par une expression qui peut être nulle, par exemple, peut faire perdre ou ajouter des solutions si l’on ne traite pas séparément ce cas. Une stratégie générale commence par simplifier chaque membre : développer les parenthèses avec la distributivité, puis réduire les termes semblables. On regroupe ensuite les termes contenant l’inconnue d’un côté et les constantes de l’autre, avant de rendre son coefficient égal à 1 lorsque c’est possible. Enfin, on vérifie la valeur trouvée dans l’équation de départ, pas seulement dans la dernière ligne de calcul. Une équation peut avoir une solution unique, aucune solution ou une infinité de solutions. Si la simplification conduit à une égalité vraie comme 4 = 4, tous les nombres autorisés conviennent ; si elle conduit à une égalité fausse comme 4 = 9, aucun ne convient. Dans un problème, l’équation est un modèle : il faut définir l’inconnue, traduire les relations, résoudre, puis interpréter la réponse avec son unité et les contraintes du contexte. Une solution algébrique peut devoir être rejetée si elle ne respecte pas le domaine du problème, par exemple une durée négative dans une situation qui exige une durée positive.',
+    objectives: [
+      { id: 'equation-meaning', description: 'Interpréter une équation comme une égalité entre deux expressions et identifier ce qui constitue une solution.', successCriteria: ['Expliquer le rôle du signe égal.', 'Vérifier une valeur par substitution dans les deux membres.', 'Distinguer inconnue, coefficient, constante et solution.'] },
+      { id: 'equation-solving', description: 'Résoudre des équations linéaires en justifiant chaque transformation équivalente.', successCriteria: ['Simplifier les expressions avec distributivité et réduction.', 'Effectuer la même opération autorisée sur les deux membres.', 'Traiter les termes en x des deux côtés et les coefficients négatifs ou fractionnaires.'] },
+      { id: 'equation-classification', description: 'Reconnaître une équation à solution unique, une identité ou une contradiction.', successCriteria: ['Interpréter une égalité finale vraie ou fausse indépendante de x.', 'Décrire correctement l’ensemble des solutions.', 'Vérifier une conclusion dans l’équation initiale.'] },
+      { id: 'equation-modeling', description: 'Construire et interpréter une équation issue d’une situation.', successCriteria: ['Définir l’inconnue et son unité.', 'Traduire les relations sans perdre leur sens.', 'Vérifier que la solution respecte les contraintes du contexte.'] }
+    ],
+    prerequisites: ['algebraic-expressions'],
+    levelPathways: {
+      foundation: 'Comprendre l’égalité comme une balance, vérifier des valeurs par substitution et résoudre des équations à une opération avec des nombres simples. Expliquer pourquoi la même transformation est appliquée aux deux membres.',
+      core: 'Résoudre des équations linéaires à plusieurs étapes avec parenthèses, termes semblables, nombres relatifs et fractions simples. Vérifier chaque solution dans l’équation initiale et expliciter les transformations.',
+      advanced: 'Traiter des inconnues des deux côtés, des coefficients rationnels, des équations qui deviennent des identités ou des contradictions, et analyser les restrictions du domaine avant toute division.',
+      challenge: 'Construire des équations à partir de contextes inédits, comparer plusieurs stratégies de résolution, analyser les transformations réversibles ou non, et expliquer comment une hypothèse de domaine affecte l’ensemble des solutions.'
+    },
+    workedExamples: [
+      { prompt: 'Résous 3x + 5 = 20 et vérifie le résultat.', solution: '3x = 15, donc x = 5. Vérification : 3 × 5 + 5 = 20.', reasoning: 'On soustrait 5 aux deux membres pour préserver l’égalité, puis on divise les deux membres par 3, qui est non nul. La substitution dans l’équation de départ donne 20 = 20.', representation: 'balance-model' },
+      { prompt: 'Résous 2(x − 3) + 4 = 3x − 7.', solution: '2x − 6 + 4 = 3x − 7, donc 2x − 2 = 3x − 7. En soustrayant 2x puis en ajoutant 7 aux deux membres, on obtient 5 = x, donc x = 5.', reasoning: 'La distributivité et la réduction simplifient d’abord le membre gauche. On rassemble ensuite les termes en x d’un côté. Vérification : le membre gauche vaut 2(5 − 3) + 4 = 8 et le membre droit vaut 15 − 7 = 8.', representation: 'equation-transformation-steps' },
+      { prompt: 'Classe les équations 5(x + 2) = 5x + 10 et 3x + 4 = 3x + 9.', solution: 'La première devient 0 = 0 après simplification : c’est une identité, vraie pour tout réel autorisé. La seconde devient 4 = 9 : c’est une contradiction, elle n’a aucune solution.', reasoning: 'Les termes en x s’annulent des deux côtés. Il faut interpréter l’égalité restante plutôt que tenter d’isoler x : une vérité indépendante de x donne tous les nombres du domaine ; une fausseté donne l’ensemble vide.', representation: 'solution-set-classification' },
+      { prompt: 'Un trajet fictif coûte 1 500 unités monétaires fixes plus 250 par kilomètre. Le total annoncé est 4 000. Quelle distance x le modèle indique-t-il ?', solution: '1 500 + 250x = 4 000 ; 250x = 2 500 ; x = 10 km.', reasoning: 'On définit x comme la distance en kilomètres. Après résolution, on vérifie 1 500 + 250 × 10 = 4 000 et on exprime la réponse en kilomètres. Les tarifs sont des données fictives destinées au modèle.', representation: 'linear-cost-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi peut-on soustraire 7 aux deux membres d’une équation ?', expectedResponse: 'Parce que soustraire la même quantité aux deux membres conserve l’égalité et produit une équation équivalente.', feedback: 'Imagine une balance : retirer la même masse de chaque plateau conserve son équilibre.' },
+      { prompt: 'Dans 4x − 3 = 13, quelle opération permet d’abord d’isoler le terme contenant x ?', expectedResponse: 'Ajouter 3 aux deux membres pour obtenir 4x = 16.', feedback: 'L’objectif est d’annuler −3 sans modifier l’égalité : fais l’opération inverse des deux côtés.' },
+      { prompt: 'Que signifie obtenir 0 = 0 après simplification ?', expectedResponse: 'L’équation est une identité ; toutes les valeurs du domaine initial conviennent.', feedback: 'Les inconnues se sont annulées et l’égalité restante est toujours vraie.' },
+      { prompt: 'Pourquoi faut-il substituer la solution dans l’équation originale ?', expectedResponse: 'Pour vérifier que les transformations n’ont pas introduit d’erreur et que la valeur satisfait bien le problème de départ.', feedback: 'Remplace l’inconnue dans les deux membres de l’expression initiale et compare les résultats.' }
+    ],
+    commonMistakes: [
+      { misconception: 'On peut déplacer un terme de l’autre côté en changeant son signe sans expliquer l’opération.', correction: 'Écris l’opération effectuée sur les deux membres. Le changement de signe est un raccourci pour ajouter ou soustraire la même quantité des deux côtés.' },
+      { misconception: 'Le signe égal annonce le résultat du calcul situé à gauche.', correction: 'Lis-le comme une relation : les deux membres ont la même valeur. Une égalité peut avoir une expression complexe de chaque côté.' },
+      { misconception: 'Quand les inconnues disparaissent, l’équation n’a plus de solution.', correction: 'Examine l’égalité restante : une vérité comme 0 = 0 donne tous les nombres du domaine ; une contradiction comme 0 = 5 n’en donne aucun.' },
+      { misconception: 'Toute opération appliquée aux deux membres conserve toujours exactement le même ensemble de solutions.', correction: 'Ajouter ou soustraire conserve l’équivalence ; multiplier par zéro ou diviser par une expression pouvant être nulle demande une analyse particulière du domaine.' },
+      { misconception: 'Une solution algébrique est toujours acceptable dans le contexte.', correction: 'Vérifie les unités et les contraintes : une quantité qui doit être positive, entière ou comprise dans un intervalle peut exclure certaines solutions.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Énonce les quatre transformations de base qui préservent l’équivalence d’une équation lorsqu’elles sont autorisées.', expectedResponse: 'Ajouter ou soustraire la même quantité aux deux membres ; multiplier ou diviser les deux membres par une même quantité non nulle.' },
+      { prompt: 'Résous mentalement 7x − 4 = 24 et vérifie par substitution.', expectedResponse: '7x = 28, donc x = 4 ; 7 × 4 − 4 = 24.' },
+      { prompt: 'Quelle différence entre une identité et une contradiction ?', expectedResponse: 'Une identité est vraie pour toutes les valeurs autorisées ; une contradiction est fausse pour toutes et n’a aucune solution.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Résous trois équations à plusieurs étapes sans regarder les exemples, puis vérifie chacune dans sa forme initiale.' },
+      { delay: 'one_week', prompt: 'Classe quatre équations en solution unique, identité ou contradiction et justifie chaque ensemble de solutions.' },
+      { delay: 'one_month', prompt: 'Modélise une situation nouvelle par une équation, résous-la et discute les contraintes qui limitent les solutions possibles.' }
+    ],
+    transferTasks: [
+      { context: 'Sciences et formules', prompt: 'À partir d’une relation simple telle que d = v × t, isole la grandeur demandée et explique quelles opérations conservent l’égalité.', evidence: 'Transformation correcte des deux membres, unités cohérentes et substitution de contrôle.' },
+      { context: 'Budget et tarifs fictifs', prompt: 'Compare deux modèles de coût linéaire avec une part fixe et une part variable ; détermine à partir de quelle quantité leurs coûts sont égaux.', evidence: 'Variables définies, équation construite à partir des deux modèles, solution interprétée et vérifiée.' },
+      { context: 'Conception technique', prompt: 'Détermine une dimension inconnue à partir d’une formule de périmètre ou de conversion, puis vérifie que la valeur respecte les contraintes de conception.', evidence: 'Formule réarrangée sans perte d’équivalence, unité correcte et contraintes explicitement contrôlées.' }
+    ],
+    metacognitivePrompts: [
+      'À quelle étape as-tu le plus besoin de ralentir pour éviter une erreur de signe, et comment peux-tu la contrôler ?',
+      'Quelle représentation — balance, transformations symboliques ou contexte concret — t’a aidé à comprendre l’équivalence ?',
+      'As-tu vérifié la valeur dans l’équation initiale ou seulement dans la dernière ligne ? Pourquoi cette distinction compte-t-elle ?',
+      'Quelle hypothèse sur le domaine des valeurs est nécessaire pour que ta division soit autorisée ?'
+    ],
+    sources: [
+      { title: 'OpenStax Elementary Algebra 2e — 2.4 Use a General Strategy to Solve Linear Equations', url: 'https://openstax.org/books/elementary-algebra-2e/pages/2-4-use-a-general-strategy-to-solve-linear-equations', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Elementary Algebra 2e — 2.3 Solve Equations with Variables and Constants on Both Sides', url: 'https://openstax.org/books/elementary-algebra-2e/pages/2-3-solve-equations-with-variables-and-constants-on-both-sides', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Elementary Algebra 2e — 2.5 Solve Equations with Fractions or Decimals', url: 'https://openstax.org/books/elementary-algebra-2e/pages/2-5-solve-equations-with-fractions-or-decimals', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['algebraic-expressions', 'functions', 'affine-functions', 'proof']
+  }),
+
 ]);
