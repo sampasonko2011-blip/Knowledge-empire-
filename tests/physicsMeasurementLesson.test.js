@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { lessons } from '../src/data/lessonCatalog.js';
+import { auditLessonQuality } from '../src/engines/lessonQualityAuditEngine.js';
+import { knowledgeGraphs } from '../src/data/knowledgeGraphs.js';
+
+test('physics measurement lesson teaches quantities, SI units, uncertainty and evidence-based reporting', () => {
+  const lesson = lessons.find((item) => item.id === 'physics-measurement-v1');
+  assert.ok(lesson, 'measurement needs a dedicated Physics-Chemistry lesson');
+  assert.equal(lesson.subjectId, 'physique-chimie');
+  assert.equal(lesson.conceptId, 'measurement');
+  assert.deepEqual(lesson.prerequisites, []);
+  assert.ok(lesson.explanation.length >= 180);
+  assert.ok(lesson.objectives.length >= 3);
+  assert.ok(lesson.objectives.every((item) => item.id && item.description && item.successCriteria.length >= 2));
+  assert.ok(['foundation', 'core', 'advanced', 'challenge'].every((level) => lesson.levelPathways[level]));
+  assert.ok(lesson.workedExamples.length >= 3);
+  assert.ok(lesson.workedExamples.every((item) => item.prompt && item.solution && item.reasoning));
+  assert.ok(lesson.checksForUnderstanding.length >= 3);
+  assert.ok(lesson.checksForUnderstanding.every((item) => item.prompt && item.expectedResponse && item.feedback));
+  assert.ok(lesson.commonMistakes.length >= 3);
+  assert.ok(lesson.commonMistakes.every((item) => item.misconception && item.correction));
+  assert.ok(lesson.retrievalPractice.length >= 3);
+  assert.ok(lesson.spacedReview.length >= 3);
+  assert.ok(lesson.transferTasks.length >= 3);
+  assert.ok(lesson.metacognitivePrompts.length >= 3);
+  assert.ok(lesson.sources.length >= 2);
+  assert.ok(lesson.sources.every((item) => /^https:\/\//.test(item.url) && item.title && item.accessedAt));
+  assert.equal(lesson.review.status, 'pending_human_review');
+  assert.equal(lesson.masteryDecision, 'not_assessed');
+  const audit = auditLessonQuality(lesson);
+  assert.equal(audit.status, 'needs_enrichment');
+  assert.deepEqual(audit.missing, ['review']);
+});
+
+test('measurement is a prerequisite foundation for the motion and electricity concepts', () => {
+  const graph = knowledgeGraphs.physiqueChimie;
+  const byId = new Map(graph.concepts.map((item) => [item.id, item]));
+  assert.deepEqual(byId.get('motion').prerequisites, ['measurement']);
+  assert.deepEqual(byId.get('electricity').prerequisites, ['measurement']);
+  assert.ok(lessons.some((item) => item.subjectId === 'physique-chimie' && item.conceptId === 'measurement'));
+});
