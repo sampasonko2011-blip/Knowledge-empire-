@@ -1,154 +1,171 @@
-# Curriculum Forge — audit de couverture initial
+# Curriculum Forge — audit de couverture corrigé
 
-> Audit statique des sources de la branche `product/daily-quests-human-mastery`.
-> Référence de départ : HEAD `33ea33b6bafcbd7d24a20c4c5ef8ecf95b45d1f6`.
-> Cet audit décrit la présence des leçons et leurs liens aux concepts. Il ne constitue pas une validation pédagogique humaine ni une preuve de maîtrise.
+> Audit statique recalculé depuis `knowledgeGraphs.js`, `lessonCatalog.js` et `academies.js` sur la branche `product/daily-quests-human-mastery`.
+> Commit de référence avant correction : `e7cee849af128230456a956cfe500c3f54567acc`.
+> Ce rapport mesure la présence et le rattachement des leçons, pas leur validation pédagogique humaine ni la maîtrise de l'apprenant.
 
-## Résultat
+## Résultat consolidé
 
 | Indicateur | Valeur |
 |---|---:|
-| Académies déclarées dans `knowledgeGraphs.js` | 16 |
-| Concepts déclarés | 117 |
-| Entrées de leçon dans `lessonCatalog.js` | 50 |
-| Liens leçon → concept uniques | 50 |
+| Académies | 16 |
+| Concepts dans les graphes | 117 |
+| Entrées `lesson({...})` du catalogue | 50 |
+| Entrées avec identifiant, sujet et concept | 50 |
+| Liens académie-concept uniques | 50 |
 | Concepts sans leçon liée | 67 |
-| Couverture structurelle | 42,7 % |
+| Couverture structurelle | 42.7 % |
 
-Le rapprochement utilise les deux formes de propriétés présentes dans le catalogue (clés JS non citées et clés citées). Les 50 entrées ont chacune un identifiant de leçon, un sujet et un concept. Aucun lien dupliqué n'a été détecté.
+**Clarification du comptage :** les 50 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 50 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
-L'audit des prérequis déclarés n'a relevé ni identifiant de prérequis absent de son graphe disciplinaire, ni cycle dans les dépendances. Cela valide seulement la cohérence structurelle du graphe ; la pertinence didactique des prérequis reste à revoir.
+| Académie | Concepts | Reliés à une leçon | À couvrir |
+|---|---:|---:|---:|
+| Mathématiques | 14 | 5 | 9 |
+| Informatique | 11 | 3 | 8 |
+| Physique-Chimie | 9 | 3 | 6 |
+| Histoire-Géographie | 7 | 3 | 4 |
+| Anglais A | 7 | 3 | 4 |
+| Espagnol | 7 | 3 | 4 |
+| Civics | 6 | 3 | 3 |
+| Économie | 7 | 3 | 4 |
+| Geopolitics & IR | 6 | 3 | 3 |
+| HG Anglais | 6 | 3 | 3 |
+| Maths Anglais | 5 | 3 | 2 |
+| Arts plastiques | 6 | 3 | 3 |
+| Musique | 7 | 3 | 4 |
+| SVT | 7 | 3 | 4 |
+| Technologie | 6 | 3 | 3 |
+| Voltaire | 6 | 3 | 3 |
+| **Total** | **117** | **50** | **67** |
 
-## Concepts à couvrir — ordre topologique proposé
+Le moteur applicatif `getCurriculumCoverage` applique également les validations d'identité, d'académie inconnue, de concept inconnu et de doublon. L'audit documentaire doit rester aligné sur ce contrat.
 
-Les concepts sont ordonnés de sorte que les prérequis déjà couverts ou ajoutés plus tôt apparaissent avant leurs dépendants. Les identifiants sont ceux de `knowledgeGraphs.js`.
+## Concepts sans leçon — ordre de développement proposé
 
-### Mathématiques — 9
+Les éléments ci-dessous sont triés topologiquement à l'intérieur de chaque académie : un concept dont les prérequis ne sont pas déjà couverts ou ajoutés apparaît après eux. Les niveaux et les prérequis reprennent les données du graphe ; ils ne sont pas une validation de leur pertinence disciplinaire.
 
-1. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
-2. `equations` — Équations — intermediate — `algebraic-expressions`
-3. `functions` — Fonctions et représentations — intermediate — `equations`
-4. `affine-functions` — Fonctions affines — intermediate — `functions`
-5. `similarity` — Thalès et similitude — intermediate — `geometry`, `fractions`
-6. `trigonometry` — Trigonométrie — advanced — `similarity`, `functions`
-7. `statistics` — Statistiques descriptives — beginner — `fractions`
-8. `probability` — Probabilités — intermediate — `fractions`, `statistics`
-9. `proof` — Démonstration et logique mathématique — advanced — `equations`, `geometry`
+### Mathématiques — 9 à couvrir
 
-### Informatique — 8
+1. `equations` — Équations — intermediate — prérequis : `algebraic-expressions`
+2. `functions` — Fonctions et représentations — intermediate — prérequis : `equations`
+3. `affine-functions` — Fonctions affines — intermediate — prérequis : `functions`
+4. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
+5. `similarity` — Thalès et similitude — intermediate — prérequis : `geometry`, `fractions`
+6. `trigonometry` — Trigonométrie — advanced — prérequis : `similarity`, `functions`
+7. `statistics` — Statistiques descriptives — beginner — prérequis : `fractions`
+8. `probability` — Probabilités — intermediate — prérequis : `fractions`, `statistics`
+9. `proof` — Démonstration et logique mathématique — advanced — prérequis : `equations`, `geometry`
 
-1. `motherboard-chipset` — Cartes mères et chipset — intermediate — `computer-architecture`
-2. `vrm-power-regulation` — Modules de régulation de tension (VRM) — advanced — `motherboard-chipset`
-3. `memory-storage` — Mémoire et stockage — intermediate — `computer-architecture`
-4. `gpu-architecture` — Architecture GPU — advanced — `computer-architecture`
-5. `power-cooling` — Alimentation et refroidissement — advanced — `cpu-architecture`, `gpu-architecture`, `vrm-power-regulation`
-6. `firmware-bios-uefi` — Firmware et BIOS/UEFI — advanced — `computer-architecture`, `motherboard-chipset`
-7. `interfaces-expansion-buses` — Interfaces et bus d’extension — intermediate — `motherboard-chipset`
-8. `hardware-compatibility-diagnostics` — Compatibilité et diagnostic matériel — expert — `cpu-architecture`, `motherboard-chipset`, `vrm-power-regulation`, `memory-storage`, `gpu-architecture`, `power-cooling`, `firmware-bios-uefi`, `interfaces-expansion-buses`
+### Informatique — 8 à couvrir
 
-### Physique-Chimie — 6
+1. `motherboard-chipset` — Cartes mères et chipset — intermediate — prérequis : `computer-architecture`
+2. `vrm-power-regulation` — Modules de régulation de tension (VRM) — advanced — prérequis : `motherboard-chipset`
+3. `memory-storage` — Mémoire et stockage — intermediate — prérequis : `computer-architecture`
+4. `gpu-architecture` — Architecture GPU — advanced — prérequis : `computer-architecture`
+5. `power-cooling` — Alimentation et refroidissement — advanced — prérequis : `cpu-architecture`, `gpu-architecture`, `vrm-power-regulation`
+6. `firmware-bios-uefi` — Firmware et BIOS/UEFI — advanced — prérequis : `computer-architecture`, `motherboard-chipset`
+7. `interfaces-expansion-buses` — Interfaces et bus d’extension — intermediate — prérequis : `motherboard-chipset`
+8. `hardware-compatibility-diagnostics` — Compatibilité et diagnostic matériel — expert — prérequis : `cpu-architecture`, `motherboard-chipset`, `vrm-power-regulation`, `memory-storage`, `gpu-architecture`, `power-cooling`, `firmware-bios-uefi`, `interfaces-expansion-buses`
 
-1. `forces` — Forces et interactions — intermediate — `motion`
-2. `energy` — Énergie et conservation — intermediate — `forces`
-3. `atoms` — Atomes et molécules — beginner — `matter`
-4. `reactions` — Transformations chimiques — intermediate — `atoms`
-5. `electricity` — Circuits et grandeurs électriques — intermediate — `measurement`
-6. `modeling` — Modélisation et incertitudes — advanced — `energy`, `reactions`, `electricity`
+### Physique-Chimie — 6 à couvrir
 
-### Histoire-Géographie — 4
+1. `forces` — Forces et interactions — intermediate — prérequis : `motion`
+2. `energy` — Énergie et conservation — intermediate — prérequis : `forces`
+3. `atoms` — Atomes et molécules — beginner — prérequis : `matter`
+4. `reactions` — Transformations chimiques — intermediate — prérequis : `atoms`
+5. `electricity` — Circuits et grandeurs électriques — intermediate — prérequis : `measurement`
+6. `modeling` — Modélisation et incertitudes — advanced — prérequis : `energy`, `reactions`, `electricity`
 
-1. `maps` — Lire cartes et échelles — foundation — aucun
-2. `territories` — Territoires et dynamiques spatiales — intermediate — `maps`
-3. `historiography` — Interprétations et historiographie — advanced — `causality`
-4. `globalization` — Mondialisation et interdépendances — advanced — `territories`, `causality`
+### Histoire-Géographie — 4 à couvrir
 
-### Anglais A — 4
+1. `historiography` — Interprétations et historiographie — advanced — prérequis : `causality`
+2. `maps` — Lire cartes et échelles — foundation — prérequis : aucun
+3. `territories` — Territoires et dynamiques spatiales — intermediate — prérequis : `maps`
+4. `globalization` — Mondialisation et interdépendances — advanced — prérequis : `territories`, `causality`
 
-1. `core-vocabulary` — Vocabulaire fondamental — foundation — aucun
-2. `listening` — Compréhension orale — beginner — `english-sounds`, `core-vocabulary`
-3. `verb-systems` — Temps et aspects verbaux — intermediate — `sentence-structure`
-4. `reading` — Compréhension écrite et inférences — intermediate — `sentence-structure`
-5. `argumentation` — Argumentation et expression nuancée — advanced — `verb-systems`, `reading`
+### Anglais A — 4 à couvrir
 
-### Espagnol — 4
+1. `verb-systems` — Temps et aspects verbaux — intermediate — prérequis : `sentence-structure`
+2. `listening` — Compréhension orale — beginner — prérequis : `english-sounds`, `core-vocabulary`
+3. `reading` — Compréhension écrite et inférences — intermediate — prérequis : `sentence-structure`
+4. `argumentation` — Argumentation et expression nuancée — advanced — prérequis : `verb-systems`, `reading`
 
-1. `spanish-vocabulary` — Vocabulaire de base — foundation — aucun
-2. `present-tense` — Présent et verbes fréquents — beginner — `gender-number`
-3. `past-tenses` — Passés et récit — intermediate — `present-tense`
-4. `subjunctive` — Subjonctif et nuances — advanced — `past-tenses`
-5. `oral-expression` — Interaction et expression orale — intermediate — `spanish-sounds`, `present-tense`
+### Espagnol — 4 à couvrir
 
-### Civics — 3
+1. `present-tense` — Présent et verbes fréquents — beginner — prérequis : `gender-number`
+2. `past-tenses` — Passés et récit — intermediate — prérequis : `present-tense`
+3. `subjunctive` — Subjonctif et nuances — advanced — prérequis : `past-tenses`
+4. `oral-expression` — Interaction et expression orale — intermediate — prérequis : `spanish-sounds`, `present-tense`
 
-1. `democracy` — Démocratie et représentation — intermediate — `institutions`
-2. `public-policy` — Politiques publiques et intérêt général — advanced — `law`, `democracy`
-3. `deliberation` — Débat, argumentation et délibération — advanced — `citizenship`, `democracy`
+### Civics — 3 à couvrir
 
-### Économie — 4
+1. `democracy` — Démocratie et représentation — intermediate — prérequis : `institutions`
+2. `public-policy` — Politiques publiques et intérêt général — advanced — prérequis : `law`, `democracy`
+3. `deliberation` — Débat, argumentation et délibération — advanced — prérequis : `citizenship`, `democracy`
 
-1. `firms-markets` — Entreprises et structures de marché — intermediate — `supply-demand`
-2. `macroeconomics` — Production, croissance et inflation — advanced — `supply-demand`
-3. `game-theory` — Stratégie et théorie des jeux — advanced — `incentives`, `firms-markets`
-4. `causal-analysis` — Données et raisonnement causal — research — `macroeconomics`
+### Économie — 4 à couvrir
 
-### Géopolitique & relations internationales — 3
+1. `firms-markets` — Entreprises et structures de marché — intermediate — prérequis : `supply-demand`
+2. `macroeconomics` — Production, croissance et inflation — advanced — prérequis : `supply-demand`
+3. `game-theory` — Stratégie et théorie des jeux — advanced — prérequis : `incentives`, `firms-markets`
+4. `causal-analysis` — Données et raisonnement causal — research — prérequis : `macroeconomics`
 
-1. `conflict-cooperation` — Conflits, alliances et coopération — intermediate — `power`
-2. `international-law` — Droit et institutions internationales — advanced — `actors`
-3. `strategic-analysis` — Scénarios et analyse stratégique — research — `conflict-cooperation`, `international-law`
+### Geopolitics & IR — 3 à couvrir
 
-### HG Anglais — 3
+1. `conflict-cooperation` — Conflits, alliances et coopération — intermediate — prérequis : `power`
+2. `international-law` — Droit et institutions internationales — advanced — prérequis : `actors`
+3. `strategic-analysis` — Scénarios et analyse stratégique — research — prérequis : `conflict-cooperation`, `international-law`
 
-1. `geographical-processes-en` — Territories and spatial dynamics — intermediate — `maps-en`
-2. `historical-causality-en` — Historical causality and change — intermediate — `historical-sources-en`
-3. `hg-argument-en` — Evidence-based academic argument — advanced — `geographical-processes-en`, `historical-causality-en`
+### HG Anglais — 3 à couvrir
 
-### Maths Anglais — 2
+1. `geographical-processes-en` — Territories and spatial dynamics — intermediate — prérequis : `maps-en`
+2. `historical-causality-en` — Historical causality and change — intermediate — prérequis : `historical-sources-en`
+3. `hg-argument-en` — Evidence-based academic argument — advanced — prérequis : `geographical-processes-en`, `historical-causality-en`
 
-1. `math-en-functions` — Functions, graphs and modeling — intermediate — `math-en-algebra`
-2. `math-en-proof` — Proof and mathematical argument — advanced — `math-en-functions`
+### Maths Anglais — 2 à couvrir
 
-### Arts plastiques — 3
+1. `math-en-functions` — Functions, graphs and modeling — intermediate — prérequis : `math-en-algebra`
+2. `math-en-proof` — Proof and mathematical argument — advanced — prérequis : `math-en-functions`
 
-1. `visual-experiment` — Expérimentation et intention artistique — intermediate — `elements-design`, `materials-techniques`
-2. `art-history` — Contextes et références artistiques — advanced — `visual-observation`
-3. `critical-review` — Analyse critique et démarche de création — advanced — `visual-experiment`, `art-history`
+### Arts plastiques — 3 à couvrir
 
-### Musique — 4
+1. `visual-experiment` — Expérimentation et intention artistique — intermediate — prérequis : `elements-design`, `materials-techniques`
+2. `art-history` — Contextes et références artistiques — advanced — prérequis : `visual-observation`
+3. `critical-review` — Analyse critique et démarche de création — advanced — prérequis : `visual-experiment`, `art-history`
 
-1. `harmony` — Accords et harmonie — intermediate — `pitch`
-2. `notation` — Notation et lecture musicale — intermediate — `rhythm`, `pitch`
-3. `composition` — Composition et arrangement — advanced — `harmony`, `notation`
-4. `improvisation` — Improvisation et interprétation — advanced — `harmony`, `rhythm`
+### Musique — 4 à couvrir
 
-### SVT — 4
+1. `harmony` — Accords et harmonie — intermediate — prérequis : `pitch`
+2. `notation` — Notation et lecture musicale — intermediate — prérequis : `rhythm`, `pitch`
+3. `composition` — Composition et arrangement — advanced — prérequis : `harmony`, `notation`
+4. `improvisation` — Improvisation et interprétation — advanced — prérequis : `harmony`, `rhythm`
 
-1. `ecosystems` — Écosystèmes et interactions — beginner — `scientific-method`
-2. `human-physiology` — Fonctions et régulations du corps — intermediate — `cell-biology`
-3. `earth-systems` — Système Terre et dynamique géologique — intermediate — `scientific-method`
-4. `experimental-biology` — Expériences, données et interprétation — advanced — `genetics`, `ecosystems`, `human-physiology`
+### SVT — 4 à couvrir
 
-### Technologie — 3
+1. `ecosystems` — Écosystèmes et interactions — beginner — prérequis : `scientific-method`
+2. `human-physiology` — Fonctions et régulations du corps — intermediate — prérequis : `cell-biology`
+3. `earth-systems` — Système Terre et dynamique géologique — intermediate — prérequis : `scientific-method`
+4. `experimental-biology` — Expériences, données et interprétation — advanced — prérequis : `genetics`, `ecosystems`, `human-physiology`
 
-1. `prototyping` — Prototypage et conception — intermediate — `systems`, `materials`
-2. `control` — Commande, capteurs et automatisation — advanced — `systems`
-3. `verification` — Tests, fiabilité et amélioration — advanced — `prototyping`, `control`
+### Technologie — 3 à couvrir
 
-### Voltaire — 3
+1. `prototyping` — Prototypage et conception — intermediate — prérequis : `systems`, `materials`
+2. `control` — Commande, capteurs et automatisation — advanced — prérequis : `systems`
+3. `verification` — Tests, fiabilité et amélioration — advanced — prérequis : `prototyping`, `control`
 
-1. `syntax` — Syntaxe et construction de la phrase — intermediate — `grammar`, `conjugation`
-2. `semantics` — Lexique, sens et nuances — intermediate — `french-orthography`
-3. `writing` — Rédaction, argumentation et révision — advanced — `syntax`, `semantics`
+### Voltaire — 3 à couvrir
 
-> Note de comptage : l’Anglais A comporte bien **4** concepts manquants. La liste détaillée ci-dessus en nomme cinq car les identifiants core-vocabulary, listening, verb-systems, reading et argumentation représentent cinq entrées. Le tableau de répartition doit donc être recalculé avant toute génération automatisée. Ne pas utiliser ce document comme source d’un compteur automatique tant que cette anomalie n’est pas corrigée.
+1. `syntax` — Syntaxe et construction de la phrase — intermediate — prérequis : `grammar`, `conjugation`
+2. `semantics` — Lexique, sens et nuances — intermediate — prérequis : `french-orthography`
+3. `writing` — Rédaction, argumentation et révision — advanced — prérequis : `syntax`, `semantics`
 
 ## Contrat de qualité pour chaque nouvelle leçon
 
-Une nouvelle entrée ne compte comme couverture structurelle que si son identifiant de leçon, son `subjectId` et son `conceptId` correspondent à un concept existant, sans doublon.
+Une entrée ne compte comme couverture structurelle que si son `id`, son `subjectId` et son `conceptId` correspondent à un concept existant, sans doublon.
 
-Une leçon candidate doit ensuite passer les contrôles de contenu suivants :
+Une leçon candidate doit ensuite passer les contrôles suivants :
 
-1. **Cadrage** — objectifs observables, niveau, prérequis explicités et périmètre du concept.
+1. **Cadrage** — objectifs observables, niveau, prérequis explicites et périmètre du concept.
 2. **Explication** — définition précise, progression du simple au complexe, mécanisme ou raisonnement expliqué, vocabulaire défini.
 3. **Modèles** — au moins deux exemples travaillés avec étapes justifiées ; représentation visuelle ou modèle adapté quand il apporte une vraie valeur.
 4. **Pratique** — questions de compréhension, exercices gradués, correction expliquée et feedback sur le raisonnement.
@@ -161,18 +178,18 @@ Une leçon candidate doit ensuite passer les contrôles de contenu suivants :
 
 Les exigences spécifiques à la discipline priment sur un gabarit uniforme. Pour les langues : compréhension, production, interaction et précision. Pour les sciences : modèles, mesures, variables, données et incertitudes. Pour les arts : intention, expérimentation, réalisation et critique argumentée. Pour l'informatique : architecture matérielle et diagnostic, sans détourner l'académie vers un cursus de programmation.
 
-## Ordre de réalisation recommandé
+## Ordre d'exécution
 
-1. Réparer et tester les contrôles de couverture afin qu'ils lisent les formes citées et non citées du catalogue.
-2. Produire les leçons manquantes par académie, en respectant strictement les prérequis ci-dessus.
+1. Ajouter des tests de couverture qui vérifient les 16 graphes, les 117 concepts, les 50 liens actuels, l'absence de doublons et les 67 éléments non couverts.
+2. Développer les leçons manquantes par académie, dans l'ordre des prérequis.
 3. Après chaque lot : tests unitaires, audit de qualité, vérification des liens et build.
-4. Faire une revue disciplinaire du contenu avant de considérer une leçon comme validée.
-5. Seulement ensuite, relier chaque leçon aux Mastery Trees, au Tutor, aux révisions, aux simulations et aux preuves Human Mastery.
+4. Faire une revue disciplinaire réelle avant de considérer une leçon comme validée.
+5. Relier ensuite les leçons aux Mastery Trees, au Tutor, aux révisions, aux simulations et aux preuves Human Mastery.
 6. Garder les challenges transversaux libres : aucune combinaison de compétences ne doit être imposée.
 
-## Limites de cet audit
+## Limites
 
 - Le comptage est structurel, pas une évaluation de profondeur pédagogique.
-- Les prérequis sont vérifiés comme références internes et ordre acyclique, pas comme vérité disciplinaire.
+- Les prérequis sont repris du graphe ; leur exactitude pédagogique reste à revoir.
 - La présence d'une leçon ne prouve ni sa qualité, ni la rétention, ni la généralisation, ni le transfert.
-- Aucun code applicatif, aucune migration Supabase, aucune fusion et aucun déploiement ne sont effectués par ce document.
+- Aucune migration Supabase, fusion ou publication n'est effectuée par ce document.
