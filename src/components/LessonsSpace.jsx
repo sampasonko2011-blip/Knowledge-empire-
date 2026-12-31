@@ -81,7 +81,7 @@ export default function LessonsSpace({ cognitiveProfile = null, learningEvidence
             {cognitiveRecommendation && cognitiveRecommendation.priority > 0 && <aside className="lesson-cognitive-adaptation"><b>Adaptation pédagogique suggérée</b><p>{cognitiveRecommendation.adaptations.join(" · ")}</p><small>Motif : {cognitiveRecommendation.reasons.join(", ")}</small></aside>}
             <section>
               <h3>Objectifs d’apprentissage</h3>
-              <ul>{lesson.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
+              <ul>{lesson.objectives.map((objective, index) => <li key={typeof objective === 'string' ? objective : objective.id ?? index}><b>{typeof objective === 'string' ? objective : objective.description}</b>{typeof objective === 'object' && objective.successCriteria?.length > 0 && <ul>{objective.successCriteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>}</li>)}</ul>
             </section>
             <section>
               <h3>Comprendre</h3>
