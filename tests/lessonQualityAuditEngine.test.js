@@ -37,7 +37,7 @@ test('a lesson audit distinguishes a complete instructional design from a merely
 });
 
 test('existing catalog lessons are never labelled review-ready when advanced pedagogy fields are absent', () => {
-  const enrichedBatchIds = new Set(['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1']);
+  const enrichedBatchIds = new Set(['maths-numbers-and-operations-v1', 'math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1']);
   for (const lesson of lessons.filter((item) => !enrichedBatchIds.has(item.id))) {
     const audit = auditLessonQuality(lesson);
     assert.equal(audit.status, 'needs_enrichment', lesson.id);
@@ -45,6 +45,13 @@ test('existing catalog lessons are never labelled review-ready when advanced ped
     assert.ok(audit.missing.includes('retrieval_practice'), lesson.id + ': retrieval practice missing');
     assert.ok(audit.missing.includes('transfer_tasks'), lesson.id + ': transfer tasks missing');
     assert.ok(audit.missing.includes('sources'), lesson.id + ': source provenance missing');
+  }
+  for (const lessonId of enrichedBatchIds) {
+    const lesson = lessons.find((item) => item.id === lessonId);
+    assert.ok(lesson, lessonId + ': enriched lesson exists');
+    const audit = auditLessonQuality(lesson);
+    assert.equal(audit.status, 'needs_enrichment', lessonId);
+    assert.deepEqual(audit.missing, ['review'], lessonId + ': expert review remains the only missing dimension');
   }
 });
 
