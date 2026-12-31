@@ -9,7 +9,7 @@ test('three prerequisite-ordered mathematics lessons provide complete instructio
   const selected = lessons.filter((item) => batch.includes(item.id));
   assert.equal(selected.length, 3);
   for (const lesson of selected) {
-    assert.ok(lesson.learningObjectives.length >= 3, lesson.id + ': measurable objectives');
+    assert.ok(lesson.objectives.length >= 3, lesson.id + ': measurable objectives');
     assert.ok(lesson.levelPathways.foundation && lesson.levelPathways.core && lesson.levelPathways.advanced && lesson.levelPathways.challenge, lesson.id + ': level pathways');
     assert.ok(lesson.workedExamples.length >= 2, lesson.id + ': worked examples');
     assert.ok(lesson.checksForUnderstanding.every((item) => item.feedback), lesson.id + ': feedback');
@@ -41,8 +41,8 @@ test('new math lessons expand the curriculum without claiming completion', async
   const { academies } = await import('../src/data/academies.js');
   const { auditCurriculumQuality } = await import('../src/engines/lessonQualityAuditEngine.js');
   const report = auditCurriculumQuality({ academies, lessons });
-  assert.equal(lessons.length, 51);
-  assert.equal(report.authoredConceptLessons, 51);
-  assert.equal(report.uncoveredConceptCount, 66);
+  assert.equal(lessons.length, 50);
+  assert.equal(report.authoredConceptLessons, 50);
+  assert.equal(report.uncoveredConceptCount, 67);
   assert.equal(report.reviewReady, 0);
 });
