@@ -55,3 +55,43 @@ test('every academy prerequisite graph is acyclic', () => {
     assert.equal(visited.size, concepts.size);
   }
 });
+
+
+test('rejects prerequisites that do not exist in the academy graph', () => {
+  const fixture = {
+    academies: [{ id: 'academy-a' }],
+    knowledgeGraphs: {
+      academyA: {
+        subjectId: 'academy-a',
+        concepts: [{ id: 'concept-a', prerequisites: ['missing-concept'] }]
+      }
+    },
+    lessons: []
+  };
+
+  assert.throws(
+    () => getCurriculumCoverage(fixture),
+    /unknown_prerequisite:academy-a:concept-a:missing-concept/
+  );
+});
+
+test('rejects cyclic prerequisite dependencies', () => {
+  const fixture = {
+    academies: [{ id: 'academy-a' }],
+    knowledgeGraphs: {
+      academyA: {
+        subjectId: 'academy-a',
+        concepts: [
+          { id: 'concept-a', prerequisites: ['concept-b'] },
+          { id: 'concept-b', prerequisites: ['concept-a'] }
+        ]
+      }
+    },
+    lessons: []
+  };
+
+  assert.throws(
+    () => getCurriculumCoverage(fixture),
+    /cyclic_prerequisite_graph:academy-a/
+  );
+});
