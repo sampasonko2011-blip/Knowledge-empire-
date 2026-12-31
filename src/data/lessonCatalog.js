@@ -11,15 +11,66 @@ const lesson = (input) => Object.freeze({
 
 export const lessons = Object.freeze([
   lesson({
-    id: 'maths-numbers-and-operations-v1', subjectId: 'mathematiques', conceptId: 'numbers', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'working_memory', 'problem_solving'],
-    title: 'Nombres et opérations : choisir le bon modèle',
-    explanation: 'Un nombre représente une quantité, une position ou une mesure. Les opérations décrivent des transformations : additionner réunit des quantités, soustraire compare ou retire, multiplier répète une quantité ou met à l’échelle, et diviser partage ou mesure combien de groupes tiennent. Avant de calculer, identifie l’unité, la quantité connue et la question. L’ordre des opérations évite de changer le sens d’une expression : parenthèses, puissances, multiplications/divisions, puis additions/soustractions.',
-    objectives: ['Associer une opération à une situation quantitative.', 'Respecter les priorités opératoires et vérifier une unité.'],
-    workedExamples: [{ prompt: 'Une boîte contient 8 rangées de 6 cartes. Combien de cartes ?', solution: '8 × 6 = 48 cartes.', reasoning: 'Des groupes identiques indiquent une multiplication.' }],
-    checksForUnderstanding: [{ prompt: 'Une somme de 24 unités est répartie équitablement entre 6 personnes. Quelle opération ?', expectedResponse: '24 ÷ 6 = 4 unités par personne.' }],
-    commonMistakes: ['Additionner des groupes identiques au lieu de multiplier.', 'Oublier les parenthèses ou mélanger les unités.'],
-    relatedConceptIds: ['fractions']
-  }),
+    id: 'maths-numbers-and-operations-v1', subjectId: 'mathematiques', conceptId: 'numbers', cognitiveTags: ['reasoning', 'quantitative_reasoning', 'working_memory', 'problem_solving', 'number_sense', 'estimation'],
+    title: 'Nombres et opérations : comprendre, représenter et choisir un modèle',
+    explanation: 'Les nombres permettent de décrire des quantités, des positions, des mesures et des relations. Pour interpréter un nombre, commence par identifier ce qu’il compte, l’unité utilisée et le contexte. Dans l’écriture décimale, la valeur d’un chiffre dépend de sa position : dans 4 582, le 4 représente quatre milliers, le 5 cinq centaines, le 8 huit dizaines et le 2 deux unités. Le zéro peut servir de chiffre de position et représente aussi une quantité nulle. La droite graduée donne un modèle spatial : les nombres augmentent vers la droite et diminuent vers la gauche. Les opérations décrivent des relations différentes. L’addition réunit des quantités ou mesure une augmentation ; la soustraction compare deux quantités ou mesure un écart ; la multiplication exprime des groupes égaux, une mise à l’échelle ou une aire ; la division partage en parts égales ou détermine combien de groupes d’une taille donnée sont contenus dans une quantité. Une même situation peut parfois être modélisée de plusieurs façons, mais les unités et la question déterminent le modèle pertinent. Les propriétés de commutativité et d’associativité autorisent certains réordonnancements de l’addition et de la multiplication ; elles ne s’appliquent pas de la même façon à la soustraction et à la division. La distributivité relie multiplication et addition. Pour une expression comportant plusieurs opérations, les parenthèses indiquent le regroupement, puis on applique les priorités opératoires de manière cohérente. Une estimation avant le calcul aide à détecter un résultat impossible ; une opération inverse, une représentation ou une substitution fournit un contrôle indépendant. Enfin, un calcul n’est interprétable que si l’unité, l’échelle et les hypothèses sont explicites. Le but n’est pas de choisir une opération à partir d’un mot-clé isolé, mais de construire un modèle fidèle à la situation.',
+    objectives: [
+      { id: 'number-representation', description: 'Interpréter les nombres entiers et décimaux avec la valeur de position, le zéro et la droite graduée.', successCriteria: ['Décomposer un nombre selon la valeur de ses chiffres.', 'Placer et comparer des nombres sur une droite graduée.', 'Expliquer le rôle du zéro dans une écriture positionnelle.'] },
+      { id: 'operation-meaning', description: 'Relier les quatre opérations à des modèles et situations quantitatives.', successCriteria: ['Distinguer réunion, écart, groupes égaux et partage.', 'Préciser les unités et la grandeur recherchée.', 'Justifier le choix d’une opération sans s’appuyer uniquement sur un mot-clé.'] },
+      { id: 'calculation-control', description: 'Calculer, estimer et vérifier un résultat en respectant les propriétés et priorités opératoires.', successCriteria: ['Appliquer correctement les propriétés pertinentes.', 'Utiliser parenthèses et priorités opératoires.', 'Contrôler le résultat par estimation, opération inverse ou représentation.'] }
+    ],
+    prerequisites: [],
+    levelPathways: {
+      foundation: 'Manipuler des collections, des bandes de valeur et une droite graduée. Lire, écrire, décomposer et comparer des nombres ; représenter addition, soustraction, groupes égaux et partage avec des objets ou des dessins.',
+      core: 'Effectuer les quatre opérations sur des nombres entiers et décimaux adaptés au niveau. Traduire des situations en expressions, utiliser les propriétés de calcul et vérifier systématiquement les unités et la vraisemblance.',
+      advanced: 'Résoudre des problèmes à plusieurs étapes, comparer calcul mental, calcul posé et décomposition, analyser les effets d’un changement d’échelle et justifier les priorités opératoires.',
+      challenge: 'Construire un modèle quantitatif pour une situation nouvelle avec contraintes et données superflues ; comparer plusieurs solutions, démontrer leur équivalence lorsque c’est possible et identifier les hypothèses qui limitent le modèle.'
+    },
+    workedExamples: [
+      { prompt: 'Décompose 5 307 en milliers, centaines, dizaines et unités.', solution: '5 307 = 5 000 + 300 + 0 + 7.', reasoning: 'Chaque chiffre est multiplié par la valeur de sa position. Le zéro indique qu’il n’y a aucune dizaine ; il conserve néanmoins la place des unités.', representation: 'place-value-chart' },
+      { prompt: 'Une salle possède 7 rangées de 18 sièges. Il y a déjà 23 personnes assises. Combien de sièges restent libres si tous les sièges sont utilisables ?', solution: '7 × 18 = 126 sièges ; 126 − 23 = 103 sièges libres.', reasoning: 'La disposition en rangées correspond à des groupes égaux : multiplication pour le total, puis soustraction des sièges occupés. L’unité reste le siège.', representation: 'equal-groups-and-bar-model' },
+      { prompt: 'Une randonnée mesure 12,6 km. Une équipe a parcouru 3,8 km le matin puis 4,25 km l’après-midi. Quelle distance reste-t-il ?', solution: '12,6 − (3,8 + 4,25) = 12,6 − 8,05 = 4,55 km.', reasoning: 'On additionne d’abord les distances parcourues, puis on retire ce total à la distance complète. Une estimation (12,6 − environ 8 ≈ 4,6) confirme l’ordre de grandeur.', representation: 'distance-bar-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Dans 6 042, que représentent le 6, le 4 et le 0 ?', expectedResponse: '6 milliers, 4 dizaines et aucune centaine ; le zéro maintient la position des dizaines et unités.', feedback: 'Décompose le nombre en 6 000 + 0 + 40 + 2 et relie chaque chiffre à sa position.' },
+      { prompt: 'Une boîte contient 9 sachets de 12 billes. Pourquoi la multiplication est-elle adaptée ?', expectedResponse: 'Il y a 9 groupes égaux de 12 billes ; le total est 9 × 12 = 108 billes.', feedback: 'Dessine neuf groupes contenant chacun douze éléments et distingue le nombre de groupes de la taille de chaque groupe.' },
+      { prompt: 'Pourquoi 18 − 5 et 18 ÷ 5 ne répondent-ils pas à la même question ?', expectedResponse: 'La soustraction mesure un écart ou un reste ; la division mesure un partage ou le nombre de groupes de taille donnée.', feedback: 'Ajoute les unités à chaque expression et formule une question concrète correspondant à chacune.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Un chiffre garde la même valeur quelle que soit sa position.', correction: 'Utilise un tableau de numération et décompose le nombre en unités, dizaines, centaines et milliers.' },
+      { misconception: 'Le zéro peut être supprimé sans changer le nombre.', correction: 'Compare 504, 54 et 5 040 ; le zéro peut marquer une position vide et modifier la valeur des autres chiffres.' },
+      { misconception: 'Un mot comme « reste » ou « fois » suffit toujours à choisir l’opération.', correction: 'Représente les quantités, précise l’unité recherchée et vérifie si la relation est un total, un écart, des groupes égaux ou un partage.' },
+      { misconception: 'La soustraction et la division peuvent être réordonnées comme l’addition et la multiplication.', correction: 'Teste avec des nombres simples : 8 − 3 n’est pas 3 − 8, et 12 ÷ 3 n’est pas 3 ÷ 12.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Sans notes, explique la valeur de position dans 7 205.', expectedResponse: '7 milliers, 2 centaines, 0 dizaine et 5 unités.' },
+      { prompt: 'Cite les quatre opérations et décris une situation représentée par chacune.', expectedResponse: 'Addition : réunir ; soustraction : écart ou retrait ; multiplication : groupes égaux ou échelle ; division : partage ou mesure du nombre de groupes.' },
+      { prompt: 'Comment peux-tu vérifier un résultat de division ?', expectedResponse: 'Multiplier le quotient par le diviseur et tenir compte du reste éventuel ; vérifier aussi les unités et l’ordre de grandeur.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Décompose trois nombres contenant des zéros et explique la valeur de chaque chiffre.' },
+      { delay: 'one_week', prompt: 'Résous un problème de deux opérations et justifie le modèle avant de calculer.' },
+      { delay: 'one_month', prompt: 'Crée une situation où deux opérations différentes sont plausibles au départ, puis explique quelle information permet de trancher.' }
+    ],
+    transferTasks: [
+      { context: 'Gestion d’un budget fictif', prompt: 'À partir d’un budget, de plusieurs achats et d’une remise, construis deux méthodes de calcul et compare leurs étapes.', evidence: 'Expressions cohérentes, unités monétaires conservées, estimation préalable et vérification finale.' },
+      { context: 'Mesures et sciences', prompt: 'Interprète une série de mesures répétées, calcule un total ou une moyenne adaptée et explique ce que le résultat représente.', evidence: 'Choix d’opération justifié, unité explicite et distinction entre mesure individuelle et résumé.' },
+      { context: 'Organisation spatiale', prompt: 'Calcule le nombre d’objets nécessaires pour remplir une disposition rectangulaire, puis adapte le modèle si une rangée est incomplète.', evidence: 'Modèle de groupes ou d’aire pertinent, traitement correct du reste et explication des hypothèses.' }
+    ],
+    metacognitivePrompts: [
+      'Quelle information t’a permis de choisir l’opération, et quelle autre opération aurait pu sembler plausible ?',
+      'À quel moment as-tu vérifié les unités et l’ordre de grandeur ?',
+      'Quelle représentation (droite, tableau, schéma en barres, groupes) a rendu la relation la plus claire ? Pourquoi ?',
+      'Si tu devais expliquer ton raisonnement à quelqu’un, quelle étape serait la plus importante à rendre explicite ?'
+    ],
+    sources: [
+      { title: 'OpenStax Prealgebra 2e — Introduction to Whole Numbers', url: 'https://openstax.org/books/prealgebra-2e/pages/1-1-introduction-to-whole-numbers', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Prealgebra 2e — Chapter 1 Key Concepts', url: 'https://openstax.org/books/prealgebra-2e/pages/1-key-concepts', accessedAt: '2026-12-31' },
+      { title: 'OpenStax Prealgebra 2e — Use the Language of Algebra', url: 'https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra', accessedAt: '2026-12-31' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['fractions', 'signed-numbers', 'powers', 'algebraic-expressions']
+  })
   lesson({
     id: 'informatics-digital-systems-v1', subjectId: 'informatique', conceptId: 'digital-basics', cognitiveTags: ['reasoning', 'working_memory', 'systems_thinking', 'problem_solving'],
     title: 'Systèmes numériques : bits, données et représentation',
