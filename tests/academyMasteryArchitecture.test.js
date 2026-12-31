@@ -27,11 +27,11 @@ test('preserves each academy concept prerequisites and reports authored lesson g
   const math = result.academies.find((academy) => academy.academyId === 'mathematiques');
   const equations = math.concepts.find((concept) => concept.conceptId === 'equations');
   assert.deepEqual(equations.prerequisites, ['algebraic-expressions']);
-  assert.equal(equations.lessonStatus, 'not_authored');
+  assert.equal(equations.lessonStatus, 'authored');
   assert.equal(math.concepts.find((concept) => concept.conceptId === 'numbers').lessonStatus, 'authored');
   assert.equal(result.coverage.totalConcepts, 117);
-  assert.equal(result.coverage.authoredLessons, 50);
-  assert.equal(result.coverage.uncoveredConcepts, 67);
+  assert.equal(result.coverage.authoredLessons, 51);
+  assert.equal(result.coverage.uncoveredConcepts, 66);
 });
 
 test('keeps academy-exclusive paths separate from transversal skill connections', () => {
