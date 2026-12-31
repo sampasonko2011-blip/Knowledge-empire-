@@ -16,7 +16,7 @@
 | Concepts sans leçon liée | 65 |
 | Couverture structurelle | 44.4 % |
 
-**Clarification du comptage :** les 51 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 51 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
+**Clarification du comptage :** les 52 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 52 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
 | Académie | Concepts | Reliés à une leçon | À couvrir |
 |---|---:|---:|---:|
