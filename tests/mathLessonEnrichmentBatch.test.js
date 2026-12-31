@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { lessons } from '../src/data/lessonCatalog.js';
 import { auditLessonQuality } from '../src/engines/lessonQualityAuditEngine.js';
 
-const batch = ['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1'];
+const batch = ['math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1', 'maths-equations-v1'];
 
-test('three prerequisite-ordered mathematics lessons provide complete instructional scaffolding', () => {
+test('four prerequisite-ordered mathematics lessons provide complete instructional scaffolding', () => {
   const selected = lessons.filter((item) => batch.includes(item.id));
-  assert.equal(selected.length, 3);
+  assert.equal(selected.length, 4);
   for (const lesson of selected) {
     assert.ok(lesson.objectives.length >= 3, lesson.id + ': measurable objectives');
     assert.ok(lesson.levelPathways.foundation && lesson.levelPathways.core && lesson.levelPathways.advanced && lesson.levelPathways.challenge, lesson.id + ': level pathways');
     assert.ok(lesson.workedExamples.length >= 2, lesson.id + ': worked examples');
     assert.ok(lesson.checksForUnderstanding.every((item) => item.feedback), lesson.id + ': feedback');
-    assert.ok(lesson.misconceptions.length >= 2, lesson.id + ': misconception guidance');
+    assert.ok(lesson.commonMistakes.length >= 2, lesson.id + ': misconception guidance');
     assert.ok(lesson.retrievalPractice.length >= 2, lesson.id + ': retrieval practice');
     assert.ok(lesson.spacedReview.length >= 2, lesson.id + ': spaced review');
     assert.ok(lesson.transferTasks.length >= 2, lesson.id + ': transfer tasks');
@@ -35,14 +35,16 @@ test('math lesson batch preserves concept-level coverage and prerequisite links'
   assert.deepEqual(byId.get('math-powers-v1').prerequisites, ['numbers']);
   assert.equal(byId.get('math-algebraic-expressions-v1').conceptId, 'algebraic-expressions');
   assert.deepEqual(byId.get('math-algebraic-expressions-v1').prerequisites, ['fractions', 'signed-numbers']);
+  assert.equal(byId.get('maths-equations-v1').conceptId, 'equations');
+  assert.deepEqual(byId.get('maths-equations-v1').prerequisites, ['algebraic-expressions']);
 });
 
 test('new math lessons expand the curriculum without claiming completion', async () => {
   const { academies } = await import('../src/data/academies.js');
   const { auditCurriculumQuality } = await import('../src/engines/lessonQualityAuditEngine.js');
   const report = auditCurriculumQuality({ academies, lessons });
-  assert.equal(lessons.length, 50);
-  assert.equal(report.authoredConceptLessons, 50);
-  assert.equal(report.uncoveredConceptCount, 67);
+  assert.equal(lessons.length, 51);
+  assert.equal(report.authoredConceptLessons, 51);
+  assert.equal(report.uncoveredConceptCount, 66);
   assert.equal(report.reviewReady, 0);
 });
