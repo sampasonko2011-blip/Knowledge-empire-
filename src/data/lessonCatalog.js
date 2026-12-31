@@ -978,8 +978,7 @@ export const lessons = Object.freeze([
     ],
     review: { status: 'pending_human_review', reviewerRole: 'subject_matter_reviewer_required', reviewedAt: null },
     relatedConceptIds: ['motion', 'electricity', 'matter']
-  })
-
+  }),
   lesson({
     id: 'maths-equations-v1',
     subjectId: 'mathematiques',
