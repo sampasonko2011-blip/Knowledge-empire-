@@ -172,34 +172,6 @@ export const lessons = Object.freeze([
   })
 ,
   lesson({
-    "id": "maths-fractions-v1",
-    "subjectId": "mathematiques",
-    "conceptId": "fractions",
-    "title": "Fractions et proportions : raisonner sur des parts et des rapports",
-    "explanation": "Une fraction a/b représente a parts lorsque l’unité est partagée en b parts égales, avec b différent de zéro. Le dénominateur décrit la taille du partage et le numérateur le nombre de parts retenues. Pour comparer des fractions, on peut les ramener à un même dénominateur ou utiliser des représentations équivalentes. Une proportion compare deux quantités dans un rapport constant : tableaux, coefficients et unités permettent de reconnaître les situations proportionnelles. Avant de calculer, vérifie que les quantités comparées sont de même nature et que l’unité de référence est claire.",
-    "objectives": [
-      "Interpréter une fraction comme partage et comme nombre.",
-      "Reconnaître une situation proportionnelle et choisir une représentation adaptée."
-    ],
-    "workedExamples": [
-      {
-        "prompt": "Une recette utilise 3/4 de litre de lait. Quelle quantité faut-il pour doubler la recette ?",
-        "solution": "2 × 3/4 = 6/4 = 3/2 = 1,5 litre.",
-        "reasoning": "Le facteur multiplicatif s’applique à toutes les quantités de la recette ; la fraction peut ensuite être simplifiée."
-      }
-    ],
-    "checksForUnderstanding": [
-      {
-        "prompt": "Une carte utilise l’échelle 1:50 000. Que représente 2 cm sur la carte ?",
-        "expectedResponse": "2 × 50 000 = 100 000 cm, soit 1 km sur le terrain."
-      }
-    ],
-    "commonMistakes": [
-      "Additionner numérateurs et dénominateurs séparément pour additionner des fractions.",
-      "Utiliser un coefficient additif dans une situation proportionnelle."
-    ]
-  }),
-  lesson({
     "id": "informatics-architecture-v1",
     "subjectId": "informatique",
     "conceptId": "computer-architecture",
