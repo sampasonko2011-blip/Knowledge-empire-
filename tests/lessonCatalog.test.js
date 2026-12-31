@@ -7,13 +7,13 @@ import { lessons } from '../src/data/lessonCatalog.js';
 
 const graphBySubject = new Map(Object.values(knowledgeGraphs).map((graph) => [graph.subjectId, graph]));
 
-test('the authored lesson catalog contains 52 unique concept lessons across all 16 canonical academies', () => {
+test('the authored lesson catalog contains 56 unique concept lessons across all 16 canonical academies', () => {
   assert.equal(academies.length, 16);
-  assert.equal(lessons.length, 52);
+  assert.equal(lessons.length, 56);
   assert.deepEqual(new Set(lessons.map((lesson) => lesson.subjectId)), new Set(academies.map((academy) => academy.id)));
   assert.equal(new Set(lessons.map((lesson) => lesson.subjectId)).size, 16);
   for (const academy of academies) {
-    assert.equal(lessons.filter((lesson) => lesson.subjectId === academy.id).length, academy.id === 'mathematiques' ? 7 : 3, academy.id + ': expected three baseline lessons plus four new unique math concepts');
+    assert.equal(lessons.filter((lesson) => lesson.subjectId === academy.id).length, ({ mathematiques: 8, informatique: 4, 'physique-chimie': 4, 'histoire-geographie': 4 }[academy.id] ?? 3), academy.id + ': expected three baseline lessons plus four new unique math concepts');
   }
 });
 
