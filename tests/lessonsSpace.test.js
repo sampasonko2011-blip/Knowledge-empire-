@@ -17,9 +17,9 @@ const escapeHtmlText = (value) => value
   .replaceAll("'", '&#x27;');
 
 
-test('Lessons Space exposes all 48 structured lessons across 16 academies', () => {
+test('Lessons Space exposes all 51 structured lessons across 16 academies', () => {
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
-  assert.equal(lessons.length, 48);
+  assert.equal(lessons.length, 51);
   for (const lesson of lessons) {
     assert.ok(html.includes(lesson.title), lesson.subjectId);
     assert.ok(html.includes(lesson.objectives[0]), lesson.subjectId + ':objective');
@@ -38,7 +38,9 @@ test('Lessons Space presents worked examples, understanding checks and common mi
   for (const lesson of lessons) {
     assert.ok(html.includes(escapeHtmlText(lesson.workedExamples[0].prompt)), lesson.id + ':example');
     assert.ok(html.includes(escapeHtmlText(lesson.checksForUnderstanding[0].prompt)), lesson.id + ':check');
-    assert.ok(html.includes(escapeHtmlText(lesson.commonMistakes[0])), lesson.id + ':mistake');
+    const mistake = lesson.commonMistakes[0];
+    const mistakeText = typeof mistake === 'string' ? mistake : `${mistake.misconception} — ${mistake.correction}`;
+    assert.ok(html.includes(escapeHtmlText(mistakeText)), lesson.id + ':mistake');
   }
 });
 
@@ -50,8 +52,8 @@ test('Lessons Space exposes exact concept-level coverage for all academies', asy
   const html = renderToStaticMarkup(React.createElement(LoadedLessonsSpace));
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 48);
-  assert.equal(report.uncoveredConcepts.length, 69);
+  assert.equal(report.authoredLessons, 51);
+  assert.equal(report.uncoveredConcepts.length, 66);
   assert.match(html, /Carte des leçons et des notions à développer/);
   assert.match(html, /48 leçons structurées sur 117 concepts recensés/);
   for (const row of report.academies) {
