@@ -22,7 +22,7 @@ const tranche = [
   ['voltaire', 'grammar']
 ];
 
-test('curriculum catalog retains all three authored lessons per academy', () => {
+test('curriculum catalog retains the authored lesson catalogue across all academies', () => {
   const ids = new Set(lessons.map((item) => item.id));
   const concepts = new Set(lessons.map((item) => item.subjectId + ':' + item.conceptId));
   assert.equal(academies.length, 16);
@@ -30,7 +30,7 @@ test('curriculum catalog retains all three authored lessons per academy', () => 
     assert.ok(academies.some((academy) => academy.id === academyId), academyId + ': academy missing');
     assert.ok(concepts.has(academyId + ':' + conceptId), academyId + ': second lesson missing');
   }
-  assert.equal(lessons.length, 50);
+  assert.equal(lessons.length, 51);
   assert.equal(ids.size, lessons.length, 'lesson IDs must be unique');
   assert.equal(concepts.size, lessons.length, 'one lesson per concept; no duplicates');
 });
