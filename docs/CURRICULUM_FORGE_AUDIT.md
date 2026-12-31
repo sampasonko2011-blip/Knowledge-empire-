@@ -10,20 +10,20 @@
 |---|---:|
 | Académies | 16 |
 | Concepts dans les graphes | 117 |
-| Entrées `lesson({...})` du catalogue | 52 |
-| Entrées avec identifiant, sujet et concept | 52 |
-| Liens académie-concept uniques | 52 |
-| Concepts sans leçon liée | 65 |
-| Couverture structurelle | 44.4 % |
+| Entrées `lesson({...})` du catalogue | 56 |
+| Entrées avec identifiant, sujet et concept | 56 |
+| Liens académie-concept uniques | 56 |
+| Concepts sans leçon liée | 61 |
+| Couverture structurelle | 47.9 % |
 
-**Clarification du comptage :** les 52 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 52 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
+**Clarification du comptage :** les 56 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 56 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
 | Académie | Concepts | Reliés à une leçon | À couvrir |
 |---|---:|---:|---:|
-| Mathématiques | 14 | 7 | 7 |
-| Informatique | 11 | 3 | 8 |
-| Physique-Chimie | 9 | 3 | 6 |
-| Histoire-Géographie | 7 | 3 | 4 |
+| Mathématiques | 14 | 8 | 6 |
+| Informatique | 11 | 4 | 7 |
+| Physique-Chimie | 9 | 4 | 5 |
+| Histoire-Géographie | 7 | 4 | 3 |
 | Anglais A | 7 | 3 | 4 |
 | Espagnol | 7 | 3 | 4 |
 | Civics | 6 | 3 | 3 |
