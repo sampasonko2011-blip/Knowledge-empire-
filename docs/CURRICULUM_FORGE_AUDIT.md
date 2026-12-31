@@ -16,7 +16,7 @@
 | Concepts sans leçon liée | 66 |
 | Couverture structurelle | 43.6 % |
 
-**Clarification du comptage :** les 50 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 50 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
+**Clarification du comptage :** les 51 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 51 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
 | Académie | Concepts | Reliés à une leçon | À couvrir |
 |---|---:|---:|---:|
@@ -44,17 +44,16 @@ Le moteur applicatif `getCurriculumCoverage` applique également les validations
 
 Les éléments ci-dessous sont triés topologiquement à l'intérieur de chaque académie : un concept dont les prérequis ne sont pas déjà couverts ou ajoutés apparaît après eux. Les niveaux et les prérequis reprennent les données du graphe ; ils ne sont pas une validation de leur pertinence disciplinaire.
 
-### Mathématiques — 9 à couvrir
+### Mathématiques — 8 à couvrir
 
-1. `equations` — Équations — intermediate — prérequis : `algebraic-expressions`
-2. `functions` — Fonctions et représentations — intermediate — prérequis : `equations`
-3. `affine-functions` — Fonctions affines — intermediate — prérequis : `functions`
-4. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
-5. `similarity` — Thalès et similitude — intermediate — prérequis : `geometry`, `fractions`
-6. `trigonometry` — Trigonométrie — advanced — prérequis : `similarity`, `functions`
-7. `statistics` — Statistiques descriptives — beginner — prérequis : `fractions`
-8. `probability` — Probabilités — intermediate — prérequis : `fractions`, `statistics`
-9. `proof` — Démonstration et logique mathématique — advanced — prérequis : `equations`, `geometry`
+1. `functions` — Fonctions et représentations — intermediate — prérequis : `equations`
+2. `affine-functions` — Fonctions affines — intermediate — prérequis : `functions`
+3. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
+4. `similarity` — Thalès et similitude — intermediate — prérequis : `geometry`, `fractions`
+5. `trigonometry` — Trigonométrie — advanced — prérequis : `similarity`, `functions`
+6. `statistics` — Statistiques descriptives — beginner — prérequis : `fractions`
+7. `probability` — Probabilités — intermediate — prérequis : `fractions`, `statistics`
+8. `proof` — Démonstration et logique mathématique — advanced — prérequis : `equations`, `geometry`
 
 ### Informatique — 8 à couvrir
 
@@ -188,7 +187,7 @@ Les exigences spécifiques à la discipline priment sur un gabarit uniforme. Pou
 
 ## Ordre d'exécution
 
-1. Ajouter des tests de couverture qui vérifient les 16 graphes, les 117 concepts, les 50 liens actuels, l'absence de doublons et les 67 éléments non couverts.
+1. Ajouter des tests de couverture qui vérifient les 16 graphes, les 117 concepts, les 51 liens actuels, l'absence de doublons et les 66 éléments non couverts.
 2. Développer les leçons manquantes par académie, dans l'ordre des prérequis.
 3. Après chaque lot : tests unitaires, audit de qualité, vérification des liens et build.
 4. Faire une revue disciplinaire réelle avant de considérer une leçon comme validée.
