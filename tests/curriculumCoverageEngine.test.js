@@ -5,13 +5,13 @@ import { knowledgeGraphs } from '../src/data/knowledgeGraphs.js';
 import { lessons } from '../src/data/lessonCatalog.js';
 import { getCurriculumCoverage } from '../src/engines/curriculumCoverageEngine.js';
 
-test('curriculum coverage counts 52 authored lessons separately from mapped concepts', () => {
+test('curriculum coverage counts 56 authored lessons separately from mapped concepts', () => {
   const report = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 52);
-  assert.equal(report.uncoveredConcepts.length, 65);
-  assert.equal(report.coverage, 52 / 117);
+  assert.equal(report.authoredLessons, 56);
+  assert.equal(report.uncoveredConcepts.length, 61);
+  assert.equal(report.coverage, 56 / 117);
 });
 
 test('curriculum coverage maps every academy and never counts a concept from another academy', () => {
