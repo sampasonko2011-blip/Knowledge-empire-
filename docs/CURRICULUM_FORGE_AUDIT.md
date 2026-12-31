@@ -10,17 +10,17 @@
 |---|---:|
 | Académies | 16 |
 | Concepts dans les graphes | 117 |
-| Entrées `lesson({...})` du catalogue | 50 |
-| Entrées avec identifiant, sujet et concept | 50 |
-| Liens académie-concept uniques | 50 |
-| Concepts sans leçon liée | 67 |
-| Couverture structurelle | 42.7 % |
+| Entrées `lesson({...})` du catalogue | 51 |
+| Entrées avec identifiant, sujet et concept | 51 |
+| Liens académie-concept uniques | 51 |
+| Concepts sans leçon liée | 66 |
+| Couverture structurelle | 43.6 % |
 
 **Clarification du comptage :** les 50 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 50 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
 | Académie | Concepts | Reliés à une leçon | À couvrir |
 |---|---:|---:|---:|
-| Mathématiques | 14 | 5 | 9 |
+| Mathématiques | 14 | 6 | 8 |
 | Informatique | 11 | 3 | 8 |
 | Physique-Chimie | 9 | 3 | 6 |
 | Histoire-Géographie | 7 | 3 | 4 |
@@ -36,7 +36,7 @@
 | SVT | 7 | 3 | 4 |
 | Technologie | 6 | 3 | 3 |
 | Voltaire | 6 | 3 | 3 |
-| **Total** | **117** | **50** | **67** |
+| **Total** | **117** | **51** | **66** |
 
 Le moteur applicatif `getCurriculumCoverage` applique également les validations d'identité, d'académie inconnue, de concept inconnu et de doublon. L'audit documentaire doit rester aligné sur ce contrat.
 
@@ -159,6 +159,14 @@ Les éléments ci-dessous sont triés topologiquement à l'intérieur de chaque 
 2. `semantics` — Lexique, sens et nuances — intermediate — prérequis : `french-orthography`
 3. `writing` — Rédaction, argumentation et révision — advanced — prérequis : `syntax`, `semantics`
 
+## Dernière leçon ajoutée — Mathématiques / Équations
+
+- Identifiant : `maths-equations-v1`.
+- Concept relié : `mathematiques:equations` ; prérequis déclaré : `algebraic-expressions`.
+- Contenu : quatre objectifs, quatre exemples travaillés, quatre contrôles formatifs, erreurs fréquentes, récupération active, révision espacée, tâches de transfert et questions métacognitives.
+- Sources OpenStax référencées dans la leçon.
+- **Relecture humaine : en attente.** Le moteur laisse `masteryDecision: 'not_assessed'` et `evidenceBoundary: 'lesson_checks_are_formative_only'`.
+
 ## Contrat de qualité pour chaque nouvelle leçon
 
 Une entrée ne compte comme couverture structurelle que si son `id`, son `subjectId` et son `conceptId` correspondent à un concept existant, sans doublon.
@@ -189,7 +197,7 @@ Les exigences spécifiques à la discipline priment sur un gabarit uniforme. Pou
 
 ## Limites
 
-- Le comptage est structurel, pas une évaluation de profondeur pédagogique.
+- Le comptage est structurel, pas une évaluation de profondeur pédagogique. La leçon `maths-equations-v1` est incluse dans les 51 liens, mais reste en attente de relecture humaine.
 - Les prérequis sont repris du graphe ; leur exactitude pédagogique reste à revoir.
 - La présence d'une leçon ne prouve ni sa qualité, ni la rétention, ni la généralisation, ni le transfert.
 - Aucune migration Supabase, fusion ou publication n'est effectuée par ce document.
