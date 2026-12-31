@@ -10,17 +10,17 @@
 |---|---:|
 | Académies | 16 |
 | Concepts dans les graphes | 117 |
-| Entrées `lesson({...})` du catalogue | 51 |
-| Entrées avec identifiant, sujet et concept | 51 |
-| Liens académie-concept uniques | 51 |
-| Concepts sans leçon liée | 66 |
-| Couverture structurelle | 43.6 % |
+| Entrées `lesson({...})` du catalogue | 52 |
+| Entrées avec identifiant, sujet et concept | 52 |
+| Liens académie-concept uniques | 52 |
+| Concepts sans leçon liée | 65 |
+| Couverture structurelle | 44.4 % |
 
 **Clarification du comptage :** les 51 entrées utilisent deux syntaxes JavaScript pour les clés d'objet : propriétés non citées et propriétés citées (par exemple `id:` et `"id":`). L'audit inclut les deux formes. Les 51 entrées ont chacune un `id`, un `subjectId` et un `conceptId`, et chaque liaison pointe vers un concept existant. Aucun doublon de liaison ni rattachement orphelin n'a été détecté.
 
 | Académie | Concepts | Reliés à une leçon | À couvrir |
 |---|---:|---:|---:|
-| Mathématiques | 14 | 6 | 8 |
+| Mathématiques | 14 | 7 | 7 |
 | Informatique | 11 | 3 | 8 |
 | Physique-Chimie | 9 | 3 | 6 |
 | Histoire-Géographie | 7 | 3 | 4 |
@@ -36,7 +36,7 @@
 | SVT | 7 | 3 | 4 |
 | Technologie | 6 | 3 | 3 |
 | Voltaire | 6 | 3 | 3 |
-| **Total** | **117** | **51** | **66** |
+| **Total** | **117** | **52** | **65** |
 
 Le moteur applicatif `getCurriculumCoverage` applique également les validations d'identité, d'académie inconnue, de concept inconnu et de doublon. L'audit documentaire doit rester aligné sur ce contrat.
 
@@ -44,16 +44,17 @@ Le moteur applicatif `getCurriculumCoverage` applique également les validations
 
 Les éléments ci-dessous sont triés topologiquement à l'intérieur de chaque académie : un concept dont les prérequis ne sont pas déjà couverts ou ajoutés apparaît après eux. Les niveaux et les prérequis reprennent les données du graphe ; ils ne sont pas une validation de leur pertinence disciplinaire.
 
-### Mathématiques — 8 à couvrir
+### Mathématiques — 7 à couvrir
 
-1. `functions` — Fonctions et représentations — intermediate — prérequis : `equations`
-2. `affine-functions` — Fonctions affines — intermediate — prérequis : `functions`
-3. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
-4. `similarity` — Thalès et similitude — intermediate — prérequis : `geometry`, `fractions`
-5. `trigonometry` — Trigonométrie — advanced — prérequis : `similarity`, `functions`
-6. `statistics` — Statistiques descriptives — beginner — prérequis : `fractions`
-7. `probability` — Probabilités — intermediate — prérequis : `fractions`, `statistics`
-8. `proof` — Démonstration et logique mathématique — advanced — prérequis : `equations`, `geometry`
+1. `affine-functions` — Fonctions affines — intermediate — prérequis : `functions`
+2. `geometry` — Géométrie et raisonnement — foundation — prérequis : aucun
+3. `similarity` — Thalès et similitude — intermediate — prérequis : `geometry`, `fractions`
+4. `trigonometry` — Trigonométrie — advanced — prérequis : `similarity`, `functions`
+5. `statistics` — Statistiques descriptives — beginner — prérequis : `fractions`
+6. `probability` — Probabilités — intermediate — prérequis : `fractions`, `statistics`
+7. `proof` — Démonstration et logique mathématique — advanced — prérequis : `equations`, `geometry`
+
+**Ajout récent :** `math-functions-v1` couvre `mathematiques:functions`, après `equations`. Elle inclut les domaines, images, antécédents, représentations, limites des inférences à partir de données finies et tâches de transfert. Relecture humaine en attente ; aucune maîtrise n'est attribuée.
 
 ### Informatique — 8 à couvrir
 
