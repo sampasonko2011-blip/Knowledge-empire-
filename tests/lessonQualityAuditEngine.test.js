@@ -37,7 +37,7 @@ test('a lesson audit distinguishes a complete instructional design from a merely
 });
 
 test('existing catalog lessons are never labelled review-ready when advanced pedagogy fields are absent', () => {
-  const enrichedBatchIds = new Set(['maths-numbers-and-operations-v1', 'maths-signed-numbers-v1', 'math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1', 'physics-measurement-v1', 'maths-equations-v1', 'math-functions-v1', 'maths-affine-functions-v1', 'english-verb-systems-v1', 'computer-motherboard-chipset-v1', 'physics-forces-interactions-v1', 'history-geography-map-scales-v1', 'spanish-present-tense-v1']);
+  const enrichedBatchIds = new Set(['maths-numbers-and-operations-v1', 'maths-signed-numbers-v1', 'math-fractions-v1', 'math-powers-v1', 'math-algebraic-expressions-v1', 'physics-measurement-v1', 'maths-equations-v1', 'math-functions-v1', 'maths-affine-functions-v1', 'english-verb-systems-v1', 'computer-motherboard-chipset-v1', 'physics-forces-interactions-v1', 'history-geography-map-scales-v1', 'spanish-present-tense-v1', 'civics-democracy-v1']);
   for (const lesson of lessons.filter((item) => !enrichedBatchIds.has(item.id))) {
     const audit = auditLessonQuality(lesson);
     assert.equal(audit.status, 'needs_enrichment', lesson.id);
