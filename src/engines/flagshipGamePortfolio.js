@@ -1,5 +1,5 @@
 import { academies } from '../data/academies.js';
-import { academyGameDesigns } from './gameDesignRegistry.js';
+import { academyFlagshipDesigns } from './gameDesignRegistry.js';
 
 const REQUIRED_DIMENSIONS = Object.freeze([
   'disciplinaryAuthenticity',
@@ -41,19 +41,8 @@ function buildPortfolio(designs, academyList) {
   return academyList.map(academy => {
     const design = designs.find(item => item.academyId === academy.id);
     const experience = EXPERIENCE_BY_ACADEMY[academy.id];
-    if (!design || !experience) return null;
-
-    const modes = design.games.map(blueprint => ({
-      id: blueprint.id,
-      legacyBlueprintId: blueprint.id,
-      title: blueprint.title,
-      coreSkill: blueprint.coreSkill,
-      mechanic: blueprint.mechanic,
-      winCondition: blueprint.winCondition,
-      feedback: blueprint.feedback,
-      progression: blueprint.progression,
-      modeType: blueprint.id === canonicalIdFor(academy.id) ? 'primary_mode' : 'secondary_mode'
-    }));
+    const flagship = design?.games?.[0];
+    if (!design || !flagship || !experience) return null;
 
     return {
       id: experience.id,
@@ -63,13 +52,24 @@ function buildPortfolio(designs, academyList) {
       coreSkill: experience.coreSkill,
       coreLoop: experience.coreLoop,
       simulation: design.simulation,
-      modes
+      primaryBlueprintId: flagship.primaryBlueprintId,
+      modes: flagship.modes.map(blueprint => ({
+        id: blueprint.id,
+        legacyBlueprintId: blueprint.legacyId ?? blueprint.id,
+        title: blueprint.title,
+        coreSkill: blueprint.coreSkill,
+        mechanic: blueprint.mechanic,
+        winCondition: blueprint.winCondition,
+        feedback: blueprint.feedback,
+        progression: blueprint.progression,
+        modeType: blueprint.modeType
+      }))
     };
   }).filter(Boolean);
 }
 
 export const flagshipGamePortfolio = Object.freeze(
-  buildPortfolio(academyGameDesigns, academies).map(game => Object.freeze({
+  buildPortfolio(academyFlagshipDesigns, academies).map(game => Object.freeze({
     ...game,
     modes: Object.freeze(game.modes.map(mode => Object.freeze(mode)))
   }))
