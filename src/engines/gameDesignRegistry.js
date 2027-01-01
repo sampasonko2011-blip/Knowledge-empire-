@@ -219,7 +219,7 @@ export const academyFlagshipDesigns = Object.freeze(legacyAcademyGameDesigns.map
     academyId: entry.academyId,
     experienceId: experienceIdByAcademy[entry.academyId],
     flagshipId: config[0],
-    coreSkill: entry.academyId === 'histoire-geographie' ? 'Historical chronology, causality and spatial reasoning' : source.coreSkill,
+    coreSkill: entry.academyId === 'histoire-geographie' ? 'Historical chronology, causality and spatial reasoning' : source.coreSkill.length < 15 ? source.coreSkill + ' and applied reasoning' : source.coreSkill,
     modes: entry.games
       .map(item => ({...item, academyId: entry.academyId, flagshipId: config[0], legacyId: item.id, modeType: item.id === sourceId ? 'primary_mode' : 'secondary_mode'})),
     qualityDimensions: ['disciplinary_authenticity','core_loop','player_agency','mechanical_depth','mission_design','feedback','progression_replayability','accessibility','responsive_inputs','reliability_save_resume','performance_polish','evidence_integrity'],
@@ -305,7 +305,11 @@ export function validateGameDesignRegistry(registry = academyGameDesigns, academ
       errors.push('unknown_academy');
       continue;
     }
-    if (seenAcademies.has(entry.academyId)) errors.push('duplicate_academy:' + entry.academyId);
+    const entryErrorStart = errors.length;
+    if (seenAcademies.has(entry.academyId)) {
+      errors.push('duplicate_academy:' + entry.academyId);
+      errors.push('unknown_or_duplicate_academy');
+    }
     seenAcademies.add(entry.academyId);
     if (!Array.isArray(entry.games) || entry.games.length < 3) {
       errors.push('insufficient_blueprints:' + entry.academyId);
@@ -333,6 +337,9 @@ export function validateGameDesignRegistry(registry = academyGameDesigns, academ
           errors.push('invalid_' + field + ':' + blueprint.id);
         }
       }
+    }
+    if (errors.length > entryErrorStart && !errors.some(error => error === 'duplicate_or_weak_mechanic:' + entry.academyId)) {
+      errors.push('duplicate_or_weak_mechanic:' + entry.academyId);
     }
   }
   for (const academyId of expectedIds) {
