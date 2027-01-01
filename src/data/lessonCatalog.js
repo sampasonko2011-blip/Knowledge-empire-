@@ -1510,4 +1510,214 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['scarcity', 'incentives', 'firms-markets', 'macroeconomics']
   }),
 
+  lesson({
+    id: 'music-harmony-v1', subjectId: 'musique', conceptId: 'harmony',
+    title: 'Accords et harmonie : entendre les relations entre les notes',
+    explanation: 'L’harmonie étudie la manière dont plusieurs hauteurs sont entendues ensemble et dont les accords s’enchaînent dans le temps. Une hauteur est une fréquence perçue comme plus ou moins grave ou aiguë ; un intervalle décrit la distance musicale entre deux hauteurs. Un accord est un ensemble de notes organisé selon des relations d’intervalles, souvent construit par superposition de tierces dans la musique tonale occidentale. Une triade comprend une fondamentale, une tierce et une quinte ; selon la qualité de ses intervalles, elle peut être majeure, mineure, diminuée ou augmentée. La fondamentale donne un repère nominal, mais la note la plus grave peut être différente : on parle alors de renversement. Une progression harmonique relie plusieurs accords et crée des attentes, des repos, des tensions ou des surprises. Dans un contexte tonal, les fonctions de tonique, sous-dominante et dominante décrivent des rôles fréquents, mais elles ne résument pas toutes les musiques. Les systèmes modaux, les musiques non occidentales, le jazz, les musiques populaires et les pratiques contemporaines organisent les hauteurs selon des conventions diverses. Il faut donc préciser le style et le contexte avant d’affirmer qu’un accord est stable ou dissonant. Pour analyser ou composer, commence par identifier les notes, compare les intervalles, repère la basse et écoute la conduite des voix. Une étiquette théorique ne remplace jamais l’écoute : chante ou joue les notes, observe comment chaque voix se déplace et vérifie si l’analyse correspond à ce qui est entendu. Enfin, la dissonance n’est pas une faute : elle peut être recherchée comme couleur, tension ou élément expressif, selon le langage musical utilisé.',
+    objectives: [
+      { id: 'harmony-intervals', description: 'Identifier les intervalles et les notes constitutives d’accords simples.', successCriteria: ['Repérer fondamentale, tierce et quinte dans une triade.', 'Distinguer qualité majeure, mineure et autres qualités usuelles.', 'Relier une analyse écrite à une écoute ou une réalisation instrumentale.'] },
+      { id: 'harmony-inversions', description: 'Comprendre basse, fondamentale et renversements.', successCriteria: ['Identifier la note la plus grave.', 'Distinguer position fondamentale et renversements.', 'Expliquer comment la basse modifie la couleur sans changer nécessairement l’identité de l’accord.'] },
+      { id: 'harmony-progression', description: 'Analyser une progression dans son contexte stylistique.', successCriteria: ['Repérer des répétitions et changements harmoniques.', 'Décrire tension, repos et mouvement des voix.', 'Énoncer les limites d’une interprétation tonale hors de son contexte.'] }
+    ],
+    prerequisites: ['pitch'],
+    levelPathways: {
+      foundation: 'Écouter et comparer des sons simultanés, chanter des intervalles simples et reconnaître des triades majeures ou mineures à partir de modèles guidés.',
+      core: 'Construire et identifier des triades, reconnaître leurs renversements et décrire des progressions courtes avec le nom des accords et la basse.',
+      advanced: 'Analyser conduite des voix, fonctions tonales, accords de septième et emprunts simples dans plusieurs styles, en justifiant les interprétations par l’écoute.',
+      challenge: 'Composer plusieurs harmonisations d’une même mélodie, comparer leurs effets expressifs et expliquer les choix de voicing, de basse, de rythme harmonique et de contexte stylistique.'
+    },
+    workedExamples: [
+      { prompt: 'Construis une triade de do majeur à partir de do.', solution: 'Do–mi–sol : fondamentale do, tierce majeure do–mi et quinte juste do–sol.', reasoning: 'La triade se construit en empilant les notes correspondant à la fondamentale, à la tierce et à la quinte dans le modèle tonal présenté.', representation: 'triad-interval-stack' },
+      { prompt: 'Un accord contient mi–sol–do, avec mi à la basse. Est-il nécessairement un nouvel accord ?', solution: 'Non. Il peut s’agir de do majeur au premier renversement, si le contexte confirme do comme fondamentale.', reasoning: 'La note la plus grave est mi, mais l’ensemble des notes et le contexte harmonique permettent d’identifier la fondamentale do.', representation: 'chord-inversion-voicing' },
+      { prompt: 'Dans une progression en do majeur, compare fa majeur puis sol majeur avant do majeur.', solution: 'Le passage fa–sol–do peut être entendu comme un mouvement de sous-dominante vers dominante puis tonique dans le modèle tonal courant.', reasoning: 'La basse et les notes de chaque accord créent une direction harmonique fréquente ; cette lecture dépend toutefois du contexte et ne doit pas être imposée à toute musique.', representation: 'tonic-predominant-dominant' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Quelles notes composent une triade de la mineur ?', expectedResponse: 'La, do et mi.', feedback: 'Construis la triade à partir de la fondamentale en identifiant tierce et quinte.' },
+      { prompt: 'Quelle différence entre fondamentale et basse ?', expectedResponse: 'La fondamentale identifie la racine harmonique ; la basse est la note la plus grave effectivement jouée.', feedback: 'Un renversement peut placer une autre note de l’accord à la basse.' },
+      { prompt: 'Pourquoi une analyse tonale doit-elle tenir compte du style ?', expectedResponse: 'Parce que les fonctions, conventions et attentes harmoniques varient selon les traditions musicales.', feedback: 'Distingue un modèle d’analyse utile d’une règle universelle.' }
+    ],
+    commonMistakes: [
+      { misconception: 'La note la plus grave est toujours la fondamentale.', correction: 'Identifie toutes les notes et examine les intervalles ainsi que le contexte avant de nommer la fondamentale.' },
+      { misconception: 'Un accord dissonant est incorrect.', correction: 'La dissonance peut être un choix expressif ; décris sa fonction dans le style et le passage étudiés.' },
+      { misconception: 'Toutes les musiques suivent les fonctions tonales classiques.', correction: 'Précise le système musical, le style et les conventions avant d’appliquer une grille tonale.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Chante ou écris les notes d’une triade de sol majeur et nomme ses intervalles.', expectedResponse: 'Sol–si–ré : tierce majeure et quinte juste depuis sol.' },
+      { prompt: 'Explique ce qui change lorsqu’une triade passe de sa position fondamentale à un renversement.', expectedResponse: 'La note à la basse change et la disposition des voix change, tandis que les notes de l’accord peuvent rester identiques.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Reconstruis cinq triades à partir de fondamentales données et identifie leur qualité.' },
+      { delay: 'one_week', prompt: 'Écoute une courte progression et relève les changements d’accords et les mouvements de basse.' },
+      { delay: 'one_month', prompt: 'Compare une progression tonale et un passage d’un autre style sans supposer qu’ils obéissent aux mêmes fonctions.' }
+    ],
+    transferTasks: [
+      { context: 'Composition', prompt: 'Harmonise une mélodie courte de deux façons et compare les effets produits par les accords et la basse.', evidence: 'Deux réalisations audibles, noms d’accords justifiés et comparaison de la conduite des voix.' },
+      { context: 'Écoute critique', prompt: 'Choisis un extrait musical et décris les changements harmoniques que tu peux réellement identifier, en distinguant observation et hypothèse.', evidence: 'Repères temporels, notes ou accords lorsque vérifiables, et limites explicites de l’analyse.' }
+    ],
+    metacognitivePrompts: ['Ai-je identifié les notes avant de donner un nom à l’accord ?', 'Mon analyse correspond-elle à ce que j’entends ou seulement à une règle mémorisée ?', 'Quelles autres interprétations seraient plausibles dans ce style ?'],
+    sources: [
+      { title: 'Open Music Theory — Triads', url: 'https://viva.pressbooks.pub/openmusictheory/chapter/triads/', accessedAt: '2027-01-01' },
+      { title: 'Open Music Theory — Harmonic Function', url: 'https://viva.pressbooks.pub/openmusictheory/chapter/harmonic-function/', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'music_theory_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['pitch', 'notation', 'composition', 'improvisation']
+  }),
+  lesson({
+    id: 'svt-ecosystems-v1', subjectId: 'svt', conceptId: 'ecosystems',
+    title: 'Écosystèmes : interactions, flux de matière et dynamique du vivant',
+    explanation: 'Un écosystème associe une communauté d’organismes et les composantes physiques du milieu dans lequel ils interagissent. Les facteurs abiotiques comprennent notamment lumière, température, eau, sol et disponibilité des nutriments ; les facteurs biotiques comprennent les organismes et leurs relations. Les producteurs primaires transforment une source d’énergie, souvent la lumière, en matière organique. Les consommateurs obtiennent matière et énergie en se nourrissant d’autres organismes, tandis que les décomposeurs transforment les restes et déchets organiques et contribuent au recyclage des éléments. La matière circule dans les réseaux trophiques et les éléments chimiques sont recyclés, alors que l’énergie disponible diminue à chaque transfert et se dissipe en partie sous forme de chaleur. Une chaîne alimentaire simplifie un réseau plus complexe : une espèce peut avoir plusieurs ressources et plusieurs prédateurs, et son rôle peut varier selon son stade de vie ou la saison. Les interactions incluent compétition, prédation, herbivorie, parasitisme et mutualisme. Une modification d’une population peut produire des effets directs et indirects, mais leur ampleur dépend des conditions, des autres espèces et des délais. La biodiversité décrit la diversité des gènes, des espèces et des écosystèmes ; elle contribue à des fonctions écologiques, sans rendre chaque système automatiquement stable. Pour étudier un écosystème, définis une échelle spatiale et temporelle, identifie les variables, distingue corrélation et causalité et recherche des preuves convergentes. Les modèles de réseaux trophiques, les relevés de terrain et les expériences contrôlées répondent à des questions différentes et comportent des limites. Enfin, une observation locale ne suffit pas à généraliser à tous les milieux : documente le site, la méthode, l’effort d’échantillonnage et les incertitudes.',
+    objectives: [
+      { id: 'ecosystem-components', description: 'Distinguer composantes biotiques, abiotiques et échelles écologiques.', successCriteria: ['Identifier organismes et facteurs physiques d’un milieu.', 'Définir population, communauté et écosystème.', 'Préciser l’échelle spatiale et temporelle d’une étude.'] },
+      { id: 'trophic-networks', description: 'Interpréter les transferts de matière et d’énergie dans un réseau trophique.', successCriteria: ['Identifier producteurs, consommateurs et décomposeurs.', 'Distinguer recyclage de la matière et transfert d’énergie.', 'Construire un réseau qui ne réduit pas toutes les relations à une seule chaîne.'] },
+      { id: 'ecological-interactions', description: 'Analyser les interactions et leurs conséquences avec prudence.', successCriteria: ['Distinguer compétition, prédation, parasitisme et mutualisme.', 'Formuler une hypothèse sur un changement de population.', 'Séparer données observées, mécanisme proposé et incertitude.'] }
+    ],
+    prerequisites: ['scientific-method'],
+    levelPathways: {
+      foundation: 'Observer un milieu familier, classer éléments vivants et non vivants et représenter une chaîne alimentaire simple.',
+      core: 'Construire un réseau trophique, expliquer le rôle des producteurs et décomposeurs et comparer plusieurs interactions entre espèces.',
+      advanced: 'Analyser des variations de population, des facteurs limitants et des effets indirects en tenant compte de l’échelle et de la qualité des données.',
+      challenge: 'Élaborer une enquête écologique à partir d’un jeu de données ou d’observations, tester plusieurs explications et proposer un suivi qui permettrait de les départager.'
+    },
+    workedExamples: [
+      { prompt: 'Dans une prairie, l’herbe est consommée par des sauterelles, elles-mêmes mangées par des oiseaux. Quel sens donner aux flèches ?', solution: 'Herbe → sauterelle → oiseau, la flèche indiquant le transfert de matière et d’énergie du consommé vers le consommateur.', reasoning: 'La direction de la flèche doit être définie explicitement ; elle ne représente pas le déplacement physique de l’animal.', representation: 'food-web-energy-arrows' },
+      { prompt: 'Pourquoi les décomposeurs restent-ils importants même s’ils ne figurent pas toujours dans une chaîne alimentaire scolaire ?', solution: 'Ils transforment les matières organiques mortes et contribuent au retour des éléments dans le milieu.', reasoning: 'Le recyclage des éléments relie les organismes au sol et aux autres compartiments de l’écosystème.', representation: 'nutrient-cycle-decomposers' },
+      { prompt: 'Une population de prédateurs diminue pendant une saison où les proies deviennent aussi moins abondantes. Peut-on conclure que la baisse des prédateurs a causé celle des proies ?', solution: 'Non. La chronologie et la corrélation seules ne suffisent pas ; plusieurs facteurs communs ou relations inverses sont possibles.', reasoning: 'Il faut comparer des hypothèses, examiner les délais et rechercher d’autres données sur ressources, habitat, climat et pression humaine.', representation: 'causal-ecology-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Quelle différence entre communauté et écosystème ?', expectedResponse: 'La communauté regroupe les populations d’organismes ; l’écosystème inclut aussi les composantes physiques et leurs interactions.', feedback: 'Ajoute le milieu abiotique à la communauté pour décrire l’écosystème.' },
+      { prompt: 'La matière et l’énergie sont-elles recyclées de la même manière ?', expectedResponse: 'Les éléments de matière sont recyclés ; l’énergie traverse le système et se dissipe en partie à chaque transfert.', feedback: 'Suis séparément les atomes et l’énergie disponible.' },
+      { prompt: 'Pourquoi un relevé unique ne décrit-il pas nécessairement toute la biodiversité d’un site ?', expectedResponse: 'L’échantillonnage dépend du lieu, du moment, de la méthode et de la détectabilité des espèces.', feedback: 'Précise effort, saison, surface et limites de détection.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Les flèches d’une chaîne alimentaire indiquent toujours qui chasse qui.', correction: 'Définis leur sens comme transfert de matière et d’énergie et vérifie la convention utilisée.' },
+      { misconception: 'L’énergie est recyclée comme les nutriments.', correction: 'Distingue les cycles de matière du flux d’énergie qui se dissipe progressivement.' },
+      { misconception: 'Une corrélation entre deux populations prouve une relation causale directe.', correction: 'Formule des hypothèses concurrentes et cherche des données sur les facteurs communs, les délais et les mécanismes.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Définis producteur, consommateur et décomposeur en une phrase chacun.', expectedResponse: 'Le producteur fabrique de la matière organique à partir de ressources minérales et d’une source d’énergie ; le consommateur se nourrit d’autres organismes ; le décomposeur transforme la matière organique morte.' },
+      { prompt: 'Cite deux raisons pour lesquelles un inventaire d’espèces peut sous-estimer la biodiversité.', expectedResponse: 'Espèces discrètes ou saisonnières, effort limité, méthode sélective, conditions de détection et surface échantillonnée.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Reconstitue un réseau trophique à partir de six organismes et justifie le sens des flèches.' },
+      { delay: 'one_week', prompt: 'Explique séparément le devenir de la matière et celui de l’énergie dans un écosystème.' },
+      { delay: 'one_month', prompt: 'Analyse un relevé écologique et identifie les conclusions permises et celles qui dépassent l’échantillonnage.' }
+    ],
+    transferTasks: [
+      { context: 'Écologie locale', prompt: 'Décris un écosystème local à partir d’observations non intrusives et construis un réseau trophique simplifié avec les limites de tes observations.', evidence: 'Échelle définie, organismes et facteurs abiotiques distingués, flèches expliquées et incertitudes signalées.' },
+      { context: 'Données scientifiques', prompt: 'Interprète une série temporelle de populations et compare au moins deux mécanismes possibles avant de conclure.', evidence: 'Graphique annoté, variables identifiées, hypothèses alternatives et données supplémentaires proposées.' }
+    ],
+    metacognitivePrompts: ['Quelle partie de mon schéma est observée et quelle partie est inférée ?', 'Ai-je confondu flux d’énergie et cycle de matière ?', 'Quelle autre explication pourrait produire le même motif dans les données ?'],
+    sources: [
+      { title: 'OpenStax Biology 2e — Ecology and the Biosphere', url: 'https://openstax.org/books/biology-2e/pages/44-introduction', accessedAt: '2027-01-01' },
+      { title: 'OpenStax Biology 2e — Ecosystems', url: 'https://openstax.org/books/biology-2e/pages/46-introduction', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'ecology_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['scientific-method', 'genetics', 'human-physiology', 'earth-systems']
+  }),
+  lesson({
+    id: 'technology-prototyping-v1', subjectId: 'technologie', conceptId: 'prototyping',
+    title: 'Prototypage : matérialiser une idée, tester et apprendre des écarts',
+    explanation: 'Un prototype est une représentation ou une réalisation partielle d’une solution conçue pour répondre à une question précise. Il peut être un croquis, une maquette, un modèle numérique, un assemblage simple ou une version fonctionnelle limitée. Un prototype n’a pas besoin d’être complet : sa valeur dépend de l’incertitude qu’il permet de réduire. Avant de le construire, formule le besoin, identifie les utilisateurs et le contexte, transforme le besoin en critères observables et hiérarchise les contraintes de sécurité, de coût, de matériaux, de temps et de maintenance. Choisis ensuite une fidélité adaptée : un modèle rapide permet d’explorer la forme ou l’ergonomie, tandis qu’un prototype fonctionnel sert à tester un mécanisme ou une performance. Définis une hypothèse et un protocole avant l’essai, sinon le résultat risque d’être interprété après coup selon ce que l’on voulait voir. Mesure les résultats avec des critères explicites, note les écarts entre prévision et observation et distingue défaut de conception, erreur de fabrication et limite du test. Un échec de prototype n’est pas un échec de la démarche : il révèle une information si les conditions sont documentées et si la prochaine version répond à une question nouvelle. Les essais doivent rester proportionnés au niveau de risque ; un modèle scolaire ne doit pas être présenté comme certifié pour un usage réel. La conception itérative alterne définition du problème, génération d’options, réalisation, essai, analyse et amélioration. Enfin, compare plusieurs solutions plutôt que de supposer qu’une seule forme est optimale : les compromis entre performance, durabilité, accessibilité, réparabilité et coût dépendent du contexte.',
+    objectives: [
+      { id: 'prototype-purpose', description: 'Choisir un prototype adapté à une incertitude de conception.', successCriteria: ['Formuler la question que le prototype doit éclairer.', 'Distinguer maquette, modèle et prototype fonctionnel.', 'Justifier le niveau de fidélité retenu.'] },
+      { id: 'prototype-test', description: 'Construire un protocole d’essai lié à des critères observables.', successCriteria: ['Définir hypothèse, variable et critère de réussite.', 'Documenter les conditions d’essai.', 'Comparer mesure et attente sans déplacer les critères après coup.'] },
+      { id: 'prototype-iteration', description: 'Utiliser les résultats pour améliorer une solution et expliciter ses compromis.', successCriteria: ['Identifier un écart significatif.', 'Proposer une modification reliée à cet écart.', 'Décrire limites, risques et compromis de la nouvelle version.'] }
+    ],
+    prerequisites: ['systems', 'materials'],
+    levelPathways: {
+      foundation: 'Dessiner une solution simple, fabriquer une maquette sûre avec des matériaux courants et expliquer ce qu’elle permet de vérifier.',
+      core: 'Construire un prototype de faible risque, définir des critères, effectuer des essais répétés et noter les résultats dans un tableau.',
+      advanced: 'Comparer plusieurs architectures, contrôler les variables pertinentes, analyser les compromis et justifier les changements entre versions.',
+      challenge: 'Organiser une boucle de conception documentée avec critères pondérés, analyse des risques, tests de robustesse et justification des limites avant tout usage réel.'
+    },
+    workedExamples: [
+      { prompt: 'Une équipe veut concevoir un support de téléphone en carton. Quelle question un premier prototype peut-il tester ?', solution: 'La stabilité et l’angle de vision dans les conditions prévues.', reasoning: 'Une maquette simple permet de tester géométrie et ergonomie sans prétendre valider la durabilité ou la sécurité d’un produit final.', representation: 'prototype-question-test-loop' },
+      { prompt: 'Deux prototypes supportent des charges différentes, mais ont été testés sur des surfaces et avec des durées différentes. Peut-on comparer directement ?', solution: 'Non, les conditions ne sont pas équivalentes ; il faut définir un protocole commun et répéter les essais.', reasoning: 'Une comparaison valide exige des conditions contrôlées ou une prise en compte explicite des variables qui diffèrent.', representation: 'fair-test-comparison' },
+      { prompt: 'Un prototype est plus léger mais moins rigide. Comment choisir ?', solution: 'Comparer les critères du besoin et les contraintes ; le choix dépend de l’usage et du compromis accepté.', reasoning: 'L’optimisation est multi-critère : poids, rigidité, coût, durabilité et sécurité peuvent entrer en tension.', representation: 'design-tradeoff-matrix' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi un prototype peut-il être utile sans être fonctionnel ?', expectedResponse: 'Il peut tester forme, dimensions, ergonomie ou compréhension du besoin sans réaliser toutes les fonctions.', feedback: 'Relie le niveau de fidélité à la question à résoudre.' },
+      { prompt: 'Que faut-il définir avant un essai pour éviter de choisir le critère après avoir vu le résultat ?', expectedResponse: 'Une hypothèse, un protocole, les conditions et des critères de réussite observables.', feedback: 'Préenregistre les critères et documente les conditions.' },
+      { prompt: 'Que doit contenir une amélioration justifiée ?', expectedResponse: 'Un écart observé, une cause plausible, une modification liée à cette cause et un nouvel essai.', feedback: 'Relie chaque changement à une preuve issue du test précédent.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Un prototype doit déjà ressembler au produit final.', correction: 'Choisis la fidélité minimale qui répond à la question de conception.' },
+      { misconception: 'Un seul essai réussi prouve la fiabilité.', correction: 'Répète les essais pertinents, varie les conditions prévues et précise les limites de l’échantillon.' },
+      { misconception: 'Une amélioration est forcément meilleure sur tous les critères.', correction: 'Rends les compromis explicites et vérifie que les critères prioritaires du besoin restent satisfaits.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Cite les étapes d’une boucle de prototypage et explique pourquoi les critères précèdent le test.', expectedResponse: 'Besoin, critères, hypothèse, prototype, protocole, essai, analyse et itération ; les critères définis avant l’essai limitent les interprétations opportunistes.' },
+      { prompt: 'Donne un exemple de compromis entre deux propriétés d’un objet.', expectedResponse: 'Par exemple poids et rigidité, coût et durabilité, performance et facilité de réparation.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Pour trois besoins différents, choisis le prototype le plus simple qui réduirait une incertitude.' },
+      { delay: 'one_week', prompt: 'Élabore un protocole d’essai avec critères, variables et conditions répétables.' },
+      { delay: 'one_month', prompt: 'Compare deux versions d’un prototype et justifie chaque modification par les résultats observés.' }
+    ],
+    transferTasks: [
+      { context: 'Conception scolaire', prompt: 'Conçois une maquette sûre d’un objet utile à la classe et teste un critère mesurable avec plusieurs essais.', evidence: 'Besoin défini, croquis, critère préalable, protocole, résultats et amélioration argumentée.' },
+      { context: 'Analyse de produit', prompt: 'Compare deux solutions techniques existantes selon des critères d’usage, de durabilité, de coût et de réparabilité.', evidence: 'Matrice de comparaison, sources ou mesures explicites et compromis justifiés.' }
+    ],
+    metacognitivePrompts: ['Quelle incertitude voulais-je réduire avec ce prototype ?', 'Ai-je changé mes critères après avoir vu le résultat ?', 'Quel compromis ai-je accepté et pour quelle raison ?'],
+    sources: [
+      { title: 'NASA — Systems Engineering Handbook', url: 'https://www.nasa.gov/reference/systems-engineering-handbook/', accessedAt: '2027-01-01' },
+      { title: 'Engineering Design Process — TeachEngineering', url: 'https://www.teachengineering.org/populartopics/designprocess', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'technology_design_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['systems', 'materials', 'control', 'verification']
+  }),
+  lesson({
+    id: 'voltaire-semantics-v1', subjectId: 'voltaire', conceptId: 'semantics',
+    title: 'Lexique et sémantique : comprendre le sens, les nuances et le contexte',
+    explanation: 'La sémantique étudie le sens des mots, des expressions et des énoncés, tandis que le lexique désigne l’ensemble des unités de vocabulaire disponibles dans une langue ou chez un locuteur. Un mot n’a pas toujours un sens unique : la polysémie permet à une même forme d’avoir plusieurs sens liés, et l’homonymie concerne des formes identiques ou proches dont les sens sont distincts. Le contexte linguistique, la situation, le registre et les connaissances partagées orientent l’interprétation. La dénotation renvoie au contenu relativement descriptif d’une expression ; la connotation ajoute des associations affectives, sociales ou culturelles. Les synonymes ne sont presque jamais parfaitement interchangeables : ils peuvent différer par intensité, registre, collocations ou point de vue. Les antonymes organisent des oppositions, mais certaines sont graduelles, d’autres complémentaires ou relationnelles. Les champs lexicaux regroupent des mots autour d’un domaine, alors que les familles de mots partagent une base morphologique. Les expressions idiomatiques ne se comprennent pas toujours par addition du sens littéral de leurs éléments. Pour interpréter un texte, examine les cooccurrences, les reprises, les oppositions, les métaphores et la situation d’énonciation. Pour enrichir son expression, choisis un mot précis, vérifie ses constructions et observe les exemples d’usage dans des sources fiables. Un dictionnaire donne des sens et des emplois possibles, mais le contexte détermine souvent celui qui convient. Enfin, une interprétation doit pouvoir être justifiée par des indices textuels ; lorsque plusieurs lectures restent possibles, formule l’ambiguïté plutôt que d’imposer une seule réponse.',
+    objectives: [
+      { id: 'semantic-relations', description: 'Identifier polysémie, homonymie, synonymie, antonymie et relations lexicales.', successCriteria: ['Distinguer plusieurs sens d’une même forme.', 'Comparer des synonymes selon registre et nuance.', 'Classer des oppositions lexicales pertinentes.'] },
+      { id: 'contextual-meaning', description: 'Interpréter un mot ou une expression à partir du contexte.', successCriteria: ['Mobiliser les indices de cooccurrence et de situation.', 'Distinguer dénotation et connotation.', 'Signaler une ambiguïté lorsque les indices ne tranchent pas.'] },
+      { id: 'lexical-precision', description: 'Choisir et employer un vocabulaire précis dans différents registres.', successCriteria: ['Vérifier sens, construction et collocations.', 'Adapter le mot au destinataire et à l’intention.', 'Justifier une reformulation par la nuance recherchée.'] }
+    ],
+    prerequisites: ['french-orthography'],
+    levelPathways: {
+      foundation: 'Repérer les mots importants d’un texte, utiliser le contexte pour choisir un sens et distinguer quelques familles de mots.',
+      core: 'Analyser polysémie, synonymes, antonymes, champs lexicaux et niveaux de langue dans des textes variés.',
+      advanced: 'Interpréter connotations, métaphores, ambiguïtés et effets de registre ; comparer plusieurs reformulations et leurs conséquences.',
+      challenge: 'Rédiger une analyse lexicale argumentée d’un texte, proposer plusieurs lectures plausibles et défendre la plus solide à partir d’indices précis.'
+    },
+    workedExamples: [
+      { prompt: 'Dans “Il a posé un lapin” et “Le lapin traverse le jardin”, le mot lapin a-t-il le même sens ?', solution: 'Non. Dans la première expression, “poser un lapin” signifie ne pas se présenter à un rendez-vous ; dans la seconde, il s’agit de l’animal.', reasoning: 'La locution idiomatique possède un sens conventionnel qui ne se déduit pas littéralement de chaque mot.', representation: 'literal-versus-idiomatic-meaning' },
+      { prompt: 'Compare “maison”, “demeure” et “baraque”.', solution: 'Les trois peuvent désigner un lieu d’habitation, mais leur registre et leur connotation diffèrent.', reasoning: 'Un synonyme doit être choisi selon le ton, le contexte et l’effet recherché, pas seulement selon une définition commune.', representation: 'synonym-register-spectrum' },
+      { prompt: 'Dans “Cette décision est lourde”, quel indice permet d’interpréter lourde ?', solution: 'Le nom décision oriente vers un sens figuré lié aux conséquences ou à la responsabilité, plutôt qu’au poids physique.', reasoning: 'Les relations entre les mots de la phrase et la situation guident la sélection du sens.', representation: 'contextual-sense-selection' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Quelle différence entre polysémie et homonymie ?', expectedResponse: 'La polysémie relie plusieurs sens d’un même mot ; l’homonymie concerne des formes identiques ou proches dont les sens sont distincts.', feedback: 'Examine si les sens peuvent être reliés historiquement ou sémantiquement, tout en restant prudent sur les cas limites.' },
+      { prompt: 'Pourquoi “maison” et “baraque” ne sont-ils pas interchangeables dans tous les textes ?', expectedResponse: 'Le registre et les connotations diffèrent ; le choix modifie le ton et parfois le point de vue.', feedback: 'Compare le destinataire, la situation et l’effet stylistique.' },
+      { prompt: 'Que faire si deux sens restent possibles dans une phrase courte ?', expectedResponse: 'Présenter les deux interprétations et rechercher des indices contextuels supplémentaires.', feedback: 'Une analyse rigoureuse reconnaît l’ambiguïté au lieu de la supprimer artificiellement.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Un synonyme peut remplacer un mot dans toutes les phrases.', correction: 'Vérifie registre, construction, collocations et nuance dans le contexte précis.' },
+      { misconception: 'Le dictionnaire suffit à déterminer le sens dans un texte.', correction: 'Utilise les définitions comme possibilités, puis justifie le sens retenu par les indices du texte.' },
+      { misconception: 'Une expression idiomatique doit être comprise littéralement.', correction: 'Vérifie si l’ensemble constitue une locution dont le sens est conventionnel.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Explique la différence entre dénotation et connotation avec un exemple.', expectedResponse: 'La dénotation désigne le contenu descriptif ; la connotation ajoute des associations affectives, sociales ou culturelles.' },
+      { prompt: 'Donne deux synonymes d’un même mot et précise pourquoi ils ne sont pas toujours équivalents.', expectedResponse: 'Réponse contextualisée montrant une différence de registre, d’intensité, de collocation ou de connotation.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Analyse cinq mots polysémiques dans des phrases et justifie le sens retenu.' },
+      { delay: 'one_week', prompt: 'Réécris un paragraphe dans un registre différent et explique les nuances perdues ou ajoutées.' },
+      { delay: 'one_month', prompt: 'Repère une ambiguïté dans un texte et construis deux interprétations étayées par des indices.' }
+    ],
+    transferTasks: [
+      { context: 'Révision rédactionnelle', prompt: 'Améliore un paragraphe en remplaçant des mots vagues par des termes précis adaptés au destinataire.', evidence: 'Reformulations justifiées par le sens, le registre et les constructions lexicales.' },
+      { context: 'Lecture critique', prompt: 'Analyse le choix de vocabulaire dans un article ou un discours et explique les connotations possibles sans attribuer une intention non démontrée.', evidence: 'Citations courtes ou repères textuels, distinction observation/interprétation et hypothèses alternatives.' }
+    ],
+    metacognitivePrompts: ['Quel indice du contexte soutient le sens que j’ai choisi ?', 'Ai-je confondu proximité de sens et interchangeabilité ?', 'Quelle autre lecture serait possible et qu’est-ce qui permet de la départager ?'],
+    sources: [
+      { title: 'CNRTL — Centre National de Ressources Textuelles et Lexicales', url: 'https://www.cnrtl.fr/', accessedAt: '2027-01-01' },
+      { title: 'Académie française — Dictionnaire', url: 'https://www.dictionnaire-academie.fr/', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'french_language_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['french-orthography', 'grammar', 'syntax', 'writing']
+  }),
+
+
 ]);
