@@ -366,6 +366,28 @@ export function validateFlagshipDesignRegistry(registry = academyFlagshipDesigns
         errors.push('missing_flagship_' + field + ':' + entry.academyId);
       }
     }
+    if (!Array.isArray(flagship.modes) || flagship.modes.length < 3) {
+      errors.push('missing_legacy_modes:' + entry.academyId);
+      continue;
+    }
+    const modeIds = new Set();
+    for (const mode of flagship.modes) {
+      if (!mode || typeof mode.id !== 'string' || !mode.id.trim()) {
+        errors.push('missing_mode_id:' + entry.academyId);
+        continue;
+      }
+      if (modeIds.has(mode.id)) errors.push('duplicate_mode_id:' + entry.academyId + ':' + mode.id);
+      modeIds.add(mode.id);
+      if (!['primary_mode', 'secondary_mode'].includes(mode.modeType)) {
+        errors.push('invalid_mode_type:' + entry.academyId + ':' + mode.id);
+      }
+      if (typeof mode.legacyId !== 'string' || mode.legacyId !== mode.id) {
+        errors.push('legacy_mode_id_mismatch:' + entry.academyId + ':' + mode.id);
+      }
+    }
+    if (flagship.modes.filter(mode => mode.modeType === 'primary_mode').length !== 1) {
+      errors.push('exactly_one_primary_mode:' + entry.academyId);
+    }
   }
   for (const academyId of expected) {
     if (!seenAcademies.has(academyId)) errors.push('missing_academy:' + academyId);
