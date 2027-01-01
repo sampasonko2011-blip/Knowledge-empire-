@@ -9,33 +9,35 @@
 |---|---:|
 | Académies | 16 |
 | Concepts dans les graphes | 117 |
-| Leçons structurées avec ID, académie et concept | 45 |
-| Concepts sans leçon liée | 72 |
-| Couverture structurelle | 38.5 % |
+| Leçons structurées avec ID, académie et concept | 63 |
+| Concepts sans leçon liée | 54 |
+| Couverture structurelle | 53.8 % |
 | Doublons de liens académie-concept | 0 |
 | Liens orphelins (concept absent du graphe) | 0 |
 
-| Académie | Concepts | Reliés | À couvrir |
+| Académie | Concepts | Leçons liées | À couvrir |
 |---|---:|---:|---:|
 | Mathématiques | 14 | 8 | 6 |
-| Informatique | 11 | 3 | 8 |
-| Physique-Chimie | 9 | 3 | 6 |
-| Histoire-Géographie | 7 | 3 | 4 |
-| Anglais A | 7 | 3 | 4 |
-| Espagnol | 7 | 3 | 4 |
-| Civics | 6 | 3 | 3 |
+| Informatique | 11 | 4 | 7 |
+| Physique-Chimie | 9 | 4 | 5 |
+| Histoire-Géographie | 7 | 4 | 3 |
+| Anglais A | 7 | 4 | 3 |
+| Espagnol | 7 | 4 | 3 |
+| Civics | 6 | 4 | 2 |
 | Économie | 7 | 3 | 4 |
-| Geopolitics & IR | 6 | 2 | 4 |
-| HG Anglais | 6 | 2 | 4 |
-| Maths Anglais | 5 | 2 | 3 |
-| Arts plastiques | 6 | 2 | 4 |
-| Musique | 7 | 2 | 5 |
-| SVT | 7 | 2 | 5 |
-| Technologie | 6 | 2 | 4 |
-| Voltaire | 6 | 2 | 4 |
-| **Total** | **117** | **45** | **72** |
+| Geopolitics & IR | 6 | 3 | 3 |
+| HG Anglais | 6 | 3 | 3 |
+| Maths Anglais | 5 | 3 | 2 |
+| Arts plastiques | 6 | 3 | 3 |
+| Musique | 7 | 4 | 3 |
+| SVT | 7 | 4 | 3 |
+| Technologie | 6 | 4 | 2 |
+| Voltaire | 6 | 4 | 2 |
+| **Total** | **117** | **63** | **54** |
 
 ## Concepts sans leçon — liste recalculée depuis les graphes
+
+> Comptage mis à jour après la quatrième tranche : 63 liens uniques sur 117 concepts ; 54 concepts restent sans leçon. La liste ci-dessous est conservée comme inventaire de travail et doit être relue contre le graphe à chaque tranche.
 
 ### Mathématiques — 6 à couvrir
 
