@@ -1328,4 +1328,214 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['maps', 'territories', 'globalization']
   }),
 
+
+  lesson({
+    id: 'english-verb-systems-v1', subjectId: 'anglais-a', conceptId: 'verb-systems',
+    title: 'Temps et aspects verbaux : situer, décrire et organiser les événements',
+    explanation: 'Un système verbal ne sert pas seulement à placer une action sur une ligne du temps. Il permet aussi de présenter un événement comme achevé, en cours, habituel, antérieur à un autre ou envisagé. Pour choisir une forme, distingue trois questions : quand la situation se déroule-t-elle par rapport au moment de parole ou à un autre repère ; comment le locuteur la présente-t-il ; quelle relation veut-il établir avec le reste du discours ? En anglais, le présent simple décrit notamment les habitudes, les états et les faits présentés comme généraux : “She studies every day.” Le présent progressif met en avant une situation en cours ou temporaire : “She is studying now.” Le prétérit situe un événement dans un passé envisagé comme distinct du présent du discours : “She studied yesterday.” Le present perfect relie une situation passée à un repère présent, par exemple par un résultat actuel ou une expérience : “She has finished her work.” Il ne se combine normalement pas avec un repère passé terminé comme “yesterday”. Le past perfect marque l’antériorité par rapport à un autre repère passé : “She had left before I arrived.” Les formes futures ne constituent pas un seul temps morphologique : “will”, “be going to” et le présent progressif peuvent exprimer respectivement une décision ou prédiction, une intention ou un indice, et un arrangement déjà prévu, selon le contexte. Les verbes d’état comme “know” ou “believe” se rencontrent généralement moins naturellement au progressif dans leur sens statif. Les adverbes temporels aident, mais ne déterminent pas mécaniquement la forme : le sens, le point de vue et le contexte priment. Enfin, une forme verbale doit rester cohérente dans un récit, tout en permettant les changements de repère justifiés, le discours rapporté et les effets de style.',
+    objectives: [
+      { id: 'english-time-reference', description: 'Identifier le repère temporel et la relation entre les événements.', successCriteria: ['Repérer le moment de parole et les repères du récit.', 'Distinguer simultanéité, antériorité et postériorité.', 'Justifier une forme par le sens et non par un mot isolé.'] },
+      { id: 'english-aspect-choice', description: 'Comparer les valeurs usuelles des formes simples, progressives et perfect.', successCriteria: ['Distinguer habitude, état, déroulement et bilan.', 'Expliquer le lien entre present perfect et repère présent.', 'Reconnaître l’antériorité exprimée par le past perfect.'] },
+      { id: 'english-discourse-control', description: 'Employer des formes verbales cohérentes dans un texte ou une interaction.', successCriteria: ['Maintenir les repères d’un récit.', 'Changer de forme lorsque le point de vue change.', 'Réviser les erreurs de cohérence temporelle.'] }
+    ],
+    prerequisites: ['sentence-structure'],
+    levelPathways: {
+      foundation: 'Construire une ligne du temps avec moment de parole, passé et futur. Associer des phrases courtes à des situations clairement contextualisées.',
+      core: 'Comparer présent simple et progressif, prétérit et present perfect. Justifier les choix avec les repères temporels et la perspective du locuteur.',
+      advanced: 'Combiner plusieurs repères dans un récit, utiliser le past perfect et interpréter les effets du perfect, du progressif et des formes futures.',
+      challenge: 'Réécrire un récit en changeant son point de vue temporel, puis expliquer ce qui change dans l’interprétation, la focalisation et la chronologie.'
+    },
+    workedExamples: [
+      { prompt: 'Compare “I work from home” et “I am working from home this week”.', solution: 'La première phrase présente une habitude ou situation générale ; la seconde décrit une situation temporaire limitée à cette semaine.', reasoning: 'Le présent simple présente le fait sans le cadrer comme temporaire. Le progressif met en avant son déroulement ou son caractère provisoire.', representation: 'habit-versus-temporary-timeline' },
+      { prompt: 'Choisis entre “She has lost her key” et “She lost her key yesterday”.', solution: 'Les deux sont possibles dans des contextes différents. La première relie la perte à une conséquence présente ; la seconde situe l’événement dans une période passée terminée.', reasoning: 'Le present perfect établit un lien avec le présent. “Yesterday” est un repère passé terminé qui appelle normalement le prétérit.', representation: 'past-event-present-result' },
+      { prompt: 'Complète : “When we arrived, the film ___ already ___.”', solution: '“had already started”.', reasoning: 'Le début du film est antérieur à notre arrivée, deux événements passés dont l’un sert de repère à l’autre.', representation: 'two-past-events-timeline' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi “I have seen him yesterday” est-il généralement incorrect en anglais standard ?', expectedResponse: '“Yesterday” désigne une période passée terminée ; on emploie normalement le prétérit : “I saw him yesterday”.', feedback: 'Sépare le repère passé terminé du lien avec le présent.' },
+      { prompt: 'Quelle différence de point de vue entre “They play” et “They are playing” ?', expectedResponse: 'Le premier peut décrire une habitude ou un fait général ; le second présente une activité en cours ou temporaire.', feedback: 'Demande-toi si la phrase décrit une routine ou une situation cadrée comme actuelle.' },
+      { prompt: 'Dans “By the time the bus came, we had waited for an hour”, quel événement sert de repère ?', expectedResponse: 'L’arrivée du bus est le repère passé ; l’attente avait commencé avant ce moment.', feedback: 'Place les deux événements sur une ligne du temps.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Chaque adverbe impose automatiquement un temps.', correction: 'Interprète le repère, le sens et le point de vue ; un même adverbe peut apparaître dans plusieurs constructions.' },
+      { misconception: 'Present perfect signifie simplement passé.', correction: 'Cherche le lien avec un repère présent : résultat, expérience ou durée qui se prolonge.' },
+      { misconception: 'Le progressif est toujours interchangeable avec la forme simple.', correction: 'Vérifie si le verbe décrit une activité dynamique, un état, une habitude ou une situation temporaire.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Donne un exemple de present simple pour une habitude et un present progressive pour une situation temporaire.', expectedResponse: 'Ex. “I walk to school every day” / “I am taking the bus this week”.' },
+      { prompt: 'Explique la différence entre prétérit et past perfect dans un récit à deux événements passés.', expectedResponse: 'Le prétérit situe un événement passé ; le past perfect marque un événement antérieur à un autre repère passé.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Classe huit phrases selon leur repère et leur aspect, puis justifie trois choix.' },
+      { delay: 'one_week', prompt: 'Raconte une journée passée en utilisant prétérit et past perfect de manière cohérente.' },
+      { delay: 'one_month', prompt: 'Révise un texte authentique et explique les choix de temps et d’aspect qui structurent son sens.' }
+    ],
+    transferTasks: [
+      { context: 'Récit journalistique', prompt: 'Compare deux comptes rendus d’un même événement et repère comment les temps verbaux organisent le point de vue.', evidence: 'Analyse des repères temporels et justification des formes dans leur contexte.' },
+      { context: 'Interaction orale', prompt: 'Raconte une expérience passée, son résultat actuel et une habitude liée à cette expérience.', evidence: 'Production compréhensible avec distinction cohérente entre prétérit, present perfect et présent simple.' }
+    ],
+    metacognitivePrompts: ['Quel repère temporel as-tu choisi avant de choisir la forme ?', 'As-tu choisi le temps à partir du sens ou d’un mot déclencheur ?', 'Quelle phrase devient ambiguë si tu changes d’aspect ?'],
+    sources: [
+      { title: 'British Council LearnEnglish — English grammar', url: 'https://learnenglish.britishcouncil.org/grammar', accessedAt: '2027-01-01' },
+      { title: 'Cambridge Dictionary — English Grammar Today', url: 'https://dictionary.cambridge.org/grammar/british-grammar/', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'english_language_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['sentence-structure', 'listening', 'reading']
+  }),
+  lesson({
+    id: 'spanish-present-tense-v1', subjectId: 'espagnol', conceptId: 'present-tense',
+    title: 'Présent espagnol : conjuguer, décrire et interagir',
+    explanation: 'Le présent espagnol permet de parler d’habitudes, de faits actuels, de vérités générales et de futurs programmés lorsque le contexte le permet. Pour conjuguer correctement, identifie d’abord l’infinitif et son groupe en -ar, -er ou -ir, retire la terminaison, puis ajoute la terminaison correspondant à la personne. Pour les verbes réguliers, les terminaisons du présent sont : -o, -as, -a, -amos, -áis, -an pour -ar ; -o, -es, -e, -emos, -éis, -en pour -er ; -o, -es, -e, -imos, -ís, -en pour -ir. Le sujet peut être omis parce que la terminaison indique souvent la personne, mais il est ajouté pour insister, lever une ambiguïté ou contraster. Certains verbes présentent des irrégularités fréquentes : ser, estar, ir, tener, hacer et venir doivent être appris dans des phrases et non comme des listes isolées. Les changements de radical, comme e vers ie ou o vers ue dans plusieurs verbes, se produisent selon des patrons qui ne touchent pas toutes les personnes de la même manière ; la forme nosotros et vosotros conserve généralement le radical non modifié pour ces patrons courants. Ser et estar ne sont pas deux traductions interchangeables de “être” : ser sert notamment à identifier, catégoriser ou caractériser ; estar situe, décrit un état ou une localisation, avec des exceptions lexicalisées. Le présent progressif espagnol se forme avec estar au présent et un gérondif, mais il n’a pas exactement la même fréquence ni la même distribution que le progressif anglais. Pour parler d’un futur prévu, le présent simple peut être utilisé avec un marqueur temporel. La maîtrise réelle implique donc de choisir une forme en fonction de la personne, du verbe, de la situation et de l’intention communicative.',
+    objectives: [
+      { id: 'spanish-regular-present', description: 'Conjuguer les verbes réguliers en -ar, -er et -ir au présent.', successCriteria: ['Identifier le groupe verbal.', 'Choisir la terminaison selon la personne.', 'Construire une phrase affirmative et négative correcte.'] },
+      { id: 'spanish-irregular-present', description: 'Reconnaître et employer les verbes fréquents irréguliers et à changement de radical.', successCriteria: ['Conjuguer plusieurs verbes fréquents en contexte.', 'Repérer les formes irrégulières sans généraliser abusivement.', 'Utiliser ser et estar selon le sens.'] },
+      { id: 'spanish-communication', description: 'Utiliser le présent pour décrire des habitudes, situations et projets contextualisés.', successCriteria: ['Produire une description compréhensible.', 'Poser et répondre à des questions simples.', 'Justifier les choix de personne et de conjugaison.'] }
+    ],
+    prerequisites: ['gender-number'],
+    levelPathways: {
+      foundation: 'Associer les pronoms aux personnes, repérer les infinitifs et conjuguer quelques verbes réguliers dans des phrases courtes.',
+      core: 'Maîtriser les trois groupes réguliers, les verbes fréquents irréguliers et les changements de radical dans des échanges quotidiens.',
+      advanced: 'Comparer ser et estar, combiner plusieurs propositions, utiliser le présent avec des marqueurs temporels et corriger les erreurs d’accord verbal.',
+      challenge: 'Mener un entretien, synthétiser les réponses à la troisième personne et adapter le registre et les formes verbales à l’intention.'
+    },
+    workedExamples: [
+      { prompt: 'Conjugue hablar, comer et vivir avec nosotros.', solution: 'Nosotros hablamos, comemos y vivimos.', reasoning: 'On retire -ar, -er ou -ir et on ajoute respectivement -amos, -emos ou -imos.', representation: 'spanish-verb-ending-table' },
+      { prompt: 'Complète : “Yo ___ (tener) dos hermanos y mi amiga ___ (ser) médica.”', solution: '“Yo tengo dos hermanos y mi amiga es médica.”', reasoning: 'Tener est irrégulier à la première personne du singulier ; ser s’accorde avec la troisième personne du singulier et exprime ici une profession/identité.', representation: 'subject-verb-agreement' },
+      { prompt: 'Choisis ser ou estar : “Madrid ___ en España” et “La puerta ___ abierta”.', solution: '“Madrid está en España” et “La puerta está abierta”.', reasoning: 'La localisation et l’état résultant sont ici exprimés avec estar. Les usages de ser et estar dépendent toutefois de constructions et de sens précis.', representation: 'ser-estar-context-map' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Quelles terminaisons distinguent les verbes réguliers en -ar et -er à la première personne du pluriel ?', expectedResponse: '-amos pour -ar et -emos pour -er.', feedback: 'Repère d’abord l’infinitif avant de choisir la terminaison.' },
+      { prompt: 'Pourquoi peut-on dire “Hablo español” sans écrire “yo” ?', expectedResponse: 'La terminaison -o indique généralement la première personne du singulier ; le pronom reste possible pour insister ou contraster.', feedback: 'La terminaison porte une information grammaticale.' },
+      { prompt: 'Pourquoi “soy en casa” ne convient-il pas pour dire “je suis à la maison” ?', expectedResponse: 'La localisation d’une personne s’exprime normalement avec estar : “estoy en casa”.', feedback: 'Distingue identification/caractérisation et localisation.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Tous les verbes sont réguliers une fois la terminaison retirée.', correction: 'Apprends les verbes fréquents irréguliers dans des phrases et vérifie les changements de radical.' },
+      { misconception: 'Le pronom sujet doit toujours être exprimé.', correction: 'Observe la terminaison ; ajoute le pronom lorsqu’il apporte une insistance ou une distinction utile.' },
+      { misconception: 'Ser et estar correspondent à une règle absolue “permanent contre temporaire”.', correction: 'Apprends leurs fonctions et constructions fréquentes avec des exemples contextualisés ; la règle simplifiée ne couvre pas tous les usages.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Conjugue estudiar, aprender et escribir avec tú.', expectedResponse: 'Tú estudias, aprendes y escribes.' },
+      { prompt: 'Donne deux contextes différents où tu emploies ser et deux où tu emploies estar.', expectedResponse: 'Exemples contextualisés d’identité/caractérisation avec ser et de localisation/état avec estar.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Conjugue six verbes réguliers mélangés et trois verbes irréguliers en phrases.' },
+      { delay: 'one_week', prompt: 'Enregistre une courte présentation de tes habitudes et de ton environnement ; transcris puis corrige les verbes.' },
+      { delay: 'one_month', prompt: 'Réalise un entretien sans liste de conjugaison et analyse les formes que tu as dû récupérer en mémoire.' }
+    ],
+    transferTasks: [
+      { context: 'Vie quotidienne', prompt: 'Présente une personne, ses habitudes et son environnement en variant les verbes et les personnes grammaticales.', evidence: 'Production orale ou écrite intelligible avec conjugaison et choix ser/estar justifiés.' },
+      { context: 'Information', prompt: 'Réalise un mini-sondage, rapporte les réponses à la troisième personne et distingue faits habituels et situation actuelle.', evidence: 'Synthèse fidèle avec accords verbaux et repères contextuels.' }
+    ],
+    metacognitivePrompts: ['Quel indice t’a permis d’identifier la personne grammaticale ?', 'Quelle forme irrégulière as-tu récupérée sans réciter une liste ?', 'As-tu choisi ser ou estar en fonction du sens exact ?'],
+    sources: [
+      { title: 'Real Academia Española — Diccionario panhispánico de dudas', url: 'https://www.rae.es/dpd/', accessedAt: '2027-01-01' },
+      { title: 'Instituto Cervantes — Centro Virtual Cervantes', url: 'https://cvc.cervantes.es/', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'spanish_language_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['spanish-vocabulary', 'gender-number', 'past-tenses', 'oral-expression']
+  }),
+  lesson({
+    id: 'civics-institutions-v1', subjectId: 'civics', conceptId: 'institutions',
+    title: 'Institutions et séparation des pouvoirs : comprendre qui décide et qui contrôle',
+    explanation: 'Les institutions sont des règles et des organisations qui répartissent l’autorité publique, rendent les décisions collectives possibles et encadrent leur contrôle. Une constitution ou un texte fondamental définit généralement les organes de l’État, leurs compétences, leurs limites et les procédures de désignation. Dans un régime démocratique, le pouvoir législatif adopte les lois et contrôle souvent l’action du gouvernement ; le pouvoir exécutif met en œuvre les lois et conduit les politiques publiques ; le pouvoir judiciaire tranche les litiges et applique le droit en garantissant, selon le système, l’indépendance des juridictions. La séparation des pouvoirs ne signifie pas nécessairement une étanchéité complète : les constitutions organisent des relations de coopération, de contrôle et parfois de responsabilité entre les organes. Les systèmes parlementaires et présidentiels distribuent différemment ces relations. Dans un régime parlementaire, le gouvernement dépend politiquement de la confiance du parlement ; dans un régime présidentiel classique, l’exécutif et le législatif disposent de mandats distincts, même si les mécanismes de contrôle varient selon le pays. Les institutions ne se résument pas aux trois pouvoirs : autorités électorales, collectivités territoriales, cours constitutionnelles, administrations indépendantes et organes de contrôle peuvent jouer un rôle déterminant. Pour analyser un cas, il faut identifier l’acteur, sa base juridique, sa compétence, la procédure suivie, les contre-pouvoirs disponibles et les voies de recours. Les noms des institutions et leur fonctionnement précis dépendent de la constitution et des lois de chaque pays ; il ne faut pas transposer automatiquement un modèle national à un autre. Enfin, la séparation des pouvoirs est une garantie institutionnelle, mais son efficacité dépend aussi des pratiques, de la transparence, de l’accès au droit, de l’indépendance réelle et de la responsabilité publique.',
+    objectives: [
+      { id: 'institutional-roles', description: 'Distinguer les fonctions législative, exécutive et judiciaire ainsi que les organes de contrôle.', successCriteria: ['Associer des décisions à l’organe compétent.', 'Distinguer faire la loi, l’exécuter et trancher un litige.', 'Identifier les organes complémentaires de contrôle.'] },
+      { id: 'constitutional-limits', description: 'Expliquer comment les constitutions répartissent et limitent les pouvoirs.', successCriteria: ['Repérer la base juridique d’une compétence.', 'Décrire un mécanisme de contrôle ou de responsabilité.', 'Distinguer pouvoir légal et pratique politique.'] },
+      { id: 'comparative-civics', description: 'Comparer des architectures institutionnelles sans supposer qu’un modèle est universel.', successCriteria: ['Comparer parlementarisme et présidentialisme.', 'Identifier les particularités nationales.', 'Évaluer les voies de recours et les contre-pouvoirs.'] }
+    ],
+    prerequisites: ['citizenship'],
+    levelPathways: {
+      foundation: 'Identifier les institutions principales d’un pays et relier chacune à une fonction concrète.',
+      core: 'Étudier une constitution, distinguer les pouvoirs et décrire les mécanismes de contrôle et de responsabilité.',
+      advanced: 'Comparer des régimes, analyser une crise institutionnelle et distinguer règles formelles, pratiques et contre-pouvoirs.',
+      challenge: 'Évaluer un cas documenté en retraçant compétence, procédure, contrôle, recours et limites des sources disponibles.'
+    },
+    workedExamples: [
+      { prompt: 'Un parlement adopte une loi et un ministère prépare son application. Quelles fonctions sont mobilisées ?', solution: 'Le parlement exerce la fonction législative ; le ministère participe à la fonction exécutive en mettant en œuvre la loi.', reasoning: 'La distinction porte sur la nature de l’acte : établir une règle générale ou exécuter une règle adoptée.', representation: 'legislative-executive-flow' },
+      { prompt: 'Un citoyen conteste une décision administrative. Pourquoi l’existence d’un juge indépendant est-elle importante ?', solution: 'Elle permet qu’un litige soit examiné selon le droit par une autorité distincte de l’administration dont la décision est contestée.', reasoning: 'Le contrôle juridictionnel limite l’exercice arbitraire du pouvoir et offre une voie de recours, selon les procédures applicables.', representation: 'administrative-decision-appeal' },
+      { prompt: 'Deux pays ont un parlement élu, mais un seul gouvernement peut être renversé par un vote de défiance. Quelle différence institutionnelle cela suggère-t-il ?', solution: 'Cela suggère une relation de responsabilité politique propre au régime parlementaire, à vérifier dans les textes de chaque pays.', reasoning: 'La présence d’un parlement élu ne suffit pas à caractériser le régime ; il faut étudier la formation et la responsabilité du gouvernement.', representation: 'parliamentary-confidence-model' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Quelle différence entre adopter une loi et l’appliquer ?', expectedResponse: 'Adopter relève de la fonction législative ; l’application administrative relève de la fonction exécutive.', feedback: 'Identifie la nature de l’acte et l’autorité qui l’accomplit.' },
+      { prompt: 'La séparation des pouvoirs signifie-t-elle que les institutions ne communiquent jamais ?', expectedResponse: 'Non. Les systèmes prévoient des relations, contrôles, coopérations et responsabilités entre organes.', feedback: 'Cherche les mécanismes de contrôle réciproque.' },
+      { prompt: 'Pourquoi faut-il consulter la constitution du pays étudié ?', expectedResponse: 'Les compétences, procédures et équilibres varient d’un système national à l’autre.', feedback: 'Évite de généraliser un modèle institutionnel unique.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Le pouvoir judiciaire crée et applique seul toutes les lois.', correction: 'Distingue législation, exécution administrative et résolution juridictionnelle des litiges.' },
+      { misconception: 'Séparation des pouvoirs signifie absence totale de contrôle mutuel.', correction: 'Étudie les mécanismes constitutionnels de contrôle et de responsabilité.' },
+      { misconception: 'Tous les pays ont la même organisation institutionnelle.', correction: 'Vérifie les textes fondamentaux et les procédures propres à chaque pays avant de comparer.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Définis les fonctions législative, exécutive et judiciaire en une phrase chacune.', expectedResponse: 'Adopter les règles, les mettre en œuvre, trancher les litiges selon le droit.' },
+      { prompt: 'Cite deux mécanismes institutionnels de contrôle possibles.', expectedResponse: 'Exemples : contrôle parlementaire, contrôle juridictionnel, contrôle constitutionnel, audit public, responsabilité ministérielle.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Classe six décisions publiques selon l’organe compétent et justifie chaque classement.' },
+      { delay: 'one_week', prompt: 'Compare les relations entre exécutif et législatif dans deux constitutions.' },
+      { delay: 'one_month', prompt: 'Analyse une décision institutionnelle récente à partir des textes, procédures et voies de recours.' }
+    ],
+    transferTasks: [
+      { context: 'Comparaison constitutionnelle', prompt: 'Compare l’organisation de deux pays à partir de leurs textes officiels, sans présumer que les mêmes titres désignent les mêmes pouvoirs.', evidence: 'Tableau sourcé des compétences, procédures et contrôles, avec limites de comparaison.' },
+      { context: 'Actualité civique', prompt: 'Analyse une décision publique : qui l’a prise, sur quelle base, selon quelle procédure et sous quel contrôle ?', evidence: 'Note distinguant faits vérifiés, interprétation juridique et questions restant ouvertes.' }
+    ],
+    metacognitivePrompts: ['As-tu distingué le titre d’une institution de sa compétence réelle ?', 'Quelle source juridique confirme ton interprétation ?', 'Quel contre-pouvoir pourrait contrôler la décision ?'],
+    sources: [
+      { title: 'Nations Unies — Universal Declaration of Human Rights', url: 'https://www.un.org/en/about-us/universal-declaration-of-human-rights', accessedAt: '2027-01-01' },
+      { title: 'International IDEA — Constitution-Building', url: 'https://www.idea.int/our-work/what-we-do/constitution-building', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'civics_constitutional_law_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['citizenship', 'law', 'democracy', 'public-policy']
+  }),
+  lesson({
+    id: 'economics-supply-demand-v1', subjectId: 'economie', conceptId: 'supply-demand',
+    title: 'Offre, demande et prix : expliquer les échanges et les changements de marché',
+    explanation: 'Un marché met en relation des acheteurs et des vendeurs autour d’un bien, d’un service ou d’un facteur de production. La demande décrit les quantités que les acheteurs souhaitent et peuvent acheter à différents prix, toutes choses pertinentes maintenues constantes. La courbe de demande est souvent décroissante : lorsque le prix augmente, certains acheteurs réduisent leur quantité demandée ou quittent le marché. Cette relation peut s’expliquer par la substitution vers d’autres biens et par la contrainte de budget ; elle n’est pas une loi mécanique valable sans hypothèses. L’offre décrit les quantités que les producteurs souhaitent et peuvent vendre à différents prix. Dans le modèle concurrentiel élémentaire, la courbe d’offre est souvent croissante car un prix plus élevé rend rentable la production d’unités supplémentaires, sous réserve des coûts et capacités. Il faut distinguer un mouvement le long d’une courbe, provoqué par le changement du prix du bien lui-même, d’un déplacement de la courbe, provoqué par un autre facteur : revenu, préférences, prix des biens liés, coûts des intrants, technologie, nombre d’acheteurs ou de vendeurs, anticipations et règles publiques. L’équilibre du modèle est le prix et la quantité où les plans d’achat et de vente sont compatibles. Un prix inférieur à cet équilibre peut créer une pénurie dans le modèle ; un prix supérieur peut créer un excédent. Dans les marchés réels, ajustements, contrats, stocks, pouvoir de marché, information imparfaite, externalités et interventions publiques modifient le résultat. Une analyse rigoureuse nomme le marché, l’horizon temporel et les hypothèses, distingue corrélation et causalité, puis explique le mécanisme avant de conclure. Les courbes sont des modèles de raisonnement, pas des photographies automatiques de la réalité.',
+    objectives: [
+      { id: 'demand-model', description: 'Interpréter la demande et distinguer prix du bien et déterminants externes.', successCriteria: ['Expliquer la relation prix-quantité demandée sous hypothèses.', 'Identifier un déplacement de demande.', 'Distinguer demande et quantité demandée.'] },
+      { id: 'supply-model', description: 'Interpréter l’offre et ses déterminants de coût et de capacité.', successCriteria: ['Expliquer la relation prix-quantité offerte.', 'Identifier un déplacement d’offre.', 'Relier coûts, technologie et capacité à la décision de production.'] },
+      { id: 'market-equilibrium', description: 'Analyser équilibre, pénurie et excédent dans un modèle de marché.', successCriteria: ['Repérer l’équilibre sur un graphique.', 'Expliquer pénurie et excédent.', 'Présenter les hypothèses et limites du modèle.'] }
+    ],
+    prerequisites: ['scarcity'],
+    levelPathways: {
+      foundation: 'Décrire acheteurs, vendeurs, prix et quantités dans un marché concret ; lire des axes et comparer deux situations.',
+      core: 'Tracer offre et demande, trouver l’équilibre et distinguer mouvement le long d’une courbe et déplacement de courbe.',
+      advanced: 'Étudier plusieurs chocs simultanés, anticipations, élasticités et effets distributifs avec hypothèses explicites.',
+      challenge: 'Construire un modèle qualitatif à partir de données réelles, identifier les variables omises et proposer des explications alternatives testables.'
+    },
+    workedExamples: [
+      { prompt: 'Le prix d’un fruit augmente, sans autre changement. Que prévoit le modèle de demande standard ?', solution: 'La quantité demandée diminue : on se déplace le long de la courbe de demande.', reasoning: 'Le prix du bien lui-même change ; cela ne déplace pas automatiquement la courbe de demande.', representation: 'demand-curve-movement' },
+      { prompt: 'Une nouvelle technique réduit le coût de production. Quel effet initial sur l’offre ?', solution: 'L’offre se déplace vers la droite : les producteurs peuvent proposer davantage à chaque prix, toutes choses égales par ailleurs.', reasoning: 'La technologie modifie un déterminant non-prix de l’offre.', representation: 'supply-curve-shift' },
+      { prompt: 'À un prix fixé, les acheteurs souhaitent acquérir 120 unités et les vendeurs en proposent 85. Quel déséquilibre apparaît ?', solution: 'Une pénurie de 35 unités dans ce modèle, car la quantité demandée dépasse la quantité offerte.', reasoning: 'L’écart est calculé à prix identique : 120 − 85 = 35. Il ne donne pas à lui seul le temps ou l’ampleur de l’ajustement réel.', representation: 'shortage-gap' }
+    ],
+    checksForUnderstanding: [
+      { prompt: 'Pourquoi une baisse du prix du bien provoque-t-elle normalement un mouvement le long de la demande plutôt qu’un déplacement ?', expectedResponse: 'Parce que le prix du bien est l’axe de la courbe ; un déterminant externe comme le revenu ou les préférences déplace la courbe.', feedback: 'Distingue variable représentée sur l’axe et facteur externe.' },
+      { prompt: 'Comment une hausse du coût des matières premières affecte-t-elle généralement l’offre ?', expectedResponse: 'Elle tend à réduire l’offre à chaque prix, déplaçant la courbe vers la gauche, sous les hypothèses du modèle.', feedback: 'Relie coûts unitaires, rentabilité et quantités proposées.' },
+      { prompt: 'Que signifie un prix inférieur au prix d’équilibre dans le modèle simple ?', expectedResponse: 'La quantité demandée dépasse la quantité offerte : il apparaît une pénurie.', feedback: 'Compare les quantités sur les deux courbes au même prix.' }
+    ],
+    commonMistakes: [
+      { misconception: 'Une hausse du prix déplace toujours la courbe de demande.', correction: 'Un changement du prix du bien provoque un mouvement le long de la courbe ; un facteur externe déplace la courbe.' },
+      { misconception: 'Demande signifie seulement envie d’acheter.', correction: 'La demande économique combine volonté et capacité d’achat à différents prix.' },
+      { misconception: 'L’équilibre théorique décrit exactement tous les marchés réels.', correction: 'Énonce les hypothèses et examine pouvoir de marché, frictions, information, externalités et institutions.' }
+    ],
+    retrievalPractice: [
+      { prompt: 'Classe revenu, coût des intrants et prix du bien : lesquels peuvent déplacer une courbe ?', expectedResponse: 'Le revenu peut déplacer la demande ; le coût des intrants déplace l’offre ; le prix du bien provoque un mouvement le long de la courbe correspondante.' },
+      { prompt: 'Définis pénurie et excédent dans le modèle d’offre et demande.', expectedResponse: 'Pénurie : quantité demandée supérieure à quantité offerte ; excédent : quantité offerte supérieure à quantité demandée.' }
+    ],
+    spacedReview: [
+      { delay: 'next_day', prompt: 'Dessine deux marchés et annote un mouvement le long d’une courbe et un déplacement de courbe.' },
+      { delay: 'one_week', prompt: 'Explique deux chocs simultanés et distingue leurs effets sur prix et quantité lorsque le sens est déterminable.' },
+      { delay: 'one_month', prompt: 'Analyse un marché réel en séparant données observées, mécanismes supposés et facteurs non mesurés.' }
+    ],
+    transferTasks: [
+      { context: 'Marché local', prompt: 'Choisis un marché local non sensible, documente un changement de coût ou de préférence et formule un schéma offre-demande avec ses hypothèses.', evidence: 'Graphique annoté, mécanisme explicite et limites identifiées.' },
+      { context: 'Politique publique', prompt: 'Étudie qualitativement un prix plafond ou plancher dans un marché donné et identifie les effets possibles ainsi que les objectifs poursuivis.', evidence: 'Analyse des incitations, pénurie/excédent potentiel et arbitrages, sans conclure au-delà des données.' }
+    ],
+    metacognitivePrompts: ['Quel facteur précis a changé : prix du bien ou déterminant externe ?', 'Quelle hypothèse du modèle pourrait ne pas tenir dans le marché réel ?', 'Quelles données permettraient de distinguer ton explication d’une alternative ?'],
+    sources: [
+      { title: 'CORE Econ — The Economy', url: 'https://www.core-econ.org/the-economy/', accessedAt: '2027-01-01' },
+      { title: 'OpenStax — Principles of Economics 3e', url: 'https://openstax.org/details/books/principles-economics-3e', accessedAt: '2027-01-01' }
+    ],
+    review: { status: 'pending_human_review', reviewerRole: 'economics_subject_matter_reviewer_required', reviewedAt: null },
+    relatedConceptIds: ['scarcity', 'incentives', 'firms-markets', 'macroeconomics']
+  }),
+
 ]);
