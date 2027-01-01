@@ -78,7 +78,7 @@
 ## Verification
 
 - Exact 16/16 portfolio cardinality, 16/16 academy coverage, one canonical flagship per academy.
-- All 48 historical blueprint IDs remain available as modes.
+- All 49 historical blueprint IDs remain available as modes.
 - No duplicate or orphaned IDs.
 - All 16 game experiences have actual interactive behavior and no placeholder routes.
 - Unit tests, integration tests, production build, accessibility, responsiveness, performance and playtest evidence.
