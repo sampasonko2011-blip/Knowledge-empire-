@@ -37,7 +37,7 @@ test('all 59 current lessons map uniquely to existing academy concepts', () => {
   assert.equal(lessons.length, 59);
   assert.equal(coverage.authoredLessons, 59);
   assert.equal(coverage.uncoveredConcepts.length, 58);
-  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 56);
+  assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 59);
   assert.equal(coverage.coverage, 59 / 117);
 });
 
