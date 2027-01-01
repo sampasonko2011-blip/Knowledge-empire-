@@ -8,7 +8,7 @@ import { getCurriculumCoverage } from '../src/engines/curriculumCoverageEngine.j
 const tranche = [
   { id: 'english-verb-systems-v1', subjectId: 'anglais-a', conceptId: 'verb-systems', prerequisite: 'sentence-structure' },
   { id: 'spanish-present-tense-v1', subjectId: 'espagnol', conceptId: 'present-tense', prerequisite: 'gender-number' },
-  { id: 'civics-institutions-v1', subjectId: 'civics', conceptId: 'institutions', prerequisite: 'citizenship' },
+  { id: 'civics-democracy-v1', subjectId: 'civics', conceptId: 'democracy', prerequisite: 'institutions' },
   { id: 'economics-supply-demand-v1', subjectId: 'economie', conceptId: 'supply-demand', prerequisite: 'scarcity' }
 ];
 
@@ -16,8 +16,8 @@ test('third balanced tranche covers prerequisite-ready concepts in four distinct
   const report = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 60);
-  assert.equal(report.uncoveredConcepts.length, 57);
+  assert.equal(report.authoredLessons, 59);
+  assert.equal(report.uncoveredConcepts.length, 58);
   assert.equal(new Set(tranche.map((item) => item.subjectId)).size, 4);
 
   for (const item of tranche) {
