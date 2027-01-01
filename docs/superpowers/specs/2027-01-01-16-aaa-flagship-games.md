@@ -2,7 +2,7 @@
 
 **Status:** Approved direction; implementation and quality evidence pending.
 **Canonical branch:** `product/daily-quests-human-mastery`
-**Scope:** Consolidate the existing 48 academy game blueprints into exactly 16 canonical, bespoke flagship games — one per academy — while retaining secondary concepts as modes/challenges inside the relevant flagship.
+**Scope:** Consolidate the existing 49 academy game blueprints into exactly 16 canonical, bespoke flagship games — one per academy — while retaining secondary concepts as modes/challenges inside the relevant flagship.
 
 ## Product outcome
 
@@ -34,7 +34,7 @@ Each academy design exposes exactly one item in `games`. That item is the canoni
 - a playable experience identifier that maps to the existing academy component/campaign;
 - a `modes` array containing the existing secondary blueprint concepts (no secondary mode is counted as a separate flagship).
 
-The existing 48 blueprint concepts are preserved as modes. The two bespoke campaigns (Equation Expedition and Atelier des Mots) remain the canonical game identity for Maths Anglais and Voltaire; their existing blueprint concepts become modes within those games.
+The existing 49 blueprint concepts are preserved as modes. The two bespoke campaigns (Equation Expedition and Atelier des Mots) remain the canonical game identity for Maths Anglais and Voltaire; their existing blueprint concepts become modes within those games.
 
 Expose explicit lookups for a canonical flagship and its modes. Existing mission adapters must continue to accept their established blueprint IDs while resolving them to the canonical flagship. Do not break saved identifiers or learning mission payloads.
 
@@ -61,7 +61,7 @@ A dimension can be scored only with a recorded evidence reference and a test/pla
 
 - Exactly 16 academies and exactly 16 canonical flagship games, one per academy.
 - Exactly one canonical game in each academy's `games` array.
-- All existing secondary blueprint IDs remain discoverable as modes and remain compatible with mission adapters.
+- All 49 existing academy blueprint IDs remain discoverable as modes, including each flagship's primary-mode alias and remain compatible with mission adapters.
 - No game is considered complete merely because it has a route, registry entry, static mock-up or SSR markup.
 - No fake 3D, fabricated assets, fake audio, fake persistence, client-only mastery or unsupported quality claims.
 - Human Mastery remains Execution → Generalization → Transfer → Stress; a game score or formative practice does not award a gate.
