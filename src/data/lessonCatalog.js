@@ -381,34 +381,6 @@ export const lessons = Object.freeze([
     ]
   }),
   lesson({
-    "id": "economics-supply-demand-v1",
-    "subjectId": "economie",
-    "conceptId": "supply-demand",
-    "title": "Offre, demande et formation des prix",
-    "explanation": "La demande décrit les quantités que les acheteurs souhaitent et peuvent acquérir à différents prix, toutes choses égales par ailleurs. L’offre décrit les quantités que les producteurs souhaitent et peuvent vendre. Dans le modèle concurrentiel simple, leur rencontre détermine un prix et une quantité d’équilibre. Une variation du prix du bien provoque un mouvement le long d’une courbe ; une modification d’un autre déterminant déplace la courbe. Le modèle sert à formuler des prédictions, mais ses hypothèses doivent être explicitées avant de l’appliquer à un marché réel.",
-    "objectives": [
-      "Distinguer déplacement le long d’une courbe et déplacement de la courbe.",
-      "Prévoir qualitativement l’effet d’un choc simple sur prix et quantité."
-    ],
-    "workedExamples": [
-      {
-        "prompt": "Une hausse du revenu augmente la demande d’un bien normal.",
-        "solution": "La courbe de demande se déplace vers la droite ; dans le modèle simple, le prix et la quantité d’équilibre augmentent.",
-        "reasoning": "Le revenu est un déterminant de la demande, distinct du prix du bien lui-même."
-      }
-    ],
-    "checksForUnderstanding": [
-      {
-        "prompt": "Une amélioration technologique réduit les coûts de production. Que prévoit le modèle simple ?",
-        "expectedResponse": "L’offre augmente ; la courbe d’offre se déplace vers la droite, ce qui tend à réduire le prix d’équilibre et augmenter la quantité."
-      }
-    ],
-    "commonMistakes": [
-      "Confondre hausse du prix et hausse de la demande.",
-      "Oublier de préciser les hypothèses du modèle."
-    ]
-  }),
-  lesson({
     "id": "geopolitics-actors-v1",
     "subjectId": "geopolitics-ir",
     "conceptId": "actors",
