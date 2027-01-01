@@ -45,8 +45,8 @@ test('new math lessons expand the curriculum without claiming completion', async
   const { academies } = await import('../src/data/academies.js');
   const { auditCurriculumQuality } = await import('../src/engines/lessonQualityAuditEngine.js');
   const report = auditCurriculumQuality({ academies, lessons });
-  assert.equal(lessons.length, 59);
-  assert.equal(report.authoredConceptLessons, 59);
-  assert.equal(report.uncoveredConceptCount, 58);
+  assert.equal(lessons.length, 63);
+  assert.equal(report.authoredConceptLessons, 63);
+  assert.equal(report.uncoveredConceptCount, 54);
   assert.equal(report.reviewReady, 0);
 });
