@@ -13,7 +13,7 @@ test('the authored lesson catalog contains 59 unique concept lessons across all 
   assert.deepEqual(new Set(lessons.map((lesson) => lesson.subjectId)), new Set(academies.map((academy) => academy.id)));
   assert.equal(new Set(lessons.map((lesson) => lesson.subjectId)).size, 16);
   for (const academy of academies) {
-    assert.equal(lessons.filter((lesson) => lesson.subjectId === academy.id).length, ({ mathematiques: 8, informatique: 4, 'physique-chimie': 4, 'histoire-geographie': 4 }[academy.id] ?? 3), academy.id + ': expected three baseline lessons plus four new unique math concepts');
+    assert.equal(lessons.filter((lesson) => lesson.subjectId === academy.id).length, ({ mathematiques: 8, informatique: 4, 'physique-chimie': 4, 'histoire-geographie': 4, 'anglais-a': 4, espagnol: 4, civics: 4, economie: 4 }[academy.id] ?? 3), academy.id + ': expected academy-specific lesson count');
   }
 });
 
