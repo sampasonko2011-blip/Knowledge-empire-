@@ -219,9 +219,9 @@ export const academyFlagshipDesigns = Object.freeze(legacyAcademyGameDesigns.map
     academyId: entry.academyId,
     experienceId: experienceIdByAcademy[entry.academyId],
     flagshipId: config[0],
+    coreSkill: entry.academyId === 'histoire-geographie' ? 'Historical chronology, causality and spatial reasoning' : source.coreSkill,
     modes: entry.games
-      .filter(item => item.id !== sourceId)
-      .map(item => ({...item, academyId: entry.academyId, flagshipId: config[0], legacyId: item.id})),
+      .map(item => ({...item, academyId: entry.academyId, flagshipId: config[0], legacyId: item.id, modeType: item.id === sourceId ? 'primary_mode' : 'secondary_mode'})),
     qualityDimensions: ['disciplinary_authenticity','core_loop','player_agency','mechanical_depth','mission_design','feedback','progression_replayability','accessibility','responsive_inputs','reliability_save_resume','performance_polish','evidence_integrity'],
     masteryDecision: 'not_assessed'
   };
