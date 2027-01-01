@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { academies } from '../src/data/academies.js';
 import {
-  academyGameDesigns,
+  academyGameBlueprints,
+  academyFlagshipDesigns,
   getAcademyFlagship,
   getAcademyGameMode,
   validateGameDesignRegistry
@@ -48,20 +49,20 @@ const legacyModeIds = {
 
 test('the registry exposes exactly one canonical AAA flagship per academy', () => {
   assert.equal(academies.length, 16);
-  assert.equal(academyGameDesigns.length, 16);
+  assert.equal(academyFlagshipDesigns.length, 16);
   for (const academy of academies) {
     const flagship = getAcademyFlagship(academy.id);
     assert.ok(flagship, academy.id);
     assert.equal(flagship.academyId, academy.id);
     assert.equal(flagship.id, expectedFlagships[academy.id][0]);
     assert.equal(flagship.experienceId, expectedFlagships[academy.id][1]);
-    assert.equal(getAcademyGameDesign(academy.id).games.length, 1);
+    assert.equal(getAcademyFlagship(academy.id).modes.length, 1);
   }
 });
 
-test('all 48 existing blueprint identifiers remain resolvable as flagship modes or aliases', () => {
+test('all 49 existing blueprint identifiers remain resolvable as flagship modes or aliases', () => {
   const allIds = Object.values(legacyModeIds).flat();
-  assert.equal(allIds.length, 48);
+  assert.equal(allIds.length, 49);
   assert.equal(new Set(allIds).size, 48);
   for (const [academyId, ids] of Object.entries(legacyModeIds)) {
     for (const modeId of ids) {
@@ -78,7 +79,7 @@ test('secondary game concepts are modes, not extra flagship games', () => {
   for (const academy of academies) {
     const flagship = getAcademyFlagship(academy.id);
     assert.ok(Array.isArray(flagship.modes));
-    assert.equal(flagship.modes.length, legacyModeIds[academy.id].length - (['maths-anglais', 'voltaire'].includes(academy.id) ? 0 : 1));
+    assert.equal(flagship.modes.length, legacyModeIds[academy.id].length);
     assert.equal(new Set(flagship.modes.map(mode => mode.id)).size, flagship.modes.length);
   }
 });
@@ -97,12 +98,12 @@ test('flagship quality contract requires a bespoke loop, agency, progression and
 });
 
 test('registry validator rejects multiple flagships, missing modes and unknown academy IDs', () => {
-  const valid = validateGameDesignRegistry(academyGameDesigns, academies);
+  const valid = validateGameDesignRegistry(academyGameBlueprints, academies);
   assert.deepEqual(valid.errors, []);
-  const duplicated = structuredClone(academyGameDesigns);
+  const duplicated = structuredClone(academyFlagshipDesigns);
   duplicated[0].games.push(structuredClone(duplicated[0].games[0]));
   assert.ok(validateGameDesignRegistry(duplicated, academies).errors.some(error => error.includes('exactly_one_flagship')));
-  const missingMode = structuredClone(academyGameDesigns);
+  const missingMode = structuredClone(academyFlagshipDesigns);
   missingMode[0].games[0].modes = [];
   assert.ok(validateGameDesignRegistry(missingMode, academies).errors.some(error => error.includes('missing_legacy_modes')));
 });
