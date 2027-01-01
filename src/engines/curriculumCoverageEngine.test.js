@@ -32,13 +32,13 @@ test('the first balanced curriculum tranche covers four distinct academies', () 
   }
 });
 
-test('all 56 current lessons map uniquely to existing academy concepts', () => {
+test('all 59 current lessons map uniquely to existing academy concepts', () => {
   const coverage = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
-  assert.equal(lessons.length, 56);
-  assert.equal(coverage.authoredLessons, 56);
-  assert.equal(coverage.uncoveredConcepts.length, 61);
+  assert.equal(lessons.length, 59);
+  assert.equal(coverage.authoredLessons, 59);
+  assert.equal(coverage.uncoveredConcepts.length, 58);
   assert.equal(new Set(lessons.map((lesson) => `${lesson.subjectId}:${lesson.conceptId}`)).size, 56);
-  assert.equal(coverage.coverage, 56 / 117);
+  assert.equal(coverage.coverage, 59 / 117);
 });
 
 test('every declared prerequisite exists inside its academy graph', () => {
