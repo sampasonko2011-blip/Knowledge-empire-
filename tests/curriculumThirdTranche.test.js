@@ -16,8 +16,8 @@ test('third balanced tranche covers prerequisite-ready concepts in four distinct
   const report = getCurriculumCoverage({ academies, knowledgeGraphs, lessons });
   assert.equal(report.academyCount, 16);
   assert.equal(report.totalConcepts, 117);
-  assert.equal(report.authoredLessons, 59);
-  assert.equal(report.uncoveredConcepts.length, 58);
+  assert.equal(report.authoredLessons, 63);
+  assert.equal(report.uncoveredConcepts.length, 54);
   assert.equal(new Set(tranche.map((item) => item.subjectId)).size, 4);
 
   for (const item of tranche) {
