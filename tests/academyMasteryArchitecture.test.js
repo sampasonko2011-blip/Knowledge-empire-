@@ -30,8 +30,8 @@ test('preserves each academy concept prerequisites and reports authored lesson g
   assert.equal(equations.lessonStatus, 'authored');
   assert.equal(math.concepts.find((concept) => concept.conceptId === 'numbers').lessonStatus, 'authored');
   assert.equal(result.coverage.totalConcepts, 117);
-  assert.equal(result.coverage.authoredLessons, 56);
-  assert.equal(result.coverage.uncoveredConcepts, 61);
+  assert.equal(result.coverage.authoredLessons, 59);
+  assert.equal(result.coverage.uncoveredConcepts, 58);
 });
 
 test('keeps academy-exclusive paths separate from transversal skill connections', () => {
