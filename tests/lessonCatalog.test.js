@@ -7,9 +7,9 @@ import { lessons } from '../src/data/lessonCatalog.js';
 
 const graphBySubject = new Map(Object.values(knowledgeGraphs).map((graph) => [graph.subjectId, graph]));
 
-test('the authored lesson catalog contains 56 unique concept lessons across all 16 canonical academies', () => {
+test('the authored lesson catalog contains 59 unique concept lessons across all 16 canonical academies', () => {
   assert.equal(academies.length, 16);
-  assert.equal(lessons.length, 56);
+  assert.equal(lessons.length, 59);
   assert.deepEqual(new Set(lessons.map((lesson) => lesson.subjectId)), new Set(academies.map((academy) => academy.id)));
   assert.equal(new Set(lessons.map((lesson) => lesson.subjectId)).size, 16);
   for (const academy of academies) {
