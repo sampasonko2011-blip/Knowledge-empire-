@@ -6,7 +6,8 @@ import {
   academyFlagshipDesigns,
   getAcademyFlagship,
   getAcademyGameMode,
-  validateGameDesignRegistry
+  validateGameDesignRegistry,
+  validateFlagshipDesignRegistry
 } from '../src/engines/gameDesignRegistry.js';
 
 const expectedFlagships = {
@@ -56,14 +57,14 @@ test('the registry exposes exactly one canonical AAA flagship per academy', () =
     assert.equal(flagship.academyId, academy.id);
     assert.equal(flagship.id, expectedFlagships[academy.id][0]);
     assert.equal(flagship.experienceId, expectedFlagships[academy.id][1]);
-    assert.equal(getAcademyFlagship(academy.id).modes.length, 1);
+    assert.equal(academyFlagshipDesigns.find(entry => entry.academyId === academy.id).games.length, 1);
   }
 });
 
 test('all 49 existing blueprint identifiers remain resolvable as flagship modes or aliases', () => {
   const allIds = Object.values(legacyModeIds).flat();
   assert.equal(allIds.length, 49);
-  assert.equal(new Set(allIds).size, 48);
+  assert.equal(new Set(allIds).size, 49);
   for (const [academyId, ids] of Object.entries(legacyModeIds)) {
     for (const modeId of ids) {
       const mode = getAcademyGameMode(academyId, modeId);
@@ -102,8 +103,8 @@ test('registry validator rejects multiple flagships, missing modes and unknown a
   assert.deepEqual(valid.errors, []);
   const duplicated = structuredClone(academyFlagshipDesigns);
   duplicated[0].games.push(structuredClone(duplicated[0].games[0]));
-  assert.ok(validateGameDesignRegistry(duplicated, academies).errors.some(error => error.includes('exactly_one_flagship')));
+  assert.ok(validateFlagshipDesignRegistry(duplicated, academies).errors.some(error => error.includes('exactly_one_flagship')));
   const missingMode = structuredClone(academyFlagshipDesigns);
   missingMode[0].games[0].modes = [];
-  assert.ok(validateGameDesignRegistry(missingMode, academies).errors.some(error => error.includes('missing_legacy_modes')));
+  assert.ok(validateFlagshipDesignRegistry(missingMode, academies).errors.some(error => error.includes('missing_legacy_modes')));
 });
