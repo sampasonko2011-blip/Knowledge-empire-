@@ -21,13 +21,13 @@ const EcosystemBalanceExperience = lazy(() => import('./components/EcosystemBala
 const RhythmEngineExperience = lazy(() => import('./components/RhythmEngineExperience.jsx'));
 const FlagshipCampaignExperience = lazy(() => import('./components/FlagshipCampaignExperience.jsx'));
 const PrototypeForgeExperience = lazy(() => import('./components/PrototypeForgeExperience.jsx'));
-import DailyQuestPanel from './components/DailyQuestPanel.jsx';
-import MasteryTreeSpace from './components/MasteryTreeSpace.jsx';
-import LessonsSpace from './components/LessonsSpace.jsx';
-import RevisionSpace from './components/RevisionSpace.jsx';
-import DynamicSkillRegistrySpace from './components/DynamicSkillRegistrySpace.jsx';
-import TutorSpace from './components/TutorSpace.jsx';
-import CognitiveSpace from './components/CognitiveSpace.jsx';
+const DailyQuestPanel = lazy(() => import('./components/DailyQuestPanel.jsx'));
+const MasteryTreeSpace = lazy(() => import('./components/MasteryTreeSpace.jsx'));
+const LessonsSpace = lazy(() => import('./components/LessonsSpace.jsx'));
+const RevisionSpace = lazy(() => import('./components/RevisionSpace.jsx'));
+const DynamicSkillRegistrySpace = lazy(() => import('./components/DynamicSkillRegistrySpace.jsx'));
+const TutorSpace = lazy(() => import('./components/TutorSpace.jsx'));
+const CognitiveSpace = lazy(() => import('./components/CognitiveSpace.jsx'));
 import { buildCognitiveProfile } from './engines/cognitiveProfileEngine.js';
 
 const engines = [
@@ -153,13 +153,15 @@ export default function App() {
       <p>Un système d’apprentissage unifié : comprendre, pratiquer, prouver, appliquer et maîtriser.</p>
       <div className="hero-stats"><div><strong>16</strong><span>Académies</span></div><div><strong>6</strong><span>Moteurs coordonnés</span></div><div><strong>5</strong><span>Piliers de maîtrise</span></div></div>
     </section>
-    <section className="section"><DailyQuestPanel /></section>
-    <section className="section"><MasteryTreeSpace /></section>
-    <section className="section"><LessonsSpace cognitiveProfile={cognitiveProfile} learningEvidence={learningEvidence} /></section>
-    <section className="section"><RevisionSpace /></section>
-    <section className="section"><DynamicSkillRegistrySpace /></section>
-    <section className="section"><TutorSpace observations={cognitiveObservations} /></section>
-    <section className="section"><CognitiveSpace observations={cognitiveObservations} onObservationsChange={setCognitiveObservations} /></section>
+    <Suspense fallback={<div className="learner-space-loading" role="status" aria-live="polite">Loading learning space…</div>}>
+      <section className="section"><DailyQuestPanel /></section>
+      <section className="section"><MasteryTreeSpace /></section>
+      <section className="section"><LessonsSpace cognitiveProfile={cognitiveProfile} learningEvidence={learningEvidence} /></section>
+      <section className="section"><RevisionSpace /></section>
+      <section className="section"><DynamicSkillRegistrySpace /></section>
+      <section className="section"><TutorSpace observations={cognitiveObservations} /></section>
+      <section className="section"><CognitiveSpace observations={cognitiveObservations} onObservationsChange={setCognitiveObservations} /></section>
+    </Suspense>
     <section className="section"><div className="section-head"><div><div className="eyebrow">THE KNOWLEDGE MAP</div><h2>Explore your academies</h2></div><label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher une académie…"/></label></div>
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
