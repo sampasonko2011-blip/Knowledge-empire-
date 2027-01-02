@@ -26,3 +26,5 @@ jobs:
         run: npm test
       - name: Build production bundle
         run: npm run build
+      - name: Enforce entry bundle budget
+        run: npm run check:bundle

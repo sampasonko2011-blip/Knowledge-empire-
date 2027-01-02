@@ -163,6 +163,64 @@ export default function PrototypeForgeExperience({ onClose = () => {} }) {
         </div>
       </fieldset>)}
     </div>
+    <section className="prototype-forge-scene" aria-label="Prototype visual assembly">
+      <div className="prototype-forge-scene-heading">
+        <div><span className="academy-index">LIVE ENGINEERING VIEW · 3D-INSPIRED SCHEMATIC</span><h3>Assembly visualiser</h3><p>Build the system from its functional layers. Each selected component updates the assembly preview.</p></div>
+        <span className="prototype-forge-scene-status" aria-live="polite">{complete ? 'ASSEMBLY CONFIGURED' : 'AWAITING COMPONENTS'}</span>
+      </div>
+      <div className="prototype-forge-scene-layout">
+        <div className="prototype-forge-render" role="img" aria-label="Prototype Forge live assembly preview" data-selected-battery={selection.battery ?? 'none'} data-selected-housing={selection.housing ?? 'none'} data-selected-light={selection.light ?? 'none'} data-selected-switch={selection.switch ?? 'none'}>
+          <div className="prototype-forge-render-grid" />
+          <svg viewBox="0 0 640 360" className="prototype-forge-blueprint" aria-hidden="true">
+            <defs>
+              <linearGradient id="forge-shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#52677d"/><stop offset=".48" stopColor="#25384c"/><stop offset="1" stopColor="#111d2a"/></linearGradient>
+              <linearGradient id="forge-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1c2" stopOpacity=".95"/><stop offset="1" stopColor="#e2ae56" stopOpacity=".04"/></linearGradient>
+              <filter id="forge-glow"><feGaussianBlur stdDeviation="9"/></filter>
+            </defs>
+            <path d="M70 290H570M110 65V310M530 65V310" stroke="#91a8bd" strokeOpacity=".18" strokeDasharray="4 8" fill="none"/>
+            <path d="M320 26V332M90 180H550" stroke="#91a8bd" strokeOpacity=".12" strokeDasharray="3 8"/>
+            <path className="prototype-forge-scene-beam" d="M174 270L466 92M174 92L466 270" stroke="#d8bc83" strokeOpacity=".12" strokeWidth="1.5" strokeDasharray="5 9"/>
+            <g className="prototype-forge-scene-part prototype-forge-scene-housing" data-active={selection.housing ? 'true' : 'false'}>
+              <path d="M190 154Q190 137 208 132L425 132Q446 136 450 157L468 234Q471 250 454 259L208 259Q188 253 188 236Z" fill="url(#forge-shell)" stroke="#8ca3b9" strokeWidth="3"/>
+              <path d="M207 151L431 151L444 235L203 235Z" fill="#142435" stroke="#526b82" strokeWidth="2"/>
+              <path d="M198 166L179 158L166 177L183 199L198 197M451 166L470 158L483 177L466 199L451 197" fill="#263b50" stroke="#7890a6" strokeWidth="2"/>
+              <path d="M205 246L445 246" stroke="#d8bc83" strokeOpacity=".5" strokeWidth="3"/>
+            </g>
+            <g className="prototype-forge-scene-part prototype-forge-scene-battery" data-active={selection.battery ? 'true' : 'false'}>
+              <rect x="250" y="177" width="140" height="54" rx="8" fill="#1b2937" stroke="#9bb1c3" strokeWidth="2"/>
+              <rect x="263" y="188" width="114" height="31" rx="4" fill="#344b5f"/>
+              <path d="M390 194H401V214H390" fill="none" stroke="#d8bc83" strokeWidth="4"/>
+              <path d="M275 203H292M284 194V212" stroke="#e4d1a4" strokeWidth="2"/>
+            </g>
+            <g className="prototype-forge-scene-part prototype-forge-scene-light" data-active={selection.light ? 'true' : 'false'}>
+              <path d="M265 132L278 91Q320 68 362 91L375 132Z" fill="#354b60" stroke="#9bb1c3" strokeWidth="2"/>
+              <path d="M281 103Q320 83 359 103L350 127H290Z" fill="#e4c17b" stroke="#fff0c7" strokeWidth="2"/>
+              <path d="M284 119Q320 140 356 119L394 279Q320 306 246 279Z" fill="url(#forge-light)" opacity={selection.light ? '.62' : '.08'} filter="url(#forge-glow)"/>
+              <path d="M290 126Q320 139 350 126" stroke="#fff0c7" strokeWidth="3" fill="none"/>
+            </g>
+            <g className="prototype-forge-scene-part prototype-forge-scene-switch" data-active={selection.switch ? 'true' : 'false'}>
+              <rect x="409" y="177" width="23" height="40" rx="7" fill="#111b27" stroke="#9bb1c3" strokeWidth="2"/>
+              <circle cx="420.5" cy="197" r="7" fill="#d8bc83"/>
+              <path d="M421 190V184" stroke="#fff0c7" strokeWidth="2"/>
+            </g>
+            <g fill="#c7d4df" fontFamily="monospace" fontSize="10" opacity=".8">
+              <text x="88" y="105">OPTICAL MODULE</text><path d="M160 108L274 106" stroke="#91a8bd" strokeOpacity=".5"/>
+              <text x="455" y="105">SEALED CONTROL</text><path d="M453 110L427 181" stroke="#91a8bd" strokeOpacity=".5"/>
+              <text x="78" y="288">POWER CORE</text><path d="M158 284L260 219" stroke="#91a8bd" strokeOpacity=".5"/>
+              <text x="455" y="288">PROTECTIVE SHELL</text><path d="M455 278L440 250" stroke="#91a8bd" strokeOpacity=".5"/>
+            </g>
+          </svg>
+          <div className="prototype-forge-render-caption"><span>SCHEMATIC / 01</span><b>{complete ? 'ASSEMBLY READY FOR TEST' : 'SELECT COMPONENTS TO BUILD'}</b></div>
+        </div>
+        <aside className="prototype-forge-scene-readout">
+          <div><span>POWER SYSTEM</span><b>{selectedLabels.battery}</b><small>{selection.battery ? 'Component selected' : 'Awaiting selection'}</small></div>
+          <div><span>ENCLOSURE</span><b>{selectedLabels.housing}</b><small>{selection.housing ? 'Component selected' : 'Awaiting selection'}</small></div>
+          <div><span>LIGHT ENGINE</span><b>{selectedLabels.light}</b><small>{selection.light ? 'Component selected' : 'Awaiting selection'}</small></div>
+          <div><span>CONTROL INTERFACE</span><b>{selectedLabels.switch}</b><small>{selection.switch ? 'Component selected' : 'Awaiting selection'}</small></div>
+          <p>Visual preview is a schematic representation. The test bench remains the source of truth for engineering constraints.</p>
+        </aside>
+      </div>
+    </section>
     <section className="prototype-forge-testbench" aria-labelledby="prototype-forge-test-title">
       <div><span className="academy-index">TEST BENCH · BRIEF-SPECIFIC CHECKS</span><h3 id="prototype-forge-test-title">Requirement verification</h3><p>Each mission has its own constraints. A design that passed the previous brief may not pass this one.</p></div>
       <div className="prototype-forge-summary">{groups.map(group => <div key={group.id}><span>{group.title}</span><b>{selectedLabels[group.id]}</b></div>)}</div>

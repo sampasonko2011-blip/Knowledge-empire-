@@ -5,13 +5,13 @@ import { readFile } from 'node:fs/promises';
 test('SVT academy launches its implemented Ecosystem Balance experience', async () => {
   const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
 
-  assert.match(app, /import EcosystemBalanceExperience from ['"]\.\/components\/EcosystemBalanceExperience\.jsx['"]/);
+  assert.ok(app.includes("const EcosystemBalanceExperience = lazy(() => import('./components/EcosystemBalanceExperience.jsx'))"));
   assert.match(app, /activeAcademyId === ['"]svt['"]\s*&&\s*<EcosystemBalanceExperience/);
 });
 
 test('Maths English launches its dedicated flagship campaign', async () => {
   const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /import FlagshipCampaignExperience from ['"]\.\/components\/FlagshipCampaignExperience\.jsx['"]/);
+  assert.ok(app.includes("const FlagshipCampaignExperience = lazy(() => import('./components/FlagshipCampaignExperience.jsx'))"));
   assert.match(app, /\['maths-anglais', 'voltaire'\]\.includes\(activeAcademyId\) && <FlagshipCampaignExperience/);
 });
 
@@ -50,6 +50,6 @@ test('all sixteen academies have exactly one dedicated primary experience route'
     } else {
       assert.match(app, new RegExp(`activeAcademyId === ['"]${id}['"]\\s*&&\\s*<${component}`), id);
     }
-    assert.match(app, new RegExp(`import ${component} from`), component);
+    assert.ok(app.includes(`const ${component} = lazy(() => import('./components/${component}.jsx'))`), component);
   }
 });

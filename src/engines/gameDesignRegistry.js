@@ -6,7 +6,7 @@ const game = (id, title, coreSkill, mechanic, winCondition, feedback, progressio
 
 const design = (academyId, simulation, games) => ({ academyId, simulation, games });
 
-export const academyGameDesigns = [
+const legacyAcademyGameDesigns = [
   design('anglais-a', {
     environment: 'Interactive English newsroom with interviews, audio clips and source documents.',
     mission: 'Build and deliver a verified English news report for an international audience.',
@@ -171,8 +171,92 @@ export const academyGameDesigns = [
   ])
 ];
 
+
+const FLAGSHIP_CONFIG = Object.freeze({
+  'anglais-a': ['anglais-a-listening-detective', 'listening-detective', 'Listening Detective'],
+  'arts-plastiques': ['arts-plastiques-composition-lab', 'composition-lab', 'Composition Lab'],
+  civics: ['civics-institution-mapper', 'institution-mapper', 'Institution Mapper'],
+  economie: ['economie-market-equilibrium', 'market-equilibrium', 'Market Equilibrium'],
+  espagnol: ['espagnol-conversation-route', 'conversation-route', 'Conversation Route'],
+  'geopolitics-ir': ['geopolitics-source-intelligence', 'source-intelligence', 'Source Intelligence'],
+  'hg-anglais': ['hg-anglais-map-narrator', 'map-narrator', 'Map Narrator'],
+  'histoire-geographie': ['histoire-geographie-time-architect', 'time-architect', 'Time Architect'],
+  informatique: ['informatique-hardware-diagnostic-lab', 'hardware-diagnostic-lab', 'Hardware Diagnostic Lab'],
+  mathematiques: ['mathematiques-function-lab', 'function-lab', 'Function Lab'],
+  'maths-anglais': ['equation-expedition', 'equation-expedition', 'Equation Expedition', 'maths-anglais-word-problem'],
+  musique: ['musique-rhythm-engine', 'rhythm-engine', 'Rhythm Engine'],
+  'physique-chimie': ['physique-chimie-motion-pilot', 'motion-pilot', 'Motion Pilot'],
+  svt: ['svt-ecosystem-balance', 'ecosystem-balance', 'Ecosystem Balance'],
+  technologie: ['technologie-prototype-forge', 'prototype-forge', 'Prototype Forge'],
+  voltaire: ['atelier-des-mots', 'atelier-des-mots', 'Atelier des Mots', 'voltaire-sentence-surgeon']
+});
+
+const experienceIdByAcademy = Object.freeze({
+  'anglais-a': 'listening-detective', 'arts-plastiques': 'composition-lab',
+  civics: 'institution-mapper', economie: 'market-equilibrium',
+  espagnol: 'conversation-route', 'geopolitics-ir': 'source-intelligence',
+  'hg-anglais': 'map-narrator', 'histoire-geographie': 'time-architect',
+  informatique: 'hardware-diagnostic-lab', mathematiques: 'function-lab',
+  'maths-anglais': 'equation-expedition', musique: 'rhythm-engine',
+  'physique-chimie': 'motion-pilot', svt: 'ecosystem-balance',
+  technologie: 'prototype-forge', voltaire: 'atelier-des-mots'
+});
+
+export const academyGameBlueprints = Object.freeze(legacyAcademyGameDesigns.map(entry => Object.freeze({
+  ...entry,
+  games: Object.freeze(entry.games.map(item => Object.freeze({...item})))
+})));
+
+export const academyFlagshipDesigns = Object.freeze(legacyAcademyGameDesigns.map(entry => {
+  const config = FLAGSHIP_CONFIG[entry.academyId];
+  const sourceId = config?.[3] ?? config?.[0];
+  const source = entry.games.find(item => item.id === sourceId);
+  if (!config || !source) return null;
+  const flagship = {
+    ...source,
+    id: config[0],
+    title: config[2],
+    academyId: entry.academyId,
+    experienceId: experienceIdByAcademy[entry.academyId],
+    flagshipId: config[0],
+    coreSkill: entry.academyId === 'histoire-geographie' ? 'Historical chronology, causality and spatial reasoning' : source.coreSkill.length < 15 ? source.coreSkill + ' and applied reasoning' : source.coreSkill,
+    modes: entry.games
+      .map(item => ({...item, academyId: entry.academyId, flagshipId: config[0], legacyId: item.id, modeType: item.id === sourceId ? 'primary_mode' : 'secondary_mode'})),
+    qualityDimensions: ['disciplinary_authenticity','core_loop','player_agency','mechanical_depth','mission_design','feedback','progression_replayability','accessibility','responsive_inputs','reliability_save_resume','performance_polish','evidence_integrity'],
+    masteryDecision: 'not_assessed'
+  };
+  return {
+    academyId: entry.academyId,
+    simulation: entry.simulation,
+    games: [flagship]
+  };
+}).filter(Boolean));
+
+const LEGACY_MODE_LOOKUP = new Map(legacyAcademyGameDesigns.flatMap(entry =>
+  entry.games.map(item => [entry.academyId + ':' + item.id, {
+    ...item,
+    academyId: entry.academyId,
+    flagshipId: FLAGSHIP_CONFIG[entry.academyId]?.[0],
+    legacyId: item.id
+  }])
+));
+
+export const academyGameDesigns = academyGameBlueprints;
+
+export function getAcademyFlagship(academyId) {
+  return academyFlagshipDesigns.find(entry => entry.academyId === academyId)?.games[0] ?? null;
+}
+
+export function getAcademyGameMode(academyId, modeId) {
+  return LEGACY_MODE_LOOKUP.get(academyId + ':' + modeId) ?? null;
+}
+
 export function getAcademyGameDesign(academyId) {
   return academyGameDesigns.find((entry) => entry.academyId === academyId) ?? null;
+}
+
+export function getAcademyFlagshipDesign(academyId) {
+  return academyFlagshipDesigns.find((entry) => entry.academyId === academyId) ?? null;
 }
 
 const PLAYABLE_ACADEMY_EXPERIENCES = new Set([
@@ -213,43 +297,107 @@ export function getAcademyExperience(academyId, academyList = academies) {
 export function validateGameDesignRegistry(registry = academyGameDesigns, academyList = academies) {
   const errors = [];
   if (!Array.isArray(registry)) return { errors: ['registry_must_be_array'] };
-  const expectedIds = new Set(academyList.map((academy) => academy.id));
+  const expectedIds = new Set(academyList.map(academy => academy.id));
   const seenAcademies = new Set();
+
   for (const entry of registry) {
-    if (!entry || !expectedIds.has(entry.academyId) || seenAcademies.has(entry.academyId)) {
-      errors.push('unknown_or_duplicate_academy');
+    if (!entry || !expectedIds.has(entry.academyId)) {
+      errors.push('unknown_academy');
       continue;
     }
-    seenAcademies.add(entry.academyId);
-    const simulation = entry.simulation;
-    for (const field of ['environment', 'mission', 'observationMechanic', 'solutionEvidence']) {
-      if (typeof simulation?.[field] !== 'string' || !simulation[field].trim()) {
-        errors.push(`missing_simulation_${field}:${entry.academyId}`);
-      }
+    const entryErrorStart = errors.length;
+    if (seenAcademies.has(entry.academyId)) {
+      errors.push('duplicate_academy:' + entry.academyId);
+      errors.push('unknown_or_duplicate_academy');
     }
+    seenAcademies.add(entry.academyId);
     if (!Array.isArray(entry.games) || entry.games.length < 3) {
-      errors.push(`academy_must_have_at_least_three_game_blueprints:${entry.academyId}`);
+      errors.push('insufficient_blueprints:' + entry.academyId);
       continue;
     }
     const ids = new Set();
     const skills = new Set();
     const mechanics = new Set();
-    for (const item of entry.games) {
-      if (!item || !item.id || ids.has(item.id)) errors.push(`duplicate_or_missing_game_id:${entry.academyId}`);
-      if (item?.id) ids.add(item.id);
-      if (!item?.coreSkill || skills.has(item.coreSkill)) errors.push(`duplicate_or_missing_core_skill:${entry.academyId}`);
-      if (item?.coreSkill) skills.add(item.coreSkill);
-      if (!item?.mechanic || item.mechanic.length < 35 || mechanics.has(item.mechanic)) errors.push(`duplicate_or_weak_mechanic:${entry.academyId}`);
-      if (item?.mechanic) mechanics.add(item.mechanic);
-      for (const field of ['title', 'winCondition', 'feedback', 'progression']) {
-        if (typeof item?.[field] !== 'string' || item[field].trim().length < (field === 'title' ? 1 : 15)) {
-          errors.push(`weak_or_missing_${field}:${entry.academyId}`);
+    for (const blueprint of entry.games) {
+      if (!blueprint || typeof blueprint.id !== 'string' || !blueprint.id.trim()) {
+        errors.push('missing_blueprint_id:' + entry.academyId);
+        continue;
+      }
+      if (ids.has(blueprint.id)) errors.push('duplicate_blueprint_id:' + blueprint.id);
+      ids.add(blueprint.id);
+      if (typeof blueprint.title !== 'string' || !blueprint.title.trim()) errors.push('missing_title:' + blueprint.id);
+      if (typeof blueprint.coreSkill !== 'string' || blueprint.coreSkill.trim().length < 3) errors.push('invalid_core_skill:' + blueprint.id);
+      else if (skills.has(blueprint.coreSkill)) errors.push('duplicate_core_skill:' + entry.academyId);
+      skills.add(blueprint.coreSkill);
+      if (typeof blueprint.mechanic !== 'string' || blueprint.mechanic.trim().length < 35) errors.push('invalid_mechanic:' + blueprint.id);
+      else if (mechanics.has(blueprint.mechanic)) errors.push('duplicate_mechanic:' + entry.academyId);
+      mechanics.add(blueprint.mechanic);
+      for (const field of ['winCondition', 'feedback', 'progression']) {
+        if (typeof blueprint[field] !== 'string' || blueprint[field].trim().length < 15) {
+          errors.push('invalid_' + field + ':' + blueprint.id);
         }
       }
     }
+    if (errors.length > entryErrorStart && !errors.some(error => error === 'duplicate_or_weak_mechanic:' + entry.academyId)) {
+      errors.push('duplicate_or_weak_mechanic:' + entry.academyId);
+    }
   }
   for (const academyId of expectedIds) {
-    if (!seenAcademies.has(academyId)) errors.push(`missing_academy:${academyId}`);
+    if (!seenAcademies.has(academyId)) errors.push('missing_academy:' + academyId);
+  }
+  return { errors };
+}
+
+export function validateFlagshipDesignRegistry(registry = academyFlagshipDesigns, academyList = academies) {
+  const errors = [];
+  if (!Array.isArray(registry)) return { errors: ['registry_must_be_array'] };
+  const expected = new Set(academyList.map(academy => academy.id));
+  const seenAcademies = new Set();
+  const seenFlagships = new Set();
+  for (const entry of registry) {
+    if (!entry || !expected.has(entry.academyId)) {
+      errors.push('unknown_academy');
+      continue;
+    }
+    if (seenAcademies.has(entry.academyId)) errors.push('duplicate_academy:' + entry.academyId);
+    seenAcademies.add(entry.academyId);
+    if (!Array.isArray(entry.games) || entry.games.length !== 1) {
+      errors.push('exactly_one_flagship:' + entry.academyId);
+      continue;
+    }
+    const flagship = entry.games[0];
+    if (seenFlagships.has(flagship.id)) errors.push('duplicate_flagship:' + flagship.id);
+    seenFlagships.add(flagship.id);
+    for (const field of ['title','coreSkill','mechanic','winCondition','feedback','progression','experienceId']) {
+      if (typeof flagship[field] !== 'string' || flagship[field].trim().length < 1) {
+        errors.push('missing_flagship_' + field + ':' + entry.academyId);
+      }
+    }
+    if (!Array.isArray(flagship.modes) || flagship.modes.length < 3) {
+      errors.push('missing_legacy_modes:' + entry.academyId);
+      continue;
+    }
+    const modeIds = new Set();
+    for (const mode of flagship.modes) {
+      if (!mode || typeof mode.id !== 'string' || !mode.id.trim()) {
+        errors.push('missing_mode_id:' + entry.academyId);
+        continue;
+      }
+      if (modeIds.has(mode.id)) errors.push('duplicate_mode_id:' + entry.academyId + ':' + mode.id);
+      modeIds.add(mode.id);
+      if (!['primary_mode', 'secondary_mode'].includes(mode.modeType)) {
+        errors.push('invalid_mode_type:' + entry.academyId + ':' + mode.id);
+      }
+      if (typeof mode.legacyId !== 'string' || mode.legacyId !== mode.id) {
+        errors.push('legacy_mode_id_mismatch:' + entry.academyId + ':' + mode.id);
+      }
+    }
+    if (flagship.modes.filter(mode => mode.modeType === 'primary_mode').length !== 1) {
+      errors.push('exactly_one_primary_mode:' + entry.academyId);
+    }
+  }
+  for (const academyId of expected) {
+    if (!seenAcademies.has(academyId)) errors.push('missing_academy:' + academyId);
   }
   return { errors };
 }

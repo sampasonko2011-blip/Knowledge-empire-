@@ -1,4 +1,4 @@
-import { academyGameDesigns } from './gameDesignRegistry.js';
+import { academyGameBlueprints } from './gameDesignRegistry.js';
 
 const ACTIVITY_TYPES = new Set([
   'lesson',
@@ -55,11 +55,11 @@ export function createLearningMission({
   }
   if (!Array.isArray(adapterRegistry)) return rejected('adapter_registry_must_be_array');
 
-  const academyDesign = academyGameDesigns.find((entry) => entry.academyId === academyId);
+  const academyDesign = academyGameBlueprints.find((entry) => entry.academyId === academyId);
   if (!academyDesign) return rejected('unknown_academy');
   const blueprint = academyDesign.games.find((entry) => entry.id === gameId);
   if (!blueprint) {
-    const existsElsewhere = academyGameDesigns.some((entry) => entry.games.some((game) => game.id === gameId));
+    const existsElsewhere = academyGameBlueprints.some((entry) => entry.games.some((game) => game.id === gameId));
     return rejected(existsElsewhere ? 'cross_academy_blueprint' : 'unknown_blueprint');
   }
 
