@@ -50,3 +50,28 @@ test('lazy academy routes preserve one route entry for each canonical academy ex
     assert.ok(appSource.includes(`'${academyId}'`), 'Missing academy route: ' + academyId);
   }
 });
+
+
+test('large learner spaces are lazy-loaded to keep the landing experience lean', () => {
+  const learnerSpaces = [
+    'DailyQuestPanel',
+    'MasteryTreeSpace',
+    'LessonsSpace',
+    'RevisionSpace',
+    'DynamicSkillRegistrySpace',
+    'TutorSpace',
+    'CognitiveSpace'
+  ];
+  for (const component of learnerSpaces) {
+    assert.match(
+      appSource,
+      new RegExp(`const\\\\s+${component}\\\\s*=\\\\s*lazy\\\\(\\\\(\\\\)\\\\s*=>\\\\s*import\\\\(['"]\\\\.\\\\/components\\\\/${component}\\\\.jsx['"]\\\\)\\\\)`),
+      component + ' must be lazy-loaded'
+    );
+    assert.doesNotMatch(
+      appSource,
+      new RegExp(`^import\\\\s+${component}\\\\s+from\\\\s+['"]\\\\.\\\\/components\\\\/${component}\\\\.jsx['"]`, 'm'),
+      component + ' must not be eagerly imported'
+    );
+  }
+});
