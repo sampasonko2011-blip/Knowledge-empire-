@@ -121,3 +121,28 @@ export function getDailyQuestProgress(plan, completedQuestIds = []) {
     learningEvidence: completed ? 'daily_activity_only' : 'none'
   };
 }
+
+
+export function createDailyQuestEvidenceSubmission({ plan, questId, response, submittedAt } = {}) {
+  if (!plan || plan.status !== 'ready' || !Array.isArray(plan.quests)) {
+    return { status: 'invalid_plan', masteryDecision: 'not_assessed' };
+  }
+  const quest = plan.quests.find((item) => item.id === questId);
+  if (!quest) return { status: 'invalid_quest', masteryDecision: 'not_assessed' };
+  if (typeof submittedAt !== 'string' || !Number.isFinite(Date.parse(submittedAt))) {
+    return { status: 'invalid_timestamp', masteryDecision: 'not_assessed' };
+  }
+  if (typeof response !== 'string' || response.trim().length < 40) {
+    return { status: 'invalid_evidence', masteryDecision: 'not_assessed' };
+  }
+  return Object.freeze({
+    status: 'recorded',
+    questId: quest.id,
+    academyId: quest.academyId,
+    humanMasteryGate: quest.humanMasteryGate,
+    response: response.trim(),
+    submittedAt: new Date(submittedAt).toISOString(),
+    verification: 'learner_submitted_unverified',
+    masteryDecision: 'not_assessed'
+  });
+}
