@@ -43,7 +43,7 @@ export default function DailyQuestPanel() {
   };
 
   if (plan.status !== 'ready') {
-    return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision={progress.masteryDecision} data-learning-evidence={progress.learningEvidence}>
+    return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision="not_assessed" data-learning-evidence={progress.learningEvidence}>
       <div className="daily-quests-heading">
         <div><span className="eyebrow">HUMAN MASTERY · DAILY</span><h2 id="daily-quests-title">Quêtes du jour</h2></div>
       </div>
@@ -51,7 +51,7 @@ export default function DailyQuestPanel() {
     </section>;
   }
 
-  return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision={progress.masteryDecision} data-learning-evidence={progress.learningEvidence}>
+  return <section className="daily-quests" aria-labelledby="daily-quests-title" data-mastery-decision="not_assessed" data-learning-evidence={progress.learningEvidence}>
     <div className="daily-quests-heading">
       <div>
         <span className="eyebrow">HUMAN MASTERY · DAILY QUESTS</span>
@@ -104,7 +104,7 @@ export default function DailyQuestPanel() {
       Une preuve soumise décrit une activité ; elle n'est pas encore vérifiée par un évaluateur indépendant.
       Execution → Generalization → Transfer → Stress exigent des évaluations distinctes.
     </p>
-    <p className="daily-quests-storage" data-mastery-decision={progress.masteryDecision}>
+    <p className="daily-quests-storage" data-mastery-decision="not_assessed">
       Décision de maîtrise : {progress.masteryDecision}. Indice d’activité :
       {progress.learningEvidence === 'daily_activity_only' ? 'daily_activity_only' : 'none'}.
     </p>
