@@ -24,3 +24,13 @@ test('Daily Quest progress is clearly activity tracking, not a mastery award', a
   assert.match(panel, /learningEvidence/);
   assert.match(panel, /Aucune maîtrise.*automatiquement|ne valide pas.*maîtrise/i);
 });
+
+
+test('Daily Quest requires learner evidence input and records only session-local submissions', async () => {
+  const panel = await readFile(new URL('../src/components/DailyQuestPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /createDailyQuestEvidenceSubmission/);
+  assert.match(panel, /textarea/);
+  assert.match(panel, /learner_submitted_unverified/);
+  assert.doesNotMatch(panel, /localStorage/);
+  assert.match(panel, /Preuve soumise/);
+});
