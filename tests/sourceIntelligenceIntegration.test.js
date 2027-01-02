@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('Geopolitics Source Intelligence is mounted by the academy application route', async () => {
   const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /import SourceIntelligenceExperience from ['"]\.\/components\/SourceIntelligenceExperience\.jsx['"]/);
+  assert.match(app, /lazy\(\(\) => import\(['"]\.\/components\/SourceIntelligenceExperience\.jsx['"]\)\)/);
   assert.match(app, /activeAcademyId === ['"]geopolitics-ir['"].*SourceIntelligenceExperience/s);
 });
 
