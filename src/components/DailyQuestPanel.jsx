@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { academies } from '../data/academies.js';
-import { createDailyQuestPlan, getDailyQuestProgress } from '../engines/dailyQuestEngine.js';
+import { createDailyQuestPlan, createDailyQuestEvidenceSubmission, getDailyQuestProgress } from '../engines/dailyQuestEngine.js';
 
 const localDateKey = () => {
   const now = new Date();
@@ -10,33 +10,16 @@ const localDateKey = () => {
   return year + '-' + month + '-' + day;
 };
 
-const storageKeyFor = (date) => 'knowledge-empire.daily-quests.local-learner.' + date;
-
-const readCompleted = (date) => {
-  try {
-    const raw = globalThis.localStorage?.getItem(storageKeyFor(date));
-    const value = raw ? JSON.parse(raw) : [];
-    return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
-};
-
 export default function DailyQuestPanel() {
   const date = useMemo(localDateKey, []);
   const plan = useMemo(() => createDailyQuestPlan({
     date,
     academyIds: academies.map((academy) => academy.id)
   }), [date]);
-  const [completedIds, setCompletedIds] = useState(() => readCompleted(date));
-
-  useEffect(() => {
-    try {
-      globalThis.localStorage?.setItem(storageKeyFor(date), JSON.stringify(completedIds));
-    } catch {
-      // The panel remains usable for this session when browser storage is unavailable.
-    }
-  }, [completedIds, date]);
+  const [submissions, setSubmissions] = useState({});
+  const [responses, setResponses] = useState({});
+  const [submissionErrors, setSubmissionErrors] = useState({});
+  const completedIds = Object.keys(submissions);
 
   const progress = getDailyQuestProgress(plan, completedIds);
   // masteryDecision is not_assessed until an independent assessment validates evidence.
@@ -45,8 +28,19 @@ export default function DailyQuestPanel() {
     weekday: 'long', day: 'numeric', month: 'long'
   });
 
-  const markComplete = (questId) => {
-    setCompletedIds((current) => current.includes(questId) ? current : [...current, questId]);
+  const submitEvidence = (questId) => {
+    const result = createDailyQuestEvidenceSubmission({
+      plan,
+      questId,
+      response: responses[questId],
+      submittedAt: new Date().toISOString()
+    });
+    if (result.status === 'recorded') {
+      setSubmissions((current) => ({ ...current, [questId]: result }));
+      setSubmissionErrors((current) => ({ ...current, [questId]: '' }));
+    } else {
+      setSubmissionErrors((current) => ({ ...current, [questId]: result.status }));
+    }
   };
 
   if (plan.status !== 'ready') {
@@ -85,9 +79,16 @@ export default function DailyQuestPanel() {
           <p className="daily-quest-academy">{academyNames.get(quest.academyId) ?? quest.academyId}</p>
           <p>{quest.action}</p>
           <div className="daily-quest-evidence"><b>Preuve attendue</b><span>{quest.evidence}</span></div>
-          <button type="button" onClick={() => markComplete(quest.id)} disabled={completed}>
-            {completed ? 'Activité terminée' : 'Terminer la quête'}
-          </button>
+          {completed ? <div className="daily-quest-submission" data-verification={submissions[quest.id].verification}>
+            <b>Preuve soumise · non vérifiée</b>
+            <p>{submissions[quest.id].response}</p>
+            <small>Enregistrée dans cette session · {submissions[quest.id].submittedAt}</small>
+          </div> : <div className="daily-quest-response">
+            <label htmlFor={'daily-quest-response-' + quest.id}>Ta réponse / démarche</label>
+            <textarea id={'daily-quest-response-' + quest.id} value={responses[quest.id] ?? ''} onChange={(event) => setResponses((current) => ({ ...current, [quest.id]: event.target.value }))} rows={3} minLength={40} placeholder="Décris ce que tu as fait, ton raisonnement et comment tu as vérifié ton résultat (40 caractères minimum)." />
+            {submissionErrors[quest.id] && <small role="alert">Preuve insuffisante ou invalide : {submissionErrors[quest.id]}</small>}
+            <button type="button" onClick={() => submitEvidence(quest.id)} disabled={(responses[quest.id] ?? '').trim().length < 40}>Soumettre la preuve</button>
+          </div>}
         </article>;
       })}
     </div>
@@ -99,6 +100,6 @@ export default function DailyQuestPanel() {
       Décision de maîtrise : {progress.masteryDecision}. Indice d’activité :
       {progress.learningEvidence === 'daily_activity_only' ? 'daily_activity_only' : 'none'}.
     </p>
-    <p className="daily-quests-storage">Progression locale · enregistrée sur cet appareil lorsque le stockage du navigateur est disponible.</p>
+    <p className="daily-quests-storage">Les réponses sont conservées uniquement dans la session actuelle. Une preuve soumise n’est pas encore vérifiée par un évaluateur indépendant.</p>
   </section>;
 }
