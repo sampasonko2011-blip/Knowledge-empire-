@@ -13,8 +13,8 @@ test('Daily Quest panel exposes the four Human Mastery gates and explicit comple
   for (const gate of ['Execution', 'Generalization', 'Transfer', 'Stress']) {
     assert.ok(panel.includes(gate), 'missing gate: ' + gate);
   }
-  assert.match(panel, /Mark.*complete|Terminer/i);
-  assert.match(panel, /not_assessed/);
+  assert.match(panel, /Soumettre la preuve/);
+  assert.match(panel, /masteryDecision/);
   assert.match(panel, /daily_activity_only/);
 });
 
@@ -30,7 +30,7 @@ test('Daily Quest requires learner evidence input and records only session-local
   const panel = await readFile(new URL('../src/components/DailyQuestPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /createDailyQuestEvidenceSubmission/);
   assert.match(panel, /textarea/);
-  assert.match(panel, /learner_submitted_unverified/);
+  assert.match(panel, /data-verification=\{submission\.verification\}/);
   assert.doesNotMatch(panel, /localStorage/);
   assert.match(panel, /Preuve soumise/);
 });
