@@ -50,6 +50,6 @@ test('all sixteen academies have exactly one dedicated primary experience route'
     } else {
       assert.match(app, new RegExp(`activeAcademyId === ['"]${id}['"]\\s*&&\\s*<${component}`), id);
     }
-    assert.match(app, new RegExp(`import ${component} from`), component);
+    assert.match(app, new RegExp(`lazy\\\\(\\\\(\\\\) => import\\\\(['\"]\\\\.\\\\/components\\\\/${component}\\\\.jsx['\"]\\\\)\\\\)`), component);
   }
 });
