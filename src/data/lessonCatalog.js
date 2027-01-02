@@ -1719,5 +1719,642 @@ export const lessons = Object.freeze([
     relatedConceptIds: ['french-orthography', 'grammar', 'syntax', 'writing']
   }),
 
+  lesson({
+    "id": "maths-geometry-reasoning-v1",
+    "subjectId": "mathematiques",
+    "conceptId": "geometry",
+    "title": "Géométrie et raisonnement : construire, représenter et démontrer",
+    "explanation": "La géométrie étudie les formes, les positions, les transformations et les relations spatiales. Un raisonnement géométrique commence par distinguer les données, les définitions et ce qu’il faut établir. Un dessin aide à explorer une situation, mais il ne constitue pas à lui seul une preuve : il peut être approximatif ou représenter un cas particulier. Les objets de base — points, droites, segments, angles et figures — sont décrits par des propriétés précises. Le parallélisme, la perpendicularité, l’égalité de longueurs et la mesure des angles permettent de construire des relations. Les propriétés doivent être appliquées dans leurs conditions exactes : par exemple, deux droites perpendiculaires forment un angle droit, et les angles d’un triangle ont une somme de 180° en géométrie euclidienne plane. Une construction à la règle, au compas ou avec un outil dynamique permet de tester des conjectures et d’observer des invariants. Pour démontrer, on enchaîne des affirmations justifiées par des définitions, des propriétés admises ou des résultats déjà établis. Il faut éviter le raisonnement circulaire, où la conclusion est utilisée comme justification. Les transformations — symétrie, translation, rotation — conservent certaines grandeurs et aident à comparer des figures. Enfin, un problème peut être abordé par plusieurs représentations : figure annotée, codage, coordonnées, calcul de longueurs ou argument verbal. Une solution solide explique pourquoi chaque étape suit des hypothèses, et précise le domaine dans lequel le résultat est valable.",
+    "objectives": [
+      {
+        "id": "geometry-objects",
+        "description": "Identifier les objets géométriques et coder leurs relations.",
+        "successCriteria": [
+          "Distinguer point, droite, segment, angle et figure.",
+          "Annoter une figure avec les données utiles.",
+          "Traduire une propriété en notation géométrique."
+        ]
+      },
+      {
+        "id": "geometry-properties",
+        "description": "Utiliser les propriétés des angles, triangles et transformations.",
+        "successCriteria": [
+          "Choisir une propriété compatible avec les hypothèses.",
+          "Calculer une grandeur manquante et vérifier sa cohérence.",
+          "Décrire un invariant d’une transformation."
+        ]
+      },
+      {
+        "id": "geometry-proof",
+        "description": "Construire un raisonnement géométrique justifié.",
+        "successCriteria": [
+          "Séparer données, conjecture et conclusion.",
+          "Justifier chaque étape par une définition ou propriété.",
+          "Expliquer pourquoi un dessin seul ne prouve pas un résultat."
+        ]
+      }
+    ],
+    "prerequisites": [],
+    "levelPathways": {
+      "foundation": "Reconnaître les figures usuelles, tracer des segments et angles, comparer des longueurs et repérer symétries dans des objets concrets.",
+      "core": "Utiliser les propriétés des triangles, parallèles, perpendiculaires et transformations ; résoudre des problèmes à plusieurs étapes avec figure codée.",
+      "advanced": "Construire des démonstrations, relier géométrie et calcul, utiliser coordonnées et transformations pour établir des propriétés.",
+      "challenge": "Étudier une configuration nouvelle, comparer plusieurs preuves possibles et expliciter les hypothèses minimales nécessaires."
+    },
+    "workedExamples": [
+      {
+        "prompt": "Dans un triangle, deux angles mesurent 48° et 67°. Quel est le troisième angle ?",
+        "solution": "180° − 48° − 67° = 65°.",
+        "reasoning": "La somme des angles intérieurs d’un triangle euclidien est 180°. Le résultat est positif et inférieur à 180°, ce qui est cohérent.",
+        "representation": "triangle-angle-sum"
+      },
+      {
+        "prompt": "Un segment [AB] mesure 6 cm. M est son milieu. Quelle est la longueur AM ?",
+        "solution": "AM = 3 cm et MB = 3 cm.",
+        "reasoning": "Le milieu appartient au segment et le partage en deux segments de même longueur. On divise donc 6 par 2.",
+        "representation": "segment-midpoint"
+      },
+      {
+        "prompt": "Un dessin semble montrer deux droites parallèles. Comment le justifier ?",
+        "solution": "Il faut une donnée ou une propriété qui établit le parallélisme, par exemple des angles correspondants égaux dans les conditions du théorème réciproque.",
+        "reasoning": "L’apparence du dessin dépend de son échelle et de sa précision ; une preuve s’appuie sur des relations établies.",
+        "representation": "parallel-lines-angle-criteria"
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Pourquoi mesurer un angle sur un dessin ne suffit-il pas toujours à démontrer sa valeur ?",
+        "expectedResponse": "Le dessin peut être imprécis ou non à l’échelle ; la valeur doit découler des données et propriétés.",
+        "feedback": "Distingue observation instrumentale, conjecture et justification logique."
+      },
+      {
+        "prompt": "Quelle propriété permet de calculer le troisième angle d’un triangle ?",
+        "expectedResponse": "La somme des angles intérieurs d’un triangle euclidien vaut 180°.",
+        "feedback": "Écris une égalité avec les trois angles avant de calculer."
+      },
+      {
+        "prompt": "Que conserve une symétrie axiale ?",
+        "expectedResponse": "Les longueurs et les mesures d’angles, ainsi que l’alignement et les distances correspondantes.",
+        "feedback": "Compare une figure et son image point par point."
+      }
+    ],
+    "commonMistakes": [
+      {
+        "misconception": "Un dessin qui semble vrai constitue une démonstration.",
+        "correction": "Énonce les hypothèses et enchaîne des propriétés qui impliquent la conclusion."
+      },
+      {
+        "misconception": "Une propriété peut être appliquée même si ses conditions ne sont pas réunies.",
+        "correction": "Vérifie explicitement les hypothèses du théorème avant de l’utiliser."
+      },
+      {
+        "misconception": "Le milieu signifie seulement un point situé près du centre.",
+        "correction": "Un milieu appartient au segment et crée deux longueurs égales."
+      }
+    ],
+    "retrievalPractice": [
+      {
+        "prompt": "Énonce la somme des angles intérieurs d’un triangle et donne un usage.",
+        "expectedResponse": "Elle vaut 180° en géométrie euclidienne plane et permet de déterminer un angle inconnu."
+      },
+      {
+        "prompt": "Quelle différence entre conjecture et démonstration ?",
+        "expectedResponse": "Une conjecture est une proposition plausible à tester ; une démonstration établit la conclusion à partir d’hypothèses et de propriétés justifiées."
+      }
+    ],
+    "spacedReview": [
+      {
+        "delay": "next_day",
+        "prompt": "Trace deux triangles différents et détermine un angle inconnu en explicitant la propriété utilisée."
+      },
+      {
+        "delay": "one_week",
+        "prompt": "Rédige une démonstration courte en séparant données, propriété et conclusion."
+      },
+      {
+        "delay": "one_month",
+        "prompt": "Résous un problème géométrique nouveau avec deux représentations et compare leur pouvoir explicatif."
+      }
+    ],
+    "transferTasks": [
+      {
+        "context": "Architecture et plans",
+        "prompt": "Analyse un plan simplifié et détermine si deux murs sont perpendiculaires ou parallèles à partir des mesures fournies.",
+        "evidence": "Figure annotée, données distinguées des suppositions et justification géométrique."
+      },
+      {
+        "context": "Arts visuels",
+        "prompt": "Repère une symétrie ou une rotation dans une composition et explique les éléments invariants.",
+        "evidence": "Transformation identifiée, correspondances explicites et description des invariants."
+      }
+    ],
+    "metacognitivePrompts": [
+      "Quelle partie de mon raisonnement dépend d’une propriété plutôt que de l’apparence du dessin ?",
+      "Ai-je vérifié toutes les hypothèses du résultat utilisé ?",
+      "Une autre représentation rendrait-elle la preuve plus claire ?"
+    ],
+    "sources": [
+      {
+        "title": "OpenStax — Prealgebra 2e, Geometry",
+        "url": "https://openstax.org/books/prealgebra-2e/pages/9-introduction",
+        "accessedAt": "2027-01-02"
+      },
+      {
+        "title": "Khan Academy — Geometry",
+        "url": "https://www.khanacademy.org/math/geometry",
+        "accessedAt": "2027-01-02"
+      }
+    ],
+    "review": {
+      "status": "pending_human_review",
+      "reviewerRole": "mathematics_subject_matter_reviewer_required",
+      "reviewedAt": null
+    },
+    "relatedConceptIds": [
+      "similarity",
+      "proof",
+      "trigonometry"
+    ]
+  }),
+  lesson({
+    "id": "informatics-vrm-power-regulation-v1",
+    "subjectId": "informatique",
+    "conceptId": "vrm-power-regulation",
+    "title": "VRM : régulation de tension et alimentation du processeur",
+    "explanation": "Un module de régulation de tension, ou VRM, adapte l’énergie fournie par l’alimentation et la carte mère aux besoins électriques de composants tels que le processeur. Une alimentation fournit plusieurs rails de tension ; le processeur utilise une tension beaucoup plus basse et variable, avec des appels de courant rapides. Le VRM réalise une conversion à découpage et contrôle sa sortie pour maintenir une tension adaptée malgré les variations de charge. Les phases de puissance répartissent le travail entre plusieurs ensembles de composants de commutation et d’inductances. Leur nombre ne suffit pas à déterminer la qualité : la conception, les composants, le refroidissement, le contrôleur, le firmware et les limites de courant comptent aussi. Les MOSFET ou étages de puissance commutent l’énergie ; les inductances et condensateurs contribuent au filtrage et au stockage temporaire. Une charge plus élevée peut accroître les pertes et la température. La télémétrie thermique et électrique aide à comprendre le comportement, mais ses valeurs dépendent des capteurs et de leur calibration. Une alimentation instable, une température excessive ou une limite de courant peut entraîner une réduction automatique des performances ou une instabilité. Pour analyser une carte mère, il faut relier le VRM au processeur supporté, au connecteur d’alimentation, au refroidissement et aux limites documentées par le fabricant. Il ne faut pas conclure qu’un modèle est supérieur à partir d’un seul chiffre marketing. Une comparaison sérieuse examine des mesures reproductibles, les conditions d’essai et la documentation technique.",
+    "objectives": [
+      {
+        "id": "vrm-function",
+        "description": "Expliquer le rôle d’un VRM dans la chaîne d’alimentation d’un processeur.",
+        "successCriteria": [
+          "Distinguer tension d’entrée et tension régulée.",
+          "Décrire le rôle général du contrôleur, des étages de puissance et du filtrage.",
+          "Relier variation de charge et réponse du régulateur."
+        ]
+      },
+      {
+        "id": "vrm-thermal",
+        "description": "Interpréter les facteurs qui influencent température et stabilité.",
+        "successCriteria": [
+          "Identifier pertes et dissipation thermique.",
+          "Expliquer pourquoi nombre de phases seul est insuffisant.",
+          "Lire une mesure en tenant compte des conditions et capteurs."
+        ]
+      },
+      {
+        "id": "vrm-compatibility",
+        "description": "Évaluer une configuration à partir de documentation fiable.",
+        "successCriteria": [
+          "Vérifier compatibilité carte mère/processeur.",
+          "Prendre en compte alimentation et refroidissement.",
+          "Justifier les limites d’une comparaison technique."
+        ]
+      }
+    ],
+    "prerequisites": [
+      "motherboard-chipset"
+    ],
+    "levelPathways": {
+      "foundation": "Identifier le connecteur CPU, les composants visibles autour du socket et la différence entre alimentation et régulation.",
+      "core": "Décrire la conversion à découpage, les phases de puissance, le filtrage et les effets de la charge sur la température.",
+      "advanced": "Comparer des conceptions à partir de mesures contrôlées, de fiches techniques et de limites électriques documentées.",
+      "challenge": "Évaluer un scénario de configuration en explicitant les hypothèses, les contraintes thermiques, la charge et les incertitudes de mesure."
+    },
+    "workedExamples": [
+      {
+        "prompt": "Pourquoi le processeur ne reçoit-il pas directement le 12 V du connecteur EPS ?",
+        "solution": "Le VRM convertit et régule cette tension vers une tension plus basse adaptée aux besoins du processeur.",
+        "reasoning": "Le processeur requiert une alimentation basse tension avec une réponse rapide aux variations de courant ; le VRM assure cette adaptation.",
+        "representation": "power-delivery-chain"
+      },
+      {
+        "prompt": "Deux cartes annoncent respectivement 8 et 12 phases. Peut-on conclure que la seconde est meilleure ?",
+        "solution": "Non. Il faut connaître l’architecture réelle, les composants, les limites, le refroidissement et les mesures sous charge.",
+        "reasoning": "Le nombre annoncé ne décrit ni la capacité thermique ni la qualité du contrôle et peut compter différemment les étages.",
+        "representation": "vrm-comparison-matrix"
+      },
+      {
+        "prompt": "Une température VRM augmente sous charge. Quelles informations faut-il examiner avant de conclure ?",
+        "solution": "Charge, durée, température ambiante, ventilation, emplacement du capteur, limites de fonctionnement et répétabilité.",
+        "reasoning": "La température est un résultat de plusieurs variables ; sans protocole comparable, l’interprétation est fragile.",
+        "representation": "thermal-test-protocol"
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Quel est le rôle central du VRM ?",
+        "expectedResponse": "Adapter et réguler la tension et le courant fournis au processeur selon ses besoins.",
+        "feedback": "Replace le VRM entre l’alimentation de la carte mère et les rails basse tension du CPU."
+      },
+      {
+        "prompt": "Pourquoi le nombre de phases ne suffit-il pas à comparer deux VRM ?",
+        "expectedResponse": "La topologie, les composants, le contrôleur, le refroidissement et les mesures réelles influencent les performances.",
+        "feedback": "Demande quelles informations manquent pour transformer un chiffre marketing en comparaison technique."
+      },
+      {
+        "prompt": "Pourquoi faut-il documenter les conditions d’une mesure thermique ?",
+        "expectedResponse": "La charge, l’ambiante, la ventilation, la durée et le capteur influencent la valeur.",
+        "feedback": "Construis un protocole avec variables contrôlées et répétitions."
+      }
+    ],
+    "commonMistakes": [
+      {
+        "misconception": "Davantage de phases signifie automatiquement un meilleur VRM.",
+        "correction": "Comparer la conception complète et des mesures sous conditions contrôlées."
+      },
+      {
+        "misconception": "Le VRM est simplement un dissipateur autour du processeur.",
+        "correction": "Le dissipateur évacue la chaleur ; le VRM est un circuit de conversion et de régulation."
+      },
+      {
+        "misconception": "Une température isolée suffit à déclarer un composant sûr ou défectueux.",
+        "correction": "Vérifier les spécifications, le capteur, les conditions et les tendances répétées."
+      }
+    ],
+    "retrievalPractice": [
+      {
+        "prompt": "Décris la chaîne entre connecteur d’alimentation et processeur.",
+        "expectedResponse": "L’alimentation fournit un rail, la carte mère l’achemine, le VRM convertit et régule la tension, puis le processeur reçoit ses rails adaptés."
+      },
+      {
+        "prompt": "Cite quatre facteurs à considérer en comparant deux VRM.",
+        "expectedResponse": "Topologie, composants, contrôleur, refroidissement, limites de courant, température et mesures reproductibles."
+      }
+    ],
+    "spacedReview": [
+      {
+        "delay": "next_day",
+        "prompt": "Dessine la chaîne d’alimentation CPU et annote le rôle de chaque partie."
+      },
+      {
+        "delay": "one_week",
+        "prompt": "Compare deux fiches techniques de cartes mères et note les informations absentes pour conclure sur le VRM."
+      },
+      {
+        "delay": "one_month",
+        "prompt": "Élabore un protocole de comparaison thermique reproductible et identifie ses limites."
+      }
+    ],
+    "transferTasks": [
+      {
+        "context": "Diagnostic de configuration",
+        "prompt": "À partir de fiches techniques fictives, évalue si une carte mère répond aux contraintes documentées d’un processeur et d’un boîtier.",
+        "evidence": "Compatibilité justifiée, contraintes d’alimentation/refroidissement et incertitudes explicites."
+      },
+      {
+        "context": "Analyse de données",
+        "prompt": "Compare deux séries de températures VRM prises sous charges différentes et explique pourquoi elles ne permettent pas forcément de classer les cartes.",
+        "evidence": "Variables de confusion identifiées et protocole de mesure proposé."
+      }
+    ],
+    "metacognitivePrompts": [
+      "Quel chiffre me paraît convaincant mais manque de contexte ?",
+      "Ai-je distingué observation, interprétation et hypothèse ?",
+      "Quelles données supplémentaires changeraient ma conclusion ?"
+    ],
+    "sources": [
+      {
+        "title": "Intel — Processor Power Delivery and Voltage Regulation (technical resources)",
+        "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-64-architecture-processor-topology-enumeration.html",
+        "accessedAt": "2027-01-02"
+      },
+      {
+        "title": "Texas Instruments — Power Management and Voltage Regulation",
+        "url": "https://www.ti.com/power-management/overview.html",
+        "accessedAt": "2027-01-02"
+      }
+    ],
+    "review": {
+      "status": "pending_human_review",
+      "reviewerRole": "computer_hardware_subject_matter_reviewer_required",
+      "reviewedAt": null
+    },
+    "relatedConceptIds": [
+      "computer-architecture",
+      "motherboard-chipset",
+      "power-cooling",
+      "hardware-compatibility-diagnostics"
+    ]
+  }),
+  lesson({
+    "id": "physics-energy-conservation-v1",
+    "subjectId": "physique-chimie",
+    "conceptId": "energy",
+    "title": "Énergie et conservation : transferts, conversions et bilans",
+    "explanation": "L’énergie est une grandeur qui permet de décrire les transformations et les transferts dans un système. Elle ne se confond pas avec la force, la puissance ou la température. Dans un système isolé, l’énergie totale se conserve : elle peut changer de forme ou être transférée entre objets, mais elle ne disparaît pas. Dans une situation réelle, il faut définir le système étudié et sa frontière. Un objet en mouvement possède une énergie cinétique ; une interaction gravitationnelle peut être décrite par une énergie potentielle ; un ressort déformé stocke de l’énergie élastique ; un système thermique peut échanger de l’énergie par transfert thermique. La puissance décrit la rapidité d’un transfert d’énergie et se mesure en watts, soit des joules par seconde. Les bilans comptables distinguent énergie reçue, énergie cédée, variation d’énergie stockée et dissipation vers l’environnement. Le mot « perte » signifie souvent que l’énergie quitte la partie utile du système ou se répartit sous une forme moins facilement exploitable ; il ne signifie pas que l’énergie totale est détruite. Les modèles simplifiés doivent annoncer leurs hypothèses, par exemple négliger les frottements ou supposer une température constante. Les unités et ordres de grandeur servent de contrôles. Une analyse rigoureuse compare les états initial et final, repère les transferts et vérifie que le bilan est cohérent avec les observations.",
+    "objectives": [
+      {
+        "id": "energy-forms",
+        "description": "Distinguer formes, transferts et conversions d’énergie.",
+        "successCriteria": [
+          "Identifier énergie cinétique, potentielle et thermique dans un contexte.",
+          "Distinguer transfert et conversion.",
+          "Définir le système et sa frontière."
+        ]
+      },
+      {
+        "id": "energy-balance",
+        "description": "Établir un bilan énergétique qualitatif ou quantitatif.",
+        "successCriteria": [
+          "Repérer énergie reçue, cédée et stockée.",
+          "Utiliser les unités joule et watt correctement.",
+          "Expliquer la dissipation sans parler de destruction d’énergie."
+        ]
+      },
+      {
+        "id": "energy-model",
+        "description": "Évaluer les hypothèses et limites d’un modèle énergétique.",
+        "successCriteria": [
+          "Identifier les transferts négligés.",
+          "Comparer prédiction et observation.",
+          "Expliquer l’effet des frottements ou échanges thermiques."
+        ]
+      }
+    ],
+    "prerequisites": [
+      "forces"
+    ],
+    "levelPathways": {
+      "foundation": "Repérer des transferts dans des situations quotidiennes : objet soulevé, lampe, mouvement et chauffage.",
+      "core": "Construire des bilans simples, utiliser joules et watts et distinguer énergie stockée et puissance.",
+      "advanced": "Relier travail des forces, énergie cinétique et potentielle, rendement et dissipation dans des systèmes couplés.",
+      "challenge": "Élaborer un modèle de système réel, expliciter les frontières, estimer les termes dominants et discuter les incertitudes."
+    },
+    "workedExamples": [
+      {
+        "prompt": "Un appareil transfère 600 J en 10 s. Quelle est sa puissance moyenne ?",
+        "solution": "P = E / t = 600 / 10 = 60 W.",
+        "reasoning": "La puissance mesure l’énergie transférée par unité de temps ; 1 W = 1 J/s.",
+        "representation": "energy-power-rate"
+      },
+      {
+        "prompt": "Une balle tombe et accélère. Que devient son énergie potentielle gravitationnelle ?",
+        "solution": "Elle diminue tandis que l’énergie cinétique augmente ; avec les frottements, une partie est transférée à l’environnement sous forme thermique et sonore.",
+        "reasoning": "Le bilan porte sur le système choisi. L’énergie mécanique peut diminuer si des forces dissipatives agissent, alors que l’énergie totale du système élargi se conserve.",
+        "representation": "falling-ball-energy-transfer"
+      },
+      {
+        "prompt": "Pourquoi un moteur qui chauffe n’a-t-il pas détruit l’énergie non convertie en mouvement utile ?",
+        "solution": "Une partie de l’énergie est transférée à l’environnement sous forme thermique et sonore.",
+        "reasoning": "Le rendement compare l’énergie utile à l’énergie reçue ; les transferts non utiles restent des transferts d’énergie.",
+        "representation": "energy-efficiency-flow"
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Quelle différence entre énergie et puissance ?",
+        "expectedResponse": "L’énergie mesure une quantité transférée ou stockée ; la puissance mesure le débit d’énergie par unité de temps.",
+        "feedback": "Vérifie les unités : joule pour l’énergie, watt pour la puissance."
+      },
+      {
+        "prompt": "Que signifie une énergie dite perdue dans un moteur ?",
+        "expectedResponse": "Elle est généralement transférée vers l’environnement ou une forme moins utile, pas détruite.",
+        "feedback": "Élargis la frontière du système pour retrouver les transferts."
+      },
+      {
+        "prompt": "Pourquoi doit-on définir le système étudié ?",
+        "expectedResponse": "Pour savoir quels transferts traversent la frontière et quels objets sont inclus dans le bilan.",
+        "feedback": "Dessine une frontière et indique les flèches d’énergie entrantes et sortantes."
+      }
+    ],
+    "commonMistakes": [
+      {
+        "misconception": "L’énergie disparaît lors des frottements.",
+        "correction": "Elle est transférée notamment sous forme thermique vers les objets et l’environnement."
+      },
+      {
+        "misconception": "Puissance et énergie sont deux noms pour la même grandeur.",
+        "correction": "La puissance est un débit d’énergie : P = E/t dans un transfert uniforme."
+      },
+      {
+        "misconception": "Le rendement est toujours égal à 100 % dans un système réel.",
+        "correction": "Les transferts vers des formes ou destinations non utiles réduisent le rendement utile."
+      }
+    ],
+    "retrievalPractice": [
+      {
+        "prompt": "Énonce le principe de conservation de l’énergie dans un système isolé.",
+        "expectedResponse": "L’énergie totale du système isolé reste constante ; les formes et répartitions peuvent changer."
+      },
+      {
+        "prompt": "Convertis 2 400 J transférés en 40 s en puissance moyenne.",
+        "expectedResponse": "60 W."
+      }
+    ],
+    "spacedReview": [
+      {
+        "delay": "next_day",
+        "prompt": "Dessine trois chaînes de transferts d’énergie et précise le système choisi."
+      },
+      {
+        "delay": "one_week",
+        "prompt": "Résous un bilan énergétique en incluant un transfert thermique négligé au premier essai."
+      },
+      {
+        "delay": "one_month",
+        "prompt": "Analyse un appareil réel à partir de sa puissance nominale, d’une durée et d’un rendement estimé ; explicite les limites."
+      }
+    ],
+    "transferTasks": [
+      {
+        "context": "Habitat et isolation",
+        "prompt": "Compare qualitativement deux scénarios de chauffage d’une pièce en identifiant les transferts à travers les murs, fenêtres et ventilation.",
+        "evidence": "Système défini, flux entrants/sortants, hypothèses et explication des pertes thermiques."
+      },
+      {
+        "context": "Transport",
+        "prompt": "Analyse la conversion d’énergie d’un vélo qui ralentit puis freine et distingue énergie mécanique et transferts thermiques.",
+        "evidence": "Chaîne énergétique cohérente et frontière du système explicite."
+      }
+    ],
+    "metacognitivePrompts": [
+      "Ai-je défini la frontière de mon système avant d’écrire le bilan ?",
+      "Quel transfert ai-je d’abord oublié ?",
+      "Le résultat respecte-t-il les unités et l’ordre de grandeur ?"
+    ],
+    "sources": [
+      {
+        "title": "OpenStax — University Physics Volume 1: Work and Kinetic Energy",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/7-introduction",
+        "accessedAt": "2027-01-02"
+      },
+      {
+        "title": "OpenStax — University Physics Volume 1: Conservation of Energy",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/8-introduction",
+        "accessedAt": "2027-01-02"
+      }
+    ],
+    "review": {
+      "status": "pending_human_review",
+      "reviewerRole": "physics_subject_matter_reviewer_required",
+      "reviewedAt": null
+    },
+    "relatedConceptIds": [
+      "forces",
+      "motion",
+      "modeling",
+      "electricity"
+    ]
+  }),
+  lesson({
+    "id": "economics-firms-market-structures-v1",
+    "subjectId": "economie",
+    "conceptId": "firms-markets",
+    "title": "Entreprises et structures de marché : concurrence, pouvoir et stratégies",
+    "explanation": "Une entreprise combine des ressources pour produire des biens ou services et cherche à atteindre des objectifs sous contraintes. Elle prend des décisions de production, de prix, d’investissement et d’organisation en fonction de la demande, des coûts, des technologies et des règles du marché. Une structure de marché décrit notamment le nombre d’offreurs et d’acheteurs, la différenciation des produits, les barrières à l’entrée et le pouvoir de marché. En concurrence forte, une entreprise isolée dispose de peu de pouvoir pour influencer le prix ; dans un monopole, un seul offreur domine un marché défini, sous réserve de substituts et de contraintes réglementaires. Entre ces cas existent oligopoles et concurrence monopolistique. Le pouvoir de marché permet parfois d’influencer les prix ou les quantités, mais il dépend de l’élasticité de la demande, des substituts, de l’entrée de concurrents et du comportement stratégique. Les coûts fixes ne varient pas directement avec la quantité produite à court terme ; les coûts variables évoluent avec la production. Le coût total additionne les deux, et le coût moyen rapporte le coût total à la quantité. Les entreprises peuvent chercher des économies d’échelle lorsque le coût moyen diminue avec l’augmentation de la production, mais des déséconomies peuvent apparaître. Les barrières à l’entrée peuvent être technologiques, financières, réglementaires ou liées aux effets de réseau. Pour comparer des marchés, il faut définir précisément le produit et la zone géographique, examiner les données disponibles et éviter de déduire la structure d’un simple nombre de marques visibles. Les modèles théoriques clarifient les mécanismes, mais leurs hypothèses doivent être confrontées au contexte.",
+    "objectives": [
+      {
+        "id": "market-structure",
+        "description": "Distinguer les principales structures de marché et leurs hypothèses.",
+        "successCriteria": [
+          "Comparer concurrence, monopole, oligopole et concurrence monopolistique.",
+          "Identifier barrières à l’entrée et différenciation.",
+          "Définir le marché pertinent avec prudence."
+        ]
+      },
+      {
+        "id": "firm-costs",
+        "description": "Analyser les décisions de production et les catégories de coûts.",
+        "successCriteria": [
+          "Distinguer coûts fixes, variables, totaux et moyens.",
+          "Interpréter une économie d’échelle.",
+          "Relier coûts et décision de production."
+        ]
+      },
+      {
+        "id": "market-power",
+        "description": "Évaluer le pouvoir de marché et les limites d’un modèle.",
+        "successCriteria": [
+          "Identifier substituts et élasticité comme contraintes.",
+          "Expliquer comment l’entrée peut modifier le pouvoir de marché.",
+          "Séparer hypothèse théorique et observation."
+        ]
+      }
+    ],
+    "prerequisites": [
+      "supply-demand"
+    ],
+    "levelPathways": {
+      "foundation": "Reconnaître une entreprise, ses clients, ses coûts et les différences entre marchés locaux.",
+      "core": "Comparer structures de marché, barrières à l’entrée, coûts fixes et variables avec des exemples simples.",
+      "advanced": "Analyser économies d’échelle, différenciation, élasticité et stratégies d’entreprises dans un oligopole.",
+      "challenge": "Évaluer un marché défini à partir de données, construire des hypothèses concurrentes et discuter les limites d’identification."
+    },
+    "workedExamples": [
+      {
+        "prompt": "Une entreprise supporte 1 000 unités de coût fixe et 5 unités de coût variable par article. Quel est son coût total pour 100 articles ?",
+        "solution": "Coût total = 1 000 + 5 × 100 = 1 500 unités monétaires.",
+        "reasoning": "Les coûts fixes sont comptés une fois sur la période ; les coûts variables s’ajoutent pour chaque unité produite.",
+        "representation": "fixed-variable-cost-model"
+      },
+      {
+        "prompt": "Pourquoi un monopole n’implique-t-il pas toujours un prix sans limite ?",
+        "solution": "La demande, les substituts, la réglementation et la possibilité d’entrée ou d’innovation contraignent l’entreprise.",
+        "reasoning": "Le pouvoir de marché dépend du marché pertinent et des réactions possibles des clients et concurrents.",
+        "representation": "market-power-constraints"
+      },
+      {
+        "prompt": "Une usine double sa production tandis que son coût moyen diminue. Quel mécanisme cela illustre-t-il ?",
+        "solution": "Une économie d’échelle sur la plage observée.",
+        "reasoning": "Les coûts fixes et certains gains organisationnels peuvent être répartis sur davantage d’unités ; l’effet n’est pas nécessairement permanent.",
+        "representation": "average-cost-curve"
+      }
+    ],
+    "checksForUnderstanding": [
+      {
+        "prompt": "Quelle différence entre coût fixe et coût variable à court terme ?",
+        "expectedResponse": "Le coût fixe ne dépend pas directement de la quantité produite sur la période ; le coût variable évolue avec la production.",
+        "feedback": "Teste le raisonnement en comparant une production nulle et une production positive."
+      },
+      {
+        "prompt": "Cite deux facteurs qui limitent le pouvoir d’un monopole.",
+        "expectedResponse": "Substituts, élasticité de la demande, réglementation, innovation ou entrée potentielle.",
+        "feedback": "Un marché réel est contraint par les réactions des consommateurs et les règles."
+      },
+      {
+        "prompt": "Que décrit une économie d’échelle ?",
+        "expectedResponse": "Une baisse du coût moyen lorsque la production augmente sur une plage donnée.",
+        "feedback": "Distingue coût total et coût moyen, puis précise que l’effet peut s’inverser."
+      }
+    ],
+    "commonMistakes": [
+      {
+        "misconception": "Un marché avec peu de marques visibles est nécessairement un oligopole.",
+        "correction": "Définis le marché pertinent, les substituts, les parts de marché et les barrières à l’entrée."
+      },
+      {
+        "misconception": "Les coûts fixes restent fixes quelle que soit la durée étudiée.",
+        "correction": "La distinction dépend de l’horizon temporel : certains coûts deviennent ajustables à long terme."
+      },
+      {
+        "misconception": "Les économies d’échelle continuent toujours avec la croissance.",
+        "correction": "Les capacités, la coordination et la complexité peuvent créer des déséconomies."
+      }
+    ],
+    "retrievalPractice": [
+      {
+        "prompt": "Nomme quatre structures de marché et un critère qui les distingue.",
+        "expectedResponse": "Concurrence, monopole, oligopole et concurrence monopolistique ; nombre d’offreurs, différenciation et barrières à l’entrée."
+      },
+      {
+        "prompt": "Calcule le coût moyen si le coût total est de 2 400 pour 300 unités.",
+        "expectedResponse": "8 unités monétaires par unité."
+      }
+    ],
+    "spacedReview": [
+      {
+        "delay": "next_day",
+        "prompt": "Classe quatre scénarios fictifs selon leur structure de marché et justifie chaque choix."
+      },
+      {
+        "delay": "one_week",
+        "prompt": "Calcule coûts totaux et moyens pour plusieurs niveaux de production et interprète leur évolution."
+      },
+      {
+        "delay": "one_month",
+        "prompt": "Analyse un marché en identifiant substituts, barrières et incertitudes dans la définition du marché pertinent."
+      }
+    ],
+    "transferTasks": [
+      {
+        "context": "Économie numérique",
+        "prompt": "Compare deux plateformes fictives en examinant effets de réseau, coûts de changement et barrières à l’entrée.",
+        "evidence": "Critères définis, mécanismes expliqués et distinction entre données et hypothèses."
+      },
+      {
+        "context": "Entreprise locale",
+        "prompt": "Construis une analyse simple des coûts fixes et variables d’une petite entreprise fictive et étudie l’effet d’un changement de volume.",
+        "evidence": "Calculs vérifiables, hypothèses explicites et interprétation du coût moyen."
+      }
+    ],
+    "metacognitivePrompts": [
+      "Ai-je défini le marché avant de lui attribuer une structure ?",
+      "Quelle hypothèse du modèle est la moins réaliste dans ce contexte ?",
+      "Quelles données pourraient contredire mon interprétation ?"
+    ],
+    "sources": [
+      {
+        "title": "OpenStax — Principles of Economics 3e: How Perfectly Competitive Firms Make Output Decisions",
+        "url": "https://openstax.org/books/principles-economics-3e/pages/8-1-perfect-competition-and-why-it-matters",
+        "accessedAt": "2027-01-02"
+      },
+      {
+        "title": "OpenStax — Principles of Economics 3e: Monopoly",
+        "url": "https://openstax.org/books/principles-economics-3e/pages/9-introduction-to-a-single-firm-market",
+        "accessedAt": "2027-01-02"
+      }
+    ],
+    "review": {
+      "status": "pending_human_review",
+      "reviewerRole": "economics_subject_matter_reviewer_required",
+      "reviewedAt": null
+    },
+    "relatedConceptIds": [
+      "supply-demand",
+      "incentives",
+      "macroeconomics",
+      "game-theory"
+    ]
+  }),
 
 ]);
