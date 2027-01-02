@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, BrainCircuit, FlaskConical, Gamepad2, GraduationCap, Search, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { academies } from './data/academies.js';
 import { getAcademyExperience, hasPlayableAcademyExperience } from './engines/gameDesignRegistry.js';
@@ -6,21 +6,21 @@ import { simulateMotion, evaluateMotionPrediction } from './engines/motionPilotE
 import { createSimulationTimeline, playSimulationTimeline, advanceSimulationTimeline, pauseSimulationTimeline, seekSimulationTimeline, resetSimulationTimeline } from './engines/simulationTimeline.js';
 import { getMotionPlaybackFrame } from './engines/motionPilotPlayback.js';
 import { buildGraphPolyline } from './engines/motionGraphGeometry.js';
-import MathFunctionLabExperience from './components/MathFunctionLabExperience.jsx';
-import ListeningDetectiveExperience from './components/ListeningDetectiveExperience.jsx';
-import CompositionLabExperience from './components/CompositionLabExperience.jsx';
-import MotionPilotExperience from './components/MotionPilotExperience.jsx';
-import MarketEquilibriumExperience from './components/MarketEquilibriumExperience.jsx';
-import HardwareDiagnosticExperience from './components/HardwareDiagnosticExperience.jsx';
-import InstitutionMapperExperience from './components/InstitutionMapperExperience.jsx';
-import ConversationRouteExperience from './components/ConversationRouteExperience.jsx';
-import SourceIntelligenceExperience from './components/SourceIntelligenceExperience.jsx';
-import TimeArchitectExperience from './components/TimeArchitectExperience.jsx';
-import MapNarratorExperience from './components/MapNarratorExperience.jsx';
-import EcosystemBalanceExperience from './components/EcosystemBalanceExperience.jsx';
-import RhythmEngineExperience from './components/RhythmEngineExperience.jsx';
-import FlagshipCampaignExperience from './components/FlagshipCampaignExperience.jsx';
-import PrototypeForgeExperience from './components/PrototypeForgeExperience.jsx';
+const MathFunctionLabExperience = lazy(() => import('./components/MathFunctionLabExperience.jsx'));
+const ListeningDetectiveExperience = lazy(() => import('./components/ListeningDetectiveExperience.jsx'));
+const CompositionLabExperience = lazy(() => import('./components/CompositionLabExperience.jsx'));
+const MotionPilotExperience = lazy(() => import('./components/MotionPilotExperience.jsx'));
+const MarketEquilibriumExperience = lazy(() => import('./components/MarketEquilibriumExperience.jsx'));
+const HardwareDiagnosticExperience = lazy(() => import('./components/HardwareDiagnosticExperience.jsx'));
+const InstitutionMapperExperience = lazy(() => import('./components/InstitutionMapperExperience.jsx'));
+const ConversationRouteExperience = lazy(() => import('./components/ConversationRouteExperience.jsx'));
+const SourceIntelligenceExperience = lazy(() => import('./components/SourceIntelligenceExperience.jsx'));
+const TimeArchitectExperience = lazy(() => import('./components/TimeArchitectExperience.jsx'));
+const MapNarratorExperience = lazy(() => import('./components/MapNarratorExperience.jsx'));
+const EcosystemBalanceExperience = lazy(() => import('./components/EcosystemBalanceExperience.jsx'));
+const RhythmEngineExperience = lazy(() => import('./components/RhythmEngineExperience.jsx'));
+const FlagshipCampaignExperience = lazy(() => import('./components/FlagshipCampaignExperience.jsx'));
+const PrototypeForgeExperience = lazy(() => import('./components/PrototypeForgeExperience.jsx'));
 import DailyQuestPanel from './components/DailyQuestPanel.jsx';
 import MasteryTreeSpace from './components/MasteryTreeSpace.jsx';
 import LessonsSpace from './components/LessonsSpace.jsx';
@@ -164,21 +164,23 @@ export default function App() {
       <div className="filters">{families.map(f=><button key={f} className={selected===f?'active':''} onClick={()=>setSelected(f)}>{f==='all'?'Toutes':f}</button>)}</div>
       <div className="academy-grid">{visible.map((a,i)=><article className="academy" key={a.id}><div className="academy-top"><span className="academy-index">{String(i+1).padStart(2,'0')}</span><span className="family">{a.family}</span></div><h3>{a.name}</h3><p>{a.description}</p><button className="explore-button" onClick={() => setActiveAcademyId(a.id)} aria-label="Explorer cette académie">EXPLORER <span>↗</span></button></article>)}</div>
       {visible.length===0&&<p className="empty">Aucune académie ne correspond à cette recherche.</p>}
-      {activeAcademyId === 'physique-chimie' && <MotionPilotExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'mathematiques' && <MathFunctionLabExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'anglais-a' && <ListeningDetectiveExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'economie' && <MarketEquilibriumExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'informatique' && <HardwareDiagnosticExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'civics' && <InstitutionMapperExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'espagnol' && <ConversationRouteExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'geopolitics-ir' && <SourceIntelligenceExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'histoire-geographie' && <TimeArchitectExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'hg-anglais' && <MapNarratorExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'svt' && <EcosystemBalanceExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'musique' && <RhythmEngineExperience onClose={() => setActiveAcademyId(null)} />}
-      {activeAcademyId === 'technologie' && <PrototypeForgeExperience onClose={() => setActiveAcademyId(null)} />}
-      {['maths-anglais', 'voltaire'].includes(activeAcademyId) && <FlagshipCampaignExperience academyId={activeAcademyId} onClose={() => setActiveAcademyId(null)} />}
+      <Suspense fallback={<div className="academy-experience-loading" role="status" aria-live="polite">Loading academy experience…</div>}>
+        {activeAcademyId === 'physique-chimie' && <MotionPilotExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'mathematiques' && <MathFunctionLabExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'anglais-a' && <ListeningDetectiveExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'arts-plastiques' && <CompositionLabExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'economie' && <MarketEquilibriumExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'informatique' && <HardwareDiagnosticExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'civics' && <InstitutionMapperExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'espagnol' && <ConversationRouteExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'geopolitics-ir' && <SourceIntelligenceExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'histoire-geographie' && <TimeArchitectExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'hg-anglais' && <MapNarratorExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'svt' && <EcosystemBalanceExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'musique' && <RhythmEngineExperience onClose={() => setActiveAcademyId(null)} />}
+        {activeAcademyId === 'technologie' && <PrototypeForgeExperience onClose={() => setActiveAcademyId(null)} />}
+        {['maths-anglais', 'voltaire'].includes(activeAcademyId) && <FlagshipCampaignExperience academyId={activeAcademyId} onClose={() => setActiveAcademyId(null)} />}
+      </Suspense>
       {activeExperience&&!activeAcademyHasPlayableExperience&&<section className="academy-experience" aria-live="polite">
         <div className="experience-heading"><div><div className="eyebrow">ACADEMY EXPERIENCE</div><h2>{activeExperience.academy.name}</h2></div><button className="close-experience" onClick={()=>setActiveAcademyId(null)}>Fermer</button></div>
         <div className="simulation-brief"><span className="family">SIMULATION LAB</span><h3>{activeExperience.simulation.environment}</h3><p>{activeExperience.simulation.mission}</p><p><b>Observation :</b> {activeExperience.simulation.observationMechanic}</p><p><b>Preuve attendue :</b> {activeExperience.simulation.solutionEvidence}</p></div>
